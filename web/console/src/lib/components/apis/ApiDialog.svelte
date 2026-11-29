@@ -105,53 +105,60 @@
 		/>
 	</FormSection>
 
-	<Disclosure
+	<FormSection
 		title="Scopes"
 		description="Optional: what an application may be allowed to do on it, such as orders:read. Add them now or later."
 	>
 		<ScopeEditor bind:rows editable />
-	</Disclosure>
+	</FormSection>
 
 	<Disclosure
 		title="Advanced"
 		description="Role checks, how its tokens are signed and how long they last. The defaults suit most APIs."
 	>
-		<Textarea
-			label="Description"
-			bind:value={description}
-			rows={2}
-			placeholder="What the API does, for other administrators"
-		/>
+		<FormSection title="Access" description="Who may get its scopes.">
+			<Textarea
+				label="Description"
+				bind:value={description}
+				rows={2}
+				placeholder="What the API does, for other administrators"
+			/>
 
-		<SwitchField
-			label={roleBasedAccess.label}
-			description={roleBasedAccess.description}
-			bind:checked={enforceRoles}
-		/>
+			<SwitchField
+				label={roleBasedAccess.label}
+				description={roleBasedAccess.description}
+				bind:checked={enforceRoles}
+			/>
+		</FormSection>
 
-		<Select
-			label="Token signing algorithm"
-			bind:value={algorithm}
-			options={algorithms}
-			hint="The API checks tokens with the public keys at this server's JWKS URI."
-		/>
+		<FormSection
+			title="Tokens"
+			description="How its access tokens are signed and how long they last."
+		>
+			<Select
+				label="Token signing algorithm"
+				bind:value={algorithm}
+				options={algorithms}
+				hint="The API checks tokens with the public keys at this server's JWKS URI."
+			/>
 
-		<Input
-			label="Access token lifetime"
-			bind:value={lifetimeMinutes}
-			type="number"
-			min="1"
-			max="60"
-			suffix="minutes"
-			placeholder="Application's"
-			hint="Leave empty to use each application's access token lifetime."
-		/>
+			<Input
+				label="Access token lifetime"
+				bind:value={lifetimeMinutes}
+				type="number"
+				min="1"
+				max="60"
+				suffix="minutes"
+				placeholder="Application's"
+				hint="Leave empty to use each application's access token lifetime."
+			/>
 
-		<SwitchField
-			label="Allow refresh tokens"
-			description="Let applications get a refresh token alongside an access token for this API."
-			bind:checked={offlineAccess}
-		/>
+			<SwitchField
+				label="Allow refresh tokens"
+				description="Let applications get a refresh token alongside an access token for this API."
+				bind:checked={offlineAccess}
+			/>
+		</FormSection>
 	</Disclosure>
 
 	{#snippet actions()}

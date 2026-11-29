@@ -85,11 +85,14 @@
 		});
 	});
 
+	/** Applies an answer. A secret just shown stays shown unless the answer replaces it, or the
+	    application no longer has one: stopping the old secret is no reason to hide the new. */
 	async function took(result: ApplicationWithSecret, message: string) {
 		queryClient.setQueryData(queryKeys.applications.one(application.id), result.application);
-		secret = result.client_secret ?? '';
+		const made = result.client_secret ?? '';
+		if (made || !result.application.has_secret) secret = made;
 		closeAll();
-		notify.success(message, secret ? 'Copy the new secret now: it is shown once.' : undefined);
+		notify.success(message, made ? 'Copy the new secret now: it is shown once.' : undefined);
 		await queryClient.invalidateQueries({ queryKey: queryKeys.applications.all });
 	}
 

@@ -145,7 +145,9 @@
 				label="Name"
 				bind:value={name}
 				placeholder="My app"
-				hint="Shown to people on the sign-in pages."
+				hint={profile === 'machine'
+					? 'How it is named in this panel and its activity.'
+					: 'Shown to people on the sign-in pages.'}
 				required
 				autofocus
 			/>

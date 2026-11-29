@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { Button, Checkbox, IconButton } from '#lib/components/ui/index.js';
 	import { scopeProblem, scopeRow, type ScopeRow } from './scopes';
 
@@ -9,8 +10,12 @@
 
 	let { rows = $bindable(), editable }: Props = $props();
 
-	function add() {
-		rows = [...rows, scopeRow()];
+	/** A new row is for typing its name next: the cursor goes there. */
+	async function add() {
+		const row = scopeRow();
+		rows = [...rows, row];
+		await tick();
+		document.getElementById(`scope-name-${row.key}`)?.focus();
 	}
 </script>
 

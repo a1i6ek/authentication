@@ -19,6 +19,8 @@
 		label?: (row: Row) => string;
 		selected?: string[];
 		onSelect?: (ids: string[]) => void;
+		/** Whether a row may be selected; one that may not is left out of "select every row". */
+		canSelect?: (row: Row) => boolean;
 	};
 
 	let {
@@ -31,19 +33,23 @@
 		onOpen,
 		label,
 		selected,
-		onSelect
+		onSelect,
+		canSelect = () => true
 	}: Props = $props();
 
 	const selectable = $derived(selected !== undefined && onSelect !== undefined);
 	const ticked = $derived(new Set(selected ?? []));
-	const allTicked = $derived(rows.length > 0 && rows.every((item) => ticked.has(item.id)));
+	const choosable = $derived(rows.filter((item) => canSelect(item)));
+	const allTicked = $derived(
+		choosable.length > 0 && choosable.every((item) => ticked.has(item.id))
+	);
 
 	const headerState = $derived<boolean | 'indeterminate'>(
-		allTicked ? true : rows.some((item) => ticked.has(item.id)) ? 'indeterminate' : false
+		allTicked ? true : choosable.some((item) => ticked.has(item.id)) ? 'indeterminate' : false
 	);
 
 	function tickAll(checked: boolean) {
-		onSelect?.(checked ? rows.map((item) => item.id) : []);
+		onSelect?.(checked ? choosable.map((item) => item.id) : []);
 	}
 
 	function tick(id: string, checked: boolean) {
@@ -154,7 +160,8 @@
 								<Checkbox
 									checked={ticked.has(item.id)}
 									onChange={(checked) => tick(item.id, checked)}
-									title="Select this row"
+									disabled={!canSelect(item)}
+									title={canSelect(item) ? 'Select this row' : 'This row cannot be selected'}
 								/>
 							</td>
 						{/if}

@@ -28,6 +28,7 @@
 
 <style>
 	.disclosure {
+		margin-top: var(--space-3);
 		border-top: 1px solid var(--color-border);
 	}
 

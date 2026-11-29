@@ -136,7 +136,7 @@ describe('an application log entry, in words', () => {
 		[
 			'application.secret_rotated',
 			{ overlap_seconds: 86400 },
-			'The old secret kept working for 1 day(s)'
+			'The old secret kept working for 1 day'
 		],
 		[
 			'application.auth_method_changed',

@@ -3,7 +3,7 @@
 	import { Portal } from '@ark-ui/svelte/portal';
 	import type { IconName } from './icon';
 	import FieldText from './FieldText.svelte';
-	import type { SelectOption } from './select';
+	import { listPositioning, openFromBox, openFromLabel, type SelectOption } from './select';
 
 	type Props = {
 		label: string;
@@ -78,15 +78,24 @@
 	{readOnly}
 	invalid={error !== undefined}
 	value={value === '' ? [] : [value]}
-	positioning={{ sameWidth: true, gutter: 4 }}
+	positioning={listPositioning}
 	onOpenChange={(details) => (open = details.open)}
 	onValueChange={(details) => {
 		value = (details.value[0] ?? '') as Value;
 		onChange?.(value);
 	}}
 >
-	<div class="field-box" data-open={open || undefined} data-compact={compact || undefined}>
-		<ArkSelect.Label><FieldText {label} {icon} {required} /></ArkSelect.Label>
+	<!-- The box's padding opens it too; the trigger inside is what keyboards reach. -->
+	<div
+		class="field-box"
+		role="presentation"
+		data-open={open || undefined}
+		data-compact={compact || undefined}
+		onclick={openFromBox}
+	>
+		<ArkSelect.Label onclick={openFromLabel}
+			><FieldText {label} {icon} {required} /></ArkSelect.Label
+		>
 
 		<ArkSelect.Control>
 			<ArkSelect.Trigger aria-describedby={describedBy}>

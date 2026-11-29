@@ -103,9 +103,10 @@
 					{/if}
 				{:else if value === 'apis'}
 					<ApplicationApis applicationId={application.id} {editable} />
-					<div class="preview">
+					<section class="preview" aria-labelledby="preview-title">
+						<h3 id="preview-title">Preview a token</h3>
 						<TokenPreviewPanel {application} admin={data.admin} />
-					</div>
+					</section>
 				{:else if value === 'credentials'}
 					<ApplicationCredentials {application} {editable} />
 				{:else if value === 'settings'}
@@ -163,5 +164,10 @@
 
 	.preview {
 		margin-top: var(--space-6);
+	}
+
+	.preview h3 {
+		margin: 0 0 var(--space-1);
+		font-size: var(--text-base);
 	}
 </style>

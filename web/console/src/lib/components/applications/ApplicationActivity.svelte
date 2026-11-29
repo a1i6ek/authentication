@@ -1,5 +1,6 @@
 <script module lang="ts">
 	import type { APILogEntry } from '#lib/api/index.js';
+	import { countOf } from '#lib/utils/format.js';
 
 	/** What an entry changed, in a few words, from what was recorded with it. */
 	export function detailOf(entry: APILogEntry): string {
@@ -13,9 +14,7 @@
 				const seconds = Number(meta.overlap_seconds ?? 0);
 				if (seconds <= 0) return 'The old secret stopped at once';
 				const hours = Math.round(seconds / 3600);
-				return hours >= 24
-					? `The old secret kept working for ${Math.round(hours / 24)} day(s)`
-					: `The old secret kept working for ${hours} hour(s)`;
+				return `The old secret kept working for ${hours >= 24 ? countOf(Math.round(hours / 24), 'day') : countOf(hours, 'hour')}`;
 			}
 			case 'application.auth_method_changed':
 				return typeof meta.from === 'string' && typeof meta.to === 'string'
@@ -24,7 +23,7 @@
 			case 'application.keys_replaced':
 				return meta.jwks_uri
 					? 'Keys now fetched from its own address'
-					: `${meta.keys ?? 0} key(s) registered`;
+					: `${countOf(Number(meta.keys ?? 0), 'key')} registered`;
 		}
 		return '';
 	}

@@ -931,12 +931,13 @@
 	line-height: 0;
 }
 
-[data-scope='checkbox'][data-part='root'][data-disabled] {
+[data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled)) {
 	color: var(--ds-text-disabled);
 	cursor: not-allowed;
 }
 
-[data-scope='checkbox'][data-part='root'][data-disabled] [data-part='control'] {
+[data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='control'] {
 	border-color: var(--ds-background-disabled);
 	background: var(--ds-background-disabled);
 	color: var(--ds-icon-disabled);
@@ -1002,12 +1003,14 @@
 	transform: translateX(16px);
 }
 
-[data-scope='switch'][data-part='root'][data-disabled] [data-part='control'] {
+[data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='control'] {
 	background: var(--ds-background-disabled);
 	cursor: not-allowed;
 }
 
-[data-scope='switch'][data-part='root'][data-disabled] [data-part='thumb'] {
+[data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='thumb'] {
 	background: var(--ds-icon-disabled);
 }
 
@@ -1612,4 +1615,33 @@
 	.drawer[data-scope='dialog'][data-part='content'][data-state] {
 		animation-duration: 1ms;
 	}
+}
+
+/* Nothing that cannot be changed offers to be: no text cursor, no caret, no pointer. A field is
+   disabled on its own or by a disabled fieldset around a whole form (a panel page the
+   administrator may only read), which sets no data-disabled, so :disabled is matched too.
+   Last in the sheet, so it wins over every hover and pointer above. */
+.field-box :is(input, textarea):disabled,
+.field-box [data-scope='select'][data-part='trigger']:disabled,
+.field-box [data-scope='date-picker'][data-part='trigger']:disabled {
+	border-color: var(--ds-background-disabled);
+	background: var(--ds-background-disabled);
+	color: var(--color-text-disabled);
+	cursor: not-allowed;
+}
+
+.field-root[data-disabled] :is(label, [data-part='label']),
+.field-box:has(:is(input, textarea, [data-part='trigger']):disabled)
+	:is(label, [data-part='label']) {
+	cursor: not-allowed;
+}
+
+:is(input, textarea):is(:disabled, [readonly]) {
+	caret-color: transparent;
+}
+
+:is(input, textarea)[readonly],
+.field-root[data-readonly] :is([data-part='input'], [data-part='textarea'], label),
+.field-box [data-scope='date-picker'][data-part='trigger'][data-readonly] {
+	cursor: default;
 }

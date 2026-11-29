@@ -47,6 +47,7 @@
 	{emptyAction}
 	{onOpen}
 	label={(application) => `Open ${application.name}`}
+	canSelect={(application) => application.client_id !== ADMIN_CLI}
 	{selected}
 	{onSelect}
 >

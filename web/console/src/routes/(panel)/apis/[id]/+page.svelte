@@ -8,6 +8,7 @@
 	import { can } from '#lib/permissions.js';
 	import { apiOptions } from '#lib/query/index.js';
 	import ApiApplications from '#lib/components/apis/ApiApplications.svelte';
+	import ApiDelete from '#lib/components/apis/ApiDelete.svelte';
 	import ApiIntrospectors from '#lib/components/apis/ApiIntrospectors.svelte';
 	import ApiExchangeRules from '#lib/components/apis/ApiExchangeRules.svelte';
 	import ApiLogs from '#lib/components/apis/ApiLogs.svelte';
@@ -112,6 +113,9 @@
 					<ApiSettings {api} {editable} />
 					<ApiIntrospectors {api} {editable} />
 					<ApiExchangeRules {api} {editable} />
+					{#if editable}
+						<div class="danger"><ApiDelete {api} /></div>
+					{/if}
 				{:else if value === 'scopes'}
 					<ApiScopes {api} editable={editable && !api.system} />
 				{:else if value === 'applications'}
@@ -165,5 +169,9 @@
 
 	.panel {
 		padding-bottom: var(--space-6);
+	}
+
+	.danger {
+		margin-top: var(--space-6);
 	}
 </style>

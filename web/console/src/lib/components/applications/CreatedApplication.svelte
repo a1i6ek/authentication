@@ -32,7 +32,11 @@
 		<span class="mark" aria-hidden="true"><i class="ri-checkbox-circle-line"></i></span>
 		<div>
 			<h3 id="created-title">{application.name} is ready</h3>
-			<p>Copy these into its configuration and it can sign people in now.</p>
+			<p>
+				{application.profile === 'machine'
+					? 'Copy these into its configuration, with the key file below.'
+					: 'Copy these into its configuration and it can sign people in now.'}
+			</p>
 		</div>
 	</header>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { DatePicker as ArkDatePicker } from '@ark-ui/svelte/date-picker';
+	import { fieldAnchor } from './field';
 	import { Portal } from '@ark-ui/svelte/portal';
 	import type { IconName } from './icon';
 	import { formatDay, parseDay, timeZone, toDate, toIso } from './date';
@@ -70,7 +71,7 @@
 	format={formatDay}
 	parse={parseDay}
 	placeholder="dd/mm/yyyy"
-	positioning={{ placement: 'bottom-start', gutter: 4 }}
+	positioning={{ placement: 'bottom-start', gutter: 4, getAnchorRect: fieldAnchor }}
 	onOpenChange={(details) => (open = details.open)}
 	onValueChange={(details) => {
 		const [day] = details.value;
