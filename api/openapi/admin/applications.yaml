@@ -267,6 +267,51 @@
               $ref: ./schemas.yaml#/ApplicationWithSecret
       default:
         $ref: ../common.yaml#/ProblemResponse
+/api/v1/admin/applications/{id}/secret/previous:
+  delete:
+    operationId: deleteAdminApplicationsSecretPrevious
+    tags:
+    - applications
+    summary: Stop the secret the last rotation replaced working now
+    description: Ends the overlap a rotation gave the replaced secret, once every copy of the
+      application has the new one or at once if the old one leaked. Refused with
+      application_no_previous_secret when none is still working.
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    responses:
+      '200':
+        description: Done.
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/ApplicationWithSecret
+      default:
+        $ref: ../common.yaml#/ProblemResponse
+/api/v1/admin/applications/{id}/logs:
+  get:
+    operationId: listAdminApplicationsLogs
+    tags:
+    - applications
+    summary: List what was done to an application, newest first
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    responses:
+      '200':
+        description: Done.
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas.yaml#/ApplicationLogs
+      default:
+        $ref: ../common.yaml#/ProblemResponse
 /api/v1/admin/applications/{id}/token-preview:
   post:
     operationId: postAdminApplicationsTokenPreview

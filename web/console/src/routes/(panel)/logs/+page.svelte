@@ -18,7 +18,7 @@
 		Button,
 		DatePicker,
 		FilterChip,
-		FilterMenu,
+		MultiSelect,
 		IconButton,
 		LinkButton,
 		PageHeader,
@@ -151,13 +151,17 @@
 		oninput={debounced}
 	/>
 
-	<FilterMenu
-		label="Kind"
-		icon="ri-filter-3-line"
-		options={kinds}
-		value={data.view.kinds}
-		onChange={(kind) => setSearchParams({ kind })}
-	/>
+	<div class="select">
+		<MultiSelect
+			compact
+			label="Kind"
+			value={data.view.kinds}
+			options={kinds}
+			placeholder="Every kind"
+			clearable
+			onChange={(kind) => setSearchParams({ kind })}
+		/>
+	</div>
 
 	<div class="select">
 		<Select

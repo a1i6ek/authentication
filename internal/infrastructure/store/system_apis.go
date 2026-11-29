@@ -93,9 +93,12 @@ func (s *Store) ensureAdminCLI(ctx context.Context, admin *model.API) error {
 	}
 
 	app := &model.Application{
-		Name:                     model.AdminCLIClientID,
-		Description:              "Calls the admin API as a service. Give it admin API scopes, and the public key of the tool that uses it.",
-		Profile:                  model.ProfileMachine,
+		Name:        model.AdminCLIClientID,
+		Description: "Calls the admin API as a service. Give it admin API scopes, and the public key of the tool that uses it.",
+		Profile:     model.ProfileMachine,
+		// The admin API's own client stays in strict mode: it signs with a
+		// key, and its tokens are bound to one (ADR 0012).
+		TokenAuthMethod:          model.AuthPrivateKeyJWT,
 		ClientID:                 model.AdminCLIClientID,
 		IsEnabled:                true,
 		AccessTokenLifetime:      5 * 60,
@@ -103,9 +106,8 @@ func (s *Store) ensureAdminCLI(ctx context.Context, admin *model.API) error {
 		RefreshTokenLifetime:     model.DefaultRefreshTokenLifetime,
 		RefreshTokenIdleLifetime: model.DefaultRefreshTokenIdleLifetime,
 	}
-	// A service signs its assertions (private_key_jwt), and is made with no
-	// key: until an administrator registers the public key of the tool that
-	// uses it, it cannot authenticate at all.
+	// It is made with no key: until an administrator registers the public
+	// key of the tool that uses it, it cannot authenticate at all.
 	app.Normalize()
 
 	if err := s.CreateApplication(ctx, app); err != nil {

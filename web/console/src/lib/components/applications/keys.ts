@@ -43,20 +43,6 @@ export async function readPublicKey(text: string): Promise<KeySource> {
 	return fromKeys(keys);
 }
 
-/** The same, for what needs no decoding: a saved key set, or an address. */
-export function readSavedKeys(jwks: JsonWebKeySet | null, uri: string): KeySource {
-	if (uri) return { kind: 'jwks_uri', uri };
-	if (jwks && jwks.keys.length > 0) return { kind: 'jwks', jwks };
-	return { kind: 'none' };
-}
-
-/** The text a saved key source is shown as in the box. */
-export function keyText(source: KeySource): string {
-	if (source.kind === 'jwks_uri') return source.uri;
-	if (source.kind === 'jwks') return JSON.stringify(source.jwks, null, 2);
-	return '';
-}
-
 /** One line on each key: what it is and its id. */
 export function describeKeys(jwks: JsonWebKeySet): string {
 	return jwks.keys

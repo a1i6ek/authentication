@@ -35,6 +35,21 @@ export function logoutDeliveriesOptions(id: string) {
 	});
 }
 
+export function applicationOptions(id: string, initial: Application) {
+	return queryOptions({
+		queryKey: keys.applications.one(id),
+		queryFn: async () => (await applicationsApi.get(id)).application,
+		initialData: initial
+	});
+}
+
+export function applicationLogsOptions(id: string) {
+	return queryOptions({
+		queryKey: keys.applications.logs(id),
+		queryFn: async () => (await applicationsApi.logs(id)).logs
+	});
+}
+
 export function applicationAccessOptions(id: string) {
 	return queryOptions({
 		queryKey: keys.applications.access(id),

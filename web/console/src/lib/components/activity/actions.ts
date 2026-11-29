@@ -462,6 +462,27 @@ const actions: Record<string, Action> = {
 		tone: 'warning',
 		icon: 'ri-key-2-line'
 	},
+	'application.previous_secret_ended': {
+		label: 'Old secret stopped',
+		verb: 'stopped the replaced client secret of',
+		category: 'applications',
+		tone: 'warning',
+		icon: 'ri-key-2-line'
+	},
+	'application.keys_replaced': {
+		label: 'Keys replaced',
+		verb: 'replaced the signing keys of',
+		category: 'applications',
+		tone: 'warning',
+		icon: 'ri-key-2-line'
+	},
+	'application.auth_method_changed': {
+		label: 'Authentication changed',
+		verb: 'changed the client authentication of',
+		category: 'applications',
+		tone: 'warning',
+		icon: 'ri-shield-keyhole-line'
+	},
 	'application.api_authorized': {
 		label: 'API access granted',
 		verb: 'gave',
@@ -907,3 +928,13 @@ export const refusedActions = [
 	'user.login_failed',
 	'user.login_blocked'
 ];
+
+/** An action's label, tone and icon, for a list of one subject's events. */
+export function actionLabel(action: string): { label: string; tone: Tone; icon: IconName } {
+	const known = actions[action];
+	return {
+		label: known?.label ?? action,
+		tone: known?.tone ?? 'neutral',
+		icon: known?.icon ?? 'ri-information-line'
+	};
+}

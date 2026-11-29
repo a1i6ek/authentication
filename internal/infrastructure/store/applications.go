@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -75,7 +76,9 @@ func (s *Store) CreateApplication(ctx context.Context, app *model.Application) e
 }
 
 func (s *Store) SaveApplication(ctx context.Context, app *model.Application) error {
-	return s.forgetting(ctx, translate(s.db.WithContext(ctx).Save(app).Error), cache.Clients, cache.Admins)
+	// last_used_at is the token endpoint's to write: a save from the panel
+	// would put back what it read.
+	return s.forgetting(ctx, translate(s.db.WithContext(ctx).Omit("last_used_at").Save(app).Error), cache.Clients, cache.Admins)
 }
 
 func (s *Store) DeleteApplication(ctx context.Context, app *model.Application) error {
@@ -153,4 +156,30 @@ func (s *Store) AppAssociations(ctx context.Context) ([]string, model.AndroidApp
 		android = append(android, app.AndroidApps...)
 	}
 	return ios, android, nil
+}
+
+// ApplicationAuditLog is what was done to the application, newest first:
+// changes, credentials, API access.
+func (s *Store) ApplicationAuditLog(ctx context.Context, applicationID uuid.UUID, limit int) ([]model.AuditLog, error) {
+	var events []model.AuditLog
+	err := s.db.WithContext(ctx).
+		Where("target_type = ? AND target_id = ?", "application", applicationID.String()).
+		Order("created_at DESC").
+		Limit(limit).
+		Find(&events).Error
+
+	return events, err
+}
+
+// touchEvery is how stale an application's last use may get: often enough to
+// say when it last got a token, rarely enough not to write on every request.
+const touchEvery = time.Minute
+
+// TouchApplication records that the application just got a token, at most
+// once a minute. It forgets no cache: nothing a request decides reads it.
+func (s *Store) TouchApplication(ctx context.Context, applicationID uuid.UUID, now time.Time) error {
+	return s.db.WithContext(ctx).Exec(
+		"UPDATE applications SET last_used_at = ? WHERE id = ? AND (last_used_at IS NULL OR last_used_at < ?)",
+		now, applicationID, now.Add(-touchEvery),
+	).Error
 }

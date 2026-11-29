@@ -1,16 +1,42 @@
 <script lang="ts">
-	import type { Application } from '#lib/api/index.js';
+	import type { APIAccess, Application } from '#lib/api/index.js';
+	import { ADMIN_API_IDENTIFIER } from '#lib/brand.js';
 	import { CodeBlock, CopyButton } from '#lib/components/ui/index.js';
 	import { profiles } from './applications';
+	import QuickstartGuides from './QuickstartGuides.svelte';
+	import { applicationGuides } from './quickstarts';
 
 	type Props = {
 		application: Application;
 		/** A client secret just made. It exists outside the application this
 		    once: only its hash is kept. */
 		secret?: string;
+		/** Every API and what the application may do on it; undefined while loading. */
+		access?: APIAccess[];
+		/** Where the admin API answers: this panel's own address and its path. */
+		adminApiUrl?: string;
 	};
 
-	let { application, secret = '' }: Props = $props();
+	let { application, secret = '', access, adminApiUrl = '' }: Props = $props();
+
+	/** The first API it may call: the one its quickstarts ask a token for. */
+	const api = $derived((access ?? []).find((it) => it.authorized));
+
+	const guides = $derived(
+		applicationGuides({
+			profile: application.profile,
+			issuer: application.issuer,
+			clientId: application.client_id,
+			authMethod: application.token_auth_method,
+			redirectUri: application.redirect_uris[0] ?? '',
+			postLogoutUri: application.post_logout_redirect_uris[0] ?? '',
+			scopes: application.scopes,
+			resource: api?.identifier,
+			apiScopes: (api?.scopes ?? []).filter((scope) => scope.allowed).map((scope) => scope.name),
+			apiUrl: api?.identifier === ADMIN_API_IDENTIFIER ? adminApiUrl : undefined,
+			dpop: application.dpop_bound_access_tokens
+		})
+	);
 
 	type Row = { label: string; value: string; copy: string; secret?: boolean };
 
@@ -21,12 +47,48 @@
 		application.grant_types.includes('urn:ietf:params:oauth:grant-type:device_code')
 	);
 
+	/** The sites a browser may call from for it: those listed, or for a web or SPA app its
+	    redirect URIs' origins (ADR 0012). */
+	const origins = $derived(
+		application.allowed_origins.length > 0
+			? application.allowed_origins
+			: application.profile === 'web' || application.profile === 'spa'
+				? [
+						...new Set(
+							application.redirect_uris
+								.map((uri) => {
+									try {
+										return new URL(uri).origin;
+									} catch {
+										return '';
+									}
+								})
+								.filter((origin) => origin.startsWith('http'))
+						)
+					]
+				: []
+	);
+
 	const rows = $derived<Row[]>([
 		{ label: 'Issuer', value: issuer, copy: 'issuer' },
 		{
 			label: 'Discovery document',
 			value: `${issuer}/.well-known/openid-configuration`,
 			copy: 'discovery document address'
+		},
+		{
+			label: 'Authorization endpoint',
+			value: `${issuer}/oauth2/authorize`,
+			copy: 'authorization endpoint'
+		},
+		{ label: 'Token endpoint', value: `${issuer}/oauth2/token`, copy: 'token endpoint' },
+		{ label: 'UserInfo endpoint', value: `${issuer}/oauth2/userinfo`, copy: 'userinfo endpoint' },
+		{ label: 'JWKS URI', value: `${issuer}/.well-known/jwks.json`, copy: 'JWKS address' },
+		{ label: 'Logout endpoint', value: `${issuer}/oauth2/logout`, copy: 'logout endpoint' },
+		{
+			label: 'Client authentication',
+			value: application.token_auth_method,
+			copy: 'client authentication method'
 		},
 		{ label: 'Client ID', value: application.client_id, copy: 'client ID' },
 		...(secret
@@ -38,6 +100,12 @@
 					value: uri,
 					copy: 'redirect URI'
 				}))
+			: []),
+		...(origins.length > 0
+			? [{ label: 'Allowed origins', value: origins.join(' '), copy: 'allowed origins' }]
+			: []),
+		...(api
+			? [{ label: `Resource · ${api.name}`, value: api.identifier, copy: `${api.name} identifier` }]
 			: []),
 		...(application.scopes.length > 0
 			? [{ label: 'Scopes', value: application.scopes.join(' '), copy: 'scopes' }]
@@ -57,7 +125,7 @@
 			application.profile === 'machine' &&
 				'Ask for tokens with grant_type=client_credentials and resource set to the identifier of the API it calls. A token lasts at most fifteen minutes.',
 			application.token_auth_method === 'private_key_jwt' &&
-				'Authenticate at the token endpoint with a JWT signed by its own key (private_key_jwt). Generate its key, or register the public key it already has, under Settings in Credentials.',
+				'Authenticate at the token endpoint with a JWT signed by its own key (private_key_jwt). Generate its key, or register the public key it already has, under Credentials.',
 			application.token_auth_method === 'client_secret_basic' &&
 				'Authenticate at the token endpoint with the client ID and secret in an HTTP Basic header.',
 			application.token_auth_method === 'client_secret_post' &&
@@ -68,7 +136,7 @@
 				'Send a DPoP proof with every token request. Its access tokens are bound to that key, and an API takes them only with a proof.',
 			!secret &&
 				application.has_secret &&
-				'The client secret is shown only when it is made. Lost it? Rotate it under Settings and give the application the new one.'
+				'The client secret is shown only when it is made. Lost it? Rotate it under Credentials and give the application the new one.'
 		].filter((step): step is string => typeof step === 'string')
 	);
 
@@ -138,6 +206,8 @@
 	{/if}
 
 	<CodeBlock code={config} title="All of it, as JSON" copy="settings as JSON" />
+
+	<QuickstartGuides {guides} />
 </section>
 
 <style>

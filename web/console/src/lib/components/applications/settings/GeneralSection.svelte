@@ -1,45 +1,22 @@
-<script module lang="ts">
-	import type { ApplicationProfile } from '#lib/api/index.js';
-	import type { SelectOption } from '#lib/components/ui/index.js';
-	import { profiles } from '../applications';
-
-	const profileOptions: SelectOption<ApplicationProfile>[] = (
-		Object.entries(profiles) as [ApplicationProfile, (typeof profiles)[ApplicationProfile]][]
-	).map(([value, meta]) => ({
-		value,
-		label: meta.label,
-		description: meta.description,
-		icon: meta.icon
-	}));
-</script>
-
 <script lang="ts">
-	import type { Application } from '#lib/api/index.js';
 	import {
 		FieldGrid,
 		FormSection,
 		Input,
-		Select,
 		SwitchField,
 		Textarea
 	} from '#lib/components/ui/index.js';
 	import type { ApplicationForm } from '../form.svelte';
 
-	type Props = { form: ApplicationForm; current: Application | null };
-
-	let { form, current }: Props = $props();
+	let { form }: { form: ApplicationForm } = $props();
 </script>
 
 <FormSection title="General" description="How the application is named and presented.">
-	<Select
-		label="Profile"
-		value={form.input.profile}
-		options={profileOptions}
-		readOnly={current !== null}
-		hint={current
-			? 'The profile cannot change: copies of the app already in use depend on it.'
-			: form.kind.description}
-		onChange={(profile) => form.changeProfile(profile)}
+	<Input
+		label="Type"
+		value={form.kind.label}
+		readOnly
+		hint="The type cannot change: copies of the app already in use depend on it. Make a new application for another kind."
 	/>
 
 	<Input label="Name" bind:value={form.input.name} placeholder="Shop" required />
@@ -71,7 +48,7 @@
 	{/if}
 
 	<SwitchField
-		label="Is Enabled"
+		label="Enabled"
 		description={form.machine
 			? 'A disabled application gets no tokens, and those it holds stop working.'
 			: 'A disabled application cannot sign anyone in.'}

@@ -20,6 +20,8 @@ export {
 export {
 	APPLICATION_CHOICES_LIMIT,
 	applicationAccessOptions,
+	applicationLogsOptions,
+	applicationOptions,
 	logoutDeliveriesOptions,
 	applicationChoicesOptions,
 	applicationsOptions,

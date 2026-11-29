@@ -32,6 +32,8 @@ export const keys = {
 	},
 
 	applications: {
+		one: (id: string) => ['applications', 'one', id] as const,
+		logs: (id: string) => ['applications', 'logs', id] as const,
 		access: (id: string) => ['applications', 'access', id] as const,
 		logouts: (id: string) => ['applications', 'logouts', id] as const,
 		all: ['applications'] as const,

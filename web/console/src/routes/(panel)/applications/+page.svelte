@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { createInfiniteQuery, createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { applicationsApi, type Application } from '#lib/api/index.js';
 	import { pageTitle } from '#lib/brand.js';
@@ -16,7 +18,7 @@
 		Toolbar,
 		notify
 	} from '#lib/components/ui/index.js';
-	import ApplicationDialog from '#lib/components/applications/ApplicationDialog.svelte';
+	import CreateApplication from '#lib/components/applications/CreateApplication.svelte';
 	import ApplicationTable from '#lib/components/applications/ApplicationTable.svelte';
 	import { countOf, typedConfirmation } from '#lib/utils/format.js';
 	import type { PageData } from './$types';
@@ -42,8 +44,7 @@
 
 	let search = $derived(data.search);
 
-	let editing = $state<Application | null>(null);
-	let dialogOpen = $state(false);
+	let creating = $state(false);
 
 	let selected = $state<string[]>([]);
 	const visible = $derived(new Set(rows.map((app) => app.id)));
@@ -55,8 +56,8 @@
 	const debounced = debounce(() => setSearchParams({ search }));
 
 	function openApplication(application: Application | null) {
-		editing = application;
-		dialogOpen = true;
+		if (application) void goto(resolve('/(panel)/applications/[id]', { id: application.id }));
+		else creating = true;
 	}
 
 	let refreshing = $state(false);
@@ -118,7 +119,7 @@
 <PageHeader
 	crumbs={['Dashboard', 'Applications']}
 	count={total}
-	description="The apps and services that sign their users in here with OAuth 2.0 and OpenID Connect. Each defines its own roles, and a token for it carries its roles alone."
+	description="The apps that sign people in here, and the services that call your APIs. Pick a kind, give it a name and a callback URL, and copy its settings."
 >
 	{#snippet secondary()}
 		<IconButton
@@ -218,9 +219,4 @@
 	}}
 />
 
-<ApplicationDialog
-	application={editing}
-	editable={editing ? can(data.admin, 'applications.write', editing.id) : canRegister}
-	admin={data.admin}
-	bind:open={dialogOpen}
-/>
+<CreateApplication bind:open={creating} />

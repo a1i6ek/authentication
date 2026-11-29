@@ -123,6 +123,8 @@
 		"user_field_value_taken": "Another user already has this {field}.",
 		"application_profile_fixed": "An application's profile cannot be changed: register a new application instead.",
 		"application_no_secret": "A public client has no secret to rotate.",
+		"application_no_previous_secret": "No replaced secret is still working: there is nothing to stop.",
+		"application_auth_method_invalid": "This kind of application cannot authenticate that way. A browser, mobile or desktop app uses none; a web app or a service uses a client secret or a signed key.",
 		"application_api_scope_foreign": "One of the scopes is not a scope of {api}.",
 		"token_preview_user_unknown": "There is no such user to preview a token for.",
 		"token_preview_audience_unknown": "No API has that identifier.",

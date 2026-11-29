@@ -65,6 +65,10 @@ type Application struct {
 	GrantTypes             []string `gorm:"type:jsonb;serializer:json" json:"grant_types"`
 	RedirectURIs           []string `gorm:"type:jsonb;serializer:json" json:"redirect_uris"`
 	PostLogoutRedirectURIs []string `gorm:"type:jsonb;serializer:json" json:"post_logout_redirect_uris"`
+	// AllowedOrigins are the origins a browser may call the provider's
+	// endpoints from for it (AllowsOrigin); empty, a web or SPA application
+	// allows its redirect URIs' origins.
+	AllowedOrigins []string `gorm:"type:jsonb;serializer:json" json:"allowed_origins"`
 	// AllowDevelopmentRedirects lets a native app register Expo Go's exp://
 	// addresses while it is developed. They name a developer's machine on
 	// their network, so a released app turns it off.
@@ -111,6 +115,10 @@ type Application struct {
 	LoginFlow   *LoginFlow `gorm:"constraint:OnDelete:SET NULL" json:"-"`
 
 	IsEnabled bool `gorm:"not null;index" json:"is_enabled"`
+
+	// LastUsedAt is when the application last got a token, to the minute
+	// (TouchApplication): what the panel shows as its last activity.
+	LastUsedAt *time.Time `json:"last_used_at"`
 }
 
 func (Application) TableName() string {
@@ -133,8 +141,9 @@ const (
 	// redirecting to a loopback address on any port, or using the device
 	// grant.
 	ProfileDesktop Profile = "desktop"
-	// ProfileMachine is a service with no user: client_credentials, signed
-	// by private_key_jwt alone.
+	// ProfileMachine is a service with no user: client_credentials, with a
+	// client secret, or a signed assertion (private_key_jwt) in strict mode
+	// (ADR 0012).
 	ProfileMachine Profile = "machine"
 )
 
@@ -162,6 +171,65 @@ const (
 )
 
 var AuthMethods = []AuthMethod{AuthClientSecretBasic, AuthClientSecretPost, AuthPrivateKeyJWT, AuthNone}
+
+// MachineAuthMethods are how a machine client, or a web app, may
+// authenticate: a secret, or a signed assertion (ADR 0012, 0013).
+var MachineAuthMethods = []AuthMethod{AuthClientSecretBasic, AuthClientSecretPost, AuthPrivateKeyJWT}
+
+// AuthMethods is how an application of the profile may authenticate at the
+// token endpoint: a public client never, a web app with a secret or a signed
+// assertion, a machine likewise (ADR 0012). Anything else is refused, not
+// changed.
+func (p Profile) AuthMethods() []AuthMethod {
+	switch {
+	case p.Public():
+		return []AuthMethod{AuthNone}
+	case p == ProfileWeb, p == ProfileMachine:
+		return MachineAuthMethods
+	}
+	return nil
+}
+
+// NewApplication is an application of the profile with the settings it
+// starts with, so making one takes a name and, for one that signs users in,
+// where to send them back (ADR 0013). A web app gets a secret, a machine a
+// key it registers (strict mode), a public client nothing; every client uses
+// PKCE, which needs no setting.
+func NewApplication(profile Profile) Application {
+	app := Application{
+		Profile:                  profile,
+		IsEnabled:                true,
+		AssertRoles:              true,
+		AllowRegistration:        profile != ProfileMachine,
+		IDTokenSigningAlg:        AlgRS256,
+		AccessTokenLifetime:      DefaultAccessTokenLifetime,
+		IDTokenLifetime:          DefaultIDTokenLifetime,
+		RefreshTokenLifetime:     DefaultRefreshTokenLifetime,
+		RefreshTokenIdleLifetime: DefaultRefreshTokenIdleLifetime,
+		GrantTypes:               []string{GrantAuthorizationCode, GrantRefreshToken},
+		Scopes:                   []string{ScopeOpenID, ScopeProfile, ScopeEmail},
+		TokenAuthMethod:          AuthNone,
+	}
+
+	switch profile {
+	case ProfileWeb:
+		app.TokenAuthMethod = AuthClientSecretBasic
+	case ProfileDesktop:
+		// A command line or a TV may have no browser of its own.
+		app.GrantTypes = append(app.GrantTypes, GrantDeviceCode)
+	case ProfileMachine:
+		app.TokenAuthMethod = AuthPrivateKeyJWT
+		app.GrantTypes = []string{GrantClientCredentials}
+		app.Scopes = []string{}
+		app.AccessTokenLifetime = MaxMachineTokenLifetime
+	}
+
+	app.Normalize()
+	return app
+}
+
+// MaxAllowedOrigins is how many origins an application may list.
+const MaxAllowedOrigins = 20
 
 // MaxClientKeys is how many keys a client may register inline.
 const MaxClientKeys = 10
@@ -272,6 +340,8 @@ func (a *Application) Normalize() {
 	switch {
 	case a.Profile.Public():
 		a.TokenAuthMethod = AuthNone
+	case a.Profile == ProfileMachine:
+		// Decided below, from whether it brings keys.
 	case a.TokenAuthMethod == "" || a.TokenAuthMethod == AuthNone:
 		a.TokenAuthMethod = AuthClientSecretBasic
 	}
@@ -291,8 +361,16 @@ func (a *Application) Normalize() {
 	}
 
 	if a.Profile == ProfileMachine {
-		// A service signs its assertions: it keeps no secret (ADR 0005).
-		a.TokenAuthMethod = AuthPrivateKeyJWT
+		// A service authenticates with a secret, or in strict mode signs its
+		// assertions (ADR 0012). It is never public, and never in a browser.
+		// One that names no way but brings keys signs with them.
+		if !slices.Contains(MachineAuthMethods, a.TokenAuthMethod) {
+			a.TokenAuthMethod = AuthClientSecretBasic
+			if len(a.JWKS) > 0 || strings.TrimSpace(a.JWKSURI) != "" {
+				a.TokenAuthMethod = AuthPrivateKeyJWT
+			}
+		}
+		a.AllowedOrigins = []string{}
 		a.AllowRegistration = false
 		a.GrantTypes = []string{GrantClientCredentials}
 		a.RedirectURIs = []string{}
@@ -318,9 +396,11 @@ func (a *Application) Normalize() {
 	if a.IDTokenSigningAlg == "" {
 		a.IDTokenSigningAlg = AlgRS256
 	}
-	// A browser or mobile app's tokens, and a machine's, are always bound to
-	// a key (ADR 0005; mTLS, the other binding, is not offered: ADR 0006).
-	if a.Profile == ProfileSPA || a.Profile == ProfileNative || a.Profile == ProfileMachine {
+	// A browser or mobile app's tokens, and a strict machine's, are always
+	// bound to a key (ADR 0005, 0012; mTLS, the other binding, is not
+	// offered: ADR 0006). A machine with a secret may bind its own.
+	if a.Profile == ProfileSPA || a.Profile == ProfileNative ||
+		(a.Profile == ProfileMachine && a.TokenAuthMethod == AuthPrivateKeyJWT) {
 		a.DPoPBoundAccessTokens = true
 	}
 
@@ -328,6 +408,7 @@ func (a *Application) Normalize() {
 	a.Scopes = ordered(a.Scopes, Scopes)
 	a.RedirectURIs = tidyURIs(a.RedirectURIs)
 	a.PostLogoutRedirectURIs = tidyURIs(a.PostLogoutRedirectURIs)
+	a.AllowedOrigins = tidyOrigins(a.AllowedOrigins)
 	a.BackchannelLogoutURI = strings.TrimSpace(a.BackchannelLogoutURI)
 }
 
@@ -396,6 +477,15 @@ func (a Application) Validate() error {
 	for _, uri := range a.PostLogoutRedirectURIs {
 		if err := a.checkRedirectURI(uri); err != nil {
 			return fmt.Errorf("post_logout_redirect_uris: %w", err)
+		}
+	}
+
+	if len(a.AllowedOrigins) > MaxAllowedOrigins {
+		return fmt.Errorf("allowed_origins: at most %d", MaxAllowedOrigins)
+	}
+	for _, origin := range a.AllowedOrigins {
+		if err := a.checkOrigin(origin); err != nil {
+			return fmt.Errorf("allowed_origins: %w", err)
 		}
 	}
 
@@ -604,6 +694,24 @@ func (a Application) CheckSecret(secret string, now time.Time) bool {
 	return current || previous
 }
 
+// EndPreviousSecret stops the secret a rotation replaced working now,
+// instead of when its overlap ends. It reports whether there was one.
+func (a *Application) EndPreviousSecret(now time.Time) bool {
+	live := a.PreviousSecretHash != "" && a.PreviousSecretExpiresAt != nil && now.Before(*a.PreviousSecretExpiresAt)
+	a.PreviousSecretHash, a.PreviousSecretExpiresAt = "", nil
+	return live
+}
+
+// SameKeys says whether the application verifies assertions with the same
+// keys as other: a change of keys is a credential change, recorded as one.
+func (a Application) SameKeys(other Application) bool {
+	return a.JWKSURI == other.JWKSURI && slices.EqualFunc(a.JWKS, other.JWKS, func(x, y jose.JWK) bool {
+		tx, errX := jose.Thumbprint(x)
+		ty, errY := jose.Thumbprint(y)
+		return errX == nil && errY == nil && tx == ty
+	})
+}
+
 // MaxMachineTokenLifetime is the longest a machine client's access token
 // lives: it asks again rather than refresh, and a service's token is the one
 // most likely to be copied into a log.
@@ -679,6 +787,95 @@ func ordered(values, catalog []string) []string {
 	}
 
 	return out
+}
+
+// AllowsOrigin is whether a browser on origin may call the provider's
+// endpoints for this client (ADR 0012). A request with no Origin is not a
+// browser's and is not asked about. A machine's credential never belongs in
+// a browser; a web or SPA app allows the origins it lists, or its redirect
+// URIs' when it lists none; a mobile or desktop app, whose web views send
+// origins of their own, only what it lists, or any when it lists none.
+func (a Application) AllowsOrigin(origin string) bool {
+	origin = strings.ToLower(strings.TrimSpace(origin))
+	switch {
+	case a.Profile == ProfileMachine:
+		return false
+	case len(a.AllowedOrigins) > 0:
+		return slices.Contains(a.AllowedOrigins, origin)
+	case a.Profile == ProfileWeb || a.Profile == ProfileSPA:
+		return slices.Contains(a.RedirectOrigins(), origin)
+	default:
+		return true
+	}
+}
+
+// RedirectOrigins are the origins of the web addresses among its redirect
+// URIs: what a web or SPA app allows when it lists no origins.
+func (a Application) RedirectOrigins() []string {
+	out := []string{}
+	for _, uri := range a.RedirectURIs {
+		parsed, err := url.Parse(uri)
+		if err != nil || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.Host == "" {
+			continue
+		}
+		origin := originOf(parsed)
+		if !slices.Contains(out, origin) {
+			out = append(out, origin)
+		}
+	}
+	return out
+}
+
+// checkOrigin holds a listed origin to what a browser sends: a scheme and a
+// host, no path and no wildcard; https, or http on this machine while it is
+// developed. A mobile app's web view may name its own scheme.
+func (a Application) checkOrigin(origin string) error {
+	parsed, err := url.Parse(origin)
+	switch {
+	case err != nil || parsed.Scheme == "" || parsed.Host == "" || parsed.Opaque != "":
+		return fmt.Errorf("%q is not an origin: write scheme://host, with a port if it has one", origin)
+	case strings.Contains(parsed.Host, "*"):
+		return fmt.Errorf("%q: list each origin; wildcards are not allowed", origin)
+	case parsed.Path != "" || parsed.RawQuery != "" || parsed.Fragment != "" || parsed.User != nil:
+		return fmt.Errorf("%q is not an origin: it has no path, query or fragment", origin)
+	case parsed.Scheme == "https":
+		return nil
+	case parsed.Scheme == "http" && loopback(parsed.Hostname()):
+		return nil
+	case parsed.Scheme != "http" && a.Profile == ProfileNative:
+		return nil
+	default:
+		return fmt.Errorf("%q must use https, unless it is on localhost", origin)
+	}
+}
+
+// tidyOrigins writes origins as browsers send them: lower case, no trailing
+// slash, no default port; each once.
+func tidyOrigins(origins []string) []string {
+	out := []string{}
+	for _, origin := range origins {
+		origin = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(origin)), "/")
+		if parsed, err := url.Parse(origin); err == nil && parsed.Scheme != "" && parsed.Host != "" && parsed.Path == "" {
+			origin = originOf(parsed)
+		}
+		if origin != "" && !slices.Contains(out, origin) {
+			out = append(out, origin)
+		}
+	}
+	return out
+}
+
+// originOf is a URL's origin as a browser sends it in Origin: scheme and
+// host, lower case, with the port only when it is not the scheme's default.
+func originOf(u *url.URL) string {
+	scheme, host, port := strings.ToLower(u.Scheme), strings.ToLower(u.Hostname()), u.Port()
+	if strings.Contains(host, ":") {
+		host = "[" + host + "]"
+	}
+	if port == "" || (scheme == "https" && port == "443") || (scheme == "http" && port == "80") {
+		return scheme + "://" + host
+	}
+	return scheme + "://" + host + ":" + port
 }
 
 func tidyURIs(uris []string) []string {

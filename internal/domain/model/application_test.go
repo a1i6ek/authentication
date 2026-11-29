@@ -2,6 +2,7 @@ package model
 
 import (
 	"encoding/base64"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -463,8 +464,8 @@ func TestApplicationNormalize(t *testing.T) {
 	if len(m2m.GrantTypes) != 1 || m2m.GrantTypes[0] != GrantClientCredentials || len(m2m.RedirectURIs) != 0 {
 		t.Errorf("m2m: grants = %v, redirects = %v, want client_credentials only and none", m2m.GrantTypes, m2m.RedirectURIs)
 	}
-	if m2m.TokenAuthMethod != AuthPrivateKeyJWT || m2m.ClientSecretHash != "" {
-		t.Errorf("m2m: authenticates with %s and keeps a secret %q, want private_key_jwt alone", m2m.TokenAuthMethod, m2m.ClientSecretHash)
+	if m2m.TokenAuthMethod != AuthClientSecretBasic || m2m.ClientSecretHash != "hash" {
+		t.Errorf("m2m: authenticates with %s and keeps a secret %q, want client_secret_basic and its secret", m2m.TokenAuthMethod, m2m.ClientSecretHash)
 	}
 	web.IOSAppIDs = StringList{"ABCDE12345.com.example.app"}
 	web.Normalize()
@@ -472,8 +473,8 @@ func TestApplicationNormalize(t *testing.T) {
 		t.Errorf("web: iOS app IDs = %v, want none: only a mobile app publishes its builds", web.IOSAppIDs)
 	}
 
-	if !m2m.DPoPBoundAccessTokens {
-		t.Errorf("m2m: tokens not bound to a key, want every one bound")
+	if m2m.DPoPBoundAccessTokens {
+		t.Errorf("m2m with a secret: tokens bound to a key, want its own choice (off)")
 	}
 	if len(m2m.ResponseTypes()) != 0 {
 		t.Errorf("m2m: response types = %v, want none", m2m.ResponseTypes())
@@ -636,5 +637,203 @@ func TestApplicationExpoRedirect(t *testing.T) {
 				t.Fatalf("Validate() = %v, want it to say %q", err, tt.want)
 			}
 		})
+	}
+}
+
+// A machine authenticates with a secret by default, or signs in strict mode,
+// which alone binds its tokens to a key (ADR 0012).
+func TestMachineAuthentication(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		method   AuthMethod
+		keys     bool
+		dpop     bool
+		want     AuthMethod
+		wantDPoP bool
+	}{
+		{name: "no method is a secret", method: "", want: AuthClientSecretBasic},
+		{name: "no method but keys is strict mode", method: "", keys: true, want: AuthPrivateKeyJWT, wantDPoP: true},
+		{name: "a public client's none is a secret", method: AuthNone, want: AuthClientSecretBasic},
+		{name: "a secret in the body is kept", method: AuthClientSecretPost, want: AuthClientSecretPost},
+		{name: "a secret may bind its tokens", method: AuthClientSecretBasic, dpop: true, want: AuthClientSecretBasic, wantDPoP: true},
+		{name: "strict mode always binds", method: AuthPrivateKeyJWT, want: AuthPrivateKeyJWT, wantDPoP: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			a := app(ProfileMachine)
+			a.TokenAuthMethod, a.DPoPBoundAccessTokens = tt.method, tt.dpop
+			if !tt.keys {
+				a.JWKSURI = ""
+			}
+			a.AllowedOrigins = []string{"https://shop.example.com"}
+			a.Normalize()
+			if a.TokenAuthMethod != tt.want || a.DPoPBoundAccessTokens != tt.wantDPoP {
+				t.Errorf("method %s, DPoP %v; want %s, %v", a.TokenAuthMethod, a.DPoPBoundAccessTokens, tt.want, tt.wantDPoP)
+			}
+			if len(a.AllowedOrigins) != 0 {
+				t.Errorf("origins %v, want none: a machine is never in a browser", a.AllowedOrigins)
+			}
+		})
+	}
+}
+
+func TestAllowsOrigin(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		profile  Profile
+		redirect string
+		listed   []string
+		origin   string
+		want     bool
+	}{
+		{name: "an SPA on its redirect URI's origin", profile: ProfileSPA, origin: "https://shop.example.com", want: true},
+		{name: "an SPA's origin as browsers may case it", profile: ProfileSPA, origin: "HTTPS://Shop.Example.com", want: true},
+		{name: "an SPA on another site", profile: ProfileSPA, origin: "https://evil.example", want: false},
+		{name: "an SPA on a sibling subdomain", profile: ProfileSPA, origin: "https://blog.example.com", want: false},
+		{name: "an SPA on another port", profile: ProfileSPA, origin: "https://shop.example.com:8443", want: false},
+		{name: "an SPA in a sandboxed frame", profile: ProfileSPA, origin: "null", want: false},
+		{name: "listed origins replace the redirect URIs'", profile: ProfileSPA, listed: []string{"https://app.example.com"}, origin: "https://shop.example.com", want: false},
+		{name: "a listed origin", profile: ProfileSPA, listed: []string{"https://app.example.com"}, origin: "https://app.example.com", want: true},
+		{name: "a web app on its own origin", profile: ProfileWeb, origin: "https://shop.example.com", want: true},
+		{name: "a machine from any browser", profile: ProfileMachine, origin: "https://shop.example.com", want: false},
+		{name: "a mobile web view with nothing listed", profile: ProfileNative, origin: "capacitor://localhost", want: true},
+		{name: "a redirect URI naming its default port", profile: ProfileSPA, redirect: "https://shop.example.com:443/callback", origin: "https://shop.example.com", want: true},
+		{name: "a redirect URI naming another port", profile: ProfileSPA, redirect: "https://shop.example.com:8443/callback", origin: "https://shop.example.com", want: false},
+		{name: "a listed origin naming its default port", profile: ProfileSPA, listed: []string{"https://app.example.com:443/"}, origin: "https://app.example.com", want: true},
+		{name: "a loopback IPv6 origin", profile: ProfileSPA, listed: []string{"http://[::1]:5173"}, origin: "http://[::1]:5173", want: true},
+		{name: "a mobile app with origins listed", profile: ProfileNative, listed: []string{"capacitor://localhost"}, origin: "https://evil.example", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			a := app(tt.profile)
+			a.RedirectURIs = []string{"https://shop.example.com/callback"}
+			if tt.redirect != "" {
+				a.RedirectURIs = []string{tt.redirect}
+			}
+			a.AllowedOrigins = tt.listed
+			a.Normalize()
+			if got := a.AllowsOrigin(tt.origin); got != tt.want {
+				t.Errorf("AllowsOrigin(%q) = %v, want %v", tt.origin, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestAllowedOriginsAreOrigins(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		profile Profile
+		origin  string
+		want    string
+	}{
+		{name: "https", profile: ProfileSPA, origin: "https://app.example.com"},
+		{name: "with a port and a trailing slash", profile: ProfileSPA, origin: "https://app.example.com:8443/"},
+		{name: "http on this machine while developed", profile: ProfileSPA, origin: "http://localhost:5173"},
+		{name: "http elsewhere", profile: ProfileSPA, origin: "http://app.example.com", want: "must use https"},
+		{name: "a path", profile: ProfileSPA, origin: "https://app.example.com/login", want: "no path"},
+		{name: "a wildcard", profile: ProfileSPA, origin: "https://*.example.com", want: "wildcards"},
+		{name: "a bare host", profile: ProfileSPA, origin: "app.example.com", want: "not an origin"},
+		{name: "a web view's own scheme", profile: ProfileNative, origin: "capacitor://localhost"},
+		{name: "a web view's scheme on the web", profile: ProfileSPA, origin: "capacitor://localhost", want: "must use https"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			a := app(tt.profile)
+			a.AllowedOrigins = []string{tt.origin}
+			a.Normalize()
+			err := a.Validate()
+			if tt.want == "" && err != nil {
+				t.Errorf("Validate() = %v, want none", err)
+			}
+			if tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
+				t.Errorf("Validate() = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// Every profile starts valid, with what it needs and nothing it may not have:
+// a secret for a web app, a key for a machine, nothing for a public client.
+func TestNewApplicationStartsWithItsProfile(t *testing.T) {
+	tests := []struct {
+		profile Profile
+		method  AuthMethod
+		device  bool
+		dpop    bool
+		uris    []string
+	}{
+		{ProfileWeb, AuthClientSecretBasic, false, false, []string{"https://shop.example.com/cb"}},
+		{ProfileSPA, AuthNone, false, true, []string{"https://shop.example.com/"}},
+		{ProfileNative, AuthNone, false, true, []string{"com.example.shop:/cb"}},
+		{ProfileDesktop, AuthNone, true, false, []string{"http://127.0.0.1/cb"}},
+		{ProfileMachine, AuthPrivateKeyJWT, false, true, nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(string(tt.profile), func(t *testing.T) {
+			app := NewApplication(tt.profile)
+			app.Name, app.RedirectURIs = "Shop", tt.uris
+
+			if err := app.Validate(); err != nil {
+				t.Fatalf("Validate() = %v, want a new %s application valid", err, tt.profile)
+			}
+			if app.TokenAuthMethod != tt.method || app.DPoPBoundAccessTokens != tt.dpop ||
+				slices.Contains(app.GrantTypes, GrantDeviceCode) != tt.device {
+				t.Errorf("method %s, DPoP %v, grants %v; want %s, %v, device %v",
+					app.TokenAuthMethod, app.DPoPBoundAccessTokens, app.GrantTypes, tt.method, tt.dpop, tt.device)
+			}
+			if !slices.Contains(tt.profile.AuthMethods(), app.TokenAuthMethod) {
+				t.Errorf("starts with %s, which its profile does not allow", app.TokenAuthMethod)
+			}
+			if app.Profile.Public() && app.HasSecret() {
+				t.Error("a public client starts with a secret")
+			}
+		})
+	}
+}
+
+func TestEachProfileAuthenticatesItsOwnWays(t *testing.T) {
+	for _, profile := range []Profile{ProfileSPA, ProfileNative, ProfileDesktop} {
+		if got := profile.AuthMethods(); !slices.Equal(got, []AuthMethod{AuthNone}) {
+			t.Errorf("%s = %v, want none alone", profile, got)
+		}
+	}
+	for _, profile := range []Profile{ProfileWeb, ProfileMachine} {
+		if slices.Contains(profile.AuthMethods(), AuthNone) {
+			t.Errorf("%s may authenticate with nothing", profile)
+		}
+	}
+}
+
+func TestEndPreviousSecret(t *testing.T) {
+	now := time.Now()
+	app := NewApplication(ProfileWeb)
+	if _, err := app.IssueSecret(now, 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := app.IssueSecret(now, time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	if app.PreviousSecretHash == "" {
+		t.Fatal("a rotation with an overlap kept no previous secret")
+	}
+
+	if !app.EndPreviousSecret(now) {
+		t.Error("EndPreviousSecret() = false with a live previous secret")
+	}
+	if app.PreviousSecretHash != "" || app.PreviousSecretExpiresAt != nil {
+		t.Error("the previous secret survived")
+	}
+	if app.EndPreviousSecret(now) {
+		t.Error("EndPreviousSecret() = true with none left")
 	}
 }

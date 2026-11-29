@@ -430,6 +430,8 @@ func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *service
 		apps.GET("/applications/:id", h.applications.Get)
 		apps.PATCH("/applications/:id", h.applications.Update)
 		apps.POST("/applications/:id/secret", h.applications.RotateSecret)
+		apps.DELETE("/applications/:id/secret/previous", h.applications.EndPreviousSecret)
+		apps.GET("/applications/:id/logs", h.applications.Logs)
 		apps.GET("/applications/:id/apis", h.applications.APIAccess)
 		apps.GET("/applications/:id/logout-deliveries", h.applications.LogoutDeliveries)
 		apps.PUT("/applications/:id/apis/:api", h.applications.AuthorizeAPI)

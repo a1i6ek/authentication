@@ -214,8 +214,8 @@ func profileOf(m ClientMetadata, grants []string) (model.Profile, error) {
 		return refused("application_type must be web or native")
 	case machine && m.ApplicationType == "native":
 		return refused("a native application signs users in; client_credentials alone is a service's")
-	case machine && method != model.AuthPrivateKeyJWT:
-		return refused("a service with no user authenticates with private_key_jwt and its keys")
+	case machine && method != "" && !slices.Contains(model.MachineAuthMethods, method):
+		return refused("a service with no user authenticates with a client secret or private_key_jwt")
 	case machine:
 		return model.ProfileMachine, nil
 	case m.ApplicationType == "native" && method != "" && method != model.AuthNone:

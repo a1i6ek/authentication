@@ -3,63 +3,168 @@ import type {
 	AndroidApp,
 	ApplicationInput,
 	ApplicationProfile,
+	ApplicationSettings,
+	JsonWebKeySet,
 	AuthMethod,
 	GrantType,
 	Scope
 } from '#lib/api/index.js';
 
-/** The five kinds of client (ADR 0005), and what each is. */
+/** The five kinds of client (ADR 0005, 0013), in the words of whoever builds one. Nothing here
+    names a grant or a lifetime: the server decides those from the kind. */
 export const profiles: Record<
 	ApplicationProfile,
-	{ label: string; description: string; icon: IconName; public: boolean }
+	{
+		label: string;
+		description: string;
+		examples: string;
+		/** What it is given to prove who it is. */
+		credential: string;
+		/** How people sign in to it, or that nobody does. */
+		signIn: string;
+		icon: IconName;
+		public: boolean;
+	}
 > = {
 	web: {
 		label: 'Web application',
-		description: 'A server-side app (a BFF) that keeps a key or a secret',
+		description: 'A site with its own server, which signs people in and keeps their session.',
+		examples: 'Next.js, Rails, Django, Laravel, ASP.NET, Spring Boot',
+		credential: 'Client ID and secret',
+		signIn: 'Its server signs people in',
 		icon: 'ri-computer-line',
 		public: false
 	},
 	spa: {
 		label: 'Single-page app',
-		description: 'Runs in the browser with no backend; no secret, PKCE instead',
+		description: 'A front end that runs entirely in the browser and calls APIs from there.',
+		examples: 'React, Vue, Svelte, Angular',
+		credential: 'Client ID only, no secret',
+		signIn: 'People sign in in the browser',
 		icon: 'ri-apps-line',
 		public: true
 	},
 	native: {
 		label: 'Mobile app',
-		description: 'iOS or Android, sent back to https or its own scheme; PKCE',
+		description: 'An iPhone or Android app that signs people in through the system browser.',
+		examples: 'iOS, Android, React Native, Flutter, Expo',
+		credential: 'Client ID only, no secret',
+		signIn: 'People sign in in the system browser',
 		icon: 'ri-smartphone-line',
 		public: true
 	},
 	desktop: {
 		label: 'Desktop or command line',
-		description: 'Sent back to 127.0.0.1 on any port, or signs in with a code; PKCE',
+		description: 'A desktop app or a CLI, or a TV that signs in with a code shown on screen.',
+		examples: 'macOS, Windows, Linux, CLI tools, TV apps',
+		credential: 'Client ID only, no secret',
+		signIn: 'In the browser, or with a code on another device',
 		icon: 'ri-terminal-box-line',
 		public: true
 	},
 	machine: {
-		label: 'Machine',
-		description: 'A service or an agent calling APIs as itself, signing with its own key',
+		label: 'Server or service',
+		description: 'A service with no user that calls your APIs as itself.',
+		examples: 'Workers, payment services, scheduled jobs, AI agents',
+		credential: 'Client ID and a private key file',
+		signIn: 'Nobody signs in',
 		icon: 'ri-server-line',
 		public: false
 	}
 };
 
+/** Where a new application sends people back, the one thing beside its name it is asked for.
+    Null for a service, which sends nobody anywhere. */
+export const redirectField: Record<
+	ApplicationProfile,
+	{ label: string; placeholder: string; hint: string; initial: string } | null
+> = {
+	web: {
+		label: 'Callback URL',
+		placeholder: 'https://app.example.com/auth/callback',
+		hint: 'The address on your server that finishes signing in. https, or http on localhost while you develop. It must match exactly.',
+		initial: ''
+	},
+	spa: {
+		label: 'Callback URL',
+		placeholder: 'https://app.example.com/callback',
+		hint: 'The page of your app that finishes signing in. https, or http on localhost while you develop. It must match exactly.',
+		initial: ''
+	},
+	native: {
+		label: 'Callback URL',
+		placeholder: 'com.example.app:/callback',
+		hint: 'Your app’s own scheme (com.example.app:/callback) or a Universal Link or App Link it claims (https://…). Never a loopback address.',
+		initial: ''
+	},
+	desktop: {
+		label: 'Callback URL',
+		placeholder: 'http://127.0.0.1/callback',
+		hint: 'Your app listens on 127.0.0.1 (or [::1]) on whatever port is free: any port matches. A device without a browser can sign in with a code instead.',
+		initial: 'http://127.0.0.1/callback'
+	},
+	machine: null
+};
+
+/** What creating an application sends: its kind, its name and where it sends people back. The
+    server gives it the rest of its profile's settings. */
+export function starter(
+	profile: ApplicationProfile,
+	name: string,
+	redirect: string,
+	keys: JsonWebKeySet | null = null
+): ApplicationInput {
+	const input: ApplicationInput = { profile, name: name.trim() };
+	if (redirectField[profile] && redirect.trim()) input.redirect_uris = [redirect.trim()];
+	if (keys) input.jwks = keys;
+	return input;
+}
+
+/** What a client is given, in words, for its method. */
+export function credentialName(method: AuthMethod): string {
+	switch (method) {
+		case 'none':
+			return 'None: PKCE on every sign-in';
+		case 'private_key_jwt':
+			return 'Signed with its private key';
+		case 'client_secret_post':
+			return 'Client secret, in the request body';
+		default:
+			return 'Client secret';
+	}
+}
+
+/** How a web application's server proves who it is: a secret by default, or its own key. */
 export const authMethods: { value: AuthMethod; label: string; description: string }[] = [
 	{
-		value: 'private_key_jwt',
-		label: 'private_key_jwt',
-		description: 'A JWT signed with a key only the application holds (recommended)'
-	},
-	{
 		value: 'client_secret_basic',
-		label: 'client_secret_basic',
-		description: 'The secret in an HTTP Basic header'
+		label: 'Client secret (recommended)',
+		description: 'Sent in an HTTP Basic header, which every library does by default'
 	},
 	{
 		value: 'client_secret_post',
-		label: 'client_secret_post',
-		description: 'The secret in the token request body'
+		label: 'Client secret, in the body',
+		description: 'For a library that cannot send a Basic header'
+	},
+	{
+		value: 'private_key_jwt',
+		label: 'Private key',
+		description: 'It signs each request with a key only it holds: no shared secret'
+	}
+];
+
+/** How a server proves who it is (ADR 0012, 0013): its own key by default, or a secret. */
+export const machineAuthMethods: { value: AuthMethod; label: string; description: string }[] = [
+	{
+		value: 'private_key_jwt',
+		label: 'Private key (recommended)',
+		description: 'It signs with a key only it holds, and every token is bound to that key (DPoP)'
+	},
+	{
+		value: 'client_secret_basic',
+		label: 'Client secret',
+		description:
+			'A shared secret sent with each token request, for a bearer token of fifteen minutes'
 	}
 ];
 
@@ -89,7 +194,7 @@ export const scopes: { value: Scope; description: string }[] = [
 
 /** The settings a new application of a type starts with: the choices RFC
     9700 recommends, so the form is right before anything is changed. */
-export function blank(profile: ApplicationProfile): ApplicationInput {
+export function blank(profile: ApplicationProfile): ApplicationSettings {
 	const machine = profile === 'machine';
 	return {
 		name: '',
@@ -104,9 +209,14 @@ export function blank(profile: ApplicationProfile): ApplicationInput {
 			: machine
 				? 'private_key_jwt'
 				: 'client_secret_basic',
-		grant_types: machine ? ['client_credentials'] : ['authorization_code', 'refresh_token'],
+		grant_types: machine
+			? ['client_credentials']
+			: profile === 'desktop'
+				? ['authorization_code', 'refresh_token', 'urn:ietf:params:oauth:grant-type:device_code']
+				: ['authorization_code', 'refresh_token'],
 		redirect_uris: [],
 		post_logout_redirect_uris: [],
+		allowed_origins: [],
 		allow_development_redirects: false,
 		ios_app_ids: [],
 		android_apps: [],
