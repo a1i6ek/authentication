@@ -90,10 +90,18 @@ every new case.
   checked by `safePath` / `safeNext`. A `request` object or `registration`
   parameter is refused, never ignored.
 - **Every client uses PKCE (S256)**, confidential ones too.
-- **Client profiles** (web, spa, native, desktop, machine; ADR 0005) decide
-  what an application may use, applied on every save (`Normalize`,
-  `Validate`). Machines: `client_credentials`, `private_key_jwt` only,
-  DPoP-bound tokens of at most 15 minutes, one `resource`.
+- **Client profiles** (web, spa, native, desktop, machine; ADR 0005, 0012, 0013)
+  decide what an application may use, applied on every save (`Normalize`,
+  `Validate`). Machines: `client_credentials` only, tokens of at most 15
+  minutes for one `resource`, no refresh token; their own key by default
+  (strict mode: `private_key_jwt`, always DPoP-bound), or a client secret.
+  `admin-cli` is strict. SPA and mobile tokens are always DPoP-bound. What
+  a profile starts with is `model.NewApplication`; an update keeps what it
+  leaves out, and a method the profile does not allow is refused.
+- **Allowed origins** (ADR 0012): a request carrying `Origin` is held to the
+  client's (`AllowsOrigin`, checked in `authenticate` once the client has
+  proved itself). Web and SPA: those listed, else their redirect URIs'
+  origins; native and desktop: those listed, else any; a machine: none.
 - **Client assertions** (`private_key_jwt`) are verified fully, then their
   `jti` taken once, last. One authentication method per request.
 - **DPoP.** A bound token is never accepted as bearer; proofs carry the
@@ -199,8 +207,10 @@ every new case.
   `ads.css` holds its `--ds-*` tokens (generated, never edited),
   `themes.css` maps the panel's names onto them (page #fff light, #0f0f0f
   dark), and buttons (`.control`), fields, checkboxes, toggles, tabs,
-  tables, tags and lozenges follow its components' specs. Fonts are Inter
-  and JetBrains Mono; icons are Remix Icon 4.8.0 classes (`icons.spec.ts`).
+  tables, tags and lozenges follow its components' specs. Text is Inter
+  (shipped); code is Consolas where installed, else the system's monospace
+  (Consolas is Microsoft's, so it is not shipped). Icons are Remix Icon
+  4.8.0 classes (`icons.spec.ts`).
 - **SvelteKit 3:** `#lib/...` imports naming the file, no `svelte.config.js`,
   `resolve()` route ids, `refreshAll()`, data fetched in `load`, no browser
   globals while rendering.

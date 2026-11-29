@@ -9,15 +9,6 @@
 
 	let { value, onchange }: Props = $props();
 
-	/** What each kind of client is, in the words of whoever is building it. */
-	const examples: Record<ApplicationProfile, string> = {
-		web: 'A site with its own server: Next.js, Rails, Django, Laravel, ASP.NET.',
-		spa: 'A front end that talks to APIs straight from the browser: React, Vue, Svelte.',
-		native: 'An iPhone or Android app, React Native or Flutter.',
-		desktop: 'A desktop app, a command-line tool, or a TV that signs in with a code.',
-		machine: 'A backend job, a service or an agent that calls APIs as itself, with no user.'
-	};
-
 	const order = Object.keys(profiles) as ApplicationProfile[];
 </script>
 
@@ -26,8 +17,8 @@
 <fieldset class="picker">
 	<legend>What kind of application is it?</legend>
 	<p class="lead">
-		The kind decides what it may use: whether it keeps a secret, where it may be sent back to, and
-		how it proves itself. It cannot be changed later.
+		The kind decides everything else: how it proves who it is, where people may be sent back to, and
+		what it may ask for. It cannot be changed later.
 	</p>
 
 	<div class="options">
@@ -44,8 +35,12 @@
 				<span class="mark" aria-hidden="true"><i class={kind.icon}></i></span>
 				<span class="text">
 					<strong>{kind.label}</strong>
-					<span>{examples[profile]}</span>
-					<span class="detail">{kind.description}</span>
+					<span>{kind.description}</span>
+					<span class="detail">{kind.examples}</span>
+					<span class="facts">
+						<span><i class="ri-key-2-line" aria-hidden="true"></i>{kind.credential}</span>
+						<span><i class="ri-user-line" aria-hidden="true"></i>{kind.signIn}</span>
+					</span>
 				</span>
 			</label>
 		{/each}
@@ -152,5 +147,18 @@
 		.option {
 			transition: none;
 		}
+	}
+
+	.facts {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nudge-2);
+		margin-top: var(--space-1);
+		color: var(--color-text-hint);
+		font-size: var(--text-sm);
+	}
+
+	.facts i {
+		margin-right: var(--space-1);
 	}
 </style>

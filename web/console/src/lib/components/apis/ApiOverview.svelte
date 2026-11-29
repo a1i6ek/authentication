@@ -32,14 +32,14 @@
 			label: 'Roles',
 			value: String(api.role_count),
 			detail: api.enforce_roles ? 'Granting its scopes' : 'Not checked: role-based access off',
-			tab: 'settings'
+			tab: 'advanced'
 		},
 		{
 			icon: 'ri-timer-line',
 			label: 'Access tokens',
 			value: lifetimeLabel(api.token_lifetime),
 			detail: `${api.signing_algorithm} · refresh tokens ${api.allow_offline_access ? 'allowed' : 'off'}`,
-			tab: 'settings'
+			tab: 'advanced'
 		}
 	]);
 

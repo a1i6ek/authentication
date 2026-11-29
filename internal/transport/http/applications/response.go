@@ -36,6 +36,7 @@ type applicationResponse struct {
 	ResponseTypes             []string         `json:"response_types"`
 	RedirectURIs              []string         `json:"redirect_uris"`
 	PostLogoutRedirectURIs    []string         `json:"post_logout_redirect_uris"`
+	AllowedOrigins            []string         `json:"allowed_origins"`
 	AllowDevelopmentRedirects bool             `json:"allow_development_redirects"`
 	IOSAppIDs                 []string         `json:"ios_app_ids"`
 	AndroidApps               []androidApp     `json:"android_apps"`
@@ -63,6 +64,9 @@ type applicationResponse struct {
 	// Issuer is what the application is configured with to find this server
 	// (its discovery document is below it); the same for every application.
 	Issuer string `json:"issuer"`
+
+	// LastUsedAt is when it last got a token, to the minute; null if never.
+	LastUsedAt *time.Time `json:"last_used_at"`
 
 	// RoleCount is how many roles the application defines.
 	RoleCount int64     `json:"role_count"`
@@ -92,6 +96,7 @@ func newApplicationResponse(app model.Application, roles int64, issuer string) a
 		ResponseTypes:             app.ResponseTypes(),
 		RedirectURIs:              nonNil(app.RedirectURIs),
 		PostLogoutRedirectURIs:    nonNil(app.PostLogoutRedirectURIs),
+		AllowedOrigins:            nonNil(app.AllowedOrigins),
 		AllowDevelopmentRedirects: app.AllowDevelopmentRedirects,
 		IOSAppIDs:                 nonNil(app.IOSAppIDs),
 		AndroidApps:               androidAppsOf(app.AndroidApps),
@@ -111,6 +116,7 @@ func newApplicationResponse(app model.Application, roles int64, issuer string) a
 		IsEnabled:                 app.IsEnabled,
 		AllowRegistration:         app.AllowRegistration,
 		LoginFlowID:               app.LoginFlowID,
+		LastUsedAt:                app.LastUsedAt,
 		RoleCount:                 roles,
 		CreatedAt:                 app.CreatedAt,
 		UpdatedAt:                 app.UpdatedAt,
@@ -266,4 +272,34 @@ func androidAppsOf(apps model.AndroidApps) []androidApp {
 		out = append(out, androidApp{PackageName: app.PackageName, Fingerprints: nonNil(app.Fingerprints)})
 	}
 	return out
+}
+
+// logEntry is one change to the application, its credentials or its access.
+type logEntry struct {
+	ID        uuid.UUID      `json:"id"`
+	Action    string         `json:"action"`
+	Actor     string         `json:"actor"`
+	IP        string         `json:"ip"`
+	Metadata  map[string]any `json:"metadata"`
+	CreatedAt time.Time      `json:"created_at"`
+}
+
+func newLogResponse(events []model.AuditLog) logResponse {
+	out := make([]logEntry, 0, len(events))
+	for _, event := range events {
+		out = append(out, logEntry{
+			ID:        event.ID,
+			Action:    event.Action,
+			Actor:     event.ActorEmail,
+			IP:        event.IP,
+			Metadata:  event.Metadata,
+			CreatedAt: event.CreatedAt,
+		})
+	}
+
+	return logResponse{Logs: out}
+}
+
+type logResponse struct {
+	Logs []logEntry `json:"logs"`
 }

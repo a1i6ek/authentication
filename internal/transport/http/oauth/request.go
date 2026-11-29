@@ -183,6 +183,7 @@ func readForm(c *gin.Context) (url.Values, error) {
 func clientAuth(c *gin.Context, form url.Values) (oauth.ClientAuth, error) {
 	auth, err := credentials(c, form)
 	auth.Endpoint = c.Request.URL.Path
+	auth.Origin = c.GetHeader("Origin")
 	return auth, err
 }
 

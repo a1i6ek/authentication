@@ -14,4 +14,5 @@ func TestAnswersMatchTheDescription(t *testing.T) {
 	spec.Match(t, "ApplicationPage", pageResponse{})
 	spec.Match(t, "APIAccess", accessAPI{})
 	spec.Match(t, "LogoutDelivery", logoutDelivery{})
+	spec.Match(t, "ApplicationLogs", logResponse{})
 }

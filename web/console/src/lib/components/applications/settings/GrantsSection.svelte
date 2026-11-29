@@ -8,8 +8,8 @@
 
 	let { form }: Props = $props();
 
-	/** An SPA's, a mobile app's and a machine's tokens are always bound to a key. */
-	const bound = $derived(['spa', 'native', 'machine'].includes(form.input.profile));
+	/** An SPA's, a mobile app's and a strict machine's tokens are always bound to a key. */
+	const bound = $derived(['spa', 'native'].includes(form.input.profile) || form.strict);
 
 	/** A public client has no secret to prove itself with, so it cannot act for itself. */
 	const offeredGrants = $derived(
@@ -19,15 +19,16 @@
 
 {#if form.machine}
 	<FormSection
-		title="Grant"
-		description="A machine client uses client_credentials only: it has no user to sign in, so nothing to redirect to."
+		title="Tokens"
+		description="It asks for a token as itself (client_credentials) for one API at a time, and asks again when it expires: there is no user, and no refresh token."
 	>
-		<Choice
-			name="client_credentials"
-			description="Act as the application itself, with no user"
-			checked={true}
-			onChange={() => {}}
-			disabled
+		<SwitchField
+			label="Bind tokens to a key (DPoP)"
+			description={bound
+				? 'Always on in strict mode: its tokens are useless to anyone without its key.'
+				: 'Off, its tokens are plain bearer tokens, the simplest to use. On, each token request needs a DPoP proof and the token is bound to that key.'}
+			bind:checked={form.input.dpop_bound_access_tokens}
+			disabled={bound}
 		/>
 	</FormSection>
 {:else}

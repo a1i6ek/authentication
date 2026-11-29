@@ -166,23 +166,26 @@
 					{@const english = saved.data.base[key] ?? ''}
 					{@const value = draft?.[key] ?? ''}
 					{@const lost = value.trim() ? missingParameters(english, value) : []}
-					<li class:missing={!value.trim()}>
+					<li>
 						<div class="source">
 							<code>{key}</code>
 							<p lang="en">{english}</p>
 						</div>
 
-						<div class="target">
-							<textarea
-								id={`translation-${code}-${app}-${key}`}
-								name={`translation-${code}-${app}-${key}`}
-								{value}
-								lang={code}
-								rows="1"
-								placeholder={english}
-								readonly={readOnly}
-								aria-label={key}
-								oninput={(event) => edit(key, event.currentTarget.value)}></textarea>
+						<div class="target field-root" data-readonly={readOnly || undefined}>
+							<div class="field-box">
+								<textarea
+									id={`translation-${code}-${app}-${key}`}
+									name={`translation-${code}-${app}-${key}`}
+									data-part="textarea"
+									{value}
+									lang={code}
+									rows="1"
+									placeholder={english}
+									readonly={readOnly}
+									aria-label={key}
+									oninput={(event) => edit(key, event.currentTarget.value)}></textarea>
+							</div>
 
 							{#if lost.length > 0}
 								<small class="warning">
@@ -303,50 +306,20 @@
 	}
 
 	.target {
-		display: flex;
-		flex-direction: column;
 		gap: var(--space-1);
 	}
 
-	textarea {
-		width: 100%;
-		min-height: var(--control-height);
-		padding: var(--space-2) var(--nudge-12);
-		border: none;
-		border-radius: var(--radius-field);
-		background: var(--color-field);
-		color: var(--color-text);
-		font: inherit;
-		font-size: var(--text-base);
-		line-height: 1.45;
-		resize: vertical;
-		field-sizing: content;
-		transition:
-			background-color var(--speed-fast),
-			box-shadow var(--speed-fast);
+	/* The design system's text area, starting one line tall: most texts are
+	   a few words. */
+	.target textarea {
+		min-height: var(--field-height);
 	}
 
-	textarea:hover:not(:focus) {
-		background: var(--color-field-hover);
-	}
-
-	textarea:focus {
-		outline: none;
-		background: var(--color-field-focus);
-		box-shadow: inset 0 0 0 var(--nudge-2) var(--color-brand);
-	}
-
-	textarea::placeholder {
-		color: var(--color-text-hint);
-		opacity: 0.7;
-	}
-
-	li.missing textarea {
-		border-style: dashed;
-	}
-
-	li.missing textarea:focus {
-		border-style: solid;
+	.target textarea[readonly] {
+		border-color: var(--color-border);
+		background: var(--color-surface-alt);
+		box-shadow: none;
+		cursor: default;
 	}
 
 	.warning {

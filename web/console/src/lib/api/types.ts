@@ -32,6 +32,9 @@ export type Scope = Schemas['Scope'];
 export type Application = Schemas['Application'];
 export type AndroidApp = Schemas['AndroidApp'];
 export type ApplicationInput = Schemas['ApplicationInput'];
+/** Every setting of an application, as the settings form holds them: the API takes any of them,
+    and keeps what is left out. */
+export type ApplicationSettings = Required<ApplicationInput>;
 export type ApplicationWithSecret = Schemas['ApplicationWithSecret'];
 export type ApplicationPage = Schemas['ApplicationPage'];
 export type SetupInput = Schemas['SetupInput'];

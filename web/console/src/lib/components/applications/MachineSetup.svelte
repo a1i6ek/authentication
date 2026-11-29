@@ -2,7 +2,9 @@
 	import type { APIAccess, Application } from '#lib/api/index.js';
 	import { ADMIN_API_IDENTIFIER } from '#lib/brand.js';
 	import { Alert, CodeBlock, CopyButton, Skeleton } from '#lib/components/ui/index.js';
-	import { exampleScript, tokenEndpoint } from './machine';
+	import { curlExample, envFile, exampleScript, tokenEndpoint } from './machine';
+	import QuickstartGuides from './QuickstartGuides.svelte';
+	import { applicationGuides } from './quickstarts';
 
 	type Props = {
 		application: Application;
@@ -10,9 +12,14 @@
 		access: APIAccess[] | undefined;
 		/** Where the admin API answers: this panel's own address and its path. */
 		adminApiUrl: string;
+		/** A client secret just made: it exists outside the application this once. */
+		secret?: string;
 	};
 
-	let { application, access, adminApiUrl }: Props = $props();
+	let { application, access, adminApiUrl, secret = '' }: Props = $props();
+
+	/** It signs with its own key by default (ADR 0013), or proves itself with a secret (ADR 0012). */
+	const strict = $derived(application.token_auth_method === 'private_key_jwt');
 
 	/** The APIs it may call, with the scopes its tokens carry for each. */
 	const apis = $derived(
@@ -28,6 +35,18 @@
 	const issuer = $derived(application.issuer.replace(/\/+$/, ''));
 	const hasKey = $derived((application.jwks?.keys.length ?? 0) > 0 || application.jwks_uri !== '');
 
+	const setup = $derived(
+		apis[0]
+			? {
+					issuer,
+					clientId: application.client_id,
+					resource: apis[0].identifier,
+					apiUrl: apis[0].url,
+					scope: apis[0].granted.join(' ')
+				}
+			: { issuer, clientId: application.client_id, resource: '<an API’s identifier>' }
+	);
+
 	type Row = { label: string; value: string; copy: string };
 
 	const rows = $derived<Row[]>([
@@ -41,15 +60,22 @@
 		])
 	]);
 
-	const example = $derived(
-		apis[0]
-			? exampleScript({
-					issuer,
-					clientId: application.client_id,
-					resource: apis[0].identifier,
-					apiUrl: apis[0].url
-				})
-			: ''
+	const example = $derived(strict && apis[0] ? exampleScript(setup) : '');
+
+	const guides = $derived(
+		applicationGuides({
+			profile: 'machine',
+			issuer,
+			clientId: application.client_id,
+			authMethod: application.token_auth_method,
+			redirectUri: '',
+			postLogoutUri: '',
+			scopes: [],
+			resource: apis[0]?.identifier,
+			apiUrl: apis[0]?.url,
+			apiScopes: apis[0]?.granted,
+			dpop: application.dpop_bound_access_tokens
+		})
 	);
 </script>
 
@@ -57,18 +83,26 @@
 	<header>
 		<h3 id="machine-setup-title">Connect {application.name}</h3>
 		<p>
-			A service with no user: it asks for a token for one API with its own key, then calls the API
-			with that token. Tokens come from {issuer}, the address the sign-in pages and every OAuth
-			endpoint answer on{apis.some((api) => api.url)
+			A server with no user: it asks for a token for one API {strict
+				? 'with its own key'
+				: 'with its client ID and secret'}, then calls the API with that token. Tokens come from
+			{issuer}, the address the sign-in pages and every OAuth endpoint answer on{apis.some(
+				(api) => api.url
+			)
 				? '; the admin API answers on this panel’s address'
 				: ''}.
 		</p>
 	</header>
 
-	{#if !hasKey}
+	{#if secret}
 		<Alert tone="warning">
-			No key yet: it cannot get tokens. Generate one under Settings, in Credentials.
+			<strong>Copy the client secret now.</strong> It is shown this once: only its hash is kept. Lost,
+			it is rotated under Credentials.
 		</Alert>
+	{/if}
+
+	{#if strict && !hasKey}
+		<Alert tone="warning">No key yet: it cannot get tokens. Generate one under Credentials.</Alert>
 	{/if}
 
 	{#if access === undefined}
@@ -104,33 +138,71 @@
 		{/each}
 	</dl>
 
-	<div class="steps">
-		<h4>How it gets a token</h4>
-		<ol>
-			<li>
-				Sign a short JWT with its key (private_key_jwt): <code>iss</code> and <code>sub</code> are
-				the client ID, <code>aud</code> is {issuer}, with a fresh <code>jti</code> and an
-				<code>exp</code> a minute away.
-			</li>
-			<li>
-				Post <code>grant_type=client_credentials</code>, the API's identifier as
-				<code>resource</code>, and the JWT as <code>client_assertion</code> to the token endpoint,
-				with a DPoP proof. The first answer may ask for a nonce (<code>use_dpop_nonce</code>): send
-				the proof again with the one in its <code>DPoP-Nonce</code> header.
-			</li>
-			<li>
-				Call the API with <code>Authorization: DPoP &lt;access token&gt;</code> and a fresh proof for
-				each request. A token lasts at most fifteen minutes; ask for another the same way.
-			</li>
-		</ol>
-	</div>
-
-	{#if example}
+	{#if !strict}
 		<CodeBlock
-			code={example}
-			title="A complete client · Node 20+ or Bun, no dependencies"
-			copy="example client"
+			code={envFile(setup, secret)}
+			title="Its configuration · paste into the server’s environment"
+			copy="configuration"
+			lang="shellscript"
 		/>
+
+		<div class="steps">
+			<h4>How it gets a token</h4>
+			<ol>
+				<li>
+					Post <code>grant_type=client_credentials</code> and the API's identifier as
+					<code>resource</code> to the token endpoint, with the client ID and secret as HTTP Basic credentials.
+					A token lasts at most fifteen minutes; ask for another as it runs out.
+				</li>
+				<li>
+					Call the API with <code>Authorization: Bearer &lt;access token&gt;</code>.
+					{#if application.dpop_bound_access_tokens}
+						Its tokens are bound to a key (DPoP is on under Settings, Advanced): every request also
+						needs a DPoP proof. Turn it off for plain bearer tokens.
+					{/if}
+				</li>
+			</ol>
+		</div>
+
+		<CodeBlock
+			code={curlExample(setup)}
+			title="From a shell · curl and jq"
+			copy="curl example"
+			lang="shellscript"
+		/>
+		<QuickstartGuides
+			{guides}
+			description="Working code for this server, made from its own settings: a token with its client ID and secret, kept until it nearly expires, sent to the API."
+		/>
+	{:else}
+		<div class="steps">
+			<h4>How it gets a token</h4>
+			<ol>
+				<li>
+					Sign a short JWT with its key (private_key_jwt): <code>iss</code> and <code>sub</code> are
+					the client ID, <code>aud</code> is {issuer}, with a fresh <code>jti</code> and an
+					<code>exp</code> a minute away.
+				</li>
+				<li>
+					Post <code>grant_type=client_credentials</code>, the API's identifier as
+					<code>resource</code>, and the JWT as <code>client_assertion</code> to the token endpoint,
+					with a DPoP proof. The first answer may ask for a nonce (<code>use_dpop_nonce</code>):
+					send the proof again with the one in its <code>DPoP-Nonce</code> header.
+				</li>
+				<li>
+					Call the API with <code>Authorization: DPoP &lt;access token&gt;</code> and a fresh proof for
+					each request. A token lasts at most fifteen minutes; ask for another the same way.
+				</li>
+			</ol>
+		</div>
+
+		{#if example}
+			<CodeBlock
+				code={example}
+				title="A complete client · Node 20+ or Bun, no dependencies"
+				copy="example client"
+			/>
+		{/if}
 	{/if}
 </section>
 

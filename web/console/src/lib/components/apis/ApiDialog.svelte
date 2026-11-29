@@ -6,6 +6,7 @@
 	import { apisApi, type SigningAlgorithm } from '#lib/api/index.js';
 	import {
 		Button,
+		Disclosure,
 		FullscreenDialog,
 		FormSection,
 		Input,
@@ -17,14 +18,7 @@
 	import { keys } from '#lib/query/index.js';
 	import { submit } from '#lib/forms.js';
 	import ScopeEditor from './ScopeEditor.svelte';
-	import {
-		algorithms,
-		roleBasedAccess,
-		scopeInput,
-		scopeProblem,
-		scopeRow,
-		type ScopeRow
-	} from './scopes';
+	import { algorithms, roleBasedAccess, scopeInput, scopeProblem, type ScopeRow } from './scopes';
 
 	type Props = {
 		open: boolean;
@@ -60,7 +54,7 @@
 			identifier = '';
 			description = '';
 			enforceRoles = true;
-			rows = [scopeRow()];
+			rows = [];
 			algorithm = 'RS256';
 			lifetimeMinutes = '';
 			offlineAccess = false;
@@ -95,21 +89,33 @@
 <FullscreenDialog bind:open title="New API" action="/actions/apis?/create" onsubmit={create}>
 	<FormSection
 		title="API"
-		description="A protected resource applications request access tokens for. Its identifier is the audience of those tokens."
+		description="Something of yours that accepts access tokens: an orders service, a reporting backend. Applications never need one to sign people in."
 	>
-		<Input label="Name" bind:value={name} placeholder="Marketplace API" required />
+		<Input label="Name" bind:value={name} placeholder="Orders API" required />
 
 		<Input
 			label="Identifier"
 			icon="ri-links-line"
 			bind:value={identifier}
 			placeholder="https://api.example.com"
-			hint="The aud claim of its access tokens, and the resource clients ask for them with. An absolute URI (a URL, or a URN) that does not have to resolve; unique, and it cannot change later: every service validating tokens compares against it."
+			hint="A name for it as a URL or URN, which does not have to resolve. Applications ask for tokens for it by this name, and the API checks its tokens carry it. It cannot change later."
 			autocapitalize="none"
 			spellcheck={false}
 			required
 		/>
+	</FormSection>
 
+	<Disclosure
+		title="Scopes"
+		description="Optional: what an application may be allowed to do on it, such as orders:read. Add them now or later."
+	>
+		<ScopeEditor bind:rows editable />
+	</Disclosure>
+
+	<Disclosure
+		title="Advanced"
+		description="Role checks, how its tokens are signed and how long they last. The defaults suit most APIs."
+	>
 		<Textarea
 			label="Description"
 			bind:value={description}
@@ -122,24 +128,12 @@
 			description={roleBasedAccess.description}
 			bind:checked={enforceRoles}
 		/>
-	</FormSection>
 
-	<FormSection
-		title="Scopes"
-		description="The permissions the API exposes. Applications are allowed some of them; roles grant them to users. A default scope is added to every token for the API."
-	>
-		<ScopeEditor bind:rows editable />
-	</FormSection>
-
-	<FormSection
-		title="Tokens"
-		description="How its access tokens are signed and how long they last. The defaults suit most APIs."
-	>
 		<Select
 			label="Token signing algorithm"
 			bind:value={algorithm}
 			options={algorithms}
-			hint="Resource servers validate tokens with the public keys at this server's JWKS URI."
+			hint="The API checks tokens with the public keys at this server's JWKS URI."
 		/>
 
 		<Input
@@ -158,7 +152,7 @@
 			description="Let applications get a refresh token alongside an access token for this API."
 			bind:checked={offlineAccess}
 		/>
-	</FormSection>
+	</Disclosure>
 
 	{#snippet actions()}
 		<Button variant="subtle" onclick={() => (open = false)} disabled={saving}>Cancel</Button>

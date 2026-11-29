@@ -22,6 +22,7 @@ import type {
 	TokenPreviewInput,
 	Admin,
 	AdminSession,
+	Application,
 	ApplicationInput,
 	ApplicationPage,
 	ApplicationWithSecret,
@@ -488,6 +489,9 @@ export const applicationsApi = {
 		return api.get<ApplicationPage>(`/admin/applications?${query}`, fetcher);
 	},
 
+	get: (id: string, fetcher?: Fetch) =>
+		api.get<{ application: Application }>(`/admin/applications/${id}`, fetcher),
+
 	create: (input: ApplicationInput) =>
 		api.post<ApplicationWithSecret>('/admin/applications', input),
 
@@ -516,6 +520,13 @@ export const applicationsApi = {
 		api.post<ApplicationWithSecret>(`/admin/applications/${id}/secret`, {
 			overlap_seconds: overlapSeconds
 		}),
+
+	/** Stops the secret the last rotation replaced working now, instead of when its overlap ends. */
+	endPreviousSecret: (id: string) =>
+		api.delete<ApplicationWithSecret>(`/admin/applications/${id}/secret/previous`),
+
+	logs: (id: string, fetcher?: Fetch) =>
+		api.get<{ logs: APILogEntry[] }>(`/admin/applications/${id}/logs`, fetcher),
 
 	remove: (id: string) => api.delete<void>(`/admin/applications/${id}`)
 };

@@ -2,6 +2,7 @@ package applications
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -21,56 +22,84 @@ var (
 	profileInvalid         = respond.Define(http.StatusBadRequest, "application_profile_invalid", respond.Admin)
 	overlapInvalid         = respond.Define(http.StatusBadRequest, "application_secret_overlap_invalid", respond.Admin)
 	loginFlowUnknown       = respond.Define(http.StatusBadRequest, "application_login_flow_unknown", respond.Admin)
+	noPreviousSecret       = respond.Define(http.StatusConflict, "application_no_previous_secret", respond.Admin)
+	authMethodInvalid      = respond.Define(http.StatusBadRequest, "application_auth_method_invalid", respond.Admin)
 )
 
 func (r *applicationRequest) applyTo(app *model.Application, creating bool) error {
-	r.clean()
+	r.Profile = strings.TrimSpace(r.Profile)
 
 	if err := validate.Struct(r); err != nil {
 		return err
-	}
-
-	if len(r.RedirectURIs) > maxURIs || len(r.PostLogoutRedirectURIs) > maxURIs {
-		return tooManyURIs.With("max", maxURIs)
 	}
 
 	if creating && !model.Profile(r.Profile).Valid() {
 		return profileInvalid.With()
 	}
 
-	app.Name = r.Name
-	app.Description = r.Description
-	app.LogoURL = r.LogoURL
-	app.WebsiteURL = r.WebsiteURL
-	app.PrivacyURL = r.PrivacyURL
-	app.TermsURL = r.TermsURL
-	app.TokenAuthMethod = model.AuthMethod(r.TokenAuthMethod)
-	app.GrantTypes = r.GrantTypes
-	app.RedirectURIs = r.RedirectURIs
-	app.PostLogoutRedirectURIs = r.PostLogoutRedirectURIs
-	app.AllowDevelopmentRedirects = validate.Flag(r.AllowDevelopmentRedirects, app.AllowDevelopmentRedirects)
-	if r.IOSAppIDs != nil {
-		app.IOSAppIDs = *r.IOSAppIDs
+	app.Name = trimmed(r.Name, app.Name)
+	if app.Name == "" {
+		return respond.Invalid("name is required.")
 	}
+	app.Description = trimmed(r.Description, app.Description)
+	app.LogoURL = trimmed(r.LogoURL, app.LogoURL)
+	app.WebsiteURL = trimmed(r.WebsiteURL, app.WebsiteURL)
+	app.PrivacyURL = trimmed(r.PrivacyURL, app.PrivacyURL)
+	app.TermsURL = trimmed(r.TermsURL, app.TermsURL)
+
+	// A method the profile does not allow is refused, never changed into one
+	// it does: a public client sent a secret method would otherwise lose it
+	// without a word.
+	if r.TokenAuthMethod != nil && strings.TrimSpace(*r.TokenAuthMethod) != "" {
+		method := model.AuthMethod(strings.TrimSpace(*r.TokenAuthMethod))
+		if !slices.Contains(app.Profile.AuthMethods(), method) {
+			return authMethodInvalid.With()
+		}
+		// Strict mode binds a service's tokens; one leaving it for a secret
+		// gets bearer tokens unless it asks for DPoP (ADR 0012).
+		if app.Profile == model.ProfileMachine && app.TokenAuthMethod == model.AuthPrivateKeyJWT &&
+			method != model.AuthPrivateKeyJWT && r.DPoPBoundAccessTokens == nil {
+			app.DPoPBoundAccessTokens = false
+		}
+		app.TokenAuthMethod = method
+	}
+
+	app.GrantTypes = list(r.GrantTypes, app.GrantTypes)
+	app.RedirectURIs = list(r.RedirectURIs, app.RedirectURIs)
+	app.PostLogoutRedirectURIs = list(r.PostLogoutRedirectURIs, app.PostLogoutRedirectURIs)
+	if len(app.RedirectURIs) > maxURIs || len(app.PostLogoutRedirectURIs) > maxURIs {
+		return tooManyURIs.With("max", maxURIs)
+	}
+	app.AllowedOrigins = list(r.AllowedOrigins, app.AllowedOrigins)
+	app.Scopes = list(r.Scopes, app.Scopes)
+	app.IOSAppIDs = list(r.IOSAppIDs, app.IOSAppIDs)
 	if r.AndroidApps != nil {
 		app.AndroidApps = *r.AndroidApps
 	}
-	app.BackchannelLogoutURI = r.BackchannelLogoutURI
-	app.JWKS = nil
+	app.BackchannelLogoutURI = trimmed(r.BackchannelLogoutURI, app.BackchannelLogoutURI)
+
 	if r.JWKS != nil {
 		app.JWKS = r.JWKS.Keys
+		if len(app.JWKS) > 0 && r.JWKSURI == nil {
+			app.JWKSURI = ""
+		}
 	}
-	app.JWKSURI = r.JWKSURI
+	if r.JWKSURI != nil {
+		app.JWKSURI = strings.TrimSpace(*r.JWKSURI)
+		if app.JWKSURI != "" && r.JWKS == nil {
+			app.JWKS = nil
+		}
+	}
+
+	app.IDTokenSigningAlg = trimmed(r.IDTokenSignedResponseAlg, app.IDTokenSigningAlg)
+	app.AllowDevelopmentRedirects = validate.Flag(r.AllowDevelopmentRedirects, app.AllowDevelopmentRedirects)
 	app.DPoPBoundAccessTokens = validate.Flag(r.DPoPBoundAccessTokens, app.DPoPBoundAccessTokens)
-	if r.IDTokenSignedResponseAlg != "" {
-		app.IDTokenSigningAlg = r.IDTokenSignedResponseAlg
-	}
-	app.Scopes = r.Scopes
 	app.RequirePushedRequests = validate.Flag(r.RequirePushedRequests, app.RequirePushedRequests)
-	app.AccessTokenLifetime = r.AccessTokenLifetime
-	app.IDTokenLifetime = r.IDTokenLifetime
-	app.RefreshTokenLifetime = r.RefreshTokenLifetime
-	app.RefreshTokenIdleLifetime = r.RefreshTokenIdleLifetime
+	app.AccessTokenLifetime = lifetime(r.AccessTokenLifetime, model.DefaultAccessTokenLifetime, app.AccessTokenLifetime)
+	app.IDTokenLifetime = lifetime(r.IDTokenLifetime, model.DefaultIDTokenLifetime, app.IDTokenLifetime)
+	app.RefreshTokenLifetime = lifetime(r.RefreshTokenLifetime, model.DefaultRefreshTokenLifetime, app.RefreshTokenLifetime)
+	app.RefreshTokenIdleLifetime = lifetime(r.RefreshTokenIdleLifetime,
+		min(model.DefaultRefreshTokenIdleLifetime, app.RefreshTokenLifetime), app.RefreshTokenIdleLifetime)
 	app.AssertRoles = validate.Flag(r.AssertRoles, app.AssertRoles)
 	app.RequireRoleAssignment = validate.Flag(r.RequireRoleAssignment, app.RequireRoleAssignment)
 	app.IsEnabled = validate.Flag(r.IsEnabled, app.IsEnabled)
@@ -85,13 +114,8 @@ func (r *applicationRequest) applyTo(app *model.Application, creating bool) erro
 		app.LoginFlowID = flow
 	}
 
+	// The whole application, as it would be saved, is held to its profile.
 	app.Normalize()
-
-	if !app.HasSecret() {
-		app.ClientSecretHash = ""
-		app.SecretHint = ""
-		app.SecretCreatedAt = nil
-	}
 
 	if err := app.Validate(); err != nil {
 		return respond.Invalid(err.Error())

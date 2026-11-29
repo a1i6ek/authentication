@@ -102,12 +102,8 @@ func (h *Handler) Create(c *gin.Context) {
 		return
 	}
 
-	app := &model.Application{
-		Profile:           model.Profile(req.Profile),
-		IsEnabled:         true,
-		AssertRoles:       true,
-		AllowRegistration: true,
-	}
+	made := model.NewApplication(model.Profile(strings.TrimSpace(req.Profile)))
+	app := &made
 	if err := req.applyTo(app, true); err != nil {
 		respond.Failure(c, h.log, err, "checking an application failed")
 		return
@@ -158,6 +154,7 @@ func (h *Handler) Update(c *gin.Context) {
 		return
 	}
 
+	before := *app
 	if err := req.applyTo(app, false); err != nil {
 		respond.Failure(c, h.log, err, "checking an application failed")
 		return
@@ -175,6 +172,16 @@ func (h *Handler) Update(c *gin.Context) {
 	}
 
 	h.audit.Record(c, "application.updated", targetType, app.ID.String())
+	// A change of credential is recorded as one: who can now authenticate as
+	// the application has changed.
+	if before.TokenAuthMethod != app.TokenAuthMethod {
+		h.audit.RecordWith(c, "application.auth_method_changed", targetType, app.ID.String(),
+			map[string]any{"from": string(before.TokenAuthMethod), "to": string(app.TokenAuthMethod)})
+	}
+	if !before.SameKeys(*app) {
+		h.audit.RecordWith(c, "application.keys_replaced", targetType, app.ID.String(),
+			map[string]any{"keys": len(app.JWKS), "jwks_uri": app.JWKSURI != ""})
+	}
 
 	c.JSON(http.StatusOK, newSecretResponse(h.withCount(c, app), secret))
 }
@@ -222,6 +229,53 @@ func (h *Handler) RotateSecret(c *gin.Context) {
 	h.audit.RecordWith(c, "application.secret_rotated", targetType, app.ID.String(), map[string]any{"overlap_seconds": int(overlap.Seconds())})
 
 	c.JSON(http.StatusOK, newSecretResponse(h.withCount(c, app), secret))
+}
+
+// EndPreviousSecret stops the secret the last rotation replaced working now,
+// rather than when the overlap chosen for it ends: once every copy of the
+// application has the new one, or at once when the old one leaked.
+func (h *Handler) EndPreviousSecret(c *gin.Context) {
+	app, ok := h.find(c, model.PermApplicationsWrite)
+	if !ok {
+		return
+	}
+	if !h.changeable(c, app) {
+		return
+	}
+
+	if !app.EndPreviousSecret(time.Now()) {
+		respond.Fail(c, noPreviousSecret)
+		return
+	}
+
+	if err := h.store.SaveApplication(c.Request.Context(), app); err != nil {
+		respond.Failure(c, h.log, err, "ending the previous secret failed")
+		return
+	}
+
+	h.audit.Record(c, "application.previous_secret_ended", targetType, app.ID.String())
+
+	c.JSON(http.StatusOK, newSecretResponse(h.withCount(c, app), ""))
+}
+
+// maxLogEntries is how many of an application's changes its log shows.
+const maxLogEntries = 100
+
+// Logs lists changes to the application, its credentials and its API access,
+// newest first.
+func (h *Handler) Logs(c *gin.Context) {
+	app, ok := h.find(c, model.PermApplicationsRead)
+	if !ok {
+		return
+	}
+
+	events, err := h.store.ApplicationAuditLog(c.Request.Context(), app.ID, maxLogEntries)
+	if err != nil {
+		respond.Failure(c, h.log, err, "reading the application's log failed")
+		return
+	}
+
+	c.JSON(http.StatusOK, newLogResponse(events))
 }
 
 // Delete removes an application, the roles it defines, and everyone's hold on

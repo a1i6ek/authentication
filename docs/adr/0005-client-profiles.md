@@ -1,6 +1,6 @@
 # 0005 Client profiles
 
-- **Status:** Accepted (2026-11-19)
+- **Status:** Accepted (2026-11-19); its `machine` row superseded by [0012](0012-secrets-for-servers-origins-for-browsers.md) and [0013](0013-applications-from-a-name-and-a-callback.md), which also records what DPoP each profile requires
 - **Date:** 2026-11-19
 
 ## Context

@@ -4,6 +4,15 @@ Every application is registered with one of five profiles (ADR 0005). The
 profile decides what the application may use, and the server holds it to
 that whatever else is edited. This guide is the path for each.
 
+Making one takes its kind, a name and, for one that signs people in, a
+callback URL (ADR 0013): the server gives it its profile's grants, scopes,
+lifetimes and way of proving itself (`model.NewApplication`). The console
+then shows what to copy: its client ID, a secret (once) or a key file to
+download, the issuer and discovery URL. Through the admin API it is
+`POST /api/v1/admin/applications` with `profile`, `name` and
+`redirect_uris`; an update (`PATCH`) changes what it names and keeps the
+rest. No API is needed to sign people in.
+
 The server's addresses come from its discovery document,
 `<issuer>/.well-known/openid-configuration`. Below, `ISSUER` is the
 issuer (the sign-in app's address), and every endpoint is named as
@@ -25,6 +34,43 @@ PKCE is always `S256`, for every client. A code is single-use, and a refresh
 token is rotated on each use. A token for an API is asked for with
 `resource=<the API's identifier>` (RFC 8707), at the authorization, PAR,
 token or device endpoint: one per request, and its `aud` is exactly that.
+
+## Quickstarts
+
+The console writes working code for each application and API from what is
+registered: its issuer, client ID, redirect URI, scopes and the API it
+calls. A secret is never in it; the code reads `CLIENT_SECRET` from the
+environment.
+
+| Kind                     | Languages                                        | Where                      |
+| ------------------------ | ------------------------------------------------ | -------------------------- |
+| Web (`web`)              | Spring Boot, Go, Python, JavaScript, SvelteKit   | The application's Connect  |
+| Single-page app (`spa`)  | JavaScript, SvelteKit (oidc-client-ts, DPoP)     | The application's Connect  |
+| Mobile app (`native`)    | React Native, Expo (a DPoP helper of its own)    | The application's Connect  |
+| Desktop (`desktop`)      | Go, Python, JavaScript (a loopback redirect)     | The application's Connect  |
+| Server (`machine`)       | Node or Bun with its key; with a secret, Spring Boot, Go, Python, JavaScript, SvelteKit | The application's Connect |
+| An API checking tokens   | Spring Boot, Go, Python, JavaScript, SvelteKit   | The API's Token validation |
+
+A user's sign-in asks for the API's scopes beside its own, and a server
+names them in `scope`: only an API's default scopes come unasked.
+
+How each API guide treats a token bound to a key (`cnf.jkt`, from a
+browser or mobile app): the JavaScript and SvelteKit guides check its DPoP
+proof (signature, `htm`, `htu`, `ath`, the key's thumbprint, age); the Spring
+Boot, Go and Python guides refuse it, so an API that serves browser or
+mobile apps needs the proof check in step 7 below added.
+
+What the guides do not cover yet:
+
+- An application allowed several APIs gets a guide for the first; the
+  others are asked for the same way, by their identifier and scopes.
+- React Native and Expo are checked by type (against react-native-app-auth
+  9, expo-auth-session 58 and React Native 0.88) and their DPoP code
+  exchange is run against a live server, but not on a device or simulator:
+  try the sign-in on each platform before release.
+- The Spring Boot guides send token requests over HTTP/1.1: on plain http
+  the JDK client first asks to upgrade to HTTP/2, which the development
+  sign-in server (`make dev`) never answers.
 
 ## Signing a client assertion (`private_key_jwt`)
 
@@ -201,49 +247,71 @@ sequenceDiagram
     V-->>D: tokens
 ```
 
-## Machine and agent: `machine`
+## Server, service or agent: `machine`
 
-A service, a job or an agent calling APIs as itself, with no user.
+A backend calling APIs as itself, with no user: your payment or admin
+service, a job, an agent (ADR 0012, 0013).
 
-- **Register:**
-  - profile `machine`. It uses `private_key_jwt` and nothing else. Under
-    Settings, Credentials, **Generate a key** makes an ES256 key pair in the
-    browser, saves the private half as a file for the service, and
-    registers only the public half on save; or paste the service's own
-    public key (PEM, JWK or JWK Set) or the `jwks_uri` it serves. With no
-    key it can be saved, but gets no tokens;
-  - give it access to the APIs it calls, and their scopes (API access).
-  - Its **Connect** tab gives the token endpoint, its client ID, each API's
-    identifier (and the admin API's address), and a complete client to run
-    with the key file: Node 20+ or Bun, no dependencies.
-- **Get a token:** `POST /oauth2/token` with:
-  - `grant_type=client_credentials`;
-  - `resource=<the API's identifier>` (RFC 8707: one per request, and
-    required), and optionally `scope`;
-  - its assertion;
-  - a `DPoP` header proving a key the service holds (RFC 9449), with the
-    server's nonce, as the SPA's. Every machine's tokens are bound to its
-    key.
+- **Register:** profile `machine` ("Server or service" in the console) and
+  a name. The console makes an ES256 key pair in the browser, registers its
+  public half and has you download the private half as a file: the server
+  never sees it. Then give it the APIs it calls and their scopes (API
+  access).
+- **Get a token, call the API:** it signs a short JWT with its key
+  (`private_key_jwt`: `iss` and `sub` its client ID, `aud` the issuer, a
+  fresh `jti`), posts it with `grant_type=client_credentials`, one
+  `resource` (RFC 8707) and a DPoP proof to the token endpoint, answers
+  `use_dpop_nonce` with the nonce it is given, and calls the API with
+  `Authorization: DPoP <token>` and a fresh proof. Its Connect tab gives
+  a complete client for Node 20+ or Bun with no dependencies, made from its
+  own client ID and API. The token lives fifteen minutes at most and there
+  is no refresh token: ask again as it runs out.
+- **Keys:** under Credentials, **Generate a new key** replaces its keys with
+  a new pair, or paste its public key (PEM, JWK, JWK Set) or `jwks_uri`.
+  The keys before stop working at once, and the change is in its Activity.
+- **Or a client secret:** under Credentials, "Client secret" makes one,
+  shown once, and gives it bearer tokens (DPoP only if asked for). Through
+  the admin API, send `"token_auth_method": "client_secret_basic"`. Its
+  Connect tab then gives the configuration as a `.env` block and examples
+  in each language:
 
-  The token lives fifteen minutes at most, and there is no refresh token:
-  ask again when it expires. Send it as `Authorization: DPoP <token>` with a
-  fresh proof for each request.
+  ```sh
+  ACCESS_TOKEN=$(curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \
+    -d grant_type=client_credentials -d resource="$API_RESOURCE" \
+    "$TOKEN_ENDPOINT" | jq -r .access_token)
+  curl -H "Authorization: Bearer $ACCESS_TOKEN" https://payments.example.com/…
+  ```
 
+  Rotating it can let the old one keep working for an hour, a day or a
+  week, and **Stop the old secret now** ends that early. A secret stays on
+  the server: sent from a browser (with an `Origin`), it is refused.
 - **The admin API's own client, `admin-cli`, is one of these.** It is made
-  with no key: generate or register one, and give it admin API scopes,
-  before calling the admin API. Tokens come from the issuer (the sign-in
-  app's address); the admin API answers on the console's, at
-  `/api/v1/admin`, and that is the address its DPoP proofs name.
+  with no key: generate or register one, and give it admin API scopes.
+  Tokens come from the issuer (the sign-in app's address); the admin API
+  answers on the console's, at `/api/v1/admin`.
 
 ```mermaid
 sequenceDiagram
-    participant J as Service
+    participant S as Server
     participant V as Vard
     participant A as API
-    J->>V: POST /oauth2/token (client_credentials, resource, assertion, DPoP proof)
-    V-->>J: DPoP-bound access token for that API
-    J->>A: Authorization: DPoP <token> + DPoP proof
+    S->>V: POST /oauth2/token (client_credentials, resource; signed assertion, DPoP proof)
+    V-->>S: DPoP-bound access token for that API (15 minutes)
+    S->>A: Authorization: DPoP <token> + proof
 ```
+
+## Browser apps and allowed origins
+
+A browser app (`web` or `spa`) is held to its **allowed origins**: a
+request to the token, PAR, revocation or introspection endpoint that
+carries an `Origin` must come from one of them. Left empty, they are its
+redirect URIs' origins, so an SPA sent back to
+`https://shop.example.com/callback` works from `https://shop.example.com`
+and nowhere else, not a sibling subdomain or a sandboxed frame. List them
+under Settings, Redirects, as `https://host[:port]` (no wildcards; `http`
+only on localhost) when the app runs somewhere else too. A mobile or
+desktop app is held to them only when it lists some. Server-side code sends
+no `Origin` and is not affected.
 
 ## Acting for a user: token exchange (RFC 8693)
 
@@ -255,7 +323,7 @@ tokens it is handed, and the scopes it may carry.
 
 - **The service** is a web or machine application (it must authenticate).
 - **Exchange:** `POST /oauth2/token`, authenticated as the service (with a
-  DPoP proof if it is a machine), with:
+  DPoP proof if its tokens are bound to a key), with:
   - `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`;
   - `subject_token=<the token it was handed>` and
     `subject_token_type=urn:ietf:params:oauth:token-type:access_token`

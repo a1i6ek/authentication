@@ -121,6 +121,13 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 | One client reading another's tokens by introspection                                      | A3       | "Introspection answers a token's own client, or the API's."                                                                  |
 | A service acting for users it was never allowed to, or with more than they granted        | A3       | "A token is exchanged only as an administrator's rule says."                                                                 |
 | Registering a rogue client                                                                | A1       | "Registering a client takes an initial access token."                                                                        |
+| A server's client secret used from a web page                                             | A2, A3   | A machine allows no origin: a request carrying `Origin` is refused (`AllowsOrigin`, ADR 0012).                               |
+| A public client given a secret, or a confidential one left with none, through the admin API | A3       | A method the profile does not allow is refused (`Profile.AuthMethods`, `application_auth_method_invalid`), never changed into another. |
+| An update that leaves a field out quietly dropping a client's keys or redirect URIs     | A3       | An update keeps what it leaves out, and the whole application it would leave is validated (`applyTo`, ADR 0013).                         |
+| A replaced secret that leaked staying usable for its whole overlap                      | A2       | `DELETE /applications/{id}/secret/previous` stops it at once; every change of credential is in the application's log.                  |
+| DPoP proofs made ahead of time and replayed within their window                         | A4       | Proofs carry the server's nonce (`DPoP-Nonce`), checked last.                                                                          |
+| A browser app's client ID used from another site to redeem or refresh its tokens          | A2       | Its allowed origins, or its redirect URIs' origins: no other site, sibling subdomain or sandboxed frame (ADR 0012).          |
+| An API built from a quickstart taking a stolen DPoP-bound token without its key           | A4       | The JavaScript and SvelteKit API guides check the proof against `cnf.jkt`; the Spring Boot, Go and Python ones refuse such a token (`docs/clients.md`, Quickstarts). |
 | Guessing a device user code                                                               | A1       | "Every one-time thing is taken with one conditional UPDATE" — user codes are keyed hashes and entering them is rate-limited. |
 
 ### Federation
@@ -150,8 +157,7 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 
 | Gap                                                                                                                                   | Phase that answers it |
 | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| A leaked client secret is a full credential, and cannot be rotated without downtime.                                                  | 2                     |
-| DPoP proofs can be made ahead of time and replayed within their window (no server nonce).                                             | 3                     |
+| A leaked client secret is a full credential until it is rotated (rotation may overlap the next one, so without downtime, and the old one can be stopped early); its tokens last at most fifteen minutes for a server. A service starts with its own key instead (ADR 0013); a web app may choose one. | 2                     |
 | An API checking access tokens locally does not see a revocation until the token expires: at most an hour (the default is 10 minutes). | 4                     |
 | Signing-in, token and failure counts are not observable, so an attack in progress is not seen.                                        | 9                     |
 

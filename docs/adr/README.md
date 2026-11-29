@@ -18,10 +18,12 @@ Each record has four parts:
 | [0002 `cmd/` and `internal/`](0002-cmd-and-internal.md)                                    | Accepted |
 | [0003 Split `internal/oidc`](0003-split-oidc.md)                                           | Accepted |
 | [0004 Keep `store` and `model` whole](0004-store-and-model.md)                             | Accepted |
-| [0005 Client profiles](0005-client-profiles.md)                                            | Accepted |
+| [0005 Client profiles](0005-client-profiles.md)                                            | Accepted; `machine` superseded by 0012 |
 | [0006 No mutual TLS client authentication](0006-no-mtls.md)                                | Accepted |
 | [0007 Rotating `VARD_SECRET_KEY`](0007-secret-key-versioning.md)                           | Accepted |
 | [0008 Durable back-channel logout, and none on expiry](0008-durable-backchannel-logout.md) | Accepted |
 | [0009 Depending on `crewjam/saml`, and the way out](0009-crewjam-saml.md)                  | Accepted |
 | [0010 The passkey RP ID, chosen once](0010-passkey-rp-id.md)                               | Accepted |
 | [0011 The HTTP API's description, and its versions](0011-api-versioning.md)                | Accepted |
+| [0012 Secrets for servers, origins for browsers](0012-secrets-for-servers-origins-for-browsers.md) | Accepted; the `machine` default changed by 0013 |
+| [0013 Applications from a name and a callback](0013-applications-from-a-name-and-a-callback.md) | Accepted |

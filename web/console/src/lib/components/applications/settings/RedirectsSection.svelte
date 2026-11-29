@@ -17,6 +17,31 @@
 			'One per line. A loopback address such as http://127.0.0.1/callback, which matches on any port, or a private-use scheme. Not localhost.',
 		machine: ''
 	};
+
+	/** The origins its redirect URIs name: what a web or SPA app allows when it lists none. */
+	const redirectOrigins = $derived(
+		[
+			...new Set(
+				form.redirects
+					.split('\n')
+					.map((line) => {
+						try {
+							const url = new URL(line.trim());
+							return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin : '';
+						} catch {
+							return '';
+						}
+					})
+					.filter(Boolean)
+			)
+		].join('\n')
+	);
+
+	const originHint = $derived(
+		form.input.profile === 'web' || form.input.profile === 'spa'
+			? 'The sites a browser may call the token endpoint from for this app, one per line: https://host, with a port if it has one. Left empty, its redirect URIs’ origins.'
+			: 'The origins its web view sends, one per line, if it should be held to them. Left empty, any.'
+	);
 </script>
 
 <FormSection
@@ -58,6 +83,14 @@
 			hint="One per line: the package, then the SHA-256 fingerprint of each certificate it is signed with. Published in assetlinks.json."
 		/>
 	{/if}
+
+	<Textarea
+		label="Allowed origins"
+		bind:value={form.origins}
+		rows={2}
+		placeholder={redirectOrigins || 'https://shop.example.com'}
+		hint={originHint}
+	/>
 
 	<Textarea
 		label="Post-logout redirect URIs"

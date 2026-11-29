@@ -36,6 +36,9 @@ type ClientAuth struct {
 	// Endpoint is the path the client called, which an assertion's aud may
 	// name.
 	Endpoint string
+	// Origin is the browser's Origin header, "" from anything else: held to
+	// the application's allowed origins (ADR 0012).
+	Origin string
 }
 
 func (s *Service) authenticate(ctx context.Context, auth ClientAuth) (*model.Application, error) {
@@ -70,6 +73,15 @@ func (s *Service) authenticate(ctx context.Context, auth ClientAuth) (*model.App
 
 	if !app.IsEnabled {
 		return nil, authreq.OAuthError(authreq.ErrUnauthorizedClient, "the application is disabled")
+	}
+
+	// Checked once the client has proved itself, so the answer says nothing
+	// about a client to anyone who has not.
+	if auth.Origin != "" && !app.AllowsOrigin(auth.Origin) {
+		if app.Profile == model.ProfileMachine {
+			return nil, authreq.OAuthError(authreq.ErrInvalidClient, "a server's credentials are never used from a browser: call the token endpoint from the server")
+		}
+		return nil, authreq.OAuthError(authreq.ErrInvalidClient, "this application does not take requests from "+auth.Origin+": add it to the application's allowed origins")
 	}
 
 	return app, nil
@@ -138,6 +150,18 @@ func (s *Service) Token(ctx context.Context, p TokenParams) (*TokenResponse, err
 		return nil, authreq.OAuthError(ErrInvalidDPoPProof, "this client's tokens are bound to a DPoP key: send a DPoP proof")
 	}
 
+	tokens, err := s.grant(ctx, app, p)
+	if now := s.now(); err == nil && (app.LastUsedAt == nil || now.Sub(*app.LastUsedAt) >= time.Minute) {
+		// Its last use is for people to read: a failure to note it is no
+		// reason to refuse the tokens.
+		if touchErr := s.store.TouchApplication(ctx, app.ID, now); touchErr != nil {
+			s.log.WarnContext(ctx, "noting an application's use failed", "client_id", app.ClientID, "error", touchErr)
+		}
+	}
+	return tokens, err
+}
+
+func (s *Service) grant(ctx context.Context, app *model.Application, p TokenParams) (*TokenResponse, error) {
 	switch p.GrantType {
 	case model.GrantAuthorizationCode:
 		return s.exchangeCode(ctx, app, p)

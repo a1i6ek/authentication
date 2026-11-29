@@ -36,7 +36,7 @@ What the server implements now, checked against `internal/oidc/provider.go`
 | Dynamic client registration (RFC 7591)                       | Only with an initial access token.                                                                                      |
 | Device authorization grant (RFC 8628)                        |                                                                                                                         |
 | Pushed authorization requests (RFC 9126)                     | Optional per request; no server-wide requirement yet.                                                                   |
-| DPoP (RFC 9449)                                              | ES256, RS256, PS256 proofs; code binding with `dpop_jkt`. No server nonces yet.                                         |
+| DPoP (RFC 9449)                                              | ES256, RS256, PS256 proofs; code binding with `dpop_jkt`; server nonces. Required for SPA, mobile and strict machines.  |
 | Authorization server issuer identification (RFC 9207)        | `iss` on every authorization response.                                                                                  |
 | OAuth for native apps (RFC 8252)                             | `127.0.0.1` / `[::1]` redirects on any port; private-use schemes. `localhost` matches only exactly (Phase 1).           |
 | OpenID Connect Core 1.0                                      | Authorization code flow only. `prompt` `none`, `login`, `consent`; `max_age`; `login_hint`. Public subject identifiers. |

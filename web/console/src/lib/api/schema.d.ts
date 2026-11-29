@@ -307,6 +307,23 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/v1/admin/applications/{id}/logs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List what was done to an application, newest first */
+		get: operations['listAdminApplicationsLogs'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/v1/admin/applications/{id}/secret': {
 		parameters: {
 			query?: never;
@@ -319,6 +336,26 @@ export interface paths {
 		/** Post applications/{id}/secret */
 		post: operations['postAdminApplicationsSecret'];
 		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/admin/applications/{id}/secret/previous': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/**
+		 * Stop the secret the last rotation replaced working now
+		 * @description Ends the overlap a rotation gave the replaced secret, once every copy of the application has the new one or at once if the old one leaked. Refused with application_no_previous_secret when none is still working.
+		 */
+		delete: operations['deleteAdminApplicationsSecretPrevious'];
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -1630,6 +1667,8 @@ export interface components {
 			/** @description A native app in development may register Expo Go's exp:// addresses. */
 			allow_development_redirects: boolean;
 			allow_registration: boolean;
+			/** @description The origins a browser may call the provider's endpoints from for this application. Empty, a web or SPA application allows its redirect URIs' origins; a machine allows none. */
+			allowed_origins: string[];
 			/** @description A mobile app's Android packages, with their signing certificates' SHA-256 fingerprints. */
 			android_apps: components['schemas']['AndroidApp'][];
 			assert_roles: boolean;
@@ -1662,6 +1701,8 @@ export interface components {
 			jwks: components['schemas']['JsonWebKeySet'] | null;
 			/** @description Or where it publishes them. */
 			jwks_uri: string;
+			/** @description When it last got a token, to the minute; null if it never has. */
+			last_used_at: string | null;
 			login_flow_id: string | null;
 			logo_url: string;
 			name: string;
@@ -1687,50 +1728,56 @@ export interface components {
 			updated_at: string;
 			website_url: string;
 		};
+		/** @description An application's settings. Every field may be left out; an update keeps what the application has, and a new one takes its profile's settings, so creating one needs only a profile, a name and, to sign users in, a redirect URI. token_auth_method must be one the profile allows. */
 		ApplicationInput: {
-			access_token_lifetime: number;
+			access_token_lifetime?: number;
 			/** @description A native app in development may register Expo Go's exp:// addresses. */
-			allow_development_redirects: boolean;
-			allow_registration: boolean;
+			allow_development_redirects?: boolean;
+			allow_registration?: boolean;
+			/** @description The origins a browser may call the provider's endpoints from for this application. Empty, a web or SPA application allows its redirect URIs' origins; a machine allows none. */
+			allowed_origins?: string[];
 			/** @description A mobile app's Android packages, with their signing certificates' SHA-256 fingerprints. */
-			android_apps: components['schemas']['AndroidApp'][];
-			assert_roles: boolean;
+			android_apps?: components['schemas']['AndroidApp'][];
+			assert_roles?: boolean;
 			/** @description Where the server posts a logout token when a session the application signed someone in through ends; empty, it is not told. */
-			backchannel_logout_uri: string;
-			description: string;
+			backchannel_logout_uri?: string;
+			description?: string;
 			/** @description Every token request must carry a DPoP proof; always on for an SPA or a mobile app. */
-			dpop_bound_access_tokens: boolean;
-			grant_types: components['schemas']['GrantType'][];
-			id_token_lifetime: number;
+			dpop_bound_access_tokens?: boolean;
+			grant_types?: components['schemas']['GrantType'][];
+			id_token_lifetime?: number;
 			/**
 			 * @description What its ID tokens and logout tokens are signed with.
 			 * @enum {string}
 			 */
-			id_token_signed_response_alg: 'RS256' | 'PS256' | 'ES256';
+			id_token_signed_response_alg?: 'RS256' | 'PS256' | 'ES256';
 			/** @description A mobile app's iOS app IDs (TEAMID.bundle.id), for its passkeys. */
-			ios_app_ids: string[];
-			is_enabled: boolean;
+			ios_app_ids?: string[];
+			is_enabled?: boolean;
 			/** @description A private_key_jwt client's public keys, inline; null without any. */
-			jwks: components['schemas']['JsonWebKeySet'] | null;
+			jwks?: components['schemas']['JsonWebKeySet'] | null;
 			/** @description Or where it publishes them. */
-			jwks_uri: string;
+			jwks_uri?: string;
 			login_flow_id?: string;
-			logo_url: string;
-			name: string;
-			post_logout_redirect_uris: string[];
-			privacy_url: string;
-			profile: components['schemas']['ApplicationProfile'];
-			redirect_uris: string[];
+			logo_url?: string;
+			name?: string;
+			post_logout_redirect_uris?: string[];
+			privacy_url?: string;
+			profile?: components['schemas']['ApplicationProfile'];
+			redirect_uris?: string[];
 			/** @description Ends a refresh family unused for this long, in seconds. */
-			refresh_token_idle_lifetime: number;
-			refresh_token_lifetime: number;
+			refresh_token_idle_lifetime?: number;
+			refresh_token_lifetime?: number;
 			/** @description Authorization requests must be pushed first (RFC 9126). */
-			require_pushed_authorization_requests: boolean;
-			require_role_assignment: boolean;
-			scopes: components['schemas']['Scope'][];
-			terms_url: string;
-			token_auth_method: components['schemas']['AuthMethod'];
-			website_url: string;
+			require_pushed_authorization_requests?: boolean;
+			require_role_assignment?: boolean;
+			scopes?: components['schemas']['Scope'][];
+			terms_url?: string;
+			token_auth_method?: components['schemas']['AuthMethod'];
+			website_url?: string;
+		};
+		ApplicationLogs: {
+			logs: components['schemas']['APILogEntry'][];
 		};
 		ApplicationPage: {
 			applications: components['schemas']['Application'][];
@@ -2249,7 +2296,9 @@ export interface components {
 			| 'api_too_many_introspectors'
 			| 'api_too_many_scopes'
 			| 'application_api_scope_foreign'
+			| 'application_auth_method_invalid'
 			| 'application_login_flow_unknown'
+			| 'application_no_previous_secret'
 			| 'application_no_secret'
 			| 'application_not_found'
 			| 'application_profile_fixed'
@@ -3701,6 +3750,29 @@ export interface operations {
 			default: components['responses']['ProblemResponse'];
 		};
 	};
+	listAdminApplicationsLogs: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Done. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ApplicationLogs'];
+				};
+			};
+			default: components['responses']['ProblemResponse'];
+		};
+	};
 	postAdminApplicationsSecret: {
 		parameters: {
 			query?: never;
@@ -3717,6 +3789,29 @@ export interface operations {
 				};
 			};
 		};
+		responses: {
+			/** @description Done. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ApplicationWithSecret'];
+				};
+			};
+			default: components['responses']['ProblemResponse'];
+		};
+	};
+	deleteAdminApplicationsSecretPrevious: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
 		responses: {
 			/** @description Done. */
 			200: {

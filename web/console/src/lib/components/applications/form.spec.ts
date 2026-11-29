@@ -41,20 +41,42 @@ describe('ApplicationForm', () => {
 	it('trims the name and description', () =>
 		expect(filled().toInput()).toMatchObject({ name: 'Shop', description: 'A shop' }));
 
-	it('keeps how it is presented when the profile changes, and nothing else', () => {
+	it('never sends how the application authenticates, nor its profile', () => {
 		const form = filled('web');
-		form.input.logo_url = 'https://shop.test/logo.png';
-		form.redirects = 'https://shop.test/callback';
+		const sent = form.toInput();
 
-		form.changeProfile('machine');
+		expect(sent).not.toHaveProperty('token_auth_method');
+		expect(sent).not.toHaveProperty('jwks');
+		expect(sent).not.toHaveProperty('jwks_uri');
+		expect(sent).not.toHaveProperty('profile');
+	});
+
+	it('sends settings alone, never what the server keeps about the application', () => {
+		const form = new ApplicationForm();
+		form.fill({
+			...blank('web'),
+			id: 'app-1',
+			client_id: 'abc123',
+			has_secret: true,
+			secret_hint: 'wxyz',
+			issuer: 'https://id.example.com',
+			last_used_at: null,
+			login_flow_id: null
+		} as unknown as Parameters<typeof form.fill>[0]);
+		const sent = form.toInput();
+
+		for (const key of ['id', 'client_id', 'has_secret', 'secret_hint', 'issuer', 'last_used_at']) {
+			expect(sent).not.toHaveProperty(key);
+		}
+		expect(sent.login_flow_id).toBe('');
+	});
+
+	it('sends no origins for a service', () => {
+		const form = filled('machine');
+		form.origins = 'https://shop.test';
 
 		expect(form.machine).toBe(true);
-		expect(form.input).toMatchObject({
-			name: ' Shop ',
-			logo_url: 'https://shop.test/logo.png',
-			grant_types: ['client_credentials']
-		});
-		expect(form.redirects).toBe('');
+		expect(form.toInput().allowed_origins).toEqual([]);
 	});
 
 	it('adds a grant once and takes it away', () => {

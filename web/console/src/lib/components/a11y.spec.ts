@@ -7,8 +7,14 @@ import { expectAccessible, expectDescribed } from '#lib/testing/a11y.js';
 import ActivityTable from './activity/ActivityTable.svelte';
 import IntrospectorList from './apis/IntrospectorList.svelte';
 import ExchangeRuleList from './apis/ExchangeRuleList.svelte';
+import ApplicationOverview from './applications/ApplicationOverview.svelte';
 import ClientSetup from './applications/ClientSetup.svelte';
+import CreatedApplication from './applications/CreatedApplication.svelte';
+import ValueList from './applications/ValueList.svelte';
+import Disclosure from './ui/Disclosure.svelte';
 import MachineSetup from './applications/MachineSetup.svelte';
+import QuickstartGuides from './applications/QuickstartGuides.svelte';
+import { apiGuides, applicationGuides } from './applications/quickstarts';
 import LogoutDeliveryList from './applications/LogoutDeliveryList.svelte';
 import ProfilePicker from './applications/ProfilePicker.svelte';
 import FlowTable from './flows/FlowTable.svelte';
@@ -30,7 +36,7 @@ import Skeleton from './ui/Skeleton.svelte';
 import Spinner from './ui/Spinner.svelte';
 import DataTable from './ui/DataTable.svelte';
 import EmptyState from './ui/EmptyState.svelte';
-import FilterMenu from './ui/FilterMenu.svelte';
+import MultiSelect from './ui/MultiSelect.svelte';
 import DatePicker from './ui/DatePicker.svelte';
 import Input from './ui/Input.svelte';
 import PasswordInput from './ui/PasswordInput.svelte';
@@ -272,16 +278,16 @@ describe('the panel is usable without seeing it', () => {
 	it("an administrator's avatar, initials standing in for a picture", () =>
 		expectAccessible(Avatar, { name: 'Ada Lovelace' }));
 
-	it('a menu of several filters, some on', () =>
-		expectAccessible(FilterMenu, {
+	it('a select of several choices, some on', () =>
+		expectAccessible(MultiSelect, {
 			label: 'Kind',
-			icon: 'ri-filter-3-line',
+			placeholder: 'Every kind',
+			clearable: true,
 			options: [
 				{ value: 'access', label: 'Sign-ins' },
 				{ value: 'users', label: 'Users' }
 			],
-			value: ['access'],
-			onChange: () => {}
+			value: ['access', 'users']
 		}));
 
 	it('the log, each entry opened in full', () =>
@@ -403,6 +409,69 @@ describe('a field tells a screen reader what its hint says', () => {
 			'Too soon.'
 		));
 
+	const created = {
+		id: 'app-1',
+		name: 'Shop',
+		profile: 'web',
+		issuer: 'https://id.example.com',
+		client_id: 'abc123',
+		has_secret: true,
+		secret_hint: 'wxyz',
+		previous_secret_until: null,
+		grant_types: ['authorization_code', 'refresh_token'],
+		redirect_uris: ['https://shop.example.com/callback'],
+		scopes: ['openid', 'profile', 'email'],
+		token_auth_method: 'client_secret_basic',
+		jwks: null,
+		jwks_uri: '',
+		is_enabled: true,
+		created_at: '2026-11-30T10:00:00Z',
+		last_used_at: null
+	} as unknown as Application;
+
+	it('a new application, with its secret shown once', () =>
+		expectAccessible(CreatedApplication, {
+			application: created,
+			secret: 'a-secret-shown-once',
+			generated: null
+		}));
+
+	it('a new service, with its private key still to download', () =>
+		expectAccessible(CreatedApplication, {
+			application: {
+				...created,
+				profile: 'machine',
+				grant_types: ['client_credentials'],
+				redirect_uris: [],
+				scopes: [],
+				token_auth_method: 'private_key_jwt'
+			} as unknown as Application,
+			secret: '',
+			generated: {
+				kid: 'k1',
+				publicKey: { kty: 'EC', crv: 'P-256', x: 'x', y: 'y', kid: 'k1' },
+				privateKey: { kty: 'EC', kid: 'k1' }
+			}
+		}));
+
+	it("an application's overview", () =>
+		expectAccessible(ApplicationOverview, { application: created, onTab: () => {} }));
+
+	it('values to copy', () =>
+		expectAccessible(ValueList, {
+			values: [
+				{ label: 'Client ID', value: 'abc123', copy: 'client ID' },
+				{ label: 'Client secret', value: 'shown-once', copy: 'client secret', secret: true }
+			]
+		}));
+
+	it('advanced options, folded away', () =>
+		expectAccessible(Disclosure, {
+			title: 'Advanced',
+			description: 'Grants and lifetimes',
+			children: text('Inside')
+		}));
+
 	it('the kinds of application to choose from', () =>
 		expectAccessible(ProfilePicker, { value: 'spa', onchange: () => {} }));
 
@@ -416,6 +485,8 @@ describe('a field tells a screen reader what its hint says', () => {
 				has_secret: true,
 				grant_types: ['authorization_code', 'refresh_token'],
 				redirect_uris: ['https://shop.example.com/callback'],
+				post_logout_redirect_uris: [],
+				allowed_origins: [],
 				scopes: ['openid', 'email'],
 				token_auth_method: 'client_secret_basic',
 				dpop_bound_access_tokens: false,
@@ -440,22 +511,65 @@ describe('a field tells a screen reader what its hint says', () => {
 		enforce_roles: false,
 		scopes: [{ id: 's-1', name: 'users.read', description: '', allowed: true, is_default: true }]
 	};
-	const machineCases = [
+	const machineCases: {
+		name: string;
+		access: (typeof adminApi)[] | undefined;
+		keyed: boolean;
+		secret?: string;
+	}[] = [
 		{ name: 'how a service connects, with its key and an API', access: [adminApi], keyed: true },
 		{ name: 'a service with no key and no API yet', access: [], keyed: false },
-		{ name: 'a service while its APIs load', access: undefined, keyed: false }
+		{ name: 'a service while its APIs load', access: undefined, keyed: false },
+		{
+			name: 'a server with its secret just made',
+			access: [adminApi],
+			keyed: false,
+			secret: 'shown-once'
+		}
 	];
 	for (const tt of machineCases) {
 		it(tt.name, () =>
 			expectAccessible(MachineSetup, {
 				application: tt.keyed
-					? ({ ...machine, jwks_uri: 'https://jobs.example.com/jwks.json' } as Application)
+					? ({
+							...machine,
+							token_auth_method: 'private_key_jwt',
+							jwks_uri: 'https://jobs.example.com/jwks.json'
+						} as Application)
 					: machine,
+				secret: tt.secret,
 				access: tt.access,
 				adminApiUrl: 'https://console.example.com/api/v1/admin'
 			})
 		);
 	}
+
+	it("an application's quickstart, in every language it fits", () =>
+		expectAccessible(QuickstartGuides, {
+			guides: applicationGuides({
+				profile: 'web',
+				issuer: 'https://id.example.com',
+				clientId: 'abc123',
+				authMethod: 'client_secret_basic',
+				redirectUri: 'https://shop.example.com/callback',
+				postLogoutUri: '',
+				scopes: ['openid', 'email'],
+				resource: 'https://api.example.com/orders',
+				apiScopes: ['orders:read'],
+				dpop: false
+			})
+		}));
+
+	it("an API's quickstart", () =>
+		expectAccessible(QuickstartGuides, {
+			guides: apiGuides({
+				issuer: 'https://id.example.com',
+				identifier: 'https://api.example.com/orders',
+				algorithm: 'RS256',
+				scopes: ['orders:read']
+			}),
+			title: 'Check its tokens'
+		}));
 
 	it('an empty list, with what to do next', () =>
 		expectAccessible(DataTable, {

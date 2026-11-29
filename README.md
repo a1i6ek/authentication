@@ -17,8 +17,15 @@ hosted sign-in pages and an admin panel.
 - **DPoP:** sender-constrained tokens with server nonces and key-bound codes.
 - **OpenID Connect:** ID tokens (RS256, PS256, ES256), userinfo, discovery,
   RP-initiated and back-channel logout.
-- **Client profiles:** web, SPA, mobile, desktop and machine, each limited to
-  what it may use (`docs/clients.md`).
+- **Client profiles:** web, SPA, mobile, desktop and server, each limited to
+  what it may use (`docs/clients.md`). An application is made from its
+  kind, a name and a callback URL; the server decides the rest. A server
+  signs with a key the console makes for it, or uses a client secret;
+  browser apps are held to their allowed origins.
+- **Ready-made setup:** each application's Connect tab gives its endpoints,
+  configuration and a quickstart made from its own settings (Spring Boot,
+  Go, Python, JavaScript, SvelteKit, React Native, Expo, as its kind fits);
+  each API's Token validation tab shows how to check its tokens.
 - **Signing in:** login flows of on/off switches, passwords, emailed codes,
   passkeys, social providers (Google, Apple, Yandex, VK, any OIDC) and
   enterprise SSO (OIDC, SAML 2.0).
@@ -183,8 +190,9 @@ tests/integration/   the whole server over HTTP
 
 ## Third-party assets
 
-- **Fonts:** Inter and JetBrains Mono, from @fontsource 5.3, under the SIL
-  Open Font License 1.1 (`OFL.txt` beside each).
+- **Fonts:** Inter, from @fontsource 5.3, under the SIL Open Font License
+  1.1 (`OFL.txt` beside it). Code is set in Consolas where it is installed,
+  or the system's own monospace face; Consolas is not shipped.
 - **Design system (console):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
   (`ads.css` and `ADS-LICENSE` in `web/console/src/lib/styles`; `web/id`

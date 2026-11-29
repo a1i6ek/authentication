@@ -1,16 +1,21 @@
 <script lang="ts">
 	import CopyButton from './CopyButton.svelte';
-	import { highlighted } from './highlight.svelte';
+	import { highlighted, type CodeLanguage } from './highlight.svelte';
 
 	type Props = {
 		code: string;
 		title?: string;
 		copy?: string;
+		/** The grammar it is coloured with: JSON unless said. */
+		lang?: CodeLanguage;
 	};
 
-	let { code, title, copy = title ?? 'code' }: Props = $props();
+	let { code, title, copy = title ?? 'code', lang = 'json' }: Props = $props();
 
-	const highlight = highlighted(() => code);
+	const highlight = highlighted(
+		() => code,
+		() => lang
+	);
 </script>
 
 <div class="code-block" class:titled={title}>
