@@ -107,10 +107,10 @@
 	const filters = [
 		{ value: '', label: 'All', reset: true },
 		{ value: 'web', label: 'Web' },
-		{ value: 'spa', label: 'SPA' },
+		{ value: 'spa', label: 'Single-page' },
 		{ value: 'native', label: 'Mobile' },
 		{ value: 'desktop', label: 'Desktop' },
-		{ value: 'machine', label: 'Machine' }
+		{ value: 'machine', label: 'Service' }
 	];
 </script>
 

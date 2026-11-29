@@ -201,6 +201,7 @@
 				code={example}
 				title="A complete client · Node 20+ or Bun, no dependencies"
 				copy="example client"
+				lang="javascript"
 			/>
 		{/if}
 	{/if}

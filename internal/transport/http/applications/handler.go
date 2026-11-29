@@ -178,7 +178,8 @@ func (h *Handler) Update(c *gin.Context) {
 		h.audit.RecordWith(c, "application.auth_method_changed", targetType, app.ID.String(),
 			map[string]any{"from": string(before.TokenAuthMethod), "to": string(app.TokenAuthMethod)})
 	}
-	if !before.SameKeys(*app) {
+	// Keys dropped with a switch to a secret are that switch, not a change of keys.
+	if app.TokenAuthMethod == model.AuthPrivateKeyJWT && !before.SameKeys(*app) {
 		h.audit.RecordWith(c, "application.keys_replaced", targetType, app.ID.String(),
 			map[string]any{"keys": len(app.JWKS), "jwks_uri": app.JWKSURI != ""})
 	}
