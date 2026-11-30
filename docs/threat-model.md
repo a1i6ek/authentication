@@ -108,27 +108,26 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 
 ### Authorization and tokens
 
-| Threat                                                                                    | Attacker | Answered by                                                                                                                  |
-| ----------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Open redirect, or a code sent to an attacker's redirect URI                               | A3       | "Redirect targets are exact-matched redirect URIs"; `request` and `registration` refused, never ignored.                     |
-| A desktop app's any-port `localhost` redirect, which a resolver can point off the machine | A4       | Only `127.0.0.1` and `[::1]` match on any port (`AllowsRedirect`, RFC 8252 §8.3); `localhost` matches exactly or not at all. |
-| Authorization code interception and injection                                             | A3, A4   | "Every client uses PKCE"; RFC 9207 `iss` on the response; "Single-use means one atomic `UPDATE` …".                          |
-| Replaying a code or refresh token                                                         | A4       | "Single-use means one atomic `UPDATE` …" — replay revokes what was issued, or the family.                                    |
-| Using a stolen DPoP-bound token without the key                                           | A4       | "A DPoP-bound access token is never taken as a bearer token"; a key-bound code needs a proof from that key.                  |
-| Making the server verify a huge RSA key from a DPoP proof                                 | A1       | "A key from outside is between `jose.MinRSABits` (2048) and `jose.MaxRSABits` (4096) long."                                  |
-| An application accepting terms or consent on the user's behalf                            | A3       | "Only the person, in their own browser, accepts terms or allows an application."                                             |
-| Skipping a second factor the flow requires                                                | A3, A7   | "A flow that requires a second factor is met only by a session that passed one of the account's own."                        |
-| One client reading another's tokens by introspection                                      | A3       | "Introspection answers a token's own client, or the API's."                                                                  |
-| A service acting for users it was never allowed to, or with more than they granted        | A3       | "A token is exchanged only as an administrator's rule says."                                                                 |
-| Registering a rogue client                                                                | A1       | "Registering a client takes an initial access token."                                                                        |
-| A server's client secret used from a web page                                             | A2, A3   | A machine allows no origin: a request carrying `Origin` is refused (`AllowsOrigin`, ADR 0012).                               |
+| Threat                                                                                      | Attacker | Answered by                                                                                                                            |
+| ------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Open redirect, or a code sent to an attacker's redirect URI                                 | A3       | "Redirect targets are exact-matched redirect URIs"; `request` and `registration` refused, never ignored.                               |
+| A desktop app's any-port `localhost` redirect, which a resolver can point off the machine   | A4       | Only `127.0.0.1` and `[::1]` match on any port (`AllowsRedirect`, RFC 8252 §8.3); `localhost` matches exactly or not at all.           |
+| Authorization code interception and injection                                               | A3, A4   | "Every client uses PKCE"; RFC 9207 `iss` on the response; "Single-use means one atomic `UPDATE` …".                                    |
+| Replaying a code or refresh token                                                           | A4       | "Single-use means one atomic `UPDATE` …" — replay revokes what was issued, or the family.                                              |
+| A token issued bound to a key, before DPoP was removed, used as a bearer token              | A4       | A token naming a key (`cnf`) is refused at every endpoint until it expires; the upgrade ended bound refresh tokens (ADR 0014).         |
+| Making the server verify a huge RSA key from a client or provider                           | A1       | "A key from outside is between `jose.MinRSABits` (2048) and `jose.MaxRSABits` (4096) long."                                            |
+| An application accepting terms or consent on the user's behalf                              | A3       | "Only the person, in their own browser, accepts terms or allows an application."                                                       |
+| Skipping a second factor the flow requires                                                  | A3, A7   | "A flow that requires a second factor is met only by a session that passed one of the account's own."                                  |
+| One client reading another's tokens by introspection                                        | A3       | "Introspection answers a token's own client, or the API's."                                                                            |
+| A service acting for users it was never allowed to, or with more than they granted          | A3       | "A token is exchanged only as an administrator's rule says."                                                                           |
+| Registering a rogue client                                                                  | A1       | "Registering a client takes an initial access token."                                                                                  |
+| A server's client secret used from a web page                                               | A2, A3   | A machine allows no origin: a request carrying `Origin` is refused (`AllowsOrigin`, ADR 0012).                                         |
 | A public client given a secret, or a confidential one left with none, through the admin API | A3       | A method the profile does not allow is refused (`Profile.AuthMethods`, `application_auth_method_invalid`), never changed into another. |
-| An update that leaves a field out quietly dropping a client's keys or redirect URIs     | A3       | An update keeps what it leaves out, and the whole application it would leave is validated (`applyTo`, ADR 0013).                         |
-| A replaced secret that leaked staying usable for its whole overlap                      | A2       | `DELETE /applications/{id}/secret/previous` stops it at once; every change of credential is in the application's log.                  |
-| DPoP proofs made ahead of time and replayed within their window                         | A4       | Proofs carry the server's nonce (`DPoP-Nonce`), checked last.                                                                          |
-| A browser app's client ID used from another site to redeem or refresh its tokens          | A2       | Its allowed origins, or its redirect URIs' origins: no other site, sibling subdomain or sandboxed frame (ADR 0012).          |
-| An API built from a quickstart taking a stolen DPoP-bound token without its key           | A4       | The JavaScript and SvelteKit API guides check the proof against `cnf.jkt`; the Spring Boot, Go and Python ones refuse such a token (`docs/clients.md`, Quickstarts). |
-| Guessing a device user code                                                               | A1       | "Every one-time thing is taken with one conditional UPDATE" — user codes are keyed hashes and entering them is rate-limited. |
+| An update that leaves a field out quietly dropping a client's keys or redirect URIs         | A3       | An update keeps what it leaves out, and the whole application it would leave is validated (`applyTo`, ADR 0013).                       |
+| A replaced secret that leaked staying usable for its whole overlap                          | A2       | `DELETE /applications/{id}/secret/previous` stops it at once; every change of credential is in the application's log.                  |
+| A client registering for bound tokens and quietly getting bearer ones                       | A3       | `dpop_bound_access_tokens` is refused at registration with `invalid_client_metadata` (ADR 0014).                                       |
+| A browser app's client ID used from another site to redeem or refresh its tokens            | A2       | Its allowed origins, or its redirect URIs' origins: no other site, sibling subdomain or sandboxed frame (ADR 0012).                    |
+| Guessing a device user code                                                                 | A1       | "Every one-time thing is taken with one conditional UPDATE" — user codes are keyed hashes and entering them is rate-limited.           |
 
 ### Federation
 
@@ -155,11 +154,12 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 
 ## Gaps: threats not yet answered
 
-| Gap                                                                                                                                   | Phase that answers it |
-| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Gap                                                                                                                                                                                                                                                                                                   | Phase that answers it |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
 | A leaked client secret is a full credential until it is rotated (rotation may overlap the next one, so without downtime, and the old one can be stopped early); its tokens last at most fifteen minutes for a server. A service starts with its own key instead (ADR 0013); a web app may choose one. | 2                     |
-| An API checking access tokens locally does not see a revocation until the token expires: at most an hour (the default is 10 minutes). | 4                     |
-| Signing-in, token and failure counts are not observable, so an attack in progress is not seen.                                        | 9                     |
+| A stolen access token works for whoever holds it until it expires or is revoked: tokens are bearer tokens (ADR 0014). Refresh tokens are rotated and a reused one ends its family; access tokens last an hour at most, fifteen minutes for a server.                                                  | Accepted (ADR 0014)   |
+| An API checking access tokens locally does not see a revocation until the token expires: at most an hour (the default is 10 minutes).                                                                                                                                                                 | 4                     |
+| Signing-in, token and failure counts are not observable, so an attack in progress is not seen.                                                                                                                                                                                                        | 9                     |
 
 Each gap is checked again when its phase lands; a gap found to be wrong is
 removed from this list with the reason in the pull request.

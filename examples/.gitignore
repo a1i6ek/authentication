@@ -1,0 +1,8 @@
+# Secrets: each app's .env is written by register.sh or by hand.
+.env
+# Build output
+spring-app/target/
+sveltekit-app/node_modules/
+sveltekit-app/.svelte-kit/
+sveltekit-app/build/
+go-app/go-app

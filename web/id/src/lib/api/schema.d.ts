@@ -1104,8 +1104,8 @@ export interface paths {
 		 * Issue tokens (RFC 6749 §3.2)
 		 * @description For an authorization code, a refresh token, a device code, client
 		 *     credentials or a token exchange (RFC 8693). A client authenticates with
-		 *     HTTP Basic, client_secret_post or a client assertion (RFC 7523); a
-		 *     DPoP proof (RFC 9449) binds the tokens to its key.
+		 *     HTTP Basic, client_secret_post or a client assertion (RFC 7523). Every
+		 *     access token is a bearer token.
 		 *
 		 */
 		post: operations['token'];
@@ -1183,6 +1183,7 @@ export interface components {
 			backchannel_logout_uri?: string;
 			client_name?: string;
 			client_uri?: string;
+			/** @description Bound tokens are not issued (ADR 0014); true is refused with invalid_client_metadata. */
 			dpop_bound_access_tokens?: boolean;
 			grant_types?: string[];
 			id_token_signed_response_alg?: string;
@@ -3149,7 +3150,6 @@ export interface operations {
 				resource?: string;
 				/** @description A pushed request's (RFC 9126). */
 				request_uri?: string;
-				dpop_jkt?: string;
 				prompt?: string;
 				max_age?: number;
 				login_hint?: string;
@@ -3291,9 +3291,7 @@ export interface operations {
 	pushAuthorization: {
 		parameters: {
 			query?: never;
-			header?: {
-				DPoP?: string;
-			};
+			header?: never;
 			path?: never;
 			cookie?: never;
 		};
@@ -3540,9 +3538,7 @@ export interface operations {
 	token: {
 		parameters: {
 			query?: never;
-			header?: {
-				DPoP?: string;
-			};
+			header?: never;
 			path?: never;
 			cookie?: never;
 		};
@@ -3584,7 +3580,7 @@ export interface operations {
 						refresh_token?: string;
 						scope: string;
 						/** @enum {string} */
-						token_type: 'Bearer' | 'DPoP';
+						token_type: 'Bearer';
 					};
 				};
 			};

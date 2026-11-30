@@ -54,32 +54,25 @@ func requestParams(form url.Values) oauth.AuthorizeParams {
 		MaxAge:              form.Get("max_age"),
 		LoginHint:           form.Get("login_hint"),
 		RequestURI:          form.Get("request_uri"),
-		DPoPKey:             form.Get("dpop_jkt"),
 		RequestObject:       form.Get("request"),
 		Registration:        form.Get("registration"),
 	}
 }
 
 // pushedParams is a pushed authorization request: the client's credentials,
-// the request as the authorization endpoint would read it, and its DPoP
-// proof, "" when it sent none.
-func pushedParams(c *gin.Context) (oauth.ClientAuth, oauth.AuthorizeParams, string, error) {
+// and the request as the authorization endpoint would read it.
+func pushedParams(c *gin.Context) (oauth.ClientAuth, oauth.AuthorizeParams, error) {
 	form, err := readForm(c)
 	if err != nil {
-		return oauth.ClientAuth{}, oauth.AuthorizeParams{}, "", err
+		return oauth.ClientAuth{}, oauth.AuthorizeParams{}, err
 	}
 
 	auth, err := clientAuth(c, form)
 	if err != nil {
-		return oauth.ClientAuth{}, oauth.AuthorizeParams{}, "", err
+		return oauth.ClientAuth{}, oauth.AuthorizeParams{}, err
 	}
 
-	proof, err := dpopProof(c)
-	if err != nil {
-		return oauth.ClientAuth{}, oauth.AuthorizeParams{}, "", err
-	}
-
-	return auth, requestParams(form), proof, nil
+	return auth, requestParams(form), nil
 }
 
 func logoutParams(c *gin.Context) (oidc.LogoutParams, error) {
@@ -109,11 +102,6 @@ func tokenParams(c *gin.Context) (oauth.TokenParams, error) {
 		return oauth.TokenParams{}, err
 	}
 
-	proof, err := dpopProof(c)
-	if err != nil {
-		return oauth.TokenParams{}, err
-	}
-
 	if len(form["resource"]) > 1 {
 		return oauth.TokenParams{}, oauth.ErrSeveralResources
 	}
@@ -128,7 +116,6 @@ func tokenParams(c *gin.Context) (oauth.TokenParams, error) {
 		DeviceCode:   form.Get("device_code"),
 		Scope:        form.Get("scope"),
 		Resource:     form.Get("resource"),
-		DPoP:         proof,
 
 		SubjectToken:       form.Get("subject_token"),
 		SubjectTokenType:   form.Get("subject_token_type"),
@@ -269,39 +256,6 @@ func deviceParams(c *gin.Context) (oauth.ClientAuth, string, string, error) {
 	}
 
 	return auth, form.Get("scope"), form.Get("resource"), nil
-}
-
-// dpopProof is the request's DPoP header (RFC 9449 §4.1): one, or none.
-func dpopProof(c *gin.Context) (string, error) {
-	proofs := c.Request.Header.Values("DPoP")
-	if len(proofs) > 1 {
-		return "", &authreq.Error{Code: oauth.ErrInvalidDPoPProof, Description: "send one DPoP proof", Status: http.StatusBadRequest}
-	}
-	if len(proofs) == 0 {
-		return "", nil
-	}
-	return proofs[0], nil
-}
-
-// presentation reads a protected request's token, as Bearer or as DPoP with
-// its proof, for the address the client sent it to.
-func presentation(c *gin.Context, target string) (string, oauth.Presentation, error) {
-	how := oauth.Presentation{Method: c.Request.Method, URL: target, Scheme: "Bearer"}
-
-	if header := c.GetHeader("Authorization"); header != "" {
-		scheme, token, found := strings.Cut(header, " ")
-		if found && strings.EqualFold(scheme, oauth.TokenTypeDPoP) && strings.TrimSpace(token) != "" {
-			proof, err := dpopProof(c)
-			if err != nil {
-				return "", how, err
-			}
-			how.Scheme, how.Proof = oauth.TokenTypeDPoP, proof
-			return strings.TrimSpace(token), how, nil
-		}
-	}
-
-	token, err := bearer(c)
-	return token, how, err
 }
 
 // acceptsIntrospectionJWT says whether an Accept header names the signed

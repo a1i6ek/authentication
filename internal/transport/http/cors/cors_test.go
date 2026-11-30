@@ -138,11 +138,11 @@ func TestCORSPublicProviderEndpoints(t *testing.T) {
 	}
 }
 
-// A browser app using DPoP sends its proof in a DPoP header and has to read
-// the server's DPoP-Nonce and WWW-Authenticate back; a header the preflight
-// does not allow is refused by the browser, and one not exposed is hidden
-// from script. The pushed request endpoint is one such app calls too.
-func TestCORSLetsABrowserAppUseDPoP(t *testing.T) {
+// A browser app sends its token in Authorization and has to read the server's
+// WWW-Authenticate challenge back; a header the preflight does not allow is
+// refused by the browser, and one not exposed is hidden from script. Tokens
+// are bearer only (ADR 0014), so no DPoP header is offered.
+func TestCORSLetsABrowserAppSendItsToken(t *testing.T) {
 	r := gin.New()
 	r.Use(New())
 
@@ -150,20 +150,19 @@ func TestCORSLetsABrowserAppUseDPoP(t *testing.T) {
 		t.Run(path, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodOptions, path, nil)
 			req.Header.Set("Origin", "https://spa.example.com")
-			req.Header.Set("Access-Control-Request-Headers", "dpop, content-type")
+			req.Header.Set("Access-Control-Request-Headers", "authorization, content-type")
 			w := httptest.NewRecorder()
 			r.ServeHTTP(w, req)
 
 			if got := w.Header().Get("Access-Control-Allow-Origin"); got != "*" {
 				t.Errorf("Allow-Origin = %q, want *", got)
 			}
-			if got := w.Header().Get("Access-Control-Allow-Headers"); !strings.Contains(got, "DPoP") {
-				t.Errorf("Allow-Headers = %q, want DPoP among them", got)
+			allowed := w.Header().Get("Access-Control-Allow-Headers")
+			if !strings.Contains(allowed, "Authorization") || strings.Contains(allowed, "DPoP") {
+				t.Errorf("Allow-Headers = %q, want Authorization and no DPoP", allowed)
 			}
-			for _, header := range []string{"DPoP-Nonce", "WWW-Authenticate"} {
-				if got := w.Header().Get("Access-Control-Expose-Headers"); !strings.Contains(got, header) {
-					t.Errorf("Expose-Headers = %q, want %s among them", got, header)
-				}
+			if got := w.Header().Get("Access-Control-Expose-Headers"); got != "WWW-Authenticate" {
+				t.Errorf("Expose-Headers = %q, want WWW-Authenticate alone", got)
 			}
 		})
 	}

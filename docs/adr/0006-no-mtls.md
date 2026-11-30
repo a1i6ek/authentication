@@ -1,6 +1,6 @@
 # 0006 No mutual TLS client authentication, for now
 
-- **Status:** Accepted (2026-11-19)
+- **Status:** Accepted (2026-11-19); the DPoP binding it leans on removed by [0014](0014-bearer-tokens-only.md), so no token is bound to a key
 - **Date:** 2026-11-19
 
 ## Context

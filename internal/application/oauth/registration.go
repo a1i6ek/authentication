@@ -50,8 +50,9 @@ type ClientMetadata struct {
 	// with: RS256 unless it asks for PS256 or ES256.
 	IDTokenSignedResponseAlg string `json:"id_token_signed_response_alg,omitempty"`
 
-	// DPoPBoundAccessTokens: every token request must carry a DPoP proof
-	// (RFC 9449 §5.2); always true for a browser or mobile client.
+	// DPoPBoundAccessTokens asks for tokens bound to a key (RFC 9449 §5.2),
+	// which this server no longer issues (ADR 0014): asked for, it is
+	// refused, never quietly given bearer tokens instead.
 	DPoPBoundAccessTokens bool `json:"dpop_bound_access_tokens,omitempty"`
 
 	RequirePushedAuthorizationRequests bool `json:"require_pushed_authorization_requests,omitempty"`
@@ -74,8 +75,8 @@ type RegisteredClient struct {
 
 // RegisterClient makes an application from a client's metadata. The token
 // is the initial access token; who registered is in the activity log.
-func (s *Service) RegisterClient(ctx context.Context, token string, how Presentation, m ClientMetadata) (*RegisteredClient, error) {
-	caller, err := s.AdminCaller(ctx, token, how)
+func (s *Service) RegisterClient(ctx context.Context, token string, m ClientMetadata) (*RegisteredClient, error) {
+	caller, err := s.AdminCaller(ctx, token)
 	if errors.Is(err, ErrTokenRefused) {
 		return nil, authreq.OAuthError(authreq.ErrInvalidToken, "the initial access token is not valid")
 	}
@@ -138,6 +139,9 @@ func applicationFrom(m ClientMetadata) (*model.Application, error) {
 			return nil, authreq.OAuthError(ErrInvalidClientMetadata, "response_types: only code is offered")
 		}
 	}
+	if m.DPoPBoundAccessTokens {
+		return nil, authreq.OAuthError(ErrInvalidClientMetadata, "dpop_bound_access_tokens: this server issues bearer tokens only")
+	}
 
 	kind, err := profileOf(m, grants)
 	if err != nil {
@@ -164,7 +168,6 @@ func applicationFrom(m ClientMetadata) (*model.Application, error) {
 		BackchannelLogoutURI:     m.BackchannelLogoutURI,
 		JWKSURI:                  m.JWKSURI,
 		IDTokenSigningAlg:        m.IDTokenSignedResponseAlg,
-		DPoPBoundAccessTokens:    m.DPoPBoundAccessTokens,
 		RequirePushedRequests:    m.RequirePushedAuthorizationRequests,
 		AssertRoles:              true,
 		IsEnabled:                true,
@@ -273,7 +276,6 @@ func metadataOf(app *model.Application) ClientMetadata {
 	}
 	m.JWKSURI = app.JWKSURI
 	m.IDTokenSignedResponseAlg = app.IDTokenSigningAlg
-	m.DPoPBoundAccessTokens = app.DPoPBoundAccessTokens
 
 	return m
 }

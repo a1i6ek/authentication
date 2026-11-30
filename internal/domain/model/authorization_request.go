@@ -26,9 +26,6 @@ type AuthorizationRequest struct {
 	// ForceConsent is prompt=consent: the consent page is shown even when
 	// the user has allowed everything asked before.
 	ForceConsent bool `gorm:"not null"`
-	// DPoPKey is the thumbprint of the DPoP key the code is bound to
-	// (dpop_jkt, RFC 9449 §10), "" when it is not bound.
-	DPoPKey string `gorm:"column:dpop_key;size:43;not null;default:''"`
 	// SessionID is the session finish sent to the Agreements or Consent
 	// page, having met the flow; only that session may answer it. Ending the
 	// session unbinds the request rather than deleting it, so a fresh

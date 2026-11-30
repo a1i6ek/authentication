@@ -250,14 +250,6 @@ func revokeUserSessionsIn(tx *gorm.DB, at time.Time, condition string, args ...a
 	return ended, queueLogoutsIn(tx, ended.notices, at)
 }
 
-// UseDPoPProof records a DPoP proof as used, once: false when it was already.
-func (s *Store) UseDPoPProof(ctx context.Context, hash string, expires time.Time) (bool, error) {
-	proof := model.DPoPProof{Hash: hash, ExpiresAt: expires}
-	result := s.db.WithContext(ctx).Clauses(clause.OnConflict{DoNothing: true}).Create(&proof)
-
-	return result.RowsAffected == 1, result.Error
-}
-
 // UseClientAssertion records a client assertion as used, once: false when it
 // was already.
 func (s *Store) UseClientAssertion(ctx context.Context, hash string, expires time.Time) (bool, error) {

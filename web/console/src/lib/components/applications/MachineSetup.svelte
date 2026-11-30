@@ -2,7 +2,7 @@
 	import type { APIAccess, Application } from '#lib/api/index.js';
 	import { ADMIN_API_IDENTIFIER } from '#lib/brand.js';
 	import { Alert, CodeBlock, CopyButton, Skeleton } from '#lib/components/ui/index.js';
-	import { curlExample, envFile, exampleScript, tokenEndpoint } from './machine';
+	import { curlExample, envFile, tokenEndpoint } from './machine';
 	import QuickstartGuides from './QuickstartGuides.svelte';
 	import { applicationGuides } from './quickstarts';
 
@@ -60,8 +60,6 @@
 		])
 	]);
 
-	const example = $derived(strict && apis[0] ? exampleScript(setup) : '');
-
 	const guides = $derived(
 		applicationGuides({
 			profile: 'machine',
@@ -73,8 +71,7 @@
 			scopes: [],
 			resource: apis[0]?.identifier,
 			apiUrl: apis[0]?.url,
-			apiScopes: apis[0]?.granted,
-			dpop: application.dpop_bound_access_tokens
+			apiScopes: apis[0]?.granted
 		})
 	);
 </script>
@@ -156,10 +153,6 @@
 				</li>
 				<li>
 					Call the API with <code>Authorization: Bearer &lt;access token&gt;</code>.
-					{#if application.dpop_bound_access_tokens}
-						Its tokens are bound to a key (DPoP is on under Settings, Advanced): every request also
-						needs a DPoP proof. Turn it off for plain bearer tokens.
-					{/if}
 				</li>
 			</ol>
 		</div>
@@ -185,25 +178,14 @@
 				</li>
 				<li>
 					Post <code>grant_type=client_credentials</code>, the API's identifier as
-					<code>resource</code>, and the JWT as <code>client_assertion</code> to the token endpoint,
-					with a DPoP proof. The first answer may ask for a nonce (<code>use_dpop_nonce</code>):
-					send the proof again with the one in its <code>DPoP-Nonce</code> header.
+					<code>resource</code>, and the JWT as <code>client_assertion</code> to the token endpoint.
 				</li>
 				<li>
-					Call the API with <code>Authorization: DPoP &lt;access token&gt;</code> and a fresh proof for
-					each request. A token lasts at most fifteen minutes; ask for another the same way.
+					Call the API with <code>Authorization: Bearer &lt;access token&gt;</code>. A token lasts
+					at most fifteen minutes; ask for another the same way.
 				</li>
 			</ol>
 		</div>
-
-		{#if example}
-			<CodeBlock
-				code={example}
-				title="A complete client · Node 20+ or Bun, no dependencies"
-				copy="example client"
-				lang="javascript"
-			/>
-		{/if}
 	{/if}
 </section>
 

@@ -28,8 +28,6 @@ export class ApplicationForm {
 	kind = $derived(profiles[this.input.profile]);
 	/** A machine client has no user: nothing to redirect and no ID token. */
 	machine = $derived(this.input.profile === 'machine');
-	/** A service in strict mode: it signs, and its tokens are bound to a key (ADR 0012). */
-	strict = $derived(this.machine && this.input.token_auth_method === 'private_key_jwt');
 	ready = $derived(this.input.name.trim() !== '');
 
 	fill(from: Application | ApplicationSettings | null): void {

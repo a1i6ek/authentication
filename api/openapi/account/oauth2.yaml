@@ -21,7 +21,6 @@
       - {name: code_challenge_method, in: query, required: false, schema: {type: string, enum: [S256]}}
       - {name: resource, in: query, required: false, schema: {type: string}, description: The API the token is for (RFC 8707).}
       - {name: request_uri, in: query, required: false, schema: {type: string}, description: A pushed request's (RFC 9126).}
-      - {name: dpop_jkt, in: query, required: false, schema: {type: string}}
       - {name: prompt, in: query, required: false, schema: {type: string}}
       - {name: max_age, in: query, required: false, schema: {type: integer}}
       - {name: login_hint, in: query, required: false, schema: {type: string}}
@@ -49,10 +48,8 @@
     description: |
       For an authorization code, a refresh token, a device code, client
       credentials or a token exchange (RFC 8693). A client authenticates with
-      HTTP Basic, client_secret_post or a client assertion (RFC 7523); a
-      DPoP proof (RFC 9449) binds the tokens to its key.
-    parameters:
-      - {name: DPoP, in: header, required: false, schema: {type: string}}
+      HTTP Basic, client_secret_post or a client assertion (RFC 7523). Every
+      access token is a bearer token.
     requestBody:
       required: true
       content:
@@ -89,7 +86,7 @@
               properties:
                 access_token: {type: string}
                 issued_token_type: {type: string}
-                token_type: {type: string, enum: [Bearer, DPoP]}
+                token_type: {type: string, enum: [Bearer]}
                 expires_in: {type: integer}
                 refresh_token: {type: string}
                 id_token: {type: string}
@@ -101,8 +98,6 @@
     operationId: pushAuthorization
     tags: [oauth2]
     summary: Push an authorization request (RFC 9126)
-    parameters:
-      - {name: DPoP, in: header, required: false, schema: {type: string}}
     requestBody:
       required: true
       content:

@@ -357,55 +357,8 @@ func TestThumbprintIgnoresLeadingZeros(t *testing.T) {
 	}
 }
 
-// A token signed with the key in its own header verifies; the same token
-// under another key's header does not.
-func TestVerifyEmbedded(t *testing.T) {
-	signer, err := Generate(ES256)
-	if err != nil {
-		t.Fatal(err)
-	}
-	key := Key{Algorithm: ES256, Private: signer}
-	public, err := key.Public()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	token := signEmbedded(t, key, public)
-
-	var claims map[string]any
-	header, err := VerifyEmbedded(token, &claims)
-	if err != nil || header.JWK == nil || claims["jti"] != "one" {
-		t.Fatalf("VerifyEmbedded = %v, %v, %v", header, claims, err)
-	}
-
-	other, _ := Generate(ES256)
-	otherPublic, _ := Key{Algorithm: ES256, Private: other}.Public()
-	if _, err := VerifyEmbedded(signEmbedded(t, key, otherPublic), &claims); err == nil {
-		t.Error("a token whose header carries another key was accepted")
-	}
-}
-
-func signEmbedded(t *testing.T, key Key, carried JWK) string {
-	t.Helper()
-
-	carried.KeyID, carried.Use, carried.Algorithm = "", "", ""
-	header, err := json.Marshal(Header{Algorithm: key.Algorithm, Type: "dpop+jwt", JWK: &carried})
-	if err != nil {
-		t.Fatal(err)
-	}
-	payload, _ := json.Marshal(map[string]any{"jti": "one"})
-	input := b64.EncodeToString(header) + "." + b64.EncodeToString(payload)
-
-	signature, err := sign(key, []byte(input))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return input + "." + b64.EncodeToString(signature)
-}
-
 // Verifying under a modulus costs the verifier in proportion to its size,
-// and a DPoP proof brings a key of the sender's choosing.
+// and a client or provider brings a key of its own choosing.
 func TestParseJWKCapsTheRSAKeySize(t *testing.T) {
 	tests := []struct {
 		name string
@@ -429,11 +382,6 @@ func TestParseJWKCapsTheRSAKeySize(t *testing.T) {
 				t.Fatalf("ParseJWK() = %v, want ok %v", err, tt.ok)
 			}
 
-			var claims map[string]any
-			_, err = VerifyEmbedded(signEmbedded(t, key, public), &claims)
-			if (err == nil) != tt.ok {
-				t.Fatalf("VerifyEmbedded() = %v, want ok %v", err, tt.ok)
-			}
 			if tt.ok && parsed.PublicKey.(*rsa.PublicKey).N.BitLen() != tt.bits {
 				t.Errorf("parsed a %d-bit key", parsed.PublicKey.(*rsa.PublicKey).N.BitLen())
 			}

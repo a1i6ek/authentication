@@ -158,7 +158,7 @@ export const machineAuthMethods: { value: AuthMethod; label: string; description
 	{
 		value: 'private_key_jwt',
 		label: 'Private key (recommended)',
-		description: 'It signs with a key only it holds, and every token is bound to that key (DPoP)'
+		description: 'It signs each token request with a key only it holds: no shared secret'
 	},
 	{
 		value: 'client_secret_basic',
@@ -224,7 +224,6 @@ export function blank(profile: ApplicationProfile): ApplicationSettings {
 		jwks: null,
 		jwks_uri: '',
 		id_token_signed_response_alg: 'RS256',
-		dpop_bound_access_tokens: profile === 'spa' || profile === 'native' || machine,
 		scopes: machine ? [] : ['openid', 'profile', 'email'],
 		require_pushed_authorization_requests: false,
 		access_token_lifetime: machine ? 15 * 60 : 60 * 60,

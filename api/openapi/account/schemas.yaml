@@ -141,6 +141,7 @@ ClientMetadata:
     id_token_signed_response_alg:
       type: string
     dpop_bound_access_tokens:
+      description: Bound tokens are not issued (ADR 0014); true is refused with invalid_client_metadata.
       type: boolean
     require_pushed_authorization_requests:
       type: boolean

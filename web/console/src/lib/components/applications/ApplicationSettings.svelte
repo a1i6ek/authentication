@@ -87,10 +87,12 @@
 			<Disclosure
 				title="Advanced"
 				description={form.machine
-					? 'Token binding and lifetimes. The defaults suit almost every service.'
+					? 'How long its tokens last. The default suits almost every service.'
 					: 'Grants, scopes, token lifetimes, the sign-in flow and roles. The defaults suit almost every app.'}
 			>
-				<GrantsSection {form} />
+				{#if !form.machine}
+					<GrantsSection {form} />
+				{/if}
 				<LifetimesSection {form} />
 
 				{#if !form.machine}

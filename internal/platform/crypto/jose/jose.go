@@ -58,8 +58,6 @@ type Header struct {
 	Algorithm string `json:"alg"`
 	KeyID     string `json:"kid,omitempty"`
 	Type      string `json:"typ,omitempty"`
-	// JWK is the public key a self-signed token carries (a DPoP proof).
-	JWK *JWK `json:"jwk,omitempty"`
 	// Critical names extensions a verifier must understand (RFC 7515
 	// §4.1.11); this package understands none, so any refuses the token.
 	Critical []string `json:"crit,omitempty"`
@@ -279,8 +277,7 @@ func ParseJWK(jwk JWK) (Key, error) {
 	key := Key{ID: jwk.KeyID, Algorithm: jwk.Algorithm}
 
 	// A key handed to this server is a public one: one holding its private
-	// members was leaked by whoever sent it, and is no proof of anything
-	// (RFC 9449 §4.2 for a DPoP proof's).
+	// members was leaked by whoever sent it, and is no proof of anything.
 	if jwk.private() {
 		return Key{}, fmt.Errorf("jose: the key holds private members; send its public half only")
 	}
@@ -301,8 +298,9 @@ func ParseJWK(jwk JWK) (Key, error) {
 		if modulus.BitLen() < MinRSABits {
 			return Key{}, fmt.Errorf("jose: an RSA key shorter than %d bits is not trusted", MinRSABits)
 		}
-		// Anyone may put a key in a DPoP proof, and verifying under a huge
-		// modulus costs the server, not the sender, so the size is capped.
+		// A key from outside (a client's, a provider's) may be anyone's, and
+		// verifying under a huge modulus costs the server, not the sender, so
+		// the size is capped.
 		if modulus.BitLen() > MaxRSABits {
 			return Key{}, fmt.Errorf("jose: an RSA key longer than %d bits is not accepted", MaxRSABits)
 		}
@@ -341,32 +339,6 @@ func ParseJWK(jwk JWK) (Key, error) {
 	}
 
 	return key, nil
-}
-
-// VerifyEmbedded checks a token signed with the key its own header carries, as
-// a DPoP proof is (RFC 9449 §4.2), and returns the header with that key. It
-// proves only that whoever made the token holds the key; what the key is
-// trusted for is the caller's to decide.
-func VerifyEmbedded(token string, claims any) (Header, error) {
-	var parsed Key
-	header, err := VerifyAmong(token, func(header Header) []Key {
-		if header.JWK == nil {
-			return nil
-		}
-		key, err := ParseJWK(*header.JWK)
-		if err != nil {
-			return nil
-		}
-		// The header names the algorithm; verify refuses one the key cannot do.
-		key.Algorithm = header.Algorithm
-		parsed = key
-		return []Key{key}
-	}, claims)
-	if err != nil || parsed.PublicKey == nil {
-		return Header{}, ErrInvalid
-	}
-
-	return header, nil
 }
 
 // Thumbprint is a public key's JWK SHA-256 thumbprint (RFC 7638): its

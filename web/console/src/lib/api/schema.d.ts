@@ -1678,8 +1678,6 @@ export interface components {
 			client_id_issued_at: number;
 			created_at: string;
 			description: string;
-			/** @description Every token request must carry a DPoP proof; always on for an SPA or a mobile app. */
-			dpop_bound_access_tokens: boolean;
 			grant_types: components['schemas']['GrantType'][];
 			has_secret: boolean;
 			id: string;
@@ -1742,8 +1740,6 @@ export interface components {
 			/** @description Where the server posts a logout token when a session the application signed someone in through ends; empty, it is not told. */
 			backchannel_logout_uri?: string;
 			description?: string;
-			/** @description Every token request must carry a DPoP proof; always on for an SPA or a mobile app. */
-			dpop_bound_access_tokens?: boolean;
 			grant_types?: components['schemas']['GrantType'][];
 			id_token_lifetime?: number;
 			/**

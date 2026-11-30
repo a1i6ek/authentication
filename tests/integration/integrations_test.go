@@ -62,7 +62,6 @@ func TestLiveAServerConnectsWithItsIDAndSecret(t *testing.T) {
 			ID              string `json:"id"`
 			ClientID        string `json:"client_id"`
 			TokenAuthMethod string `json:"token_auth_method"`
-			DPoP            bool   `json:"dpop_bound_access_tokens"`
 		} `json:"application"`
 		ClientSecret string `json:"client_secret"`
 	}
@@ -70,9 +69,9 @@ func TestLiveAServerConnectsWithItsIDAndSecret(t *testing.T) {
 		"name": "Payments", "profile": "machine", "token_auth_method": "client_secret_basic",
 	}, &made)
 	app := made.Application
-	if made.ClientSecret == "" || app.TokenAuthMethod != string(model.AuthClientSecretBasic) || app.DPoP {
-		t.Fatalf("a new machine = method %s, DPoP %v, secret given %v; want client_secret_basic, bearer, a secret",
-			app.TokenAuthMethod, app.DPoP, made.ClientSecret != "")
+	if made.ClientSecret == "" || app.TokenAuthMethod != string(model.AuthClientSecretBasic) {
+		t.Fatalf("a new machine = method %s, secret given %v; want client_secret_basic and a secret",
+			app.TokenAuthMethod, made.ClientSecret != "")
 	}
 
 	apiID, scopes := f.systemAPI(model.SystemAdminAPI)
@@ -88,7 +87,7 @@ func TestLiveAServerConnectsWithItsIDAndSecret(t *testing.T) {
 	for _, tt := range refusals {
 		var got tokenResult
 		if tt.origin == "" {
-			got = formPost(t, f, "/oauth2/token", app.ClientID, tt.secret, "", url.Values{"grant_type": {"client_credentials"}, "resource": {brand.AdminAPIIdentifier}})
+			got = formPost(t, f, "/oauth2/token", app.ClientID, tt.secret, url.Values{"grant_type": {"client_credentials"}, "resource": {brand.AdminAPIIdentifier}})
 		} else {
 			got = originPost(t, f, tt.origin, app.ClientID, tt.secret, url.Values{"grant_type": {"client_credentials"}, "resource": {brand.AdminAPIIdentifier}})
 		}
@@ -100,7 +99,7 @@ func TestLiveAServerConnectsWithItsIDAndSecret(t *testing.T) {
 		}
 	}
 
-	got := formPost(t, f, "/oauth2/token", app.ClientID, made.ClientSecret, "", ask)
+	got := formPost(t, f, "/oauth2/token", app.ClientID, made.ClientSecret, ask)
 	if got.status != http.StatusOK || got.str("token_type") != "Bearer" {
 		t.Fatalf("a token for the secret = %d %v, want 200 Bearer", got.status, got.body)
 	}
@@ -148,7 +147,7 @@ func TestLiveABrowserAppTakesRequestsOnlyFromItsOrigins(t *testing.T) {
 	check("a sibling subdomain", "https://blog.shop.example.com", false)
 	check("a sandboxed frame", "null", false)
 
-	if got := formPost(t, f, "/oauth2/token", spaID, "", "", cloneForm(code)); got.status == http.StatusUnauthorized {
+	if got := formPost(t, f, "/oauth2/token", spaID, "", cloneForm(code)); got.status == http.StatusUnauthorized {
 		t.Errorf("a request with no Origin (not a browser) = %d %v, want past client authentication", got.status, got.body)
 	}
 
@@ -199,7 +198,7 @@ func TestLiveAServerGetsNoScopeItWasNotGranted(t *testing.T) {
 		{name: "a scope the API does not have", asked: "orders:delete", want: ""},
 	}
 	for _, tt := range tests {
-		got := formPost(t, f, "/oauth2/token", made.Application.ClientID, made.ClientSecret, "", url.Values{
+		got := formPost(t, f, "/oauth2/token", made.Application.ClientID, made.ClientSecret, url.Values{
 			"grant_type": {"client_credentials"}, "resource": {ordersAPI}, "scope": {tt.asked},
 		})
 		if got.status != http.StatusOK {
@@ -209,38 +208,6 @@ func TestLiveAServerGetsNoScopeItWasNotGranted(t *testing.T) {
 		if _, claims := f.verifyJWT(got.str("access_token")); claims["scope"] != tt.want {
 			t.Errorf("%s: scope %v, want %q", tt.name, claims["scope"], tt.want)
 		}
-	}
-}
-
-// A DPoP proof is for one request: the same proof sent again is refused, so a
-// proof seen on the wire cannot be used to ask for another token.
-func TestLiveADPoPProofIsUsedOnce(t *testing.T) {
-	t.Parallel()
-
-	f := newOAuthFixture(t)
-	var made struct {
-		Application struct {
-			ID       string `json:"id"`
-			ClientID string `json:"client_id"`
-		} `json:"application"`
-		ClientSecret string `json:"client_secret"`
-	}
-	f.super.must(http.StatusCreated, http.MethodPost, "/applications", map[string]any{
-		"name": "Payments", "profile": "machine", "token_auth_method": "client_secret_basic", "dpop_bound_access_tokens": true,
-	}, &made)
-	f.authorizeAPI(made.Application.ID, "orders:read")
-
-	proof := newDPoPKey(t).proof(t, "POST", f.s.cfg.Issuer+"/oauth2/token", "")
-	ask := func() tokenResult {
-		return formPost(t, f, "/oauth2/token", made.Application.ClientID, made.ClientSecret, proof, url.Values{
-			"grant_type": {"client_credentials"}, "resource": {ordersAPI},
-		})
-	}
-	if got := ask(); got.status != http.StatusOK || got.str("token_type") != "DPoP" {
-		t.Fatalf("the first use of a proof = %d %v, want 200 DPoP", got.status, got.body)
-	}
-	if got := ask(); got.status != http.StatusBadRequest || got.str("error") != "invalid_dpop_proof" {
-		t.Errorf("the same proof again = %d %v, want 400 invalid_dpop_proof", got.status, got.body)
 	}
 }
 

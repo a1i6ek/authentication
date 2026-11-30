@@ -97,8 +97,6 @@ type TokenParams struct {
 	DeviceCode   string
 	Scope        string
 	Resource     string
-	// DPoP is the request's DPoP proof, "" when it sent none.
-	DPoP string
 
 	// A token exchange's (RFC 8693 §2.1).
 	SubjectToken       string
@@ -108,9 +106,6 @@ type TokenParams struct {
 	RequestedTokenType string
 	// From is who sent the request, for the activity log.
 	From Caller
-
-	// dpopKey is the thumbprint of the key the proof showed, once checked.
-	dpopKey string
 }
 
 // TokenResponse is a successful token response (RFC 6749 section 5.1).
@@ -139,15 +134,6 @@ func (s *Service) Token(ctx context.Context, p TokenParams) (*TokenResponse, err
 	}
 	if !exchanging && !slices.Contains(app.GrantTypes, p.GrantType) {
 		return nil, authreq.OAuthError(authreq.ErrUnauthorizedClient, "the application does not have the "+p.GrantType+" grant")
-	}
-
-	if p.DPoP != "" {
-		if p.dpopKey, err = s.checkDPoP(ctx, p.DPoP, "POST", s.issuer+authreq.PathToken, "", true); err != nil {
-			return nil, err
-		}
-	} else if app.DPoPBoundAccessTokens {
-		// RFC 9449 §5.2: such a client's tokens are always bound to a key.
-		return nil, authreq.OAuthError(ErrInvalidDPoPProof, "this client's tokens are bound to a DPoP key: send a DPoP proof")
 	}
 
 	tokens, err := s.grant(ctx, app, p)
@@ -212,10 +198,6 @@ func (s *Service) exchangeCode(ctx context.Context, app *model.Application, p To
 		return nil, authreq.OAuthError(authreq.ErrInvalidGrant, "the code was issued without PKCE, which every client uses now")
 	case !model.VerifyPKCE(code.CodeChallenge, p.CodeVerifier):
 		return nil, authreq.OAuthError(authreq.ErrInvalidGrant, "code_verifier does not match the code_challenge")
-	case code.DPoPKey != "" && p.dpopKey != code.DPoPKey:
-		// Checked after the claim, as PKCE is, so a code tried without its
-		// key is spent and cannot be tried again with a stolen one.
-		return nil, authreq.OAuthError(authreq.ErrInvalidGrant, "the authorization code is bound to a DPoP key: send a DPoP proof from that key")
 	}
 
 	user, err := s.store.User(ctx, code.UserID)
@@ -251,7 +233,6 @@ func (s *Service) exchangeCode(ctx context.Context, app *model.Application, p To
 		Methods:  code.Methods,
 		Session:  code.SessionID,
 		CodeID:   &code.ID,
-		DPoPKey:  p.dpopKey,
 		Refusal:  authreq.ErrInvalidGrant,
 	})
 	if err != nil {
@@ -310,11 +291,6 @@ func (s *Service) refresh(ctx context.Context, app *model.Application, p TokenPa
 		return nil, authreq.OAuthError(authreq.ErrInvalidGrant, "the refresh token has expired: it was not used for too long")
 	}
 
-	// A family bound to a key goes on only with a proof of it.
-	if old.DPoPKey != "" && p.dpopKey != old.DPoPKey {
-		return nil, authreq.OAuthError(authreq.ErrInvalidGrant, "the refresh token is bound to a DPoP key; send a proof from it")
-	}
-
 	// A flow that has come to require a second factor since the family began
 	// ends a family that never passed one, a retry included: the person signs
 	// in again, and nothing is revoked meanwhile.
@@ -355,7 +331,6 @@ func (s *Service) refresh(ctx context.Context, app *model.Application, p TokenPa
 		Session:  old.SessionID,
 		Replaces: old,
 		Again:    again,
-		DPoPKey:  p.dpopKey,
 		Refusal:  authreq.ErrInvalidGrant,
 	})
 }
@@ -373,7 +348,6 @@ func (s *Service) clientCredentials(ctx context.Context, app *model.Application,
 		App:      app,
 		Scopes:   strings.Fields(p.Scope),
 		Audience: p.Resource,
-		DPoPKey:  p.dpopKey,
 		Refusal:  authreq.ErrUnauthorizedClient,
 	})
 }
@@ -415,9 +389,6 @@ func (s *Service) issue(ctx context.Context, g authreq.Grant) (*TokenResponse, e
 	if g.Family != nil {
 		access[claimFamily] = g.Family.String()
 	}
-	if cnf := authreq.Confirmation(g); len(cnf) > 0 {
-		access["cnf"] = cnf
-	}
 	if g.User != nil {
 		access["auth_time"] = g.AuthTime.Unix()
 	}
@@ -439,7 +410,7 @@ func (s *Service) issue(ctx context.Context, g authreq.Grant) (*TokenResponse, e
 
 	response := &TokenResponse{
 		AccessToken: accessToken,
-		TokenType:   tokenType(g.DPoPKey),
+		TokenType:   TokenTypeBearer,
 		ExpiresIn:   exp - iat,
 		Scope:       granted,
 	}
@@ -500,7 +471,6 @@ func (s *Service) newRefreshToken(ctx context.Context, g authreq.Grant, scope st
 		UserID:          g.User.ID,
 		CodeID:          g.CodeID,
 		SessionID:       g.Session,
-		DPoPKey:         refreshBinding(g, g.DPoPKey),
 		Scope:           scope,
 		Audience:        g.Audience,
 		AuthenticatedAt: g.AuthTime,
@@ -516,7 +486,6 @@ func (s *Service) newRefreshToken(ctx context.Context, g authreq.Grant, scope st
 
 	next.FamilyID = g.Replaces.FamilyID
 	next.CodeID = g.Replaces.CodeID
-	next.DPoPKey = g.Replaces.DPoPKey
 	next.ExpiresAt = g.Replaces.ExpiresAt
 	next.IdleExpiresAt = idleUntil(now, g.App, next.ExpiresAt)
 
@@ -590,23 +559,9 @@ func (s *Service) retried(ctx context.Context, replaced *model.RefreshToken, now
 	return "", nil
 }
 
-// tokenType is Bearer, or DPoP for a token bound to a key.
-func tokenType(dpopKey string) string {
-	if dpopKey != "" {
-		return TokenTypeDPoP
-	}
-	return "Bearer"
-}
-
-// refreshBinding is what a new family is bound to, of the key the request
-// proved: a public client's, since a confidential one is bound by its own
-// credentials (RFC 9449 §5).
-func refreshBinding(g authreq.Grant, proved string) string {
-	if g.App.Profile.Public() {
-		return proved
-	}
-	return ""
-}
+// TokenTypeBearer is the only kind of access token this server issues (ADR
+// 0014): whoever holds it may use it until it expires or is revoked.
+const TokenTypeBearer = "Bearer"
 
 // The claims an access token names what it was issued in by: the browser
 // session, and the refresh family. Revoking either ends the token at this
@@ -678,6 +633,12 @@ func (s *Service) verifyAccessToken(ctx context.Context, token string) (*accessC
 	if err != nil || claims.Issuer != s.issuer || s.now().Unix() >= exp {
 		return nil, nil, jose.ErrInvalid
 	}
+	// A token bound to a key (cnf) was issued before DPoP was removed (ADR
+	// 0014). Its key can no longer be checked, and taking it as a bearer
+	// token would undo what it promised, so it is refused until it expires.
+	if _, bound := raw["cnf"]; bound {
+		return nil, nil, jose.ErrInvalid
+	}
 
 	iat, err := claims.IssuedAt.Int64()
 	if err != nil {
@@ -694,17 +655,14 @@ func (s *Service) verifyAccessToken(ctx context.Context, token string) (*accessC
 	return &claims, raw, nil
 }
 
-func (s *Service) UserInfo(ctx context.Context, accessToken string, how Presentation) (map[string]any, error) {
+func (s *Service) UserInfo(ctx context.Context, accessToken string) (map[string]any, error) {
 	if accessToken == "" {
 		return nil, authreq.OAuthError(authreq.ErrInvalidToken, "an access token is required")
 	}
 
-	claims, raw, err := s.verifyAccessToken(ctx, accessToken)
+	claims, _, err := s.verifyAccessToken(ctx, accessToken)
 	if err != nil {
 		return nil, authreq.OAuthError(authreq.ErrInvalidToken, "the access token is invalid or has expired")
-	}
-	if err := s.presented(ctx, accessToken, raw, how, true); err != nil {
-		return nil, err
 	}
 
 	scopes := strings.Fields(claims.Scope)
@@ -872,7 +830,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 			}
 		}
 
-		out := map[string]any{"active": true, "token_type": tokenType(boundKey(raw))}
+		out := map[string]any{"active": true, "token_type": TokenTypeBearer}
 		maps.Copy(out, raw)
 		return app, out, nil
 	}

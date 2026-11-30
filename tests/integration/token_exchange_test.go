@@ -119,7 +119,7 @@ func TestLiveATokenIsExchangedOnlyAsARuleAllows(t *testing.T) {
 	}
 
 	got := f.exchange(access, model.TokenTypeAccess, nil)
-	if got.status != http.StatusOK || got.str("issued_token_type") != model.TokenTypeAccess || got.str("token_type") != "DPoP" {
+	if got.status != http.StatusOK || got.str("issued_token_type") != model.TokenTypeAccess || got.str("token_type") != "Bearer" {
 		t.Fatalf("an exchange a rule allows = %d %v", got.status, got.body)
 	}
 	if got.str("scope") != "orders:read" {
@@ -141,8 +141,8 @@ func TestLiveATokenIsExchangedOnlyAsARuleAllows(t *testing.T) {
 		t.Errorf("client_id %v, act %v, want Billing acting", claims["client_id"], claims["act"])
 	case claims["exp"].(float64) > subject["exp"].(float64):
 		t.Errorf("exp %v outlives the subject token's %v", claims["exp"], subject["exp"])
-	case claims["cnf"] == nil:
-		t.Error("the exchanged token is not bound to Billing's key")
+	case claims["cnf"] != nil:
+		t.Errorf("cnf = %v, want none: the exchanged token is a bearer token", claims["cnf"])
 	}
 
 	// An ID token speaks for its user and holds no scope, so neither does

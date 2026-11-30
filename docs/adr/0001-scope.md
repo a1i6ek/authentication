@@ -26,7 +26,7 @@ What the server implements now, checked against `internal/oidc/provider.go`
 | Standard                                                     | Notes                                                                                                                   |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | OAuth 2.0 (RFC 6749)                                         | `authorization_code`, `refresh_token`, `client_credentials`. `response_type=code`, `response_mode=query` only.          |
-| Bearer tokens (RFC 6750)                                     | Refused for a DPoP-bound token.                                                                                         |
+| Bearer tokens (RFC 6750)                                     | Every access token (ADR 0014).                                                                                          |
 | PKCE (RFC 7636)                                              | `S256` only; always for a client without credentials, optional for a confidential one (`RequirePKCE`).                  |
 | Token revocation (RFC 7009)                                  |                                                                                                                         |
 | Token introspection (RFC 7662)                               | A token's own client, or an API's listed introspectors.                                                                 |
@@ -36,7 +36,7 @@ What the server implements now, checked against `internal/oidc/provider.go`
 | Dynamic client registration (RFC 7591)                       | Only with an initial access token.                                                                                      |
 | Device authorization grant (RFC 8628)                        |                                                                                                                         |
 | Pushed authorization requests (RFC 9126)                     | Optional per request; no server-wide requirement yet.                                                                   |
-| DPoP (RFC 9449)                                              | ES256, RS256, PS256 proofs; code binding with `dpop_jkt`; server nonces. Required for SPA, mobile and strict machines.  |
+| DPoP (RFC 9449)                                              | Not offered (ADR 0014); registering for bound tokens is refused.                                                        |
 | Authorization server issuer identification (RFC 9207)        | `iss` on every authorization response.                                                                                  |
 | OAuth for native apps (RFC 8252)                             | `127.0.0.1` / `[::1]` redirects on any port; private-use schemes. `localhost` matches only exactly (Phase 1).           |
 | OpenID Connect Core 1.0                                      | Authorization code flow only. `prompt` `none`, `login`, `consent`; `max_age`; `login_hint`. Public subject identifiers. |
@@ -67,7 +67,6 @@ Decided 2026-11-17 by the user:
 | -------------------------------------------------------- | ----- | ------------------------------------------- |
 | `private_key_jwt` (RFC 7523 §2.2, OIDC Core §9)          | 2     | Web (BFF), machine and agent                |
 | PKCE for every client (RFC 9700 §2.1.1, OAuth 2.1)       | 3     | All                                         |
-| DPoP server nonces, `dpop_bound_access_tokens`           | 3     | SPA, native                                 |
 | Resource indicators (RFC 8707), replacing `audience`     | 3     | All that call an API; required for machines |
 | `require_pushed_authorization_requests` (RFC 9126 §6)    | 3     | Web (BFF)                                   |
 | ES256 and PS256 ID tokens                                | 3     | All                                         |

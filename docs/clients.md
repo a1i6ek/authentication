@@ -42,31 +42,33 @@ registered: its issuer, client ID, redirect URI, scopes and the API it
 calls. A secret is never in it; the code reads `CLIENT_SECRET` from the
 environment.
 
-| Kind                     | Languages                                        | Where                      |
-| ------------------------ | ------------------------------------------------ | -------------------------- |
-| Web (`web`)              | Spring Boot, Go, Python, JavaScript, SvelteKit   | The application's Connect  |
-| Single-page app (`spa`)  | JavaScript, SvelteKit (oidc-client-ts, DPoP)     | The application's Connect  |
-| Mobile app (`native`)    | React Native, Expo (a DPoP helper of its own)    | The application's Connect  |
-| Desktop (`desktop`)      | Go, Python, JavaScript (a loopback redirect)     | The application's Connect  |
-| Server (`machine`)       | Node or Bun with its key; with a secret, Spring Boot, Go, Python, JavaScript, SvelteKit | The application's Connect |
-| An API checking tokens   | Spring Boot, Go, Python, JavaScript, SvelteKit   | The API's Token validation |
+`examples/` has the web guides for Go, Spring Boot and SvelteKit filled out
+into whole apps, each signing people in and serving an API that takes this
+server's tokens, with a script that registers them and one that checks
+their APIs (`examples/README.md`).
+
+| Kind                    | Languages                                                                              | Where                      |
+| ----------------------- | -------------------------------------------------------------------------------------- | -------------------------- |
+| Web (`web`)             | Spring Boot, Go, Python, JavaScript, SvelteKit                                         | The application's Connect  |
+| Single-page app (`spa`) | JavaScript, SvelteKit (oidc-client-ts)                                                 | The application's Connect  |
+| Mobile app (`native`)   | React Native, Expo                                                                     | The application's Connect  |
+| Desktop (`desktop`)     | Go, Python, JavaScript (a loopback redirect)                                           | The application's Connect  |
+| Server (`machine`)      | With a secret: Spring Boot, Go, Python, JavaScript, SvelteKit; with its key, the steps | The application's Connect  |
+| An API checking tokens  | Spring Boot, Go, Python, JavaScript, SvelteKit                                         | The API's Token validation |
 
 A user's sign-in asks for the API's scopes beside its own, and a server
 names them in `scope`: only an API's default scopes come unasked.
 
-How each API guide treats a token bound to a key (`cnf.jkt`, from a
-browser or mobile app): the JavaScript and SvelteKit guides check its DPoP
-proof (signature, `htm`, `htu`, `ath`, the key's thumbprint, age); the Spring
-Boot, Go and Python guides refuse it, so an API that serves browser or
-mobile apps needs the proof check in step 7 below added.
+Every access token is a bearer token (ADR 0014): an API takes it as
+`Authorization: Bearer <token>` and checks it as below.
 
 What the guides do not cover yet:
 
 - An application allowed several APIs gets a guide for the first; the
   others are asked for the same way, by their identifier and scopes.
 - React Native and Expo are checked by type (against react-native-app-auth
-  9, expo-auth-session 58 and React Native 0.88) and their DPoP code
-  exchange is run against a live server, but not on a device or simulator:
+  9, expo-auth-session 58 and React Native 0.88), but not run on a device
+  or simulator:
   try the sign-in on each platform before release.
 - The Spring Boot guides send token requests over HTTP/1.1: on plain http
   the JDK client first asks to upgrade to HTTP/2, which the development
@@ -153,30 +155,25 @@ A browser application with no backend. It has no credential.
 - **Send the browser** to `/oauth2/authorize` with:
   - `response_type=code`, `client_id`, `redirect_uri`;
   - `scope`, `state`, `nonce`;
-  - `code_challenge`, `code_challenge_method=S256`;
-  - `dpop_jkt`, to bind the code to its key.
+  - `code_challenge`, `code_challenge_method=S256`.
 - **Exchange the code** at `/oauth2/token`, from the page (CORS is open on
-  the provider's endpoints), with:
-  - `client_id`, `code`, `redirect_uri`, `code_verifier`;
-  - a `DPoP` header proving its key (RFC 9449), which every token request
-    of an SPA needs. The proof carries the server's nonce: the token, PAR
-    and userinfo endpoints send one in `DPoP-Nonce` with every answer, and
-    a proof without a current one is answered `use_dpop_nonce`, to send
-    again with it.
-- **Use the tokens:** they are bound to that key. Send each request with
-  `Authorization: DPoP <token>` and a fresh proof. Keep the key
-  non-extractable (WebCrypto).
+  the provider's endpoints), with `client_id`, `code`, `redirect_uri` and
+  `code_verifier`.
+- **Use the tokens:** send each API request with
+  `Authorization: Bearer <token>`. They are bearer tokens: keep them out of
+  reach of scripts you do not trust, and refresh rather than keep long-lived
+  ones (each refresh token is used once).
 
 ```mermaid
 sequenceDiagram
     participant S as SPA (browser)
     participant V as Vard
     participant A as API
-    S->>V: /oauth2/authorize (PKCE, dpop_jkt)
+    S->>V: /oauth2/authorize (PKCE)
     V-->>S: redirect with code
-    S->>V: POST /oauth2/token (code, verifier, DPoP proof)
-    V-->>S: DPoP-bound tokens
-    S->>A: Authorization: DPoP <token> + DPoP proof
+    S->>V: POST /oauth2/token (code, verifier)
+    V-->>S: tokens
+    S->>A: Authorization: Bearer <token>
 ```
 
 ## Mobile app: `native`
@@ -191,9 +188,9 @@ view (RFC 8252).
     private-use scheme such as `com.example.app:/callback`;
   - Expo Go's `exp://` only while in development, with "Allow development
     redirects" on.
-- **Sign in:** as the SPA does, through the system browser, with PKCE and a
-  DPoP key (every token request of a mobile app needs a proof).
-- **Keep the refresh token** in the platform's keychain or keystore.
+- **Sign in:** as the SPA does, through the system browser, with PKCE; the
+  sign-in library exchanges the code.
+- **Keep the tokens** in the platform's keychain or keystore.
 - **Passkeys:** passkeys made on the sign-in pages work in the system
   browser as they are. For the app to offer them too, list its iOS app IDs
   (`TEAMID.bundle.id`) and Android packages with their signing certificates'
@@ -260,17 +257,15 @@ service, a job, an agent (ADR 0012, 0013).
 - **Get a token, call the API:** it signs a short JWT with its key
   (`private_key_jwt`: `iss` and `sub` its client ID, `aud` the issuer, a
   fresh `jti`), posts it with `grant_type=client_credentials`, one
-  `resource` (RFC 8707) and a DPoP proof to the token endpoint, answers
-  `use_dpop_nonce` with the nonce it is given, and calls the API with
-  `Authorization: DPoP <token>` and a fresh proof. Its Connect tab gives
-  a complete client for Node 20+ or Bun with no dependencies, made from its
-  own client ID and API. The token lives fifteen minutes at most and there
-  is no refresh token: ask again as it runs out.
+  `resource` (RFC 8707) to the token endpoint, and calls the API with
+  `Authorization: Bearer <token>`. Its Connect tab lists
+  these steps with its own client ID and API. The token lives fifteen
+  minutes at most and there is no refresh token: ask again as it runs out.
 - **Keys:** under Credentials, **Generate a new key** replaces its keys with
   a new pair, or paste its public key (PEM, JWK, JWK Set) or `jwks_uri`.
   The keys before stop working at once, and the change is in its Activity.
 - **Or a client secret:** under Credentials, "Client secret" makes one,
-  shown once, and gives it bearer tokens (DPoP only if asked for). Through
+  shown once. Through
   the admin API, send `"token_auth_method": "client_secret_basic"`. Its
   Connect tab then gives the configuration as a `.env` block and examples
   in each language:
@@ -285,6 +280,7 @@ service, a job, an agent (ADR 0012, 0013).
   Rotating it can let the old one keep working for an hour, a day or a
   week, and **Stop the old secret now** ends that early. A secret stays on
   the server: sent from a browser (with an `Origin`), it is refused.
+
 - **The admin API's own client, `admin-cli`, is one of these.** It is made
   with no key: generate or register one, and give it admin API scopes.
   Tokens come from the issuer (the sign-in app's address); the admin API
@@ -295,9 +291,9 @@ sequenceDiagram
     participant S as Server
     participant V as Vard
     participant A as API
-    S->>V: POST /oauth2/token (client_credentials, resource; signed assertion, DPoP proof)
-    V-->>S: DPoP-bound access token for that API (15 minutes)
-    S->>A: Authorization: DPoP <token> + proof
+    S->>V: POST /oauth2/token (client_credentials, resource; signed assertion)
+    V-->>S: access token for that API (15 minutes)
+    S->>A: Authorization: Bearer <token>
 ```
 
 ## Browser apps and allowed origins
@@ -322,8 +318,7 @@ Applications → Token exchange) naming the service, the application whose
 tokens it is handed, and the scopes it may carry.
 
 - **The service** is a web or machine application (it must authenticate).
-- **Exchange:** `POST /oauth2/token`, authenticated as the service (with a
-  DPoP proof if its tokens are bound to a key), with:
+- **Exchange:** `POST /oauth2/token`, authenticated as the service, with:
   - `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`;
   - `subject_token=<the token it was handed>` and
     `subject_token_type=urn:ietf:params:oauth:token-type:access_token`
@@ -345,10 +340,10 @@ sequenceDiagram
     participant A as Orders API
     participant V as Vard
     participant R as Reports API
-    S->>A: Authorization: DPoP <Ada's token>
+    S->>A: Authorization: Bearer <Ada's token>
     A->>V: POST /oauth2/token (token-exchange, subject_token, resource=Reports)
     V-->>A: token for Reports: sub Ada, act {sub: Orders API's client}
-    A->>R: Authorization: DPoP <exchanged token>
+    A->>R: Authorization: Bearer <exchanged token>
 ```
 
 ## Checking a token at an API
@@ -374,27 +369,14 @@ An API (a resource server) is registered under APIs with an identifier, its
 5. `exp` is in the future (allow a minute of clock skew at most), and `iat`
    is not in it.
 6. `scope` holds what the route needs.
-7. **If the token has `cnf.jkt`, it is bound to a key** (RFC 9449), and must
-   arrive as `Authorization: DPoP <token>`, never `Bearer`, with a `DPoP`
-   header holding a proof. Check that the proof:
-   - is a JWT with `typ` `dpop+jwt`, an asymmetric `alg`, and its public
-     key in `jwk` (with no private members);
-   - is signed by that key, and the key's SHA-256 thumbprint (RFC 7638) is
-     `cnf.jkt`;
-   - has `htm` the request's method and `htu` its URL, without query or
-     fragment;
-   - has `ath` the base64url SHA-256 of the access token;
-   - has an `iat` within a few minutes, and a `jti` not seen within them.
-8. A token with `act` is one service acting for `sub` (token exchange):
+7. A token with `act` is one service acting for `sub` (token exchange):
    `act.sub` is the client acting, and any `act` nested inside it the ones
    before. Decide whether the route allows a delegated call.
 
 **By introspection**, `POST ISSUER/oauth2/introspect` with `token=<the
 token>`, authenticated as the API's listed client. The answer is
 `{"active": false}` for anything not live, or `active: true` with the
-token's claims: check `aud`, `scope` and `act` as above, and the DPoP proof
-against `cnf.jkt` yourself, since introspection cannot see the request the
-token came with. Send `Accept: application/token-introspection+jwt` to have
+token's claims: check `aud`, `scope` and `act` as above. Send `Accept: application/token-introspection+jwt` to have
 the answer signed (RFC 9701): a JWT with `typ` `token-introspection+jwt`,
 `iss` the issuer, `aud` your client id, and the answer under
 `token_introspection`, verified with the same keys.

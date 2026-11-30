@@ -198,7 +198,6 @@ func (s *Service) deviceToken(ctx context.Context, app *model.Application, p Tok
 		AuthTime: *device.AuthenticatedAt,
 		Methods:  device.Methods,
 		Session:  device.SessionID,
-		DPoPKey:  p.dpopKey,
 		Refusal:  authreq.ErrInvalidGrant,
 	})
 	if err != nil {

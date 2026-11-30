@@ -17,7 +17,6 @@ const setup = (profile: ApplicationProfile, change: Partial<AppSetup> = {}): App
 	postLogoutUri: '',
 	scopes: profile === 'machine' ? [] : ['openid', 'email'],
 	resource: 'https://api.example.com/orders',
-	dpop: profile === 'spa' || profile === 'native',
 	...change
 });
 
@@ -86,12 +85,26 @@ describe('applicationGuides', () => {
 		}
 	});
 
-	it('a mobile app makes its own DPoP proofs, from a key it keeps', () => {
+	it('a mobile app lets its library exchange the code, and sends no proof', () => {
 		for (const guide of applicationGuides(setup('native'))) {
-			const names = guide.files.map((file) => file.name);
-			expect(names).toContain('dpop.ts');
-			expect(guide.files.map((file) => file.code).join('\n')).toContain("dpop: proof(key, 'POST'");
+			const code = guide.files.map((file) => file.code).join('\n');
+			expect(guide.files.map((file) => file.name)).not.toContain('dpop.ts');
+			expect(code).not.toMatch(/dpop/i);
+			expect(code).toMatch(/authorize\(config\)|exchangeCodeAsync/);
 		}
+	});
+
+	it('every guide sends bearer tokens, never a DPoP proof', () => {
+		for (const profile of ['web', 'spa', 'native', 'desktop', 'machine'] as const) {
+			expect(text(profile), profile).not.toMatch(/dpop/i);
+		}
+	});
+
+	it('a Go web app listens on the port its redirect URI names', () => {
+		const go = applicationGuides(
+			setup('web', { redirectUri: 'http://localhost:4000/callback' })
+		).find((guide) => guide.language === 'go')!;
+		expect(go.files[0].code).toContain('http.ListenAndServe(":4000", nil)');
 	});
 
 	it('signing out returns only to a registered address', () => {
@@ -105,9 +118,9 @@ describe('applicationGuides', () => {
 		}
 	});
 
-	it('a strict server is told the examples send a secret instead', () => {
+	it('a server signing with its key is told the examples send a secret instead', () => {
 		const [first] = applicationGuides(setup('machine', { authMethod: 'private_key_jwt' }));
-		expect(first.notes[0]).toContain('strict mode');
+		expect(first.notes[0]).toContain('signs with its own key');
 	});
 });
 

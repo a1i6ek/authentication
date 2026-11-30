@@ -47,7 +47,6 @@ export type AppSetup = {
 	/** The scopes it was granted on that API: asked for by name, since only an API's
 	    defaults come unasked. */
 	apiScopes?: string[];
-	dpop: boolean;
 };
 
 export type ApiSetup = {
@@ -77,6 +76,16 @@ function endpoints(issuer: string) {
 function pathOf(uri: string, fallback: string): string {
 	try {
 		return new URL(uri).pathname || fallback;
+	} catch {
+		return fallback;
+	}
+}
+
+/** The port an address is served on, so a server listens where its redirect URI points. */
+function portOf(uri: string, fallback: string): string {
+	try {
+		const url = new URL(uri);
+		return url.port || (url.protocol === 'https:' ? '443' : '80');
 	} catch {
 		return fallback;
 	}
@@ -137,11 +146,6 @@ function webNotes(setup: AppSetup): string[] {
 	if (setup.authMethod !== 'client_secret_basic') {
 		notes.push(
 			`This application authenticates with ${setup.authMethod}; the examples send the secret in a Basic header. Switch it to the client secret under Credentials, or change the example's client authentication to match.`
-		);
-	}
-	if (setup.dpop) {
-		notes.push(
-			'Its tokens are bound to a key (DPoP is on under Settings, Advanced): every token request also needs a DPoP proof (RFC 9449), which these examples do not send. Turn it off, or add the proof with your library.'
 		);
 	}
 	if (!setup.resource) {
@@ -354,7 +358,7 @@ func main() {
 		w.Write([]byte("Signed in as " + claims.Email))
 	})
 
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	log.Fatal(http.ListenAndServe(":${portOf(redirect, '8080')}", nil))
 }`
 			}
 		],
@@ -599,9 +603,9 @@ export async function handle({ event, resolve }) {
 function spaNotes(setup: AppSetup): string[] {
 	return [
 		...logoutNote(setup),
-		'A browser app has no secret: PKCE proves the sign-in, and every token is bound to a key kept in IndexedDB (DPoP), so a stolen token is no use without it.',
+		'A browser app has no secret: PKCE proves the sign-in. Its tokens are bearer tokens, kept by the library in session storage: keep the page free of scripts you do not trust.',
 		`Calls to the token endpoint are taken only from this app's allowed origins (${originOf(setup.redirectUri, 'its redirect URIs’ origins')} by default).`,
-		'Send each API call with a fresh proof: the API must check it (see its Quickstart).'
+		'Send each API call with Authorization: Bearer and the access token: the API checks it (see its Token validation tab).'
 	];
 }
 
@@ -617,10 +621,7 @@ ${
 `
 		: ''
 }	response_type: 'code',
-	scope: '${setup.scopes.join(' ')}',${setup.resource ? `\n\tresource: '${setup.resource}',` : ''}
-	// Tokens bound to a key this browser keeps (DPoP); the library answers
-	// the server's nonce itself.
-	dpop: { store: new IndexedDbDPoPStore() }
+	scope: '${setup.scopes.join(' ')}'${setup.resource ? `,\n\tresource: '${setup.resource}'` : ''}
 })`;
 }
 
@@ -628,13 +629,12 @@ function spaJavaScript(setup: AppSetup): Guide {
 	const redirect = setup.redirectUri || 'http://localhost:5173/callback';
 	return {
 		language: 'javascript',
-		summary:
-			'oidc-client-ts runs the authorization code flow with PKCE in the browser, with DPoP-bound tokens.',
+		summary: 'oidc-client-ts runs the authorization code flow with PKCE in the browser.',
 		install: 'npm install oidc-client-ts',
 		files: [
 			{
 				name: 'src/auth.js',
-				code: `import { IndexedDbDPoPStore, UserManager } from 'oidc-client-ts';
+				code: `import { UserManager } from 'oidc-client-ts';
 
 export const auth = ${spaManager(setup, redirect)};
 
@@ -644,17 +644,12 @@ export const signOut = () => auth.signoutRedirect();
 /** Call on the page at ${pathOf(redirect, '/callback')}. */
 export const finishSignIn = () => auth.signinCallback();
 
-/** Calls the API with the access token and a proof made for this request. */
+/** Calls the API with the access token. */
 export async function callApi(url, init = {}) {
 	const user = await auth.getUser();
-	const method = init.method ?? 'GET';
 	return fetch(url, {
 		...init,
-		headers: {
-			...init.headers,
-			authorization: \`DPoP \${user.access_token}\`,
-			dpop: await auth.dpopProof(url, user, method)
-		}
+		headers: { ...init.headers, authorization: \`Bearer \${user.access_token}\` }
 	});
 }`
 			}
@@ -668,15 +663,15 @@ function spaSvelteKit(setup: AppSetup): Guide {
 	return {
 		language: 'sveltekit',
 		summary:
-			'An SvelteKit app with no backend of its own: oidc-client-ts in the browser, PKCE, and DPoP-bound tokens.',
+			'An SvelteKit app with no backend of its own: oidc-client-ts in the browser, with PKCE.',
 		install: 'npm install oidc-client-ts',
 		files: [
 			{
 				name: 'src/lib/auth.ts',
 				code: `import { browser } from '$app/environment';
-import { IndexedDbDPoPStore, UserManager } from 'oidc-client-ts';
+import { UserManager } from 'oidc-client-ts';
 
-/** Made in the browser only: it keeps its key and tokens there. */
+/** Made in the browser only: it keeps its tokens there. */
 export const auth = browser
 	? ${spaManager(setup, redirect).replace(/\n/g, '\n\t')}
 	: (undefined as unknown as UserManager);
@@ -686,11 +681,7 @@ export async function callApi(url: string, init: RequestInit = {}) {
 	if (!user) throw new Error('not signed in');
 	return fetch(url, {
 		...init,
-		headers: {
-			...init.headers,
-			authorization: \`DPoP \${user.access_token}\`,
-			dpop: (await auth.dpopProof(url, user, init.method ?? 'GET'))!
-		}
+		headers: { ...init.headers, authorization: \`Bearer \${user.access_token}\` }
 	});
 }`
 			},
@@ -735,100 +726,10 @@ export async function callApi(url: string, init: RequestInit = {}) {
 
 // ---------------------------------------------------------------- native
 
-/** A DPoP helper for React Native and Expo, whose sign-in libraries do not make proofs:
-    ES256 in plain JavaScript (@noble), as RFC 9449 describes. */
-function dpopHelper(): GuideFile {
-	return {
-		name: 'dpop.ts',
-		code: `import 'react-native-get-random-values';
-import { p256 } from '@noble/curves/nist.js';
-import { sha256 } from '@noble/hashes/sha2.js';
-
-const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const encoder = new TextEncoder();
-
-export function base64url(bytes: Uint8Array): string {
-	let out = '';
-	for (let i = 0; i < bytes.length; i += 3) {
-		const n = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
-		out += ALPHABET[(n >> 18) & 63] + ALPHABET[(n >> 12) & 63];
-		if (i + 1 < bytes.length) out += ALPHABET[(n >> 6) & 63];
-		if (i + 2 < bytes.length) out += ALPHABET[n & 63];
-	}
-	return out;
-}
-
-const json64 = (value: object) => base64url(encoder.encode(JSON.stringify(value)));
-
-/** A new key; keep it in the device's secure storage, with the tokens it binds. */
-export const newKey = (): Uint8Array => p256.utils.randomPrivateKey();
-
-function publicJwk(key: Uint8Array) {
-	const point = p256.getPublicKey(key, false);
-	return { kty: 'EC', crv: 'P-256', x: base64url(point.slice(1, 33)), y: base64url(point.slice(33, 65)) };
-}
-
-/** A proof for one request (RFC 9449): with the server's nonce once it has given one, and the
-    access token's hash when calling an API with it. */
-export function proof(key: Uint8Array, method: string, url: string, nonce?: string, accessToken?: string): string {
-	const header = { typ: 'dpop+jwt', alg: 'ES256', jwk: publicJwk(key) };
-	const claims = {
-		jti: base64url(crypto.getRandomValues(new Uint8Array(16))),
-		htm: method,
-		htu: url,
-		iat: Math.floor(Date.now() / 1000),
-		...(nonce ? { nonce } : {}),
-		...(accessToken ? { ath: base64url(sha256(encoder.encode(accessToken))) } : {})
-	};
-	const input = \`\${json64(header)}.\${json64(claims)}\`;
-	const signature = p256.sign(sha256(encoder.encode(input)), key).toCompactRawBytes();
-	return \`\${input}.\${base64url(signature)}\`;
-}
-
-/** Sends once, and again with the nonce the server answers a proof without one. */
-export async function withNonce(send: (nonce?: string) => Promise<Response>): Promise<Response> {
-	const first = await send();
-	const nonce = first.headers.get('dpop-nonce');
-	return (first.status === 400 || first.status === 401) && nonce ? send(nonce) : first;
-}
-
-export const form = (values: Record<string, string>) =>
-	Object.entries(values)
-		.map(([name, value]) => \`\${encodeURIComponent(name)}=\${encodeURIComponent(value)}\`)
-		.join('&');`
-	};
-}
-
-function nativeExchange(setup: AppSetup, redirect: string): string {
-	const e = endpoints(setup.issuer);
-	return `/** Exchanges the code for tokens bound to the device's key. */
-export async function exchange(key: Uint8Array, code: string, codeVerifier: string) {
-	const answer = await withNonce(async (nonce) =>
-		fetch('${e.token}', {
-			method: 'POST',
-			headers: {
-				'content-type': 'application/x-www-form-urlencoded',
-				dpop: proof(key, 'POST', '${e.token}', nonce)
-			},
-			body: form({
-				grant_type: 'authorization_code',
-				client_id: '${setup.clientId}',
-				code,
-				redirect_uri: '${redirect}',
-				code_verifier: codeVerifier
-			})
-		})
-	);
-	const tokens = await answer.json();
-	if (!answer.ok) throw new Error(\`\${tokens.error}: \${tokens.error_description}\`);
-	return tokens; // access_token, refresh_token, id_token: keep them in secure storage
-}`;
-}
-
 function nativeNotes(): string[] {
 	return [
-		'A mobile app has no secret: the system browser signs the person in with PKCE, and every token is bound to a key the app keeps (DPoP). The sign-in libraries do not make DPoP proofs, so dpop.ts does, and the app exchanges the code itself.',
-		'Keep the key and the tokens in the device’s secure storage (expo-secure-store, or the Keychain and Keystore through react-native-keychain): a refresh needs a proof from the same key.',
+		'A mobile app has no secret: the system browser signs the person in with PKCE, and the library exchanges the code for tokens.',
+		'Keep the tokens in the device’s secure storage (expo-secure-store, or the Keychain and Keystore through react-native-keychain), never in plain storage: they are bearer tokens.',
 		'Register the app’s redirect URI exactly as it is sent: a private-use scheme such as com.example.app:/callback, or a claimed https address.'
 	];
 }
@@ -839,31 +740,40 @@ function nativeReactNative(setup: AppSetup): Guide {
 	return {
 		language: 'react-native',
 		summary:
-			'react-native-app-auth opens the system browser with PKCE; the app exchanges the code itself, with a DPoP proof.',
-		install:
-			'npm install react-native-app-auth react-native-get-random-values @noble/curves@1 @noble/hashes@1 react-native-keychain',
+			'react-native-app-auth opens the system browser with PKCE and exchanges the code for tokens itself.',
+		install: 'npm install react-native-app-auth react-native-keychain',
 		files: [
-			dpopHelper(),
 			{
 				name: 'auth.ts',
-				code: `import { authorize } from 'react-native-app-auth';
-import { form, proof, withNonce } from './dpop';
+				code: `import { authorize, logout, refresh } from 'react-native-app-auth';
+import * as Keychain from 'react-native-keychain';
 
-/** Signs the person in, and returns tokens bound to key. */
-export async function signIn(key: Uint8Array) {
-	// The browser part only: the code is exchanged below, with a proof.
-	const { authorizationCode, codeVerifier } = await authorize({
-		issuer: '${e.issuer}',
-		clientId: '${setup.clientId}',
-		redirectUrl: '${redirect}',
-		scopes: [${setup.scopes.map((scope) => `'${scope}'`).join(', ')}],
-		usePKCE: true,
-		skipCodeExchange: true${setup.resource ? `,\n\t\tadditionalParameters: { resource: '${setup.resource}' }` : ''}
-	});
-	return exchange(key, authorizationCode, codeVerifier!);
+const config = {
+	issuer: '${e.issuer}',
+	clientId: '${setup.clientId}',
+	redirectUrl: '${redirect}',
+	scopes: [${setup.scopes.map((scope) => `'${scope}'`).join(', ')}],
+	usePKCE: true${setup.resource ? `,\n\tadditionalParameters: { resource: '${setup.resource}' }` : ''}
+};
+
+/** Signs the person in, and keeps the tokens in the Keychain or Keystore. */
+export async function signIn() {
+	const tokens = await authorize(config);
+	await Keychain.setGenericPassword('tokens', JSON.stringify(tokens));
+	return tokens; // accessToken, refreshToken, idToken
 }
 
-${nativeExchange(setup, redirect)}`
+/** New tokens from the refresh token, without asking the person again. */
+export async function renew(refreshToken: string) {
+	const tokens = await refresh(config, { refreshToken });
+	await Keychain.setGenericPassword('tokens', JSON.stringify(tokens));
+	return tokens;
+}
+
+export async function signOut(idToken: string) {
+	await Keychain.resetGenericPassword();
+	await logout(config, { idToken, postLogoutRedirectUrl: '${setup.postLogoutUri || redirect}' });
+}`
 			}
 		],
 		notes: nativeNotes()
@@ -876,37 +786,28 @@ function nativeExpo(setup: AppSetup): Guide {
 	return {
 		language: 'expo',
 		summary:
-			'expo-auth-session opens the system browser with PKCE; the app exchanges the code itself, with a DPoP proof.',
-		install:
-			'npx expo install expo-auth-session expo-web-browser expo-secure-store react-native-get-random-values && npm install @noble/curves@1 @noble/hashes@1',
+			'expo-auth-session opens the system browser with PKCE, then exchanges the code for tokens.',
+		install: 'npx expo install expo-auth-session expo-web-browser expo-secure-store',
 		files: [
-			dpopHelper(),
 			{
 				name: 'App.tsx',
 				code: `import { useEffect, useState } from 'react';
 import { Button, Text } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
-import { useAuthRequest, useAutoDiscovery } from 'expo-auth-session';
-import { form, newKey, proof, withNonce } from './dpop';
+import { exchangeCodeAsync, useAuthRequest, useAutoDiscovery } from 'expo-auth-session';
 
 WebBrowser.maybeCompleteAuthSession();
 
-/** The device's DPoP key, made once and kept in secure storage. */
-async function deviceKey(): Promise<Uint8Array> {
-	const saved = await SecureStore.getItemAsync('dpop-key');
-	if (saved) return new Uint8Array(saved.split(',').map(Number));
-	const key = newKey();
-	await SecureStore.setItemAsync('dpop-key', Array.from(key).join(','));
-	return key;
-}
+const clientId = '${setup.clientId}';
+const redirectUri = '${redirect}';
 
 export default function App() {
 	const discovery = useAutoDiscovery('${e.issuer}');
 	const [request, response, promptAsync] = useAuthRequest(
 		{
-			clientId: '${setup.clientId}',
-			redirectUri: '${redirect}',
+			clientId,
+			redirectUri,
 			scopes: [${setup.scopes.map((scope) => `'${scope}'`).join(', ')}],
 			usePKCE: true${setup.resource ? `,\n\t\t\textraParams: { resource: '${setup.resource}' }` : ''}
 		},
@@ -915,24 +816,29 @@ export default function App() {
 	const [email, setEmail] = useState('');
 
 	useEffect(() => {
-		if (response?.type !== 'success' || !request?.codeVerifier) return;
+		if (response?.type !== 'success' || !request?.codeVerifier || !discovery) return;
 		(async () => {
-			const key = await deviceKey();
-			const tokens = await exchange(key, response.params.code, request.codeVerifier!);
+			const tokens = await exchangeCodeAsync(
+				{
+					clientId,
+					redirectUri,
+					code: response.params.code,
+					extraParams: { code_verifier: request.codeVerifier! }
+				},
+				discovery
+			);
 			await SecureStore.setItemAsync('tokens', JSON.stringify(tokens));
-			const claims = JSON.parse(atob(tokens.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+			const claims = JSON.parse(atob(tokens.idToken!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
 			setEmail(claims.email);
 		})();
-	}, [response, request]);
+	}, [response, request, discovery]);
 
 	return email ? (
 		<Text>Signed in as {email}</Text>
 	) : (
 		<Button title="Sign in" disabled={!request} onPress={() => promptAsync()} />
 	);
-}
-
-${nativeExchange(setup, redirect).replace('export async function', 'async function')}`
+}`
 			}
 		],
 		notes: nativeNotes()
@@ -1158,11 +1064,7 @@ function machineNotes(setup: AppSetup): string[] {
 	];
 	if (setup.authMethod === 'private_key_jwt') {
 		notes.unshift(
-			'This server is in strict mode: it signs (private_key_jwt) and its tokens are bound to a key. These examples send a secret; use the complete client above, or switch it to a client secret under Credentials.'
-		);
-	} else if (setup.dpop) {
-		notes.push(
-			'Its tokens are bound to a key (DPoP is on under Settings, Advanced): each request also needs a DPoP proof, which these examples do not send. Turn it off for plain bearer tokens.'
+			'This server signs with its own key (private_key_jwt). These examples send a secret: follow the steps above with your JWT library, or switch it to a client secret under Credentials.'
 		);
 	}
 	if (!setup.resource) {
@@ -1493,8 +1395,7 @@ export function apiGuides(setup: ApiSetup): Guide[] {
 function apiNotes(setup: ApiSetup): string[] {
 	return [
 		`Every request is checked before anything else runs: the signature with a key from ${endpoints(setup.issuer).jwks}, typ at+jwt (so an ID token is refused), iss, aud ${setup.identifier}, and exp. Never accept alg none or HS256.`,
-		'The server decides which scopes a token carries; the API must still check that the scope an endpoint needs is there, and that the caller may act on the record.',
-		'A browser or mobile app’s tokens are bound to a key (a cnf claim): the API must check the request’s DPoP proof too (RFC 9449 §7), as the JavaScript and SvelteKit examples do.'
+		'The server decides which scopes a token carries; the API must still check that the scope an endpoint needs is there, and that the caller may act on the record.'
 	];
 }
 
@@ -1598,9 +1499,6 @@ const (
 type Claims struct {
 	Subject string \`json:"sub"\`
 	Scope   string \`json:"scope"\`
-	Cnf     *struct {
-		JKT string \`json:"jkt"\`
-	} \`json:"cnf"\`
 }
 
 // NewAuth returns a middleware that lets a request through only with an
@@ -1624,12 +1522,6 @@ func NewAuth(ctx context.Context) (func(scope string, next http.HandlerFunc) htt
 			var claims Claims
 			if err != nil || token.Claims(&claims) != nil {
 				http.Error(w, "the access token is not valid", http.StatusUnauthorized)
-				return
-			}
-			if claims.Cnf != nil {
-				// Bound to a key (DPoP): check the request's proof before
-				// trusting it (RFC 9449 §7), or refuse it.
-				http.Error(w, "a DPoP proof is required", http.StatusUnauthorized)
 				return
 			}
 			if !slices.Contains(strings.Fields(claims.Scope), scope) {
@@ -1726,8 +1618,6 @@ def requires(scope: str):
                 claims = verify(token) if scheme == "Bearer" else abort(401)
             except jwt.PyJWTError:
                 abort(401)
-            if "cnf" in claims:
-                abort(401)  # bound to a key (DPoP): check the proof first (RFC 9449 §7)
             if scope not in claims.get("scope", "").split():
                 abort(403)
             g.claims = claims
@@ -1758,46 +1648,20 @@ def orders():
 
 function joseVerifier(setup: ApiSetup): string {
 	const e = endpoints(setup.issuer);
-	return `import { EmbeddedJWK, calculateJwkThumbprint, createRemoteJWKSet, jwtVerify } from 'jose';
+	return `import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 const keys = createRemoteJWKSet(new URL('${e.jwks}'));
-const encoder = new TextEncoder();
-const base64url = (bytes) => Buffer.from(bytes).toString('base64url');
 
-/**
- * The claims of a request's access token for this API, or an error. A token bound to a key
- * (cnf.jkt) is taken only with a DPoP proof from that key for this request (RFC 9449 §7).
- */
-export async function verifyRequest({ method, url, authorization = '', dpop }) {
+/** The claims of a request's bearer access token for this API, or an error. */
+export async function verifyRequest(authorization = '') {
 	const [scheme, token] = authorization.split(' ');
-	const { payload } = await jwtVerify(token ?? '', keys, {
+	if (scheme !== 'Bearer' || !token) throw new Error('an access token is required');
+	const { payload } = await jwtVerify(token, keys, {
 		issuer: '${e.issuer}',
 		audience: '${setup.identifier}',
 		typ: 'at+jwt',
 		algorithms: ['${setup.algorithm}']
 	});
-
-	if (payload.cnf?.jkt) {
-		if (scheme !== 'DPoP' || !dpop) throw new Error('a DPoP proof is required');
-		const { payload: proof, protectedHeader } = await jwtVerify(dpop, EmbeddedJWK, {
-			typ: 'dpop+jwt',
-			algorithms: ['ES256', 'PS256', 'RS256'],
-			maxTokenAge: '60s'
-		});
-		const target = new URL(url);
-		const hash = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(token))));
-		if (
-			proof.htm !== method ||
-			proof.htu !== target.origin + target.pathname ||
-			proof.ath !== hash ||
-			(await calculateJwkThumbprint(protectedHeader.jwk)) !== payload.cnf.jkt
-		) {
-			throw new Error('the DPoP proof does not match');
-		}
-		// Keep each proof's jti for a minute and refuse one seen twice.
-	} else if (scheme !== 'Bearer') {
-		throw new Error('an access token is required');
-	}
 	return payload;
 }
 
@@ -1808,7 +1672,7 @@ function apiJavaScript(setup: ApiSetup): Guide {
 	return {
 		language: 'javascript',
 		summary:
-			'jose, with Express: each token’s signature, typ, issuer, audience and expiry, a DPoP proof when it is bound to a key, then the scope.',
+			'jose, with Express: each token’s signature, typ, issuer, audience and expiry, then the scope.',
 		install: 'npm install jose express',
 		files: [
 			{ name: 'auth.js', code: joseVerifier(setup) },
@@ -1819,12 +1683,7 @@ import { hasScope, verifyRequest } from './auth.js';
 
 const requires = (scope) => async (req, res, next) => {
 	try {
-		req.claims = await verifyRequest({
-			method: req.method,
-			url: \`\${req.protocol}://\${req.get('host')}\${req.originalUrl}\`,
-			authorization: req.get('authorization'),
-			dpop: req.get('dpop')
-		});
+		req.claims = await verifyRequest(req.get('authorization'));
 	} catch {
 		return res.status(401).json({ error: 'invalid_token' });
 	}
@@ -1845,7 +1704,7 @@ function apiSvelteKit(setup: ApiSetup): Guide {
 	return {
 		language: 'sveltekit',
 		summary:
-			'A hook checks the token on every /api request (signature, typ, issuer, audience, expiry, DPoP) before an endpoint runs; endpoints check the scope.',
+			'A hook checks the token on every /api request (signature, typ, issuer, audience, expiry) before an endpoint runs; endpoints check the scope.',
 		install: 'npm install jose',
 		files: [
 			{
@@ -1860,12 +1719,7 @@ import { verifyRequest } from '$lib/server/auth';
 export async function handle({ event, resolve }) {
 	if (event.url.pathname.startsWith('/api/')) {
 		try {
-			event.locals.claims = await verifyRequest({
-				method: event.request.method,
-				url: event.url.href,
-				authorization: event.request.headers.get('authorization') ?? '',
-				dpop: event.request.headers.get('dpop') ?? undefined
-			});
+			event.locals.claims = await verifyRequest(event.request.headers.get('authorization') ?? '');
 		} catch {
 			return json({ error: 'invalid_token' }, { status: 401 });
 		}

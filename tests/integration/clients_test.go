@@ -334,9 +334,8 @@ func (s *liveServer) sealedRefreshTokens() int64 {
 
 // A retry within the grace is handed a live refresh token, so it is held to
 // everything a refresh is: the client must authenticate as the one the token
-// was issued to, and a family bound to a DPoP key goes on only with a proof
-// from that key. A retry that fails either is refused — not handed the
-// sealed token — and the client's own retry still gets it afterwards.
+// was issued to. A retry that fails is refused — not handed the sealed token
+// — and the client's own retry still gets it afterwards.
 func TestLiveRefreshGraceKeepsTheBindings(t *testing.T) {
 	t.Parallel()
 
@@ -360,47 +359,6 @@ func TestLiveRefreshGraceKeepsTheBindings(t *testing.T) {
 		}
 		if got := f.refresh(t1); got.str("refresh_token") != t2 {
 			t.Errorf("the client's own retry after those = %d %v, want the token it already got", got.status, got.body)
-		}
-	})
-
-	t.Run("the DPoP key it is bound to", func(t *testing.T) {
-		f := newOAuthFixture(t)
-		spaID, _, _ := f.register(map[string]any{
-			"name": "Single page", "profile": "spa",
-			"grant_types":   []string{"authorization_code", "refresh_token"},
-			"redirect_uris": []string{shopRedirect},
-			"scopes":        []string{"openid", "offline_access"},
-		})
-		f.clientID, f.clientSecret = spaID, ""
-		tokenURL := f.s.cfg.Issuer + "/oauth2/token"
-		key := newDPoPKey(t)
-
-		verifier, challenge := pkce(t)
-		back := f.signInWith(f.s.browser(), challenge, url.Values{"scope": {"openid offline_access"}, "resource": {""}})
-		t1 := postToken(t, f, spaID, key.proof(t, "POST", tokenURL, ""), url.Values{
-			"grant_type": {"authorization_code"}, "code": {back.Query().Get("code")},
-			"redirect_uri": {shopRedirect}, "code_verifier": {verifier},
-		}).str("refresh_token")
-		retry := func(proof string) tokenResult {
-			return postToken(t, f, spaID, proof, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {t1}})
-		}
-
-		t2 := retry(key.proof(t, "POST", tokenURL, "")).str("refresh_token")
-		if t2 == "" {
-			t.Fatal("the first refresh gave no token")
-		}
-
-		for name, tt := range map[string]struct{ proof, want string }{
-			"with a proof from another key": {newDPoPKey(t).proof(t, "POST", tokenURL, ""), "invalid_grant"},
-			// An SPA's every token request needs a proof.
-			"with no proof": {"", "invalid_dpop_proof"},
-		} {
-			if got := retry(tt.proof); got.str("refresh_token") != "" || got.str("error") != tt.want {
-				t.Errorf("a retry %s = %d %v, want %s", name, got.status, got.body, tt.want)
-			}
-		}
-		if got := retry(key.proof(t, "POST", tokenURL, "")); got.str("refresh_token") != t2 || got.str("token_type") != "DPoP" {
-			t.Errorf("the retry with the bound key = %d %v, want the token it already got", got.status, got.body)
 		}
 	})
 }

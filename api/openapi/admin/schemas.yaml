@@ -712,9 +712,6 @@ Application:
       type: string
     description:
       type: string
-    dpop_bound_access_tokens:
-      description: Every token request must carry a DPoP proof; always on for an SPA or a mobile app.
-      type: boolean
     grant_types:
       items:
         $ref: '#/GrantType'
@@ -833,7 +830,6 @@ Application:
   - client_id_issued_at
   - created_at
   - description
-  - dpop_bound_access_tokens
   - grant_types
   - has_secret
   - id
@@ -894,9 +890,6 @@ ApplicationInput:
       type: string
     description:
       type: string
-    dpop_bound_access_tokens:
-      description: Every token request must carry a DPoP proof; always on for an SPA or a mobile app.
-      type: boolean
     grant_types:
       items:
         $ref: '#/GrantType'

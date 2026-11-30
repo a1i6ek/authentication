@@ -1,6 +1,6 @@
 # 0013 Applications from a name and a callback
 
-- **Status:** Accepted (2026-11-30); changes the default of [0012](0012-secrets-for-servers-origins-for-browsers.md) for `machine`
+- **Status:** Accepted (2026-11-30); changes the default of [0012](0012-secrets-for-servers-origins-for-browsers.md) for `machine`; its DPoP rules superseded by [0014](0014-bearer-tokens-only.md)
 - **Date:** 2026-11-30
 
 ## Context
@@ -31,13 +31,13 @@ issue them and check them last.
 
 **The server decides what a profile starts with** (`model.NewApplication`):
 
-| Profile   | Authenticates with                     | Grants                       | Scopes               | DPoP     |
-| --------- | -------------------------------------- | ---------------------------- | -------------------- | -------- |
-| `web`     | a client secret (`client_secret_basic`) | code, refresh                | openid profile email | optional |
-| `spa`     | nothing: PKCE                          | code, refresh                | openid profile email | always   |
-| `native`  | nothing: PKCE                          | code, refresh                | openid profile email | always   |
-| `desktop` | nothing: PKCE                          | code, refresh, device        | openid profile email | optional |
-| `machine` | its key (`private_key_jwt`)            | `client_credentials`         | none                 | always   |
+| Profile   | Authenticates with                      | Grants                | Scopes               | DPoP     |
+| --------- | --------------------------------------- | --------------------- | -------------------- | -------- |
+| `web`     | a client secret (`client_secret_basic`) | code, refresh         | openid profile email | optional |
+| `spa`     | nothing: PKCE                           | code, refresh         | openid profile email | always   |
+| `native`  | nothing: PKCE                           | code, refresh         | openid profile email | always   |
+| `desktop` | nothing: PKCE                           | code, refresh, device | openid profile email | optional |
+| `machine` | its key (`private_key_jwt`)             | `client_credentials`  | none                 | always   |
 
 So making one takes a profile, a name and, for a client that signs people
 in, a redirect URI. Every client uses PKCE (S256), which has no setting.

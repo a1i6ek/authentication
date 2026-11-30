@@ -55,9 +55,6 @@ type applicationRequest struct {
 	JWKS                     *jwkSet `json:"jwks"`
 	JWKSURI                  *string `json:"jwks_uri" validate:"omitnil,max=512"`
 	IDTokenSignedResponseAlg *string `json:"id_token_signed_response_alg"`
-	// DPoPBoundAccessTokens: an SPA, a mobile app and a strict machine
-	// always have it.
-	DPoPBoundAccessTokens *bool `json:"dpop_bound_access_tokens"`
 	// AllowDevelopmentRedirects lets a native app register exp:// addresses.
 	AllowDevelopmentRedirects *bool               `json:"allow_development_redirects"`
 	IOSAppIDs                 *[]string           `json:"ios_app_ids" validate:"omitnil,dive,max=255"`

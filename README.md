@@ -3,18 +3,17 @@
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with
 hosted sign-in pages and an admin panel.
 
-| Part          | What it is                                         |
-| ------------- | -------------------------------------------------- |
-| API (Go)      | The provider, the account API and the admin API    |
-| `web/id`      | Sign-in pages and each person's own account        |
-| `web/console` | The admin panel                                    |
+| Part          | What it is                                      |
+| ------------- | ----------------------------------------------- |
+| API (Go)      | The provider, the account API and the admin API |
+| `web/id`      | Sign-in pages and each person's own account     |
+| `web/console` | The admin panel                                 |
 
 ## Features
 
 - **OAuth 2.0:** authorization code with PKCE (always), PAR, device grant,
   client credentials, refresh rotation with reuse detection, token exchange
   (RFC 8693), dynamic registration, introspection (RFC 9701) and revocation.
-- **DPoP:** sender-constrained tokens with server nonces and key-bound codes.
 - **OpenID Connect:** ID tokens (RS256, PS256, ES256), userinfo, discovery,
   RP-initiated and back-channel logout.
 - **Client profiles:** web, SPA, mobile, desktop and server, each limited to
@@ -82,7 +81,7 @@ sequenceDiagram
     V->>U: Sign-in page (address, password or passkey, two-step, consent)
     U->>V: Signs in
     V->>A: Redirect to redirect_uri with code and state
-    A->>V: /oauth2/token (code, code_verifier, client authentication, DPoP proof)
+    A->>V: /oauth2/token (code, code_verifier, client authentication)
     V->>A: access_token, id_token, refresh_token
     A->>V: /oauth2/userinfo (access_token)
     V->>A: The person's claims
@@ -107,27 +106,28 @@ make setup   # .env with a secret key, the database, dependencies
 make dev     # the API and both apps, with hot reload
 ```
 
-| Open                          | What                                    |
-| ----------------------------- | --------------------------------------- |
-| http://localhost:5174         | The admin panel: create the first admin |
-| http://localhost:5173         | Sign-in pages and the account           |
+| Open                  | What                                    |
+| --------------------- | --------------------------------------- |
+| http://localhost:5174 | The admin panel: create the first admin |
+| http://localhost:5173 | Sign-in pages and the account           |
 
 `make docker-local` runs the production stack on ports 8080 (id) and 8081
 (console). `make` lists every target.
 
 ## Docs and endpoints
 
-| Where                                        | What                                           |
-| -------------------------------------------- | ---------------------------------------------- |
-| `/.well-known/openid-configuration`          | Discovery: every endpoint and what it supports |
-| `/.well-known/jwks.json`                     | The public signing keys                        |
-| `/api/v1/account/openapi.json` (id)          | The account API, OpenAPI 3.1                   |
-| `/api/v1/admin/openapi.json` (console)       | The admin API, OpenAPI 3.1                     |
-| `api/openapi/`                               | Both descriptions, the source of truth         |
-| `docs/clients.md`                            | Integrating each kind of application           |
-| `docs/threat-model.md`                       | What is protected, and how                     |
-| `docs/adr/`                                  | Why things are the way they are                |
-| `DEPLOY.md`                                  | A server, from DNS to backups                  |
+| Where                                  | What                                           |
+| -------------------------------------- | ---------------------------------------------- |
+| `/.well-known/openid-configuration`    | Discovery: every endpoint and what it supports |
+| `/.well-known/jwks.json`               | The public signing keys                        |
+| `/api/v1/account/openapi.json` (id)    | The account API, OpenAPI 3.1                   |
+| `/api/v1/admin/openapi.json` (console) | The admin API, OpenAPI 3.1                     |
+| `api/openapi/`                         | Both descriptions, the source of truth         |
+| `docs/clients.md`                      | Integrating each kind of application           |
+| `examples/`                            | Go, Spring Boot and SvelteKit apps, wired up   |
+| `docs/threat-model.md`                 | What is protected, and how                     |
+| `docs/adr/`                            | Why things are the way they are                |
+| `DEPLOY.md`                            | A server, from DNS to backups                  |
 
 The provider's endpoints, on the id origin:
 
@@ -163,15 +163,15 @@ documents each. The essentials:
 
 ## Development
 
-| Command                 | Does                                                      |
-| ----------------------- | --------------------------------------------------------- |
-| `make dev`              | Everything, with hot reload; logs in `.logs/`             |
-| `make check`            | Lint, type-check and unit tests, Go and both apps         |
-| `make test-integration` | The live tests against Postgres (and Redis if set)        |
-| `make fmt`              | Formats everything                                        |
-| `make generate`         | The apps' API types from `api/openapi/`                   |
-| `make migrate-new`      | A new migration (`name=add_x`)                            |
-| `make db-reset`         | A fresh local database (asks first)                       |
+| Command                 | Does                                               |
+| ----------------------- | -------------------------------------------------- |
+| `make dev`              | Everything, with hot reload; logs in `.logs/`      |
+| `make check`            | Lint, type-check and unit tests, Go and both apps  |
+| `make test-integration` | The live tests against Postgres (and Redis if set) |
+| `make fmt`              | Formats everything                                 |
+| `make generate`         | The apps' API types from `api/openapi/`            |
+| `make migrate-new`      | A new migration (`name=add_x`)                     |
+| `make db-reset`         | A fresh local database (asks first)                |
 
 ```
 cmd/vard/          the binary: serve, migrate, admin create, keys reseal

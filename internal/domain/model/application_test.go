@@ -473,9 +473,6 @@ func TestApplicationNormalize(t *testing.T) {
 		t.Errorf("web: iOS app IDs = %v, want none: only a mobile app publishes its builds", web.IOSAppIDs)
 	}
 
-	if m2m.DPoPBoundAccessTokens {
-		t.Errorf("m2m with a secret: tokens bound to a key, want its own choice (off)")
-	}
 	if len(m2m.ResponseTypes()) != 0 {
 		t.Errorf("m2m: response types = %v, want none", m2m.ResponseTypes())
 	}
@@ -646,32 +643,29 @@ func TestMachineAuthentication(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name     string
-		method   AuthMethod
-		keys     bool
-		dpop     bool
-		want     AuthMethod
-		wantDPoP bool
+		name   string
+		method AuthMethod
+		keys   bool
+		want   AuthMethod
 	}{
 		{name: "no method is a secret", method: "", want: AuthClientSecretBasic},
-		{name: "no method but keys is strict mode", method: "", keys: true, want: AuthPrivateKeyJWT, wantDPoP: true},
+		{name: "no method but keys signs with them", method: "", keys: true, want: AuthPrivateKeyJWT},
 		{name: "a public client's none is a secret", method: AuthNone, want: AuthClientSecretBasic},
 		{name: "a secret in the body is kept", method: AuthClientSecretPost, want: AuthClientSecretPost},
-		{name: "a secret may bind its tokens", method: AuthClientSecretBasic, dpop: true, want: AuthClientSecretBasic, wantDPoP: true},
-		{name: "strict mode always binds", method: AuthPrivateKeyJWT, want: AuthPrivateKeyJWT, wantDPoP: true},
+		{name: "a signed key is kept", method: AuthPrivateKeyJWT, want: AuthPrivateKeyJWT},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			a := app(ProfileMachine)
-			a.TokenAuthMethod, a.DPoPBoundAccessTokens = tt.method, tt.dpop
+			a.TokenAuthMethod = tt.method
 			if !tt.keys {
 				a.JWKSURI = ""
 			}
 			a.AllowedOrigins = []string{"https://shop.example.com"}
 			a.Normalize()
-			if a.TokenAuthMethod != tt.want || a.DPoPBoundAccessTokens != tt.wantDPoP {
-				t.Errorf("method %s, DPoP %v; want %s, %v", a.TokenAuthMethod, a.DPoPBoundAccessTokens, tt.want, tt.wantDPoP)
+			if a.TokenAuthMethod != tt.want {
+				t.Errorf("method %s, want %s", a.TokenAuthMethod, tt.want)
 			}
 			if len(a.AllowedOrigins) != 0 {
 				t.Errorf("origins %v, want none: a machine is never in a browser", a.AllowedOrigins)
@@ -768,14 +762,13 @@ func TestNewApplicationStartsWithItsProfile(t *testing.T) {
 		profile Profile
 		method  AuthMethod
 		device  bool
-		dpop    bool
 		uris    []string
 	}{
-		{ProfileWeb, AuthClientSecretBasic, false, false, []string{"https://shop.example.com/cb"}},
-		{ProfileSPA, AuthNone, false, true, []string{"https://shop.example.com/"}},
-		{ProfileNative, AuthNone, false, true, []string{"com.example.shop:/cb"}},
-		{ProfileDesktop, AuthNone, true, false, []string{"http://127.0.0.1/cb"}},
-		{ProfileMachine, AuthPrivateKeyJWT, false, true, nil},
+		{ProfileWeb, AuthClientSecretBasic, false, []string{"https://shop.example.com/cb"}},
+		{ProfileSPA, AuthNone, false, []string{"https://shop.example.com/"}},
+		{ProfileNative, AuthNone, false, []string{"com.example.shop:/cb"}},
+		{ProfileDesktop, AuthNone, true, []string{"http://127.0.0.1/cb"}},
+		{ProfileMachine, AuthPrivateKeyJWT, false, nil},
 	}
 
 	for _, tt := range tests {
@@ -786,10 +779,9 @@ func TestNewApplicationStartsWithItsProfile(t *testing.T) {
 			if err := app.Validate(); err != nil {
 				t.Fatalf("Validate() = %v, want a new %s application valid", err, tt.profile)
 			}
-			if app.TokenAuthMethod != tt.method || app.DPoPBoundAccessTokens != tt.dpop ||
-				slices.Contains(app.GrantTypes, GrantDeviceCode) != tt.device {
-				t.Errorf("method %s, DPoP %v, grants %v; want %s, %v, device %v",
-					app.TokenAuthMethod, app.DPoPBoundAccessTokens, app.GrantTypes, tt.method, tt.dpop, tt.device)
+			if app.TokenAuthMethod != tt.method || slices.Contains(app.GrantTypes, GrantDeviceCode) != tt.device {
+				t.Errorf("method %s, grants %v; want %s, device %v",
+					app.TokenAuthMethod, app.GrantTypes, tt.method, tt.device)
 			}
 			if !slices.Contains(tt.profile.AuthMethods(), app.TokenAuthMethod) {
 				t.Errorf("starts with %s, which its profile does not allow", app.TokenAuthMethod)

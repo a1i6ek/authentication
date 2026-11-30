@@ -120,9 +120,8 @@ var tokenRefused = respond.Define(http.StatusUnauthorized, "token_refused", resp
 
 // RequireAny accepts an administrator's cookie or an admin API token, which
 // wins. A token caller acts as a service admin with its token's permissions,
-// never a super admin; a DPoP-bound token must come with a proof for this
-// address.
-func RequireAny(service *auth.Service, provider *oauth.Service, adminURL string, log *slog.Logger) gin.HandlerFunc {
+// never a super admin.
+func RequireAny(service *auth.Service, provider *oauth.Service, log *slog.Logger) gin.HandlerFunc {
 	cookie := Require(service)
 
 	return func(c *gin.Context) {
@@ -132,7 +131,7 @@ func RequireAny(service *auth.Service, provider *oauth.Service, adminURL string,
 			return
 		}
 
-		caller, err := provider.AdminCaller(c.Request.Context(), token, Presentation(c, adminURL))
+		caller, err := provider.AdminCaller(c.Request.Context(), token)
 		if errors.Is(err, oauth.ErrTokenRefused) {
 			c.Header("WWW-Authenticate", `Bearer realm="`+brand.Realm+`", error="invalid_token"`)
 			respond.Abort(c, tokenRefused)
@@ -155,29 +154,14 @@ func RequestOf(c *gin.Context) auth.Request {
 }
 
 // Bearer is the access token in the request's Authorization header, or ""
-// when it carries none.
-//
-// A token sent as DPoP counts as much as one sent as Bearer: whatever refuses
-// a request carrying an application's token refuses both.
+// when it carries none. Only the Bearer scheme is a token, here and to CSRF
+// alike, so a request is judged by its token or by its cookie, never neither.
 func Bearer(c *gin.Context) string {
 	scheme, token, found := strings.Cut(c.GetHeader("Authorization"), " ")
-	if !found || !(strings.EqualFold(scheme, "Bearer") || strings.EqualFold(scheme, oauth.TokenTypeDPoP)) {
+	if !found || !strings.EqualFold(scheme, "Bearer") {
 		return ""
 	}
 	return strings.TrimSpace(token)
-}
-
-// Presentation is how the request carried its access token, for checking a
-// DPoP-bound one's proof: its scheme, its DPoP header, and the address it was
-// sent to, which is base and the request's path.
-func Presentation(c *gin.Context, base string) oauth.Presentation {
-	scheme, _, _ := strings.Cut(c.GetHeader("Authorization"), " ")
-	return oauth.Presentation{
-		Scheme: scheme,
-		Proof:  c.GetHeader("DPoP"),
-		Method: c.Request.Method,
-		URL:    strings.TrimRight(base, "/") + c.Request.URL.Path,
-	}
 }
 
 // Token is the administrator's session cookie, or "" when absent or

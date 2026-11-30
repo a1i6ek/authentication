@@ -33,8 +33,7 @@
 			scopes: application.scopes,
 			resource: api?.identifier,
 			apiScopes: (api?.scopes ?? []).filter((scope) => scope.allowed).map((scope) => scope.name),
-			apiUrl: api?.identifier === ADMIN_API_IDENTIFIER ? adminApiUrl : undefined,
-			dpop: application.dpop_bound_access_tokens
+			apiUrl: api?.identifier === ADMIN_API_IDENTIFIER ? adminApiUrl : undefined
 		})
 	);
 
@@ -132,8 +131,6 @@
 				'Authenticate at the token endpoint with client_id and client_secret in the request body.',
 			kind.public &&
 				'It has no secret: a public client sends its client_id and proves itself with PKCE.',
-			application.dpop_bound_access_tokens &&
-				'Send a DPoP proof with every token request. Its access tokens are bound to that key, and an API takes them only with a proof.',
 			!secret &&
 				application.has_secret &&
 				'The client secret is shown only when it is made. Lost it? Rotate it under Credentials and give the application the new one.'

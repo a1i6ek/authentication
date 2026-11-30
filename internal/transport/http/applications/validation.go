@@ -55,12 +55,6 @@ func (r *applicationRequest) applyTo(app *model.Application, creating bool) erro
 		if !slices.Contains(app.Profile.AuthMethods(), method) {
 			return authMethodInvalid.With()
 		}
-		// Strict mode binds a service's tokens; one leaving it for a secret
-		// gets bearer tokens unless it asks for DPoP (ADR 0012).
-		if app.Profile == model.ProfileMachine && app.TokenAuthMethod == model.AuthPrivateKeyJWT &&
-			method != model.AuthPrivateKeyJWT && r.DPoPBoundAccessTokens == nil {
-			app.DPoPBoundAccessTokens = false
-		}
 		app.TokenAuthMethod = method
 	}
 
@@ -93,7 +87,6 @@ func (r *applicationRequest) applyTo(app *model.Application, creating bool) erro
 
 	app.IDTokenSigningAlg = trimmed(r.IDTokenSignedResponseAlg, app.IDTokenSigningAlg)
 	app.AllowDevelopmentRedirects = validate.Flag(r.AllowDevelopmentRedirects, app.AllowDevelopmentRedirects)
-	app.DPoPBoundAccessTokens = validate.Flag(r.DPoPBoundAccessTokens, app.DPoPBoundAccessTokens)
 	app.RequirePushedRequests = validate.Flag(r.RequirePushedRequests, app.RequirePushedRequests)
 	app.AccessTokenLifetime = lifetime(r.AccessTokenLifetime, model.DefaultAccessTokenLifetime, app.AccessTokenLifetime)
 	app.IDTokenLifetime = lifetime(r.IDTokenLifetime, model.DefaultIDTokenLifetime, app.IDTokenLifetime)

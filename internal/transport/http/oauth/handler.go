@@ -331,7 +331,6 @@ func (h *Handler) ssoFailed(c *gin.Context, err error, note string) {
 // Token issues tokens.
 func (h *Handler) Token(c *gin.Context) {
 	noStore(c)
-	h.dpopNonce(c)
 
 	params, err := tokenParams(c)
 	if err != nil {
@@ -352,15 +351,14 @@ func (h *Handler) Token(c *gin.Context) {
 // answers with the request_uri the browser carries instead (RFC 9126).
 func (h *Handler) PushAuthorization(c *gin.Context) {
 	noStore(c)
-	h.dpopNonce(c)
 
-	client, params, proof, err := pushedParams(c)
+	client, params, err := pushedParams(c)
 	if err != nil {
 		h.oauthError(c, err)
 		return
 	}
 
-	pushed, err := h.oauth.PushAuthorization(c.Request.Context(), client, params, proof)
+	pushed, err := h.oauth.PushAuthorization(c.Request.Context(), client, params)
 	if err != nil {
 		h.oauthError(c, err)
 		return
@@ -395,7 +393,7 @@ func (h *Handler) StartDevice(c *gin.Context) {
 func (h *Handler) RegisterClient(c *gin.Context) {
 	noStore(c)
 
-	token, how, err := presentation(c, h.authreq.Issuer()+authreq.PathRegistration)
+	token, err := bearer(c)
 	if err != nil {
 		h.oauthError(c, err)
 		return
@@ -407,7 +405,7 @@ func (h *Handler) RegisterClient(c *gin.Context) {
 		return
 	}
 
-	client, err := h.oauth.RegisterClient(c.Request.Context(), token, how, metadata)
+	client, err := h.oauth.RegisterClient(c.Request.Context(), token, metadata)
 	if err != nil {
 		h.oauthError(c, err)
 		return
@@ -419,15 +417,14 @@ func (h *Handler) RegisterClient(c *gin.Context) {
 // UserInfo answers the claims about the user an access token is for.
 func (h *Handler) UserInfo(c *gin.Context) {
 	noStore(c)
-	h.dpopNonce(c)
 
-	token, how, err := presentation(c, h.authreq.Issuer()+authreq.PathUserInfo)
+	token, err := bearer(c)
 	if err != nil {
 		h.bearerError(c, err)
 		return
 	}
 
-	claims, err := h.oauth.UserInfo(c.Request.Context(), token, how)
+	claims, err := h.oauth.UserInfo(c.Request.Context(), token)
 	if err != nil {
 		h.bearerError(c, err)
 		return
@@ -532,26 +529,13 @@ func (h *Handler) bearerError(c *gin.Context, err error) {
 		return
 	}
 
-	// A refused proof is answered with a DPoP challenge, at 401, as for a
-	// refused token (RFC 9449 §7.1).
-	scheme, status := "Bearer", failure.Status
-	if failure.Code == oauth.ErrInvalidDPoPProof || failure.Code == oauth.ErrUseDPoPNonce {
-		scheme, status = oauth.TokenTypeDPoP, http.StatusUnauthorized
-	}
-
-	c.Header("WWW-Authenticate", scheme+` realm="`+brand.Realm+`", error="`+failure.Code+`", error_description="`+quoteSafe(failure.Description)+`"`)
-	c.JSON(status, errorResponse{Error: failure.Code, Description: failure.Description})
+	c.Header("WWW-Authenticate", `Bearer realm="`+brand.Realm+`", error="`+failure.Code+`", error_description="`+quoteSafe(failure.Description)+`"`)
+	c.JSON(failure.Status, errorResponse{Error: failure.Code, Description: failure.Description})
 }
 
 func (h *Handler) serverError(c *gin.Context, err error, note string) {
 	h.log.Error(note, "error", err)
 	c.String(http.StatusInternalServerError, "something went wrong")
-}
-
-// dpopNonce gives the client the DPoP nonce its next proof here must carry
-// (RFC 9449 §8, §9), on every answer, so it never has to ask for one.
-func (h *Handler) dpopNonce(c *gin.Context) {
-	c.Header("DPoP-Nonce", h.oauth.DPoPNonce())
 }
 
 func noStore(c *gin.Context) {

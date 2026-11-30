@@ -100,11 +100,6 @@ type Application struct {
 	// IDTokenSigningAlg signs the application's ID tokens and logout tokens
 	// (id_token_signed_response_alg): RS256, which every client accepts,
 	// unless it asks for PS256 or ES256.
-	// DPoPBoundAccessTokens refuses a token request without a DPoP proof,
-	// so every token the application gets is bound to its key (RFC 9449
-	// §5.2). Always on for an SPA and a mobile app (ADR 0005).
-	DPoPBoundAccessTokens bool `gorm:"column:dpop_bound_access_tokens;not null;default:false" json:"dpop_bound_access_tokens"`
-
 	IDTokenSigningAlg string `gorm:"column:id_token_signed_response_alg;type:varchar(8);not null;default:'RS256';check:chk_applications_id_token_signed_response_alg,id_token_signed_response_alg IN ('RS256','PS256','ES256')" json:"id_token_signed_response_alg"`
 
 	AssertRoles           bool `gorm:"not null" json:"assert_roles"`
@@ -141,9 +136,9 @@ const (
 	// redirecting to a loopback address on any port, or using the device
 	// grant.
 	ProfileDesktop Profile = "desktop"
-	// ProfileMachine is a service with no user: client_credentials, with a
-	// client secret, or a signed assertion (private_key_jwt) in strict mode
-	// (ADR 0012).
+	// ProfileMachine is a service with no user: client_credentials, signing
+	// with its own key (private_key_jwt) or with a client secret (ADR 0012,
+	// 0013).
 	ProfileMachine Profile = "machine"
 )
 
@@ -193,7 +188,7 @@ func (p Profile) AuthMethods() []AuthMethod {
 // NewApplication is an application of the profile with the settings it
 // starts with, so making one takes a name and, for one that signs users in,
 // where to send them back (ADR 0013). A web app gets a secret, a machine a
-// key it registers (strict mode), a public client nothing; every client uses
+// key it registers, a public client nothing; every client uses
 // PKCE, which needs no setting.
 func NewApplication(profile Profile) Application {
 	app := Application{
@@ -361,8 +356,8 @@ func (a *Application) Normalize() {
 	}
 
 	if a.Profile == ProfileMachine {
-		// A service authenticates with a secret, or in strict mode signs its
-		// assertions (ADR 0012). It is never public, and never in a browser.
+		// A service signs its assertions with its key, or sends a secret (ADR
+		// 0012). It is never public, and never in a browser.
 		// One that names no way but brings keys signs with them.
 		if !slices.Contains(MachineAuthMethods, a.TokenAuthMethod) {
 			a.TokenAuthMethod = AuthClientSecretBasic
@@ -395,13 +390,6 @@ func (a *Application) Normalize() {
 
 	if a.IDTokenSigningAlg == "" {
 		a.IDTokenSigningAlg = AlgRS256
-	}
-	// A browser or mobile app's tokens, and a strict machine's, are always
-	// bound to a key (ADR 0005, 0012; mTLS, the other binding, is not
-	// offered: ADR 0006). A machine with a secret may bind its own.
-	if a.Profile == ProfileSPA || a.Profile == ProfileNative ||
-		(a.Profile == ProfileMachine && a.TokenAuthMethod == AuthPrivateKeyJWT) {
-		a.DPoPBoundAccessTokens = true
 	}
 
 	a.GrantTypes = ordered(a.GrantTypes, GrantTypes)

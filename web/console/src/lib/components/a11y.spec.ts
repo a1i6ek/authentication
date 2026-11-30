@@ -489,7 +489,6 @@ describe('a field tells a screen reader what its hint says', () => {
 				allowed_origins: [],
 				scopes: ['openid', 'email'],
 				token_auth_method: 'client_secret_basic',
-				dpop_bound_access_tokens: false,
 				require_pushed_authorization_requests: false
 			} as unknown as Application,
 			secret: 'a-secret-shown-once'
@@ -555,8 +554,7 @@ describe('a field tells a screen reader what its hint says', () => {
 				postLogoutUri: '',
 				scopes: ['openid', 'email'],
 				resource: 'https://api.example.com/orders',
-				apiScopes: ['orders:read'],
-				dpop: false
+				apiScopes: ['orders:read']
 			})
 		}));
 

@@ -146,9 +146,6 @@ func (s *Service) exchangeToken(ctx context.Context, app *model.Application, p T
 	if subject.family != "" {
 		access[claimFamily] = subject.family
 	}
-	if p.dpopKey != "" {
-		access["cnf"] = map[string]any{"jkt": p.dpopKey}
-	}
 
 	key, ok := s.keys.Signing(api.AccessTokenAlgorithm())
 	if !ok {
@@ -164,7 +161,7 @@ func (s *Service) exchangeToken(ctx context.Context, app *model.Application, p T
 	return &TokenResponse{
 		AccessToken:     token,
 		IssuedTokenType: model.TokenTypeAccess,
-		TokenType:       tokenType(p.dpopKey),
+		TokenType:       TokenTypeBearer,
 		ExpiresIn:       expires.Unix() - now.Unix(),
 		Scope:           strings.Join(granted, " "),
 	}, nil

@@ -345,7 +345,7 @@ func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *service
 		// accept an admin API access token whose scopes stand in for roles;
 		// routes about the signed-in person, and super-admin routes, stay
 		// session-only.
-		managed := v1.Group("/admin", session.RequireAny(service, provider.OAuth, adminURL, log))
+		managed := v1.Group("/admin", session.RequireAny(service, provider.OAuth, log))
 
 		activity := managed.Group("", session.Can(model.PermActivityRead))
 		activity.GET("/overview", h.activity.Overview)

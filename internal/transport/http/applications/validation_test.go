@@ -67,7 +67,6 @@ func TestCreatingTakesOnlyANameAndRedirects(t *testing.T) {
 		body   string
 		method model.AuthMethod
 		grants []string
-		dpop   bool
 	}{
 		{
 			body:   `{"profile":"web","name":" Shop ","redirect_uris":["https://shop.example.com/callback"]}`,
@@ -78,13 +77,11 @@ func TestCreatingTakesOnlyANameAndRedirects(t *testing.T) {
 			body:   `{"profile":"spa","name":"Shop","redirect_uris":["https://shop.example.com/"]}`,
 			method: model.AuthNone,
 			grants: []string{model.GrantAuthorizationCode, model.GrantRefreshToken},
-			dpop:   true,
 		},
 		{
 			body:   `{"profile":"native","name":"Shop","redirect_uris":["com.example.shop:/callback"]}`,
 			method: model.AuthNone,
 			grants: []string{model.GrantAuthorizationCode, model.GrantRefreshToken},
-			dpop:   true,
 		},
 		{
 			body:   `{"profile":"desktop","name":"Shop","redirect_uris":["http://127.0.0.1/callback"]}`,
@@ -95,7 +92,6 @@ func TestCreatingTakesOnlyANameAndRedirects(t *testing.T) {
 			body:   `{"profile":"machine","name":"Shop"}`,
 			method: model.AuthPrivateKeyJWT,
 			grants: []string{model.GrantClientCredentials},
-			dpop:   true,
 		},
 	}
 
@@ -105,9 +101,9 @@ func TestCreatingTakesOnlyANameAndRedirects(t *testing.T) {
 			if err != nil {
 				t.Fatalf("applyTo() = %v, want the profile's settings", err)
 			}
-			if app.Name != "Shop" || app.TokenAuthMethod != tt.method || !slices.Equal(app.GrantTypes, tt.grants) || app.DPoPBoundAccessTokens != tt.dpop {
-				t.Errorf("name %q, method %s, grants %v, DPoP %v; want Shop, %s, %v, %v",
-					app.Name, app.TokenAuthMethod, app.GrantTypes, app.DPoPBoundAccessTokens, tt.method, tt.grants, tt.dpop)
+			if app.Name != "Shop" || app.TokenAuthMethod != tt.method || !slices.Equal(app.GrantTypes, tt.grants) {
+				t.Errorf("name %q, method %s, grants %v; want Shop, %s, %v",
+					app.Name, app.TokenAuthMethod, app.GrantTypes, tt.method, tt.grants)
 			}
 			if !app.IsEnabled || app.AccessTokenLifetime == 0 || app.IDTokenLifetime == 0 {
 				t.Errorf("enabled %v, lifetimes %d/%d; want enabled with default lifetimes", app.IsEnabled, app.AccessTokenLifetime, app.IDTokenLifetime)
@@ -193,18 +189,9 @@ func TestAnUpdateIsCheckedWhole(t *testing.T) {
 	}
 }
 
-// A profile's own settings cannot be turned off: an SPA's tokens stay bound to
-// a key, a machine signs nobody in, whatever is sent.
+// A profile's own settings cannot be turned off: a machine signs nobody in,
+// whatever is sent.
 func TestAProfileKeepsWhatItRequires(t *testing.T) {
-	spa := model.NewApplication(model.ProfileSPA)
-	spa.Name, spa.RedirectURIs = "Shop", []string{"https://shop.example.com/"}
-	if err := request(t, `{"dpop_bound_access_tokens":false}`).applyTo(&spa, false); err != nil {
-		t.Fatal(err)
-	}
-	if !spa.DPoPBoundAccessTokens {
-		t.Error("an SPA turned DPoP off")
-	}
-
 	machine := model.NewApplication(model.ProfileMachine)
 	machine.Name = "Worker"
 	err := request(t, `{"grant_types":["authorization_code"],"redirect_uris":["https://w.example.com/cb"]}`).applyTo(&machine, false)
@@ -213,22 +200,6 @@ func TestAProfileKeepsWhatItRequires(t *testing.T) {
 	}
 	if !slices.Equal(machine.GrantTypes, []string{model.GrantClientCredentials}) || len(machine.RedirectURIs) != 0 {
 		t.Errorf("a machine = grants %v, redirects %v; want client_credentials alone", machine.GrantTypes, machine.RedirectURIs)
-	}
-}
-
-// A service that chooses a secret gets bearer tokens unless it asks for DPoP:
-// strict mode's binding does not outlive it.
-func TestAServiceLeavingStrictModeGetsBearerTokens(t *testing.T) {
-	plain, err := created(t, `{"profile":"machine","name":"Worker","token_auth_method":"client_secret_basic"}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	bound, err := created(t, `{"profile":"machine","name":"Worker","token_auth_method":"client_secret_basic","dpop_bound_access_tokens":true}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if plain.DPoPBoundAccessTokens || !bound.DPoPBoundAccessTokens {
-		t.Errorf("DPoP = %v without asking, %v asked; want false, true", plain.DPoPBoundAccessTokens, bound.DPoPBoundAccessTokens)
 	}
 }
 

@@ -91,7 +91,6 @@ func All() []any {
 		&SSODomainVerification{},
 		&SSOLogin{},
 		&SAMLAssertion{},
-		&DPoPProof{},
 		&ClientAssertion{},
 	}
 }

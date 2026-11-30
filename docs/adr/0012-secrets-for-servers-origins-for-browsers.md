@@ -1,6 +1,6 @@
 # 0012 Secrets for servers, origins for browsers
 
-- **Status:** Accepted (2026-11-28); the `machine` default changed by [0013](0013-applications-from-a-name-and-a-callback.md): a key, with a secret one choice away
+- **Status:** Accepted (2026-11-28); the `machine` default changed by [0013](0013-applications-from-a-name-and-a-callback.md): a key, with a secret one choice away; DPoP removed by [0014](0014-bearer-tokens-only.md)
 - **Date:** 2026-11-28
 - **Supersedes:** the `machine` row of [0005](0005-client-profiles.md)
 
@@ -38,12 +38,12 @@ before. A machine client with a secret may still ask for DPoP-bound tokens.
 provider's endpoints from for it, checked wherever a client authenticates
 (token, PAR, revocation, introspection, device authorization):
 
-| Profile       | Allowed origins                                                    |
-| ------------- | ------------------------------------------------------------------ |
-| `web`, `spa`  | those listed; with none listed, its redirect URIs' origins         |
-| `native`      | those listed (a web view's own scheme allowed); any, with none     |
-| `desktop`     | those listed; any, with none                                       |
-| `machine`     | none: its credential never belongs in a browser                    |
+| Profile      | Allowed origins                                                |
+| ------------ | -------------------------------------------------------------- |
+| `web`, `spa` | those listed; with none listed, its redirect URIs' origins     |
+| `native`     | those listed (a web view's own scheme allowed); any, with none |
+| `desktop`    | those listed; any, with none                                   |
+| `machine`    | none: its credential never belongs in a browser                |
 
 An origin is `scheme://host[:port]`: `https`, or `http` on loopback while
 developed, no wildcard, no path. The check runs once the client has proved

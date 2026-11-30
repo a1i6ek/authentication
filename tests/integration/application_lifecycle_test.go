@@ -19,7 +19,6 @@ type madeApplication struct {
 		RedirectURIs    []string `json:"redirect_uris"`
 		Scopes          []string `json:"scopes"`
 		HasSecret       bool     `json:"has_secret"`
-		DPoP            bool     `json:"dpop_bound_access_tokens"`
 		Name            string   `json:"name"`
 		LastUsedAt      *string  `json:"last_used_at"`
 		PreviousUntil   *string  `json:"previous_secret_until"`
@@ -282,8 +281,8 @@ func TestLiveANewServiceSignsWithItsKey(t *testing.T) {
 	got := f.token("/oauth2/token", clientID, secret, url.Values{
 		"grant_type": {"client_credentials"}, "resource": {ordersAPI},
 	})
-	if got.status != http.StatusOK || got.str("token_type") != "DPoP" {
-		t.Fatalf("a service's token = %d %v, want a DPoP-bound token", got.status, got.body)
+	if got.status != http.StatusOK || got.str("token_type") != "Bearer" {
+		t.Fatalf("a service's token = %d %v, want a bearer token", got.status, got.body)
 	}
 	if _, claims := f.verifyJWT(got.str("access_token")); !strings.Contains(fmt.Sprint(claims["aud"]), ordersAPI) {
 		t.Errorf("its token is for %v, want %s", claims["aud"], ordersAPI)

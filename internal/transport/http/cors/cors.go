@@ -12,11 +12,10 @@ import (
 )
 
 const (
-	// A browser app sends its DPoP proof in a header of that name, and must
-	// be able to read the provider's challenge and nonce back; a header not
-	// exposed is hidden from script, which silently breaks DPoP.
-	publicHeaders  = "Authorization, Content-Type, DPoP"
-	exposedHeaders = "DPoP-Nonce, WWW-Authenticate"
+	// A browser app must be able to read the provider's challenge back: a
+	// header not exposed is hidden from script.
+	publicHeaders  = "Authorization, Content-Type"
+	exposedHeaders = "WWW-Authenticate"
 )
 
 // New opens the provider endpoints a browser app calls directly (token, PAR,

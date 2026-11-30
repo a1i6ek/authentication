@@ -3,10 +3,10 @@
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with two
 SvelteKit apps. `README.md` is the overview for people: keep it true.
 
-| App           | `make dev`            | `make docker-local`   | What                         |
-| ------------- | --------------------- | --------------------- | ---------------------------- |
-| `web/id`      | http://localhost:5173 | http://localhost:8080 | Sign-in pages and accounts   |
-| `web/console` | http://localhost:5174 | http://localhost:8081 | The admin panel              |
+| App           | `make dev`            | `make docker-local`   | What                       |
+| ------------- | --------------------- | --------------------- | -------------------------- |
+| `web/id`      | http://localhost:5173 | http://localhost:8080 | Sign-in pages and accounts |
+| `web/console` | http://localhost:5174 | http://localhost:8081 | The admin panel            |
 
 One Go binary serves `:8080` (provider and account API) and `:8081` (admin
 API). Each app is a SvelteKit Node server that renders its pages and passes
@@ -16,17 +16,18 @@ Redis is an optional cache.
 
 ## Commands
 
-| What                    | Command                                                           |
-| ----------------------- | ----------------------------------------------------------------- |
-| Run (hot reload)        | `make dev` (logs in `.logs/`); production builds: `make start`    |
-| Lint and unit tests     | `make check` (`lint` + `test`, each also `-go` / `-web`)          |
-| Format                  | `make fmt` (`lint` only reports)                                  |
-| Live tests              | `make test-integration` (every `TestLive…`, throwaway databases)  |
-| Everything, locally     | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
-| API types for the apps  | `make generate`                                                   |
-| Migrations              | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset` |
-| Production stack        | `make docker-local`; a server: `DEPLOY.md`                        |
-| Rename the project      | `make rename name="New Name" slug=newslug`                        |
+| What                   | Command                                                                   |
+| ---------------------- | ------------------------------------------------------------------------- |
+| Run (hot reload)       | `make dev` (logs in `.logs/`); production builds: `make start`            |
+| Lint and unit tests    | `make check` (`lint` + `test`, each also `-go` / `-web`)                  |
+| Format                 | `make fmt` (`lint` only reports)                                          |
+| Live tests             | `make test-integration` (every `TestLive…`, throwaway databases)          |
+| Everything, locally    | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
+| The example apps       | `make check-examples` (builds and type-checks `examples/`)        |
+| API types for the apps | `make generate`                                                           |
+| Migrations             | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
+| Production stack       | `make docker-local`; a server: `DEPLOY.md`                                |
+| Rename the project     | `make rename name="New Name" slug=newslug`                                |
 
 Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 `/migration`.
@@ -48,6 +49,10 @@ internal/             layered, each importing only what is left of it
                         validation.go; New(deps Deps)
   app/                  builds everything and runs it; apptest for tests
 tests/integration/    the whole server over HTTP (TestLive…)
+examples/             Go, Spring Boot and SvelteKit apps signing in and
+                      taking tokens; each its own project, outside `make
+                      check` (`make check-examples`; code files are held to
+                      the brand test too)
 api/openapi/          the API descriptions, the source of truth (ADR 0011)
 i18n/                 the English that ships: id/ (sign-in), console/ (problems)
 web/<app>/            an independent SvelteKit app each; nothing shared
@@ -75,7 +80,7 @@ every new case.
   successor for the reuse grace.
 - **Single use is one conditional UPDATE** (`… WHERE used_at IS NULL`, checked
   by `RowsAffected`): codes, refresh tokens, PAR handles, device approvals,
-  passkey ceremonies, client assertion and DPoP `jti`s. A replayed code
+  passkey ceremonies, client assertion `jti`s. A replayed code
   revokes what it issued; a replayed refresh token revokes its family, unless
   within `model.RefreshReuseGrace` (30 s), when it gets the same successor.
 - **Session cookies** are read only through `session.Token`, `UserToken` or
@@ -94,18 +99,18 @@ every new case.
   decide what an application may use, applied on every save (`Normalize`,
   `Validate`). Machines: `client_credentials` only, tokens of at most 15
   minutes for one `resource`, no refresh token; their own key by default
-  (strict mode: `private_key_jwt`, always DPoP-bound), or a client secret.
-  `admin-cli` is strict. SPA and mobile tokens are always DPoP-bound. What
-  a profile starts with is `model.NewApplication`; an update keeps what it
-  leaves out, and a method the profile does not allow is refused.
+  (`private_key_jwt`), or a client secret. `admin-cli` signs with its key.
+  What a profile starts with is `model.NewApplication`; an update keeps what
+  it leaves out, and a method the profile does not allow is refused.
 - **Allowed origins** (ADR 0012): a request carrying `Origin` is held to the
   client's (`AllowsOrigin`, checked in `authenticate` once the client has
   proved itself). Web and SPA: those listed, else their redirect URIs'
   origins; native and desktop: those listed, else any; a machine: none.
 - **Client assertions** (`private_key_jwt`) are verified fully, then their
   `jti` taken once, last. One authentication method per request.
-- **DPoP.** A bound token is never accepted as bearer; proofs carry the
-  server nonce, checked last; a key-bound code needs a proof from its key.
+- **Bearer tokens only** (ADR 0014): no DPoP. Only the `Bearer` scheme is a
+  token, to the session and CSRF alike. A token naming a key (`cnf`) is
+  refused in `verifyAccessToken`; registering for bound tokens is refused.
 - **Sign-in is throttled, never locked**, counted before it is checked
   (`ReserveSignIn`) against the network and a keyed hash of the address typed;
   a known browser (`model.KnownBrowser`) has its own budget. Administrators

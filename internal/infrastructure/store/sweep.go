@@ -33,7 +33,6 @@ var expiring = []any{
 	&model.SocialLogin{},
 	&model.SSOLogin{},
 	&model.SAMLAssertion{},
-	&model.DPoPProof{},
 	&model.ClientAssertion{},
 	&model.TokenRevocation{},
 	&model.SignInThrottle{},

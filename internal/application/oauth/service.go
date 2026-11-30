@@ -1,5 +1,5 @@
 // Package oauth is the OAuth 2.0 authorization server: authorize, pushed
-// requests, the token endpoint, the device flow, DPoP, dynamic registration,
+// requests, the token endpoint, the device flow, dynamic registration,
 // introspection and revocation, and the Consent and Agreements pages a flow
 // passes through. What a token carries is decided by model.EvaluateToken
 // alone.

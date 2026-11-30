@@ -119,7 +119,6 @@
 	}
 
 	function switchMethod() {
-		// A service leaving strict mode gets plain bearer tokens; the server decides that.
 		send(
 			{ token_auth_method: method },
 			'Authentication changed',
@@ -320,7 +319,7 @@
 			<FormSection
 				title="How it authenticates"
 				description={machine
-					? 'A private key is the stronger choice: nothing the server holds can be used to pose as the service, and its tokens are bound to the key. A secret is simpler, and its tokens last fifteen minutes.'
+					? 'A private key is the stronger choice: nothing the server holds can be used to pose as the service. A secret is simpler. Either way its tokens last fifteen minutes.'
 					: 'A secret is what every library supports. A private key means no shared secret at all.'}
 			>
 				<Select label="Method" bind:value={method} options={methods} />
