@@ -8,7 +8,6 @@
 	import { keys as queryKeys } from '#lib/query/index.js';
 	import { profiles, redirectField, starter } from './applications';
 	import CreatedApplication from './CreatedApplication.svelte';
-	import { generateKey, type GeneratedKey } from './keys';
 	import ProfilePicker from './ProfilePicker.svelte';
 
 	let { open = $bindable(false) }: { open: boolean } = $props();
@@ -23,19 +22,11 @@
 	let saving = $state(false);
 	let problem = $state('');
 
-	/** A service's key pair, made here before it is created: only the public half is sent. */
-	let generated = $state<GeneratedKey | null>(null);
-	let generating = $state(false);
-
 	let created = $state<Application | null>(null);
 	let secret = $state('');
 
 	const field = $derived(redirectField[profile]);
-	const ready = $derived(
-		name.trim() !== '' &&
-			(!field || redirect.trim() !== '') &&
-			(profile !== 'machine' || generated !== null)
-	);
+	const ready = $derived(name.trim() !== '' && (!field || redirect.trim() !== ''));
 
 	$effect(() => {
 		if (open) return;
@@ -44,37 +35,18 @@
 		name = '';
 		redirect = '';
 		problem = '';
-		generated = null;
 		created = null;
 		secret = '';
 	});
 
-	async function next() {
+	function next() {
 		redirect = redirectField[profile]?.initial ?? '';
 		problem = '';
 		step = 'basics';
-
-		if (profile === 'machine' && !generated) {
-			generating = true;
-			try {
-				generated = await generateKey();
-			} catch {
-				problem = 'This browser could not make a key. Try another browser, or set one up later.';
-			} finally {
-				generating = false;
-			}
-		}
 	}
 
 	const create = submit<ApplicationWithSecret>({
-		input: () => [
-			starter(
-				profile,
-				name,
-				redirect,
-				profile === 'machine' && generated ? { keys: [generated.publicKey] } : null
-			)
-		],
+		input: () => [starter(profile, name, redirect)],
 		when: () => ready && !saving,
 		pending: (busy) => (saving = busy),
 		done: async (result) => {
@@ -162,12 +134,8 @@
 				/>
 			{:else}
 				<p class="note">
-					{#if generating}
-						Making its key pair in this browser…
-					{:else if generated}
-						A key pair was made in this browser. Its public half is registered when you create the
-						application; you download the private half on the next screen.
-					{/if}
+					It gets a client ID and a client secret, shown once on the next screen. For stricter
+					services, switch it to a registered key under Credentials.
 				</p>
 			{/if}
 
@@ -180,7 +148,7 @@
 			{/if}
 		</div>
 	{:else if created}
-		<CreatedApplication application={created} {secret} {generated} />
+		<CreatedApplication application={created} {secret} />
 	{/if}
 </FullscreenDialog>
 

@@ -1,28 +1,29 @@
-// A Go web application whose people sign in at the identity provider, and an
-// API protected by its access tokens.
+// A Go web application whose people sign in at the identity provider (a BFF:
+// the tokens stay on this server), and an API protected by its access tokens.
 //
-// /login, /callback and /logout run the authorization code flow with PKCE
-// and the client secret (golang.org/x/oauth2, go-oidc). The tokens stay on
-// this server, in an in-memory session behind an HttpOnly cookie.
-// GET /api/orders takes only the provider's access token for the Orders API that
-// carries orders:read. The home page calls it with the signed-in person's
-// token, so one page shows both halves working.
+// Sign-in is the authorization code flow with PKCE (S256), state, nonce and
+// the client secret (golang.org/x/oauth2, go-oidc). Each sign-in is a
+// one-time transaction on the server; each session a sealed record in Redis
+// behind an opaque cookie, refreshed one request at a time. GET /api/orders
+// takes only the provider's access token for the Orders API with
+// orders:read, as Bearer, or as DPoP with a proof when the token is bound to
+// a key.
 package main
 
 import (
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/base64"
-	"encoding/json"
+	"errors"
 	"html/template"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
-	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
@@ -30,7 +31,7 @@ import (
 )
 
 type settings struct {
-	Issuer, ClientID, ClientSecret, BaseURL, API, Scope string
+	Issuer, ClientID, ClientSecret, BaseURL, API, Scope, RedisURL, SessionKey, Addr string
 }
 
 // loadDotEnv reads KEY=VALUE lines from .env into the environment, leaving
@@ -68,6 +69,9 @@ func fromEnv() settings {
 		BaseURL:      strings.TrimRight(need("BASE_URL"), "/"),
 		API:          need("API_AUDIENCE"),
 		Scope:        envOr("API_SCOPE", "orders:read"),
+		RedisURL:     os.Getenv("REDIS_URL"),
+		SessionKey:   os.Getenv("SESSION_KEY"),
+		Addr:         envOr("ADDR", ":4000"),
 	}
 }
 
@@ -78,42 +82,58 @@ func envOr(name, fallback string) string {
 	return fallback
 }
 
-// session is one signed-in person: what the page shows, and the tokens it
-// calls with, never sent to the browser.
-type session struct {
-	Email, Name, AccessToken, IDToken string
-	Expires                           time.Time
-}
-
-type sessions struct {
-	mu   sync.Mutex
-	byID map[string]session
-}
-
-func (s *sessions) get(r *http.Request) (session, bool) {
-	cookie, err := r.Cookie("go_session")
-	if err != nil {
-		return session{}, false
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	one, ok := s.byID[cookie.Value]
-	if ok && time.Now().After(one.Expires) {
-		delete(s.byID, cookie.Value)
-		return session{}, false
-	}
-	return one, ok
-}
-
-func random() string {
-	b := make([]byte, 32)
-	_, _ = rand.Read(b)
-	return base64.RawURLEncoding.EncodeToString(b)
+// onDevelopmentMachine is whether the app is served from this machine only,
+// where plain http and a process-local store are acceptable.
+func onDevelopmentMachine(base *url.URL) bool {
+	host := base.Hostname()
+	ip := net.ParseIP(host)
+	return host == "localhost" || (ip != nil && ip.IsLoopback())
 }
 
 func main() {
 	ctx := context.Background()
 	cfg := fromEnv()
+	base, err := url.Parse(cfg.BaseURL)
+	if err != nil || base.Host == "" {
+		log.Fatalf("BASE_URL %q is not an absolute URL", cfg.BaseURL)
+	}
+	development := onDevelopmentMachine(base)
+	if base.Scheme != "https" && !development {
+		log.Fatal("BASE_URL must be https anywhere but this machine")
+	}
+
+	// The store: Redis whenever REDIS_URL is set, and required anywhere but a
+	// development machine, so sessions survive restarts and every instance
+	// sees the same ones. Never a silent fallback.
+	var store kv
+	switch {
+	case cfg.RedisURL != "":
+		store, err = newRedisKV(ctx, cfg.RedisURL)
+		if err != nil {
+			log.Fatalf("connecting to Redis at REDIS_URL: %v", err)
+		}
+	case development:
+		log.Print("REDIS_URL is not set: sessions are kept in this process only (development)")
+		store = newMemoryKV()
+	default:
+		log.Fatal("REDIS_URL is required outside a development machine")
+	}
+
+	key, err := base64.StdEncoding.DecodeString(cfg.SessionKey)
+	switch {
+	case cfg.SessionKey == "" && cfg.RedisURL == "":
+		// One process: a key of its own is enough.
+		key = make([]byte, 32)
+		if _, err := rand.Read(key); err != nil {
+			log.Fatal(err)
+		}
+	case err != nil:
+		log.Fatal("SESSION_KEY is not base64")
+	}
+	seal, err := newSealer(key)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	provider, err := oidc.NewProvider(ctx, cfg.Issuer)
 	if err != nil {
@@ -121,144 +141,200 @@ func main() {
 	}
 	var discovery struct {
 		EndSession string `json:"end_session_endpoint"`
+		Revocation string `json:"revocation_endpoint"`
 	}
 	_ = provider.Claims(&discovery)
 
-	oauth := oauth2.Config{
+	oauth := &oauth2.Config{
 		ClientID:     cfg.ClientID,
 		ClientSecret: cfg.ClientSecret,
 		Endpoint:     provider.Endpoint(),
 		RedirectURL:  cfg.BaseURL + "/callback",
-		Scopes:       []string{oidc.ScopeOpenID, "profile", "email", cfg.Scope},
+		// offline_access asks for a refresh token, so a session outlives
+		// its first access token.
+		Scopes: []string{oidc.ScopeOpenID, "profile", "email", oidc.ScopeOfflineAccess, cfg.Scope},
 	}
 	oauth.Endpoint.AuthStyle = oauth2.AuthStyleInHeader
 	idTokens := provider.Verifier(&oidc.Config{ClientID: cfg.ClientID})
 	// An access token names the API as its audience, not this client.
-	accessTokens := provider.Verifier(&oidc.Config{ClientID: cfg.API, SupportedSigningAlgs: []string{oidc.RS256}})
-
-	store := &sessions{byID: map[string]session{}}
-	secure := strings.HasPrefix(cfg.BaseURL, "https://")
-	// Every cookie is named for this app: browsers share localhost's cookies
-	// across ports, so the examples run side by side would overwrite each other's.
-	setCookie := func(w http.ResponseWriter, name, value string, maxAge int) {
-		http.SetCookie(w, &http.Cookie{Name: "go_" + name, Value: value, Path: "/", HttpOnly: true, Secure: secure, SameSite: http.SameSiteLaxMode, MaxAge: maxAge})
+	api := &resourceServer{
+		verifier: provider.Verifier(&oidc.Config{ClientID: cfg.API, SupportedSigningAlgs: []string{oidc.RS256}}),
+		scope:    cfg.Scope,
+		kv:       store,
+		baseURL:  base,
 	}
+	sessions := &sessions{kv: store, sealer: seal, secure: base.Scheme == "https", oauth: oauth}
 
 	http.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) {
-		state, verifier, nonce := random(), oauth2.GenerateVerifier(), random()
-		setCookie(w, "state", state, 600)
-		setCookie(w, "verifier", verifier, 600)
-		setCookie(w, "nonce", nonce, 600)
-		http.Redirect(w, r, oauth.AuthCodeURL(state,
-			oauth2.S256ChallengeOption(verifier),
-			oidc.Nonce(nonce),
+		tx := transaction{
+			State: random(), Nonce: random(), Verifier: oauth2.GenerateVerifier(),
+			RedirectURI: oauth.RedirectURL, ClientID: cfg.ClientID, Created: time.Now(),
+		}
+		id, err := sessions.begin(r.Context(), tx)
+		if err != nil {
+			serverError(w, "starting the sign-in", err)
+			return
+		}
+		sessions.setCookie(w, "tx", id, int(transactionLifetime.Seconds()))
+		http.Redirect(w, r, oauth.AuthCodeURL(tx.State,
+			oauth2.S256ChallengeOption(tx.Verifier),
+			oidc.Nonce(tx.Nonce),
 			oauth2.SetAuthURLParam("resource", cfg.API),
 		), http.StatusFound)
 	})
 
 	http.HandleFunc("GET /callback", func(w http.ResponseWriter, r *http.Request) {
-		state, _ := r.Cookie("go_state")
-		verifier, _ := r.Cookie("go_verifier")
-		nonce, _ := r.Cookie("go_nonce")
-		if state == nil || verifier == nil || nonce == nil || r.URL.Query().Get("state") != state.Value {
-			http.Error(w, "the sign-in was not started here", http.StatusBadRequest)
+		// Everything about the sign-in is checked before the code is spent.
+		tx, err := sessions.consume(r.Context(), sessions.cookie(r, "tx"))
+		sessions.setCookie(w, "tx", "", -1)
+		if errors.Is(err, errMissing) {
+			http.Error(w, "This sign-in was not started here, or has expired. Sign in again.", http.StatusBadRequest)
 			return
 		}
-		if problem := r.URL.Query().Get("error"); problem != "" {
-			http.Error(w, "sign-in refused: "+problem+": "+r.URL.Query().Get("error_description"), http.StatusForbidden)
+		if err != nil {
+			serverError(w, "reading the sign-in", err)
 			return
 		}
-		for _, name := range []string{"state", "verifier", "nonce"} {
-			setCookie(w, name, "", -1)
+		query := r.URL.Query()
+		if subtle.ConstantTimeCompare([]byte(query.Get("state")), []byte(tx.State)) != 1 {
+			http.Error(w, "The sign-in's state does not match. Sign in again.", http.StatusBadRequest)
+			return
+		}
+		if problem := query.Get("error"); problem != "" {
+			http.Error(w, "Sign-in refused: "+problem+": "+query.Get("error_description"), http.StatusForbidden)
+			return
 		}
 
-		token, err := oauth.Exchange(r.Context(), r.URL.Query().Get("code"), oauth2.VerifierOption(verifier.Value))
+		token, err := oauth.Exchange(r.Context(), query.Get("code"),
+			oauth2.VerifierOption(tx.Verifier), oauth2.SetAuthURLParam("redirect_uri", tx.RedirectURI))
 		if err != nil {
-			http.Error(w, "the code could not be exchanged: "+err.Error(), http.StatusBadGateway)
+			log.Printf("exchanging the code: %v", err)
+			http.Error(w, "The sign-in could not be completed. Sign in again.", http.StatusBadGateway)
 			return
 		}
 		raw, _ := token.Extra("id_token").(string)
+		// Signature, issuer, audience = this client, expiry.
 		idToken, err := idTokens.Verify(r.Context(), raw)
-		if err != nil || idToken.Nonce != nonce.Value {
-			http.Error(w, "the ID token is not valid", http.StatusUnauthorized)
+		var claims struct {
+			Subject         string `json:"sub"`
+			Email           string `json:"email"`
+			AuthorizedParty string `json:"azp"`
+		}
+		if err != nil || idToken.Claims(&claims) != nil || claims.Subject == "" ||
+			subtle.ConstantTimeCompare([]byte(idToken.Nonce), []byte(tx.Nonce)) != 1 ||
+			(claims.AuthorizedParty != "" && claims.AuthorizedParty != cfg.ClientID) {
+			http.Error(w, "The ID token is not valid. Sign in again.", http.StatusUnauthorized)
 			return
 		}
-		var claims struct {
-			Email string `json:"email"`
-			Name  string `json:"name"`
-		}
-		_ = idToken.Claims(&claims)
 
-		id := random()
-		store.mu.Lock()
-		store.byID[id] = session{Email: claims.Email, Name: claims.Name, AccessToken: token.AccessToken, IDToken: raw, Expires: token.Expiry}
-		store.mu.Unlock()
-		setCookie(w, "session", id, int(time.Until(token.Expiry).Seconds()))
+		// A new session id for the signed-in person; whatever came before ends.
+		_ = sessions.end(r.Context(), sessions.cookie(r, "session"))
+		id, err := sessions.create(r.Context(), session{
+			Subject: claims.Subject, Email: claims.Email,
+			AccessToken: token.AccessToken, RefreshToken: token.RefreshToken,
+			IDToken: raw, Expiry: token.Expiry,
+		})
+		if err != nil {
+			serverError(w, "saving the session", err)
+			return
+		}
+		sessions.setCookie(w, "session", id, 0)
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	})
 
-	http.HandleFunc("GET /logout", func(w http.ResponseWriter, r *http.Request) {
-		one, ok := store.get(r)
-		if cookie, err := r.Cookie("go_session"); err == nil {
-			store.mu.Lock()
-			delete(store.byID, cookie.Value)
-			store.mu.Unlock()
+	// POST only, with the session's CSRF token: a link or an image on
+	// another site cannot sign anybody out.
+	http.HandleFunc("POST /logout", func(w http.ResponseWriter, r *http.Request) {
+		id := sessions.cookie(r, "session")
+		one, ok, err := sessions.load(r.Context(), id)
+		if err != nil {
+			serverError(w, "reading the session", err)
+			return
 		}
-		setCookie(w, "session", "", -1)
-		if !ok || discovery.EndSession == "" {
+		if !ok {
+			sessions.setCookie(w, "session", "", -1)
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
-		// Sign out at the provider too, and come back here.
+		origin := r.Header.Get("Origin")
+		if subtle.ConstantTimeCompare([]byte(r.PostFormValue("csrf")), []byte(one.CSRF)) != 1 ||
+			(origin != "" && origin != base.Scheme+"://"+base.Host) {
+			http.Error(w, "This sign-out did not come from this app.", http.StatusForbidden)
+			return
+		}
+
+		// Ending the session here does not end the refresh token at the
+		// provider: revoke it, so a copy of it is worth nothing.
+		if one.RefreshToken != "" && discovery.Revocation != "" {
+			if err := revoke(r.Context(), discovery.Revocation, cfg, one.RefreshToken); err != nil {
+				log.Printf("revoking the refresh token: %v", err)
+			}
+		}
+		_ = sessions.end(r.Context(), id)
+		sessions.setCookie(w, "session", "", -1)
+		if discovery.EndSession == "" {
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+		// Then the provider's own session, which brings the person back here.
 		http.Redirect(w, r, discovery.EndSession+"?"+url.Values{
 			"id_token_hint":            {one.IDToken},
 			"post_logout_redirect_uri": {cfg.BaseURL + "/"},
-		}.Encode(), http.StatusFound)
+		}.Encode(), http.StatusSeeOther)
 	})
 
-	// The API: the provider's access token for this API, with the scope it needs.
-	http.HandleFunc("GET /api/orders", func(w http.ResponseWriter, r *http.Request) {
-		raw, found := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !found || headerTyp(raw) != "at+jwt" {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid_token"})
-			return
-		}
-		token, err := accessTokens.Verify(r.Context(), raw)
-		var claims struct {
-			Subject  string `json:"sub"`
-			Scope    string `json:"scope"`
-			ClientID string `json:"client_id"`
-		}
-		if err != nil || token.Claims(&claims) != nil {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid_token"})
-			return
-		}
-		if !slices.Contains(strings.Fields(claims.Scope), cfg.Scope) {
-			writeJSON(w, http.StatusForbidden, map[string]string{"error": "insufficient_scope"})
-			return
-		}
+	http.HandleFunc("GET /api/orders", api.require(func(w http.ResponseWriter, r *http.Request, claims accessClaims) {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"served_by": "go-app",
 			"for_user":  claims.Subject,
 			"by_client": claims.ClientID,
 			"orders":    []map[string]any{{"id": 1, "item": "Coffee beans"}, {"id": 2, "item": "Grinder"}},
 		})
-	})
+	}))
 
 	page := template.Must(template.New("home").Parse(homePage))
 	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		one, ok := store.get(r)
-		data := map[string]any{"SignedIn": ok, "Session": one}
-		if ok {
+		// A page about one person: never kept by a shared cache.
+		w.Header().Set("Cache-Control", "private, no-store")
+		data := map[string]any{"SignedIn": false}
+		id := sessions.cookie(r, "session")
+		one, err := sessions.fresh(r.Context(), id)
+		switch {
+		case errors.Is(err, errMissing):
+			sessions.setCookie(w, "session", "", -1)
+		case err != nil:
+			log.Printf("loading the session: %v", err)
+			sessions.setCookie(w, "session", "", -1)
+		default:
 			status, body := callAPI(r.Context(), cfg.BaseURL+"/api/orders", one.AccessToken)
-			data["Status"], data["Body"] = status, body
+			data = map[string]any{"SignedIn": true, "Email": one.Email, "CSRF": one.CSRF, "Status": status, "Body": body}
 		}
 		_ = page.Execute(w, data)
 	})
 
-	addr := envOr("ADDR", ":4000")
 	log.Printf("go-app on %s, signing in at %s", cfg.BaseURL, cfg.Issuer)
-	log.Fatal(http.ListenAndServe(addr, nil))
+	server := &http.Server{Addr: cfg.Addr, ReadHeaderTimeout: 10 * time.Second}
+	log.Fatal(server.ListenAndServe())
+}
+
+// revoke ends a refresh token at the provider (RFC 7009), as this client.
+func revoke(ctx context.Context, endpoint string, cfg settings, token string) error {
+	form := url.Values{"token": {token}, "token_type_hint": {"refresh_token"}}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.SetBasicAuth(url.QueryEscape(cfg.ClientID), url.QueryEscape(cfg.ClientSecret))
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return errors.New("the provider answered " + res.Status)
+	}
+	return nil
 }
 
 // callAPI calls an API with the person's access token, as any service of
@@ -271,28 +347,14 @@ func callAPI(ctx context.Context, target, token string) (int, string) {
 		return 0, err.Error()
 	}
 	defer res.Body.Close()
-	body, _ := io.ReadAll(res.Body)
+	body, _ := io.ReadAll(io.LimitReader(res.Body, 64<<10))
 	return res.StatusCode, string(body)
 }
 
-// headerTyp is the token's header typ, read before anything is trusted: an
-// ID token (typ JWT) is never taken as an access token.
-func headerTyp(raw string) string {
-	header, _, _ := strings.Cut(raw, ".")
-	data, err := base64.RawURLEncoding.DecodeString(header)
-	var fields struct {
-		Typ string `json:"typ"`
-	}
-	if err != nil || json.Unmarshal(data, &fields) != nil {
-		return ""
-	}
-	return fields.Typ
-}
-
-func writeJSON(w http.ResponseWriter, status int, value any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(value)
+// serverError logs what went wrong and tells the person only that it did.
+func serverError(w http.ResponseWriter, doing string, err error) {
+	log.Printf("%s: %v", doing, err)
+	http.Error(w, "Something went wrong. Try again.", http.StatusInternalServerError)
 }
 
 const homePage = `<!doctype html>
@@ -301,7 +363,8 @@ const homePage = `<!doctype html>
 </head><body>
 <h1>Go app</h1>
 {{if .SignedIn}}
-<p>Signed in as <strong>{{.Session.Email}}</strong>. <a href="/logout">Sign out</a></p>
+<p>Signed in as <strong>{{.Email}}</strong>.</p>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Sign out</button></form>
 <h2>GET /api/orders with your access token</h2>
 <p>Status {{.Status}}</p>
 <pre>{{.Body}}</pre>

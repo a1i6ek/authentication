@@ -1,0 +1,8 @@
+{
+  "ISSUER": "http://localhost:5173",
+  "CLIENT_ID": "",
+  "REDIRECT_URI": "com.example.ordersflutter:/callback",
+  "API_AUDIENCE": "https://orders.example.com",
+  "API_SCOPE": "orders:read",
+  "API_URL": "http://localhost:4000"
+}

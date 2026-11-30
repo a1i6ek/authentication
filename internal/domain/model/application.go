@@ -187,9 +187,9 @@ func (p Profile) AuthMethods() []AuthMethod {
 
 // NewApplication is an application of the profile with the settings it
 // starts with, so making one takes a name and, for one that signs users in,
-// where to send them back (ADR 0013). A web app gets a secret, a machine a
-// key it registers, a public client nothing; every client uses
-// PKCE, which needs no setting.
+// where to send them back (ADR 0013). A web app and a machine get a secret
+// (ADR 0015), a public client nothing; every client uses PKCE, which needs
+// no setting.
 func NewApplication(profile Profile) Application {
 	app := Application{
 		Profile:                  profile,
@@ -213,7 +213,7 @@ func NewApplication(profile Profile) Application {
 		// A command line or a TV may have no browser of its own.
 		app.GrantTypes = append(app.GrantTypes, GrantDeviceCode)
 	case ProfileMachine:
-		app.TokenAuthMethod = AuthPrivateKeyJWT
+		app.TokenAuthMethod = AuthClientSecretBasic
 		app.GrantTypes = []string{GrantClientCredentials}
 		app.Scopes = []string{}
 		app.AccessTokenLifetime = MaxMachineTokenLifetime

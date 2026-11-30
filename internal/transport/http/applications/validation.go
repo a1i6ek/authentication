@@ -85,6 +85,15 @@ func (r *applicationRequest) applyTo(app *model.Application, creating bool) erro
 		}
 	}
 
+	// A new client that brings keys and names no method signs with its keys
+	// (ADR 0015): its keys are not dropped for the secret it would otherwise
+	// start with.
+	noMethod := r.TokenAuthMethod == nil || strings.TrimSpace(*r.TokenAuthMethod) == ""
+	if creating && noMethod && (len(app.JWKS) > 0 || app.JWKSURI != "") &&
+		slices.Contains(app.Profile.AuthMethods(), model.AuthPrivateKeyJWT) {
+		app.TokenAuthMethod = model.AuthPrivateKeyJWT
+	}
+
 	app.IDTokenSigningAlg = trimmed(r.IDTokenSignedResponseAlg, app.IDTokenSigningAlg)
 	app.AllowDevelopmentRedirects = validate.Flag(r.AllowDevelopmentRedirects, app.AllowDevelopmentRedirects)
 	app.RequirePushedRequests = validate.Flag(r.RequirePushedRequests, app.RequirePushedRequests)

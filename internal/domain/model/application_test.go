@@ -768,7 +768,7 @@ func TestNewApplicationStartsWithItsProfile(t *testing.T) {
 		{ProfileSPA, AuthNone, false, []string{"https://shop.example.com/"}},
 		{ProfileNative, AuthNone, false, []string{"com.example.shop:/cb"}},
 		{ProfileDesktop, AuthNone, true, []string{"http://127.0.0.1/cb"}},
-		{ProfileMachine, AuthPrivateKeyJWT, false, nil},
+		{ProfileMachine, AuthClientSecretBasic, false, nil},
 	}
 
 	for _, tt := range tests {

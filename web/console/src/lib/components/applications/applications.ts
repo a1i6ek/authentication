@@ -4,7 +4,6 @@ import type {
 	ApplicationInput,
 	ApplicationProfile,
 	ApplicationSettings,
-	JsonWebKeySet,
 	AuthMethod,
 	GrantType,
 	Scope
@@ -111,12 +110,10 @@ export const redirectField: Record<
 export function starter(
 	profile: ApplicationProfile,
 	name: string,
-	redirect: string,
-	keys: JsonWebKeySet | null = null
+	redirect: string
 ): ApplicationInput {
 	const input: ApplicationInput = { profile, name: name.trim() };
 	if (redirectField[profile] && redirect.trim()) input.redirect_uris = [redirect.trim()];
-	if (keys) input.jwks = keys;
 	return input;
 }
 
@@ -204,11 +201,7 @@ export function blank(profile: ApplicationProfile): ApplicationSettings {
 		website_url: '',
 		privacy_url: '',
 		terms_url: '',
-		token_auth_method: profiles[profile].public
-			? 'none'
-			: machine
-				? 'private_key_jwt'
-				: 'client_secret_basic',
+		token_auth_method: profiles[profile].public ? 'none' : 'client_secret_basic',
 		grant_types: machine
 			? ['client_credentials']
 			: profile === 'desktop'

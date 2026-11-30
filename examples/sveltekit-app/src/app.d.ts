@@ -1,11 +1,12 @@
-import type { Session } from '#lib/server/sessions.js';
+import type { Session } from "#lib/server/sessions.js";
 
 declare global {
-	namespace App {
-		interface Locals {
-			session?: Session;
-		}
-	}
+  namespace App {
+    interface Locals {
+      session?: Session;
+      sessionId?: string;
+    }
+  }
 }
 
 export {};

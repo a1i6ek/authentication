@@ -49,10 +49,10 @@ internal/             layered, each importing only what is left of it
                         validation.go; New(deps Deps)
   app/                  builds everything and runs it; apptest for tests
 tests/integration/    the whole server over HTTP (TestLive…)
-examples/             Go, Spring Boot and SvelteKit apps signing in and
-                      taking tokens; each its own project, outside `make
-                      check` (`make check-examples`; code files are held to
-                      the brand test too)
+examples/             Go, Spring Boot, SvelteKit, Flutter and Expo apps
+                      signing in and taking tokens; each its own project,
+                      outside `make check` (`make check-examples`; code
+                      files are held to the brand test too)
 api/openapi/          the API descriptions, the source of truth (ADR 0011)
 i18n/                 the English that ships: id/ (sign-in), console/ (problems)
 web/<app>/            an independent SvelteKit app each; nothing shared

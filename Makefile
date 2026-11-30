@@ -112,13 +112,18 @@ test-integration: ## Run the TestLive… tests against Postgres and Redis (throw
 		VARD_TEST_REDIS="$${VARD_TEST_REDIS:-$${VARD_REDIS_HOST:+$$VARD_REDIS_HOST:$${VARD_REDIS_PORT:-6379}}}" \
 		go test -count=1 -parallel 8 -run Live ./internal/... ./tests/...
 
-check-examples: ## Build and type-check examples/ (Go, Spring Boot, SvelteKit); downloads their dependencies
+check-examples: ## Build and type-check examples/ (Go, Spring Boot, SvelteKit, Expo, Flutter); downloads their dependencies
 	@echo "==> examples/go-app"
 	@cd examples/go-app && test -z "$$(gofmt -l .)" && go vet ./... && go build -o /dev/null .
 	@echo "==> examples/spring-app"
 	@cd examples/spring-app && ./mvnw -q -B compile
 	@echo "==> examples/sveltekit-app"
 	@cd examples/sveltekit-app && npm ci --silent && npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json --threshold warning
+	@echo "==> examples/expo-app"
+	@cd examples/expo-app && npm ci --silent && npx tsc --noEmit
+	@echo "==> examples/flutter_app"
+	@if command -v flutter >/dev/null; then cd examples/flutter_app && flutter pub get >/dev/null && flutter analyze lib; \
+		else echo "    skipped: flutter is not installed"; fi
 	@bash -n examples/register.sh && bash -n examples/check.sh
 
 bench: ## Run the Go benchmarks

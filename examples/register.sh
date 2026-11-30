@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Registers the three examples with a running Vard, through its admin panel's
+# Registers the examples with a running Vard, through its admin panel's
 # address, and writes each app's .env. For a development server: it signs in
 # with an administrator's email and password, which a server requiring a
 # second factor for administrators refuses — register them in the console
@@ -47,9 +47,10 @@ echo "The Orders API ($API_AUDIENCE, scope $API_SCOPE)"
 api="$(admin GET "/apis?search=$(jq -rn --arg s "$API_AUDIENCE" '$s|@uri')" | jq -c --arg id "$API_AUDIENCE" '[.apis[] | select(.identifier == $id)][0] // empty')"
 if [[ -z "$api" ]]; then
 	# Role checks off: the scopes an application is allowed decide, so the demo
-	# user needs no role. Turn them on to grant scopes by role instead.
+	# user needs no role. Turn them on to grant scopes by role instead. Refresh
+	# tokens allowed, so a session outlives its first access token.
 	api="$(admin POST /apis "$(jq -n --arg id "$API_AUDIENCE" --arg scope "$API_SCOPE" \
-		'{name: "Orders API", identifier: $id, enforce_roles: false, signing_algorithm: "RS256", scopes: [{name: $scope, description: "Read orders"}]}')" | jq -c .api)"
+		'{name: "Orders API", identifier: $id, enforce_roles: false, allow_offline_access: true, signing_algorithm: "RS256", scopes: [{name: $scope, description: "Read orders"}]}')" | jq -c .api)"
 fi
 api_id="$(jq -r .id <<<"$api")"
 scope_id="$(jq -r --arg s "$API_SCOPE" '.scopes[] | select(.name == $s) | .id' <<<"$api")"
@@ -60,7 +61,7 @@ register() {
 	local dir="$1" name="$2" base="$3" made id
 	echo "$name at $base"
 	made="$(admin POST /applications "$(jq -n --arg n "$name" --arg b "$base" \
-		'{profile: "web", name: $n, redirect_uris: [$b + "/callback"], post_logout_redirect_uris: [$b + "/"]}')")"
+		'{profile: "web", name: $n, redirect_uris: [$b + "/callback"], post_logout_redirect_uris: [$b + "/"], scopes: ["openid", "profile", "email", "offline_access"]}')")"
 	id="$(jq -r .application.id <<<"$made")"
 	admin PUT "/applications/$id/apis/$api_id" "$(jq -n --arg s "$scope_id" '{scopes: [$s]}')" >/dev/null
 	umask 077
@@ -71,6 +72,8 @@ CLIENT_SECRET=$(jq -r .client_secret <<<"$made")
 BASE_URL=$base
 API_AUDIENCE=$API_AUDIENCE
 API_SCOPE=$API_SCOPE
+# Sessions sealed with this key; set REDIS_URL to share them between instances.
+SESSION_KEY=$(openssl rand -base64 32)
 EOF
 	echo "  wrote $dir/.env"
 }
@@ -78,6 +81,38 @@ EOF
 register go-app "Go example" "${GO_BASE_URL:-http://localhost:4000}"
 register spring-app "Spring Boot example" "${SPRING_BASE_URL:-http://localhost:4100}"
 register sveltekit-app "SvelteKit example" "${SVELTEKIT_BASE_URL:-http://localhost:4200}"
+
+# native NAME REDIRECT: a mobile application (public: PKCE and no secret),
+# allowed the API; its client ID is left in $client_id.
+native() {
+	local name="$1" redirect="$2" made id
+	echo "$name, back to $redirect"
+	made="$(admin POST /applications "$(jq -n --arg n "$name" --arg r "$redirect" \
+		'{profile: "native", name: $n, redirect_uris: [$r], post_logout_redirect_uris: [$r], scopes: ["openid", "profile", "email", "offline_access"]}')")"
+	id="$(jq -r .application.id <<<"$made")"
+	admin PUT "/applications/$id/apis/$api_id" "$(jq -n --arg s "$scope_id" '{scopes: [$s]}')" >/dev/null
+	client_id="$(jq -r .application.client_id <<<"$made")"
+}
+
+# The API the mobile apps call: the Go example's, as the simulator reaches it.
+MOBILE_API_URL="${MOBILE_API_URL:-${GO_BASE_URL:-http://localhost:4000}}"
+
+native "Flutter example" com.example.ordersflutter:/callback
+jq -n --arg issuer "$ISSUER" --arg id "$client_id" --arg aud "$API_AUDIENCE" --arg scope "$API_SCOPE" --arg api "$MOBILE_API_URL" \
+	'{ISSUER: $issuer, CLIENT_ID: $id, REDIRECT_URI: "com.example.ordersflutter:/callback", API_AUDIENCE: $aud, API_SCOPE: $scope, API_URL: $api}' \
+	>flutter_app/config.json
+echo "  wrote flutter_app/config.json"
+
+native "Expo example" com.example.ordersexpo:/callback
+cat >expo-app/.env <<ENV
+EXPO_PUBLIC_ISSUER=$ISSUER
+EXPO_PUBLIC_CLIENT_ID=$client_id
+EXPO_PUBLIC_REDIRECT_URI=com.example.ordersexpo:/callback
+EXPO_PUBLIC_API_AUDIENCE=$API_AUDIENCE
+EXPO_PUBLIC_API_SCOPE=$API_SCOPE
+EXPO_PUBLIC_API_URL=$MOBILE_API_URL
+ENV
+echo "  wrote expo-app/.env"
 
 echo "A person to sign in as: $DEMO_EMAIL"
 if ! admin POST /users "$(jq -n --arg e "$DEMO_EMAIL" --arg p "$DEMO_PASSWORD" \

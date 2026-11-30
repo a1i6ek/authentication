@@ -44,8 +44,9 @@ environment.
 
 `examples/` has the web guides for Go, Spring Boot and SvelteKit filled out
 into whole apps, each signing people in and serving an API that takes this
-server's tokens, with a script that registers them and one that checks
-their APIs (`examples/README.md`).
+server's tokens, and Flutter and Expo mobile apps that sign in through the
+system browser and call those APIs, with a script that registers them all
+and one that checks the APIs (`examples/README.md`).
 
 | Kind                    | Languages                                                                              | Where                      |
 | ----------------------- | -------------------------------------------------------------------------------------- | -------------------------- |

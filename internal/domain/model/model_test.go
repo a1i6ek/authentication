@@ -10,7 +10,7 @@ import (
 
 // Every row gets its id from the BeforeCreate hook, not from the database.
 func TestBeforeCreateSetsID(t *testing.T) {
-	admin := &Admin{Email: "a@b.test"}
+	admin := &Admin{}
 
 	if err := admin.BeforeCreate(nil); err != nil {
 		t.Fatal(err)

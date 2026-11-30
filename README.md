@@ -124,7 +124,7 @@ make dev     # the API and both apps, with hot reload
 | `/api/v1/admin/openapi.json` (console) | The admin API, OpenAPI 3.1                     |
 | `api/openapi/`                         | Both descriptions, the source of truth         |
 | `docs/clients.md`                      | Integrating each kind of application           |
-| `examples/`                            | Go, Spring Boot and SvelteKit apps, wired up   |
+| `examples/`                            | Go, Spring Boot, SvelteKit, Flutter, Expo apps |
 | `docs/threat-model.md`                 | What is protected, and how                     |
 | `docs/adr/`                            | Why things are the way they are                |
 | `DEPLOY.md`                            | A server, from DNS to backups                  |

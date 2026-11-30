@@ -1,6 +1,6 @@
 # 0013 Applications from a name and a callback
 
-- **Status:** Accepted (2026-11-30); changes the default of [0012](0012-secrets-for-servers-origins-for-browsers.md) for `machine`; its DPoP rules superseded by [0014](0014-bearer-tokens-only.md)
+- **Status:** Accepted (2026-11-30); changes the default of [0012](0012-secrets-for-servers-origins-for-browsers.md) for `machine`; its DPoP rules superseded by [0014](0014-bearer-tokens-only.md); its `machine` default changed by [0015](0015-a-secret-for-a-new-machine.md)
 - **Date:** 2026-11-30
 
 ## Context

@@ -33,14 +33,11 @@ describe('what a new application sends', () => {
 			redirect_uris: ['https://shop.example.com/cb']
 		}));
 
-	it('a service sends no redirect URI, and its public key', () => {
-		const keys = { keys: [{ kty: 'EC', crv: 'P-256', x: 'x', y: 'y' }] };
-		expect(starter('machine', 'Worker', 'https://ignored.example.com', keys)).toEqual({
+	it('a service sends no redirect URI and no key: it starts with a secret', () =>
+		expect(starter('machine', 'Worker', 'https://ignored.example.com')).toEqual({
 			profile: 'machine',
-			name: 'Worker',
-			jwks: keys
-		});
-	});
+			name: 'Worker'
+		}));
 });
 
 describe('what a developer copies', () => {

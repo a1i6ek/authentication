@@ -90,7 +90,7 @@ func TestCreatingTakesOnlyANameAndRedirects(t *testing.T) {
 		},
 		{
 			body:   `{"profile":"machine","name":"Shop"}`,
-			method: model.AuthPrivateKeyJWT,
+			method: model.AuthClientSecretBasic,
 			grants: []string{model.GrantClientCredentials},
 		},
 	}
@@ -209,7 +209,7 @@ func TestKeysAndAnAddressReplaceEachOther(t *testing.T) {
 	key := publicKey(t)
 	app := model.NewApplication(model.ProfileMachine)
 	app.Name = "Worker"
-	app.JWKSURI = "https://worker.example.com/jwks.json"
+	app.TokenAuthMethod, app.JWKSURI = model.AuthPrivateKeyJWT, "https://worker.example.com/jwks.json"
 
 	set, _ := json.Marshal(jwkSet{Keys: []jose.JWK{key}})
 	if err := request(t, `{"jwks":`+string(set)+`}`).applyTo(&app, false); err != nil {
@@ -237,5 +237,31 @@ func TestApplyToFlags(t *testing.T) {
 
 	if app.IsEnabled || !app.AssertRoles {
 		t.Errorf("enabled = %v, assert roles = %v; want sent false, the rest kept", app.IsEnabled, app.AssertRoles)
+	}
+}
+
+// A new machine starts with a secret, but one that brings keys and names no
+// method signs with them (ADR 0015); one that names a secret keeps no keys.
+func TestANewMachineSignsWithKeysItBrings(t *testing.T) {
+	set, _ := json.Marshal(jwkSet{Keys: []jose.JWK{publicKey(t)}})
+	tests := []struct {
+		name string
+		body string
+		want model.AuthMethod
+	}{
+		{"no keys", `{"profile":"machine","name":"Shop"}`, model.AuthClientSecretBasic},
+		{"keys", `{"profile":"machine","name":"Shop","jwks":` + string(set) + `}`, model.AuthPrivateKeyJWT},
+		{"keys and a secret named", `{"profile":"machine","name":"Shop","token_auth_method":"client_secret_basic","jwks":` + string(set) + `}`, model.AuthClientSecretBasic},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			app, err := created(t, tt.body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if app.TokenAuthMethod != tt.want {
+				t.Errorf("method = %s, want %s", app.TokenAuthMethod, tt.want)
+			}
+		})
 	}
 }

@@ -1,27 +1,35 @@
-import { redirect } from '@sveltejs/kit';
-import * as client from 'openid-client';
-import { API_AUDIENCE, API_SCOPE, REDIRECT_URI, SECURE, config } from '#lib/server/oidc.js';
+import { redirect } from "@sveltejs/kit";
+import * as client from "openid-client";
+import {
+  API_AUDIENCE,
+  API_SCOPE,
+  REDIRECT_URI,
+  config,
+} from "#lib/server/oidc.js";
+import { TRANSACTION_SECONDS, begin, setCookie } from "#lib/server/sessions.js";
 
 export async function GET({ cookies }) {
-	const verifier = client.randomPKCECodeVerifier();
-	const state = client.randomState();
-	const nonce = client.randomNonce();
-	const options = { path: '/', httpOnly: true, secure: SECURE, sameSite: 'lax', maxAge: 600 } as const;
-	cookies.set('sk_pkce', verifier, options);
-	cookies.set('sk_state', state, options);
-	cookies.set('sk_nonce', nonce, options);
+  const tx = {
+    state: client.randomState(),
+    nonce: client.randomNonce(),
+    verifier: client.randomPKCECodeVerifier(),
+    redirectUri: REDIRECT_URI,
+    created: Date.now(),
+  };
+  setCookie(cookies, "tx", await begin(tx), TRANSACTION_SECONDS);
 
-	redirect(
-		302,
-		client.buildAuthorizationUrl(config, {
-			redirect_uri: REDIRECT_URI,
-			scope: `openid profile email ${API_SCOPE}`,
-			code_challenge: await client.calculatePKCECodeChallenge(verifier),
-			code_challenge_method: 'S256',
-			state,
-			nonce,
-			resource: API_AUDIENCE
-		}).href,
-		{ external: true }
-	);
+  redirect(
+    302,
+    client.buildAuthorizationUrl(config, {
+      redirect_uri: tx.redirectUri,
+      // offline_access asks for a refresh token, so a session outlives its first access token.
+      scope: `openid profile email offline_access ${API_SCOPE}`,
+      code_challenge: await client.calculatePKCECodeChallenge(tx.verifier),
+      code_challenge_method: "S256",
+      state: tx.state,
+      nonce: tx.nonce,
+      resource: API_AUDIENCE,
+    }).href,
+    { external: true },
+  );
 }

@@ -5,8 +5,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.annotation.RegisteredOAuth2AuthorizedClient;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -21,9 +22,11 @@ public class AppController {
 
     private final RestClient http = RestClient.create();
     private final String baseUrl;
+    private final Tokens tokens;
 
-    AppController(@Value("${app.base-url}") String baseUrl) {
+    AppController(@Value("${app.base-url}") String baseUrl, Tokens tokens) {
         this.baseUrl = baseUrl.replaceAll("/+$", "");
+        this.tokens = tokens;
     }
 
     /** The API, behind the resource server chain: only a valid access token reaches it. */
@@ -38,14 +41,13 @@ public class AppController {
 
     /** The home page: who is signed in, and the API called with their access token. */
     @GetMapping(value = "/", produces = MediaType.TEXT_HTML_VALUE)
-    String home(@AuthenticationPrincipal OidcUser user,
-                @RegisteredOAuth2AuthorizedClient("vard") OAuth2AuthorizedClient client,
-                CsrfToken csrf) {
+    String home(@AuthenticationPrincipal OidcUser user, Authentication authentication,
+                HttpServletRequest request, HttpServletResponse response, CsrfToken csrf) {
         String status;
         String body;
         try {
             body = http.get().uri(baseUrl + "/api/orders")
-                .header("Authorization", "Bearer " + client.getAccessToken().getTokenValue())
+                .header("Authorization", "Bearer " + tokens.accessToken(authentication, request, response))
                 .retrieve().body(String.class);
             status = "200";
         } catch (RestClientResponseException failure) {

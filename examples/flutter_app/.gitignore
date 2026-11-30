@@ -1,0 +1,10 @@
+# Settings written by register.sh, or by hand from config.example.json
+config.json
+
+# Made by `flutter create` and the build
+android/
+ios/
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+pubspec.lock
