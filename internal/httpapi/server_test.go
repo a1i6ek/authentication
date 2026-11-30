@@ -1,4 +1,4 @@
-package api
+package httpapi
 
 import (
 	"encoding/json"
@@ -11,8 +11,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/vard/internal/platform/config"
-	"github.com/a1i6ek/vard/internal/transport/http/services"
+	"github.com/a1i6ek/vard/internal/config"
+	"github.com/a1i6ek/vard/internal/httpapi/services"
 )
 
 func init() {

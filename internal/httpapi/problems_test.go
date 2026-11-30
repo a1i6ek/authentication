@@ -1,4 +1,4 @@
-package api
+package httpapi
 
 import (
 	"io/fs"
@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/a1i6ek/vard/i18n"
-	"github.com/a1i6ek/vard/internal/application/authreq"
-	"github.com/a1i6ek/vard/internal/transport/http/respond"
+	"github.com/a1i6ek/vard/internal/authreq"
+	"github.com/a1i6ek/vard/internal/httpapi/respond"
 )
 
 // clientCodes are the `error.*` keys an app says about a request that never

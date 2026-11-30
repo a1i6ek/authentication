@@ -14,7 +14,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/a1i6ek/vard/internal/platform/config"
+	"github.com/a1i6ek/vard/internal/config"
 )
 
 func Open(cfg config.DB, log *slog.Logger) (*gorm.DB, error) {

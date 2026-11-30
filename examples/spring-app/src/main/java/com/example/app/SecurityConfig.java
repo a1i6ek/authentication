@@ -2,7 +2,6 @@ package com.example.app;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,7 +9,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.http.converter.FormHttpMessageConverter;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
@@ -28,7 +26,6 @@ import org.springframework.security.oauth2.client.web.HttpSessionOAuth2Authorize
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestCustomizers;
 import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
-import org.springframework.security.oauth2.jwt.DPoPProofJwtDecoderFactory;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -40,24 +37,20 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class SecurityConfig {
 
-    /** The API: /api/** takes only an access token for this API with the scope it needs, as Bearer,
-        or as DPoP with a proof when the token is bound to a key. Stateless: no session, no cookie. */
+    /** The API: /api/** takes only an access token for this API with the scope it needs, as a
+        Bearer token. The provider issues bearer tokens only (ADR 0014): a token bound to a key
+        (a cnf claim) is refused, never silently read as a bearer one. Stateless: no session,
+        no cookie. */
     @Bean
     @Order(1)
-    SecurityFilterChain api(HttpSecurity http, @Value("${app.api-scope}") String scope, StringRedisTemplate redis)
+    SecurityFilterChain api(HttpSecurity http, @Value("${app.api-scope}") String scope)
             throws Exception {
-        var proofs = new DPoPProofJwtDecoderFactory();
-        proofs.setJwtValidatorFactory(DPoPProofJwtDecoderFactory.createDefaultJwtValidatorFactory(
-            List.of(new ProofReplay(redis))));
-
         http.securityMatcher("/api/**")
             .authorizeHttpRequests(auth -> auth.anyRequest().hasAuthority("SCOPE_" + scope))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .csrf(csrf -> csrf.disable()) // tokens only: no cookie is read here
             .addFilterBefore(new BoundTokens(), BearerTokenAuthenticationFilter.class)
-            .oauth2ResourceServer(server -> server
-                .jwt(jwt -> {})
-                .dPoP(dpop -> dpop.dPoPProofVerifierFactory(proofs)));
+            .oauth2ResourceServer(server -> server.jwt(jwt -> {}));
         return http.build();
     }
 

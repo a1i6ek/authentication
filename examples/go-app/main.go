@@ -6,8 +6,8 @@
 // one-time transaction on the server; each session a sealed record in Redis
 // behind an opaque cookie, refreshed one request at a time. GET /api/orders
 // takes only the provider's access token for the Orders API with
-// orders:read, as Bearer, or as DPoP with a proof when the token is bound to
-// a key.
+// orders:read, as a Bearer token (the provider issues bearer tokens only,
+// ADR 0014; a token bound to a key is refused, never read as a bearer one).
 package main
 
 import (
@@ -23,7 +23,9 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
@@ -160,12 +162,12 @@ func main() {
 	api := &resourceServer{
 		verifier: provider.Verifier(&oidc.Config{ClientID: cfg.API, SupportedSigningAlgs: []string{oidc.RS256}}),
 		scope:    cfg.Scope,
-		kv:       store,
-		baseURL:  base,
 	}
 	sessions := &sessions{kv: store, sealer: seal, secure: base.Scheme == "https", oauth: oauth}
 
-	http.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) {
 		tx := transaction{
 			State: random(), Nonce: random(), Verifier: oauth2.GenerateVerifier(),
 			RedirectURI: oauth.RedirectURL, ClientID: cfg.ClientID, Created: time.Now(),
@@ -183,7 +185,7 @@ func main() {
 		), http.StatusFound)
 	})
 
-	http.HandleFunc("GET /callback", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /callback", func(w http.ResponseWriter, r *http.Request) {
 		// Everything about the sign-in is checked before the code is spent.
 		tx, err := sessions.consume(r.Context(), sessions.cookie(r, "tx"))
 		sessions.setCookie(w, "tx", "", -1)
@@ -244,7 +246,7 @@ func main() {
 
 	// POST only, with the session's CSRF token: a link or an image on
 	// another site cannot sign anybody out.
-	http.HandleFunc("POST /logout", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("POST /logout", func(w http.ResponseWriter, r *http.Request) {
 		id := sessions.cookie(r, "session")
 		one, ok, err := sessions.load(r.Context(), id)
 		if err != nil {
@@ -283,7 +285,7 @@ func main() {
 		}.Encode(), http.StatusSeeOther)
 	})
 
-	http.HandleFunc("GET /api/orders", api.require(func(w http.ResponseWriter, r *http.Request, claims accessClaims) {
+	mux.HandleFunc("GET /api/orders", api.require(func(w http.ResponseWriter, r *http.Request, claims accessClaims) {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"served_by": "go-app",
 			"for_user":  claims.Subject,
@@ -293,7 +295,7 @@ func main() {
 	}))
 
 	page := template.Must(template.New("home").Parse(homePage))
-	http.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		// A page about one person: never kept by a shared cache.
 		w.Header().Set("Cache-Control", "private, no-store")
 		data := map[string]any{"SignedIn": false}
@@ -313,7 +315,23 @@ func main() {
 	})
 
 	log.Printf("go-app on %s, signing in at %s", cfg.BaseURL, cfg.Issuer)
-	server := &http.Server{Addr: cfg.Addr, ReadHeaderTimeout: 10 * time.Second}
+	server := &http.Server{
+		Addr:              cfg.Addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+	}
+	// Graceful shutdown: let the requests under way finish, bounded.
+	stopped := make(chan os.Signal, 1)
+	signal.Notify(stopped, syscall.SIGINT, syscall.SIGTERM)
+	go func() {
+		<-stopped
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = server.Shutdown(ctx)
+	}()
 	log.Fatal(server.ListenAndServe())
 }
 

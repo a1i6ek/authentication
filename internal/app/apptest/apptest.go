@@ -15,15 +15,15 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/vard/internal/infrastructure/cache"
-	"github.com/a1i6ek/vard/internal/infrastructure/cache/cachetest"
-	"github.com/a1i6ek/vard/internal/infrastructure/database/databasetest"
-	"github.com/a1i6ek/vard/internal/infrastructure/mail"
-	"github.com/a1i6ek/vard/internal/infrastructure/store"
-	"github.com/a1i6ek/vard/internal/platform/config"
-	"github.com/a1i6ek/vard/internal/platform/crypto/jose"
-	"github.com/a1i6ek/vard/internal/transport/http"
-	"github.com/a1i6ek/vard/internal/transport/http/services"
+	"github.com/a1i6ek/vard/internal/cache"
+	"github.com/a1i6ek/vard/internal/cache/cachetest"
+	"github.com/a1i6ek/vard/internal/config"
+	"github.com/a1i6ek/vard/internal/crypto/jose"
+	"github.com/a1i6ek/vard/internal/database/databasetest"
+	"github.com/a1i6ek/vard/internal/httpapi"
+	"github.com/a1i6ek/vard/internal/httpapi/services"
+	"github.com/a1i6ek/vard/internal/mail"
+	"github.com/a1i6ek/vard/internal/store"
 )
 
 // AccountURL is where the provider sends browsers to sign in. Nothing is
@@ -118,11 +118,11 @@ func Start(t *testing.T, o Options) *Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	publicEngine, err := api.NewPublic(serverCfg, log, provider, o.Cache)
+	publicEngine, err := httpapi.NewPublic(serverCfg, log, provider, o.Cache)
 	if err != nil {
 		t.Fatal(err)
 	}
-	adminEngine, err := api.NewAdmin(serverCfg, st, sealer, log, provider, o.Cache)
+	adminEngine, err := httpapi.NewAdmin(serverCfg, st, sealer, log, provider, o.Cache)
 	if err != nil {
 		t.Fatal(err)
 	}

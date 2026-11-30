@@ -69,7 +69,7 @@ make docker-up               # rebuilds what changed, migrates the database on s
 ### A database from before 2026-11-26
 
 The migrations were squashed into one setup on 2026-11-26
-(`internal/infrastructure/database/migrations/setup`), as they were once
+(`internal/database/migrations/setup`), as they were once
 before. A database an earlier version made names changes in its history this
 server does not have, so the server refuses it at start and says so; it is
 not stepped forward. Back it up and start on a new, empty database: its rows

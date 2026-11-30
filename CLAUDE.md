@@ -38,13 +38,17 @@ Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 cmd/vard/             serve, migrate, admin create, keys reseal; calls internal/app
 internal/             layered, each importing only what is left of it
                       (layers_test.go; a new folder goes in its layerOf):
-  platform/             crypto (jose, totp, recovery), brand, config
-  domain/model/         one file per table, every model in model.All()
-  infrastructure/       store (every query), database (+ migrations), cache,
-                        mail, passkey, signing, outbound
-  application/          use cases, layered by ADR 0003: authreq → signin →
-                        oauth → oidc | federation (never each other); admin
-  transport/http/       server.go (both route tables) and one package per
+  model/                one file per table, every model in model.All()
+  store/                every query; database/ (connection + migrations),
+                        cache/ (Redis), mail/, passkey/ (WebAuthn),
+                        signing/ (keys), outbound/ (guarded HTTP client)
+  authreq/              the authorization request every part shares (ADR 0003)
+  signin/               the sign-in use cases
+  oauth/                the token protocol; oidc/ and federation/ on top,
+                        neither importing the other; admin/ is the panel's
+  crypto/               jose, totp, recovery: primitives that know nothing of
+                        the server; brand/ and config/ sit beside them
+  httpapi/              server.go (both route tables) and one package per
                         subject: handler.go, request.go, response.go,
                         validation.go; New(deps Deps)
   app/                  builds everything and runs it; apptest for tests
@@ -60,7 +64,7 @@ docs/                 clients.md, threat-model.md, adr/ (never rewritten)
 ```
 
 A handler reads a request, asks a service or the store, and answers. Only
-`store` writes queries; only `transport/http` answers requests; rules live in
+`store` writes queries; only `httpapi` answers requests; rules live in
 `validation.go` and the model. No repository interfaces: a service calls the
 store it is given.
 

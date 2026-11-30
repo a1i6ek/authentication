@@ -3,8 +3,8 @@ package profile
 import (
 	"strings"
 
-	"github.com/a1i6ek/vard/internal/transport/http/signedin"
-	"github.com/a1i6ek/vard/internal/transport/http/validate"
+	"github.com/a1i6ek/vard/internal/httpapi/signedin"
+	"github.com/a1i6ek/vard/internal/httpapi/validate"
 )
 
 func (r *profileRequest) validate() error {

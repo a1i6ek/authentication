@@ -3,17 +3,12 @@ package main
 import (
 	"context"
 	"crypto"
-	"crypto/ecdsa"
-	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
-	"crypto/sha256"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -179,13 +174,8 @@ func TestTheAPIChecksEveryToken(t *testing.T) {
 	rs := &resourceServer{
 		verifier: oidc.NewVerifier(testIssuer, &oidc.StaticKeySet{PublicKeys: []crypto.PublicKey{&signing.PublicKey}},
 			&oidc.Config{ClientID: testAudience, SupportedSigningAlgs: []string{oidc.RS256}}),
-		scope:   "orders:read",
-		kv:      newMemoryKV(),
-		baseURL: &url.URL{Scheme: "https", Host: "orders.example.com"},
+		scope: "orders:read",
 	}
-	holder, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	stranger, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	jkt := thumbprint(t, &holder.PublicKey)
 
 	claims := func(change func(map[string]any)) map[string]any {
 		c := map[string]any{
@@ -198,44 +188,35 @@ func TestTheAPIChecksEveryToken(t *testing.T) {
 		return c
 	}
 	plain := sign(t, signing, "at+jwt", claims(nil))
-	bound := sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["cnf"] = map[string]any{"jkt": jkt} }))
-	target := "https://orders.example.com/api/orders"
-	replayed := proof(t, holder, false, "GET", target, bound)
+	bound := sign(t, signing, "at+jwt", claims(func(c map[string]any) {
+		c["cnf"] = map[string]any{"jkt": "0ZcOCORZNYy-DWpqq30jZyJGHTN0d2HglBV3uiguA4I"}
+	}))
 
 	tests := []struct {
 		name          string
 		authorization string
-		proof         string
 		want          int
 	}{
-		{"no token", "", "", 401},
-		{"a bearer token", "Bearer " + plain, "", 200},
-		{"an ID token", "Bearer " + sign(t, signing, "JWT", claims(nil)), "", 401},
-		{"another API's token", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["aud"] = "https://other.example.com" })), "", 401},
-		{"an expired token", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["exp"] = time.Now().Add(-time.Minute).Unix() })), "", 401},
-		{"a token not valid yet", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["nbf"] = time.Now().Add(time.Hour).Unix() })), "", 401},
-		{"another issuer's token", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["iss"] = "https://evil.example.com" })), "", 401},
-		{"a token without the scope", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["scope"] = "orders:write" })), "", 403},
-		{"a forged token", "Bearer " + plain[:len(plain)-4] + "AAAA", "", 401},
-		{"a bound token as bearer", "Bearer " + bound, "", 401},
-		{"a bound token without a proof", "DPoP " + bound, "", 401},
-		{"a bound token with its proof", "DPoP " + bound, replayed, 200},
-		{"the same proof again", "DPoP " + bound, replayed, 401},
-		{"a proof from another key", "DPoP " + bound, proof(t, stranger, false, "GET", target, bound), 401},
-		{"a proof for another address", "DPoP " + bound, proof(t, holder, false, "GET", "https://orders.example.com/api/other", bound), 401},
-		{"a proof for another method", "DPoP " + bound, proof(t, holder, false, "POST", target, bound), 401},
-		{"a proof for another token", "DPoP " + bound, proof(t, holder, false, "GET", target, plain), 401},
-		{"a proof carrying its private key", "DPoP " + bound, proof(t, holder, true, "GET", target, bound), 401},
-		{"an unbound token as DPoP", "DPoP " + plain, proof(t, holder, false, "GET", target, plain), 401},
+		{"no token", "", 401},
+		{"a bearer token", "Bearer " + plain, 200},
+		{"an ID token", "Bearer " + sign(t, signing, "JWT", claims(nil)), 401},
+		{"another API's token", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["aud"] = "https://other.example.com" })), 401},
+		{"an expired token", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["exp"] = time.Now().Add(-time.Minute).Unix() })), 401},
+		{"a token not valid yet", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["nbf"] = time.Now().Add(time.Hour).Unix() })), 401},
+		{"another issuer's token", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["iss"] = "https://evil.example.com" })), 401},
+		{"a token without the scope", "Bearer " + sign(t, signing, "at+jwt", claims(func(c map[string]any) { c["scope"] = "orders:write" })), 403},
+		{"a forged token", "Bearer " + plain[:len(plain)-4] + "AAAA", 401},
+		// A token bound to a key is never read as a bearer token: the
+		// binding would mean nothing without the proof the provider no
+		// longer issues (ADR 0014).
+		{"a bound token as bearer", "Bearer " + bound, 401},
+		{"a bound token as DPoP", "DPoP " + bound, 401},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, "/api/orders", nil)
 			if tt.authorization != "" {
 				req.Header.Set("Authorization", tt.authorization)
-			}
-			if tt.proof != "" {
-				req.Header.Set("DPoP", tt.proof)
 			}
 			w := httptest.NewRecorder()
 			rs.require(func(w http.ResponseWriter, _ *http.Request, _ accessClaims) { w.WriteHeader(200) })(w, req)
@@ -260,38 +241,4 @@ func sign(t *testing.T, key *rsa.PrivateKey, typ string, claims map[string]any) 
 		t.Fatal(err)
 	}
 	return token
-}
-
-// proof is a DPoP proof made with key, carrying its public half (or, to test
-// a refusal, the private one).
-func proof(t *testing.T, key *ecdsa.PrivateKey, private bool, method, target, accessToken string) string {
-	t.Helper()
-	options := (&jose.SignerOptions{}).WithType("dpop+jwt")
-	if private {
-		options = options.WithHeader("jwk", jose.JSONWebKey{Key: key})
-	} else {
-		options.EmbedJWK = true
-	}
-	signer, err := jose.NewSigner(jose.SigningKey{Algorithm: jose.ES256, Key: key}, options)
-	if err != nil {
-		t.Fatal(err)
-	}
-	digest := sha256.Sum256([]byte(accessToken))
-	token, err := jwt.Signed(signer).Claims(map[string]any{
-		"jti": random(), "htm": method, "htu": target, "iat": time.Now().Unix(),
-		"ath": base64.RawURLEncoding.EncodeToString(digest[:]),
-	}).Serialize()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return token
-}
-
-func thumbprint(t *testing.T, key *ecdsa.PublicKey) string {
-	t.Helper()
-	sum, err := (&jose.JSONWebKey{Key: key}).Thumbprint(crypto.SHA256)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return base64.RawURLEncoding.EncodeToString(sum)
 }

@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/domain/model"
+	"github.com/a1i6ek/vard/internal/model"
 )
 
 // The panel's list of applications narrows to one profile: every profile

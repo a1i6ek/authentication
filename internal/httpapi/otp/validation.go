@@ -1,9 +1,9 @@
 package otp
 
 import (
-	"github.com/a1i6ek/vard/internal/domain/model"
-	"github.com/a1i6ek/vard/internal/transport/http/respond"
-	"github.com/a1i6ek/vard/internal/transport/http/validate"
+	"github.com/a1i6ek/vard/internal/httpapi/respond"
+	"github.com/a1i6ek/vard/internal/httpapi/validate"
+	"github.com/a1i6ek/vard/internal/model"
 )
 
 func (r *settingsRequest) applyTo(settings *model.OTPSettings) ([]string, error) {

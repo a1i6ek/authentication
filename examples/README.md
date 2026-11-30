@@ -138,8 +138,9 @@ server, everything else signs people in with `oauth2Login`. Spring keeps the
 tokens in the person's HTTP session, which Spring Session keeps in Redis (the
 `SESSION` cookie), each attribute sealed with `SESSION_KEY`. Sign-out is a
 POST with the CSRF token that revokes the refresh token first; refreshes take
-a per-session lock in Redis. The API accepts DPoP-bound tokens with Spring
-Security's DPoP support, its proofs' `jti`s recorded in Redis.
+a per-session lock in Redis. The API takes bearer tokens only (Vard issues
+no others, ADR 0014): a token bound to a key (a `cnf` claim) is refused,
+never read as a bearer one.
 
 ```mermaid
 sequenceDiagram

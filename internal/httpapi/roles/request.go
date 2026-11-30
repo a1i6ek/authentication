@@ -6,8 +6,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/infrastructure/store"
-	"github.com/a1i6ek/vard/internal/transport/http/query"
+	"github.com/a1i6ek/vard/internal/httpapi/query"
+	"github.com/a1i6ek/vard/internal/store"
 )
 
 const targetType = "user_role"

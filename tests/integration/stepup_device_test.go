@@ -11,9 +11,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/domain/model"
-	"github.com/a1i6ek/vard/internal/platform/crypto/totp"
-	"github.com/a1i6ek/vard/internal/transport/http/session"
+	"github.com/a1i6ek/vard/internal/crypto/totp"
+	"github.com/a1i6ek/vard/internal/httpapi/session"
+	"github.com/a1i6ek/vard/internal/model"
 )
 
 // A device, a refresh and leaving a second factor for later, each held to the

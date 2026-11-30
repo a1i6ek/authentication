@@ -2,9 +2,9 @@ import { createClient } from "redis";
 import { REDIS_URL } from "$app/env/private";
 import { DEVELOPMENT } from "./oidc.js";
 
-/** What the app keeps between requests: sign-ins in progress, sessions, refresh locks and seen
-    DPoP proofs. Redis whenever REDIS_URL is set, so every instance sees the same state; a map in
-    this process only on a development machine. Never a silent fallback. */
+/** What the app keeps between requests: sign-ins in progress, sessions and refresh locks.
+    Redis whenever REDIS_URL is set, so every instance sees the same state; a map in this
+    process only on a development machine. Never a silent fallback. */
 export type Store = {
   set(key: string, value: string, seconds: number): Promise<void>;
   get(key: string): Promise<string | null>;

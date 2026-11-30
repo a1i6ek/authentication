@@ -3,9 +3,9 @@ package account
 import (
 	"strings"
 
-	"github.com/a1i6ek/vard/internal/transport/http/respond"
-	"github.com/a1i6ek/vard/internal/transport/http/signedin"
-	"github.com/a1i6ek/vard/internal/transport/http/validate"
+	"github.com/a1i6ek/vard/internal/httpapi/respond"
+	"github.com/a1i6ek/vard/internal/httpapi/signedin"
+	"github.com/a1i6ek/vard/internal/httpapi/validate"
 )
 
 func (r *loginRequest) validate() error {

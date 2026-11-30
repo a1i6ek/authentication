@@ -3,8 +3,8 @@ package mfa
 import (
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/application/admin"
-	"github.com/a1i6ek/vard/internal/transport/http/spec"
+	"github.com/a1i6ek/vard/internal/admin"
+	"github.com/a1i6ek/vard/internal/httpapi/spec"
 )
 
 // Each answer has the fields its schema in api/openapi declares, which both

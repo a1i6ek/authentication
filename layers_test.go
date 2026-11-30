@@ -11,59 +11,55 @@ import (
 	"testing"
 )
 
-// The Go code follows domain-driven design layering, and this test is the
-// rule that keeps it that way. Each package sits in exactly one layer and
-// may import only what its layer allows — never a layer above it:
+// The Go code is layered, and this test is the rule that keeps it that way.
+// Each package sits in exactly one layer and may import only what its layer
+// allows — never a layer above it:
 //
-//   - platform is the shared kernel: primitives that know nothing of this
-//     server (crypto), plus brand and config.
-//   - domain is the centre: model, the entities, value objects and
-//     aggregates, knowing no database, HTTP or use case.
-//   - infrastructure adapts the outside world (store, database, cache,
-//     mail, passkey, signing) to what the domain needs.
-//   - application is the provider's use cases (ADR 0003), layered of their
-//     own: what every part shares (authreq) below sign-in, sign-in below
-//     the protocol, and OpenID Connect and federation on top, neither
-//     importing the other.
-//   - transport is the HTTP surface (was internal/api): only it answers
-//     requests.
+//   - crypto, brand and config are the shared kernel: primitives that know
+//     nothing of this server.
+//   - model is the centre: the entities, value objects and aggregates,
+//     knowing no database, HTTP or use case.
+//   - store, database, cache, mail, passkey and signing adapt the outside
+//     world to what the domain needs.
+//   - authreq, signin, oauth, oidc, federation and admin are the provider's
+//     use cases (ADR 0003), layered of their own: what every part shares
+//     (authreq) below sign-in, sign-in below the protocol, and OpenID
+//     Connect and federation on top, neither importing the other.
+//   - httpapi is the HTTP surface: only it answers requests.
 //   - app is the composition root: the one place every layer is wired
 //     together, and cmd only parses its flags and calls it.
 //
 // Migrations, i18n and the OpenAPI spec stand outside the layers; the
 // federation client (outbound) is an infrastructure tool of its own.
 var layerOf = map[string]string{
-	"internal/platform":                           "platform",
-	"internal/platform/crypto":                    "platform",
-	"internal/platform/brand":                     "brand",
-	"internal/platform/config":                    "config",
-	"internal/domain":                             "domain",
-	"internal/domain/model":                       "domain",
-	"internal/infrastructure":                     "infrastructure",
-	"internal/infrastructure/cache":               "infrastructure",
-	"internal/infrastructure/database":            "infrastructure",
-	"internal/infrastructure/mail":                "infrastructure",
-	"internal/infrastructure/passkey":             "infrastructure",
-	"internal/infrastructure/store":               "infrastructure",
-	"internal/infrastructure/database/migrations": "migrations",
-	"i18n":                             "i18n",
-	"api/openapi":                      "spec",
-	"internal/infrastructure/outbound": "outbound",
-	"internal/infrastructure/signing":  "signing",
-	"internal/application":             "application",
-	"internal/application/authreq":     "authreq",
-	"internal/application/signin":      "signin",
-	"internal/application/oauth":       "oauth",
-	"internal/application/oidc":        "oidc",
-	"internal/application/federation":  "federation",
-	"internal/application/admin":       "admin",
-	"internal/transport":               "transport",
-	"internal/transport/http":          "transport",
-	"internal/app":                     "app",
-	"cmd":                              "cmd",
+	"internal":                     "root",
+	"internal/crypto":              "platform",
+	"internal/brand":               "brand",
+	"internal/config":              "config",
+	"internal/model":               "domain",
+	"internal/cache":               "infrastructure",
+	"internal/database":            "infrastructure",
+	"internal/mail":                "infrastructure",
+	"internal/passkey":             "infrastructure",
+	"internal/store":               "infrastructure",
+	"internal/database/migrations": "migrations",
+	"i18n":                         "i18n",
+	"api/openapi":                  "spec",
+	"internal/outbound":            "outbound",
+	"internal/signing":             "signing",
+	"internal/authreq":             "authreq",
+	"internal/signin":              "signin",
+	"internal/oauth":               "oauth",
+	"internal/oidc":                "oidc",
+	"internal/federation":          "federation",
+	"internal/admin":               "admin",
+	"internal/httpapi":             "transport",
+	"internal/app":                 "app",
+	"cmd":                          "cmd",
 }
 
 var layers = map[string][]string{
+	"root":           {},
 	"platform":       {"platform"},
 	"brand":          {},
 	"config":         {"brand"},

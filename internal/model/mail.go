@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/a1i6ek/vard/internal/platform/brand"
+	"github.com/a1i6ek/vard/internal/brand"
 )
 
 type MailSettings struct {

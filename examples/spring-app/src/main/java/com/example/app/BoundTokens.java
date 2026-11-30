@@ -10,8 +10,9 @@ import java.text.ParseException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /** Refuses a token bound to a key (one with a cnf claim) when it is sent as Bearer: without its
-    proof the binding would mean nothing. The token is only peeked at, never trusted: this filter
-    can refuse a request, never let one through. */
+    proof the binding would mean nothing, and this API asks for no proofs (the provider issues
+    bearer tokens only, ADR 0014). The token is only peeked at, never trusted: this filter can
+    refuse a request, never let one through. */
 class BoundTokens extends OncePerRequestFilter {
 
     @Override
@@ -22,7 +23,7 @@ class BoundTokens extends OncePerRequestFilter {
             try {
                 if (JWTParser.parse(authorization.substring(7).trim()).getJWTClaimsSet().getClaim("cnf") != null) {
                     response.setHeader("WWW-Authenticate",
-                        "DPoP error=\"invalid_token\", error_description=\"this access token is bound to a key: send it as DPoP, with a proof\"");
+                        "Bearer error=\"invalid_token\", error_description=\"this access token is bound to a key and cannot be used as a bearer token\"");
                     response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
                 }

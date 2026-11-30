@@ -10,11 +10,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/infrastructure/store"
-	"github.com/a1i6ek/vard/internal/transport/http/audit"
-	"github.com/a1i6ek/vard/internal/transport/http/query"
-	"github.com/a1i6ek/vard/internal/transport/http/respond"
-	"github.com/a1i6ek/vard/internal/transport/http/validate"
+	"github.com/a1i6ek/vard/internal/httpapi/audit"
+	"github.com/a1i6ek/vard/internal/httpapi/query"
+	"github.com/a1i6ek/vard/internal/httpapi/respond"
+	"github.com/a1i6ek/vard/internal/httpapi/validate"
+	"github.com/a1i6ek/vard/internal/store"
 )
 
 type Handler struct {

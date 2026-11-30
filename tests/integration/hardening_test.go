@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/transport/http"
+	"github.com/a1i6ek/vard/internal/httpapi"
 )
 
 // raw sends one request with exactly these headers, and returns the status.
@@ -102,14 +102,14 @@ func TestLiveTokenEndpointHasItsOwnRateLimit(t *testing.T) {
 	form := map[string]string{"Content-Type": "application/x-www-form-urlencoded"}
 	body := "grant_type=client_credentials&client_id=nobody&client_secret=nothing"
 
-	for i := range api.TokenLimitMultiple {
+	for i := range httpapi.TokenLimitMultiple {
 		if status := raw(t, http.MethodPost, s.root+"/oauth2/token", body, form); status != http.StatusUnauthorized {
 			t.Fatalf("attempt %d = %d, want 401 inside the limit", i+1, status)
 		}
 	}
 
 	if status := raw(t, http.MethodPost, s.root+"/oauth2/token", body, form); status != http.StatusTooManyRequests {
-		t.Errorf("attempt %d = %d, want 429", api.TokenLimitMultiple+1, status)
+		t.Errorf("attempt %d = %d, want 429", httpapi.TokenLimitMultiple+1, status)
 	}
 
 	// Spending that budget did not spend the sign-in pages': they count apart.

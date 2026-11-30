@@ -176,11 +176,16 @@ documents each. The essentials:
 ```
 cmd/vard/          the binary: serve, migrate, admin create, keys reseal
 internal/
-  platform/        crypto, configuration, brand
-  domain/model/    the concepts and their rules
-  infrastructure/  store (every query), database, cache, mail, signing, …
-  application/     the use cases: signin, oauth, oidc, federation, admin
-  transport/http/  the routes and one package per subject
+  model/           the concepts and their rules
+  store/           every query; database, cache, mail, signing, outbound
+  authreq/         the authorization request every part shares
+  signin/          the sign-in use cases
+  oauth/           the token protocol
+  oidc/            OpenID Connect on top of it
+  federation/      social and enterprise sign-in
+  admin/           the panel's use cases
+  crypto/          jose, totp, recovery; brand and config sit beside them
+  httpapi/         the routes and one package per subject
   app/             builds and runs it all
 api/openapi/       the API descriptions
 i18n/              the English that ships
