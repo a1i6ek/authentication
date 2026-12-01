@@ -104,7 +104,7 @@ deterministic (a unique tiebreaker). Filters and sort fields are **allowlists va
 ## The contract, and keeping it honest
 
 - Each app's types are in its `src/lib/api/types.ts`, written by hand
-  (ADR 0017).
+  (ADR 0018).
 - `types_test.go` (`apitypes.Match`) holds an answer struct to the type an app
   reads it with: both have the same fields, or the test fails. It compares
   the names of an object's own fields, not their types.

@@ -168,7 +168,7 @@ every new case.
 
 - **An endpoint:** a method in its package, mounted in `server.go` behind
   `session.Require` and its permission. What an app reads or sends has a type
-  in that app's `src/lib/api/types.ts`, written by hand (ADR 0017), and each
+  in that app's `src/lib/api/types.ts`, written by hand (ADR 0018), and each
   answer struct an `apitypes.Match` in `types_test.go`, which holds the two
   to the same fields. `/endpoint` walks through it.
 - **An error:** `respond.Define(status, "code", respond.Admin|Public|Both)`

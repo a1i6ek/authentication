@@ -1,24 +1,26 @@
-# 0017 No API description
+# 0018 No API description
 
-- **Status:** Accepted (2026-12-02); supersedes the OpenAPI description of
-  [0011](0011-api-versioning.md). Its versioning, its rules for what counts as
-  breaking, and its problem details stand.
+- **Status:** Accepted (2026-12-02); supersedes [0017](0017-json-description.md)
+  and the OpenAPI description of [0011](0011-api-versioning.md). The versioning
+  in 0011, its rules for what counts as breaking, and its problem details
+  stand.
 
 ## Context
 
-ADR 0011 made an OpenAPI description the source of truth. It was for clients
-of the API outside this repository, and both apps' types were generated from
-it. The project is becoming private, and the description will not be
-published. Keeping it meant describing each endpoint a second time, a linter
-with its own packages, a type generator in each app, and about ten thousand
-lines of generated types, of which the apps used about fifteen hundred.
+ADR 0011 made an OpenAPI description the source of truth, and ADR 0017 wrote
+it as JSON, which `web/docs` showed. It was for clients of the API outside
+this repository, and both apps' types were generated from it. The project is
+becoming private, and the description will not be published. Keeping it meant
+describing each endpoint a second time, a linter with its own packages, a type
+generator in each app, and about ten thousand lines of generated types, of
+which the apps used about fifteen hundred.
 
 What it caught inside the project is still needed: a field renamed in the
 server and not in an app only shows as something missing on a page.
 
 ## Decision
 
-There is no OpenAPI description. The server does not serve
+There is no OpenAPI description, and no `web/docs`. The server does not serve
 `/api/v1/account/openapi.json` or `/api/v1/admin/openapi.json`.
 
 Each app has the types it uses in `src/lib/api/types.ts`, written by hand.

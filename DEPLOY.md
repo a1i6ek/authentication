@@ -78,7 +78,7 @@ make docker-up               # rebuilds what changed, migrates the database on s
 - **Outside containers, `VARD_ADDR` is `127.0.0.1:8080` by default.** If it is
   set to `:8080`, change it. If the apps run on another machine, set it to an
   internal address.
-- **The API does not describe itself any more** (ADR 0017):
+- **The API does not describe itself any more** (ADR 0018):
   `/api/v1/account/openapi.json` and `/api/v1/admin/openapi.json` are gone.
 
 ### A database from before 2026-11-26
