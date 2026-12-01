@@ -19,12 +19,12 @@ func init() {
 	gin.SetMode(gin.TestMode)
 }
 
-// testEngine builds the real public server, with its logging discarded.
+// testEngine builds the real public router, with its logging discarded.
 func testEngine() *gin.Engine {
 	cfg := config.Config{Addr: ":0", AccountURL: "http://localhost:5173"}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	r, err := NewPublic(cfg, log, &services.Provider{}, nil)
+	r, err := newPublic(cfg, log, &services.Provider{}, nil)
 	if err != nil {
 		panic(err)
 	}
@@ -32,11 +32,11 @@ func testEngine() *gin.Engine {
 	return r
 }
 
-// testAdminEngine builds the real admin server.
+// testAdminEngine builds the real admin router.
 func testAdminEngine() *gin.Engine {
 	cfg := config.Config{AdminURL: "http://localhost:5173"}
 
-	r, err := NewAdmin(cfg, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil)
+	r, err := newAdmin(cfg, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil)
 	if err != nil {
 		panic(err)
 	}
@@ -44,9 +44,9 @@ func testAdminEngine() *gin.Engine {
 	return r
 }
 
-// A path exists on one server only: the admin API is never on the public
-// listener, and the provider never on the admin one.
-func TestServersKeepTheirRoutesApart(t *testing.T) {
+// A path exists on one router only, so no route can get the other site's
+// cookies, origin or limits.
+func TestRoutersKeepTheirRoutesApart(t *testing.T) {
 	public, admin := testEngine(), testAdminEngine()
 
 	for _, path := range []string{"/api/v1/admin/me", "/api/v1/admin/setup", "/api/v1/admin/users"} {
@@ -61,18 +61,96 @@ func TestServersKeepTheirRoutesApart(t *testing.T) {
 		}
 	}
 
-	for _, r := range []*gin.Engine{public, admin} {
-		if w := do(r, http.MethodGet, "/healthz", nil); w.Code != http.StatusOK {
-			t.Errorf("healthz = %d on one of the servers", w.Code)
-		}
-		if w := do(r, http.MethodGet, "/readyz", nil); w.Code == http.StatusNotFound {
-			t.Error("readyz is not served on one of the servers")
+	for _, route := range admin.Routes() {
+		if !anyPrefix([]string{adminPrefix}, route.Path) {
+			t.Errorf("%s %s is on the admin router, but New never sends it there", route.Method, route.Path)
 		}
 	}
 }
 
-// do sends a request through the router and returns the response.
-func do(r *gin.Engine, method, path string, headers map[string]string) *httptest.ResponseRecorder {
+// testHandler builds the server's whole handler, as New does, with its two
+// sites at addresses of their own.
+func testHandler(t *testing.T, issuer, adminURL string) http.Handler {
+	t.Helper()
+
+	cfg := config.Config{Issuer: issuer, AccountURL: issuer, AdminURL: adminURL}
+	h, err := New(cfg, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h
+}
+
+func TestOneHandlerServesBothAPIs(t *testing.T) {
+	h := testHandler(t, "http://id.test", "http://console.test")
+
+	for _, path := range []string{"/healthz", "/api/v1/account/openapi.json", "/api/v1/admin/openapi.json"} {
+		if w := do(h, http.MethodGet, path, nil); w.Code != http.StatusOK {
+			t.Errorf("GET %s = %d, want 200", path, w.Code)
+		}
+	}
+}
+
+// Sharing a port, each site still takes changes from its own origin only.
+func TestEachSiteTakesChangesFromItsOwnOriginOnly(t *testing.T) {
+	h := testHandler(t, "http://id.test", "http://console.test")
+
+	for _, tt := range []struct{ name, path, origin string }{
+		{"the sign-in pages' origin on the admin API", "/api/v1/admin/auth/login", "http://id.test"},
+		{"the console's origin on the account API", "/api/v1/account/login", "http://console.test"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			w := do(h, http.MethodPost, tt.path, map[string]string{"Origin": tt.origin})
+			if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), `"cross_origin"`) {
+				t.Errorf("POST %s from %s = %d %s, want 403 cross_origin", tt.path, tt.origin, w.Code, w.Body)
+			}
+		})
+	}
+}
+
+// Sharing a port, each site's HSTS still follows its own address.
+func TestEachSiteHasItsOwnHSTS(t *testing.T) {
+	for _, tt := range []struct {
+		issuer, adminURL  string
+		onPublic, onAdmin bool
+	}{
+		{"http://id.test", "https://console.test", false, true},
+		{"https://id.test", "http://console.test", true, false},
+	} {
+		h := testHandler(t, tt.issuer, tt.adminURL)
+
+		for path, want := range map[string]bool{"/healthz": tt.onPublic, "/api/v1/admin/openapi.json": tt.onAdmin} {
+			got := do(h, http.MethodGet, path, nil).Header().Get("Strict-Transport-Security") != ""
+			if got != want {
+				t.Errorf("issuer %s, console %s: HSTS on %s = %v, want %v", tt.issuer, tt.adminURL, path, got, want)
+			}
+		}
+	}
+}
+
+// The id app passes on whatever starts with its paths, and the API decodes an
+// escaped slash the app did not: no such path may climb to the admin API.
+func TestNoPathOfTheIDAppReachesTheAdminAPI(t *testing.T) {
+	h := testHandler(t, "http://id.test", "http://console.test")
+
+	for _, path := range []string{
+		"/api/v1/account/..%2fadmin/openapi.json",
+		"/api/v1/account/..%2Fadmin%2Fopenapi.json",
+		"/api/v1/account/%2e%2e%2fadmin/openapi.json",
+		"/api/v1/account/..%5cadmin/openapi.json",
+		"/oauth2/..%2fapi/v1/admin/openapi.json",
+		"/.well-known/..%2fapi%2fv1%2fadmin%2fopenapi.json",
+		"//api/v1/admin/openapi.json",
+		"/api/v1/administrators",
+	} {
+		if w := do(h, http.MethodGet, path, nil); w.Code != http.StatusNotFound {
+			t.Errorf("GET %s = %d, want 404", path, w.Code)
+		}
+	}
+}
+
+// do sends a request through the handler and returns the response.
+func do(r http.Handler, method, path string, headers map[string]string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, path, nil)
 	for k, v := range headers {
 		req.Header.Set(k, v)
@@ -174,7 +252,7 @@ func TestForwardedForIsNotTrustedByDefault(t *testing.T) {
 func TestNewRefusesABadTrustedProxy(t *testing.T) {
 	cfg := config.Config{TrustedProxies: []string{"not an address"}}
 
-	if _, err := NewPublic(cfg, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil); err == nil {
+	if _, err := newPublic(cfg, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil); err == nil {
 		t.Error("New() accepted a trusted proxy that is not an address")
 	}
 }

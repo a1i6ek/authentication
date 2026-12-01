@@ -6,14 +6,18 @@ SHELL         := bash
 .DELETE_ON_ERROR:
 MAKEFLAGS     += --no-print-directory
 
-APPS    := console id
+APPS    := console id docs
 # Not ./...: that walks into web/*/node_modules.
-PKGS    := . ./cmd/... ./internal/... ./i18n/... ./tests/...
-GO_DIRS := cmd internal i18n tests layers_test.go
+PKGS    := . ./api/... ./cmd/... ./internal/... ./i18n/... ./tests/...
+GO_DIRS := api/openapi/*.go api/openapi/bundle cmd internal i18n tests layers_test.go
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 # The end-to-end tests borrow the console's Prettier and TypeScript, with
 # settings of their own.
 COMPOSE := docker compose -f compose.yaml --env-file compose.env
+
+# The API description's files, formatted by the documentation's Prettier with
+# the settings beside them.
+DESCRIPTION := web/docs/node_modules/.bin/prettier --log-level warn api/openapi/common.json "api/openapi/{account,admin}/*.json"
 
 # $(call each-app,command): run the command in every app, stopping at the
 # first that fails.
@@ -33,7 +37,7 @@ help: ## Show this help
 setup: ## Prepare a fresh checkout: .env, the database, dependencies
 	@scripts/setup.sh
 
-deps: ## Install the Go modules, both apps' packages and the API description's linter
+deps: ## Install the Go modules, every app's packages and the API description's linter
 	go mod download
 	@$(call each-app,bun install --frozen-lockfile)
 	cd api/openapi && bun install --frozen-lockfile
@@ -43,23 +47,23 @@ tidy: ## Tidy go.mod and go.sum
 
 ## Run
 
-dev: ## Start the API and both apps with hot reload — http://localhost:5173, :5174
+dev: ## Start the API and every app with hot reload — http://localhost:5173, :5174, :5175
 	@scripts/start.sh dev
 
-start: ## Start the API and both apps from production builds — `make start env=dev` for hot reload
+start: ## Start the API and every app from production builds — `make start env=dev` for hot reload
 	@scripts/start.sh $(or $(env),prod)
 
-run: ## Start only the API — :8080 public, :8081 admin
+run: ## Start only the API — :8080
 	go run ./cmd/vard
 
 ## Build
 
-build: build-api build-web ## Build the API and both apps
+build: build-api build-web ## Build the API and every app
 
 build-api: ## Build the API into bin/vard
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o bin/vard ./cmd/vard
 
-build-web: ## Build both apps into web/*/build (run each with `node build`)
+build-web: ## Build every app into web/*/build (run each with `node build`)
 	@$(call each-app,bun install --frozen-lockfile && bun run build)
 
 generate: ## Rewrite the generated files: both apps' API types
@@ -76,9 +80,10 @@ rename: ## Rename the project — make rename name="Acme ID" slug=acme (each bra
 
 ## Quality
 
-fmt: ## Format every Go and app file in place
+fmt: ## Format every Go, app and API description file in place
 	gofmt -w $(GO_DIRS)
 	@$(call each-app,bun run format)
+	$(DESCRIPTION) --write
 
 lint: lint-go lint-web lint-api ## Check formatting, vet, staticcheck, lint and type-check, changing nothing
 
@@ -87,10 +92,11 @@ lint-go: ## Lint the Go code only
 	go vet $(PKGS)
 	go tool staticcheck $(PKGS)
 
-lint-web: ## Lint and type-check both apps: Prettier, ESLint, Stylelint, svelte-check
+lint-web: ## Lint and type-check every app: Prettier, ESLint, Stylelint, svelte-check
 	@$(call each-app,bun run lint && bun run check)
 
-lint-api: ## Lint the API description with Spectral, bundled as it is served (into bin/openapi)
+lint-api: ## Lint the API description: its formatting, then Spectral on each API as it is served
+	$(DESCRIPTION) --check
 	go run ./api/openapi/bundle bin/openapi
 	cd api/openapi && ./node_modules/.bin/spectral lint ../../bin/openapi/account.json ../../bin/openapi/admin.json --ruleset .spectral.yaml --fail-severity warn
 	@cd web/console && ./node_modules/.bin/openapi-typescript ../../bin/openapi/admin.json 2>/dev/null | ./node_modules/.bin/prettier --stdin-filepath src/lib/api/schema.d.ts | diff -q - src/lib/api/schema.d.ts >/dev/null || { echo "web/console/src/lib/api/schema.d.ts is not what the description says: make generate"; exit 1; }
@@ -146,7 +152,7 @@ vuln: ## Report known vulnerabilities the Go code calls; fails on any not in VUL
 #   release fixes it (4.0.7 is the last). Drop it when one does.
 AUDIT_IGNORE := --ignore=GHSA-g3hv-75wg-m249 --ignore=GHSA-fc5q-39xc-vjpf
 
-audit: ## Report known vulnerabilities in both apps' packages (bun audit)
+audit: ## Report known vulnerabilities in every app's packages (bun audit)
 	@$(call each-app,bun audit $(AUDIT_IGNORE))
 
 check: lint test ## Lint and unit-test everything: the check before a change is done

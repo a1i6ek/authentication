@@ -2,5 +2,7 @@
 !go.mod
 !go.sum
 !cmd
+!api
+api/openapi/node_modules
 !internal
 !i18n

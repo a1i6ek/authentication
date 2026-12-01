@@ -13,6 +13,8 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY cmd ./cmd
+# The API description, which the server embeds and serves.
+COPY api ./api
 # Everything else of the server, the schema (embedded beside its package)
 # included, is under internal/. The shipped translations are a Go package of
 # their own at the top (i18n/i18n.go embeds the JSON beside it), because the
@@ -32,7 +34,7 @@ RUN apk add --no-cache ca-certificates tzdata && adduser -D -H -u 10001 vard
 WORKDIR /app
 COPY --from=build /out/vard ./vard
 USER 10001:10001
-ENV GIN_MODE=release VARD_ADDR=:8080 VARD_ADMIN_ADDR=:8081
-# 8080 public, 8081 admin: neither is published; the apps reach them.
-EXPOSE 8080 8081
+ENV GIN_MODE=release VARD_ADDR=:8080
+# Every API, the admin API included: never published; only the apps reach it.
+EXPOSE 8080
 ENTRYPOINT ["/app/vard"]

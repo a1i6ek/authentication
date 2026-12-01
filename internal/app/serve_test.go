@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// Every connection either server takes has to have a deadline on each part of
+// Every connection the server takes has to have a deadline on each part of
 // it. Without one a caller holds a connection, and the goroutine serving it,
 // for as long as it cares to — which is why this checks the server rather
 // than trusting the four fields to stay where they were put.

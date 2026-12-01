@@ -24,7 +24,7 @@ func TestJSONFieldsOfAGoStruct(t *testing.T) {
 }
 
 func TestPropertiesFollowAllOfAndRefs(t *testing.T) {
-	// Problem is in common.yaml, which both documents share.
+	// Problem is in common.json, which both documents share.
 	got, err := Properties("Problem")
 	if err != nil {
 		t.Fatal(err)

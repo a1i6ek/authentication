@@ -1,0 +1,103 @@
+{
+  "paths": {
+    "/api/v1/account/organization": {
+      "get": {
+        "tags": ["Organization and languages"],
+        "operationId": "listAccountOrganization",
+        "summary": "Get the organization",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["organization"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "organization": { "$ref": "#/components/schemas/Organization" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/organization/logo": {
+      "get": {
+        "tags": ["Organization and languages"],
+        "operationId": "listAccountOrganizationLogo",
+        "summary": "Get the organization’s logo",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": { "image/*": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/languages": {
+      "get": {
+        "tags": ["Organization and languages"],
+        "operationId": "listAccountLanguages",
+        "summary": "List the languages",
+        "description": "And the one shown to someone who has not chosen.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["languages", "default"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "default": { "type": "string" },
+                    "languages": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/PublicLanguage" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/languages/{code}": {
+      "get": {
+        "tags": ["Organization and languages"],
+        "operationId": "getAccountLanguages",
+        "summary": "Get a language’s text",
+        "description": "With every key filled in.",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["language", "messages"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "language": { "$ref": "#/components/schemas/PublicLanguage" },
+                    "messages": { "type": "object", "additionalProperties": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

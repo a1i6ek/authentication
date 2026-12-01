@@ -24,8 +24,10 @@ Each record has four parts:
 | [0008 Durable back-channel logout, and none on expiry](0008-durable-backchannel-logout.md)         | Accepted                                                                   |
 | [0009 Depending on `crewjam/saml`, and the way out](0009-crewjam-saml.md)                          | Accepted                                                                   |
 | [0010 The passkey RP ID, chosen once](0010-passkey-rp-id.md)                                       | Accepted                                                                   |
-| [0011 The HTTP API's description, and its versions](0011-api-versioning.md)                        | Accepted                                                                   |
+| [0011 The HTTP API's description, and its versions](0011-api-versioning.md)                        | Accepted; its YAML files superseded by 0017                                |
 | [0012 Secrets for servers, origins for browsers](0012-secrets-for-servers-origins-for-browsers.md) | Accepted; the `machine` default changed by 0013                            |
 | [0013 Applications from a name and a callback](0013-applications-from-a-name-and-a-callback.md)    | Accepted; its DPoP rules superseded by 0014, its `machine` default by 0015 |
 | [0014 Bearer tokens only](0014-bearer-tokens-only.md)                                              | Accepted                                                                   |
 | [0015 A secret for a new machine](0015-a-secret-for-a-new-machine.md)                              | Accepted                                                                   |
+| [0016 One port for every API](0016-one-port.md)                                                    | Accepted                                                                   |
+| [0017 The API description in JSON pieces](0017-json-description.md)                                | Accepted                                                                   |

@@ -1,0 +1,62 @@
+{
+  "paths": {
+    "/api/v1/admin/user-sessions": {
+      "get": {
+        "tags": ["User sessions"],
+        "operationId": "listAdminUserSessions",
+        "summary": "List active user sessions",
+        "description": "Newest first.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Matched with the start of the email address: `ada` finds `ada@example.com`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "description": "Only the sessions of the user with this ID.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The `next` of the page before.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many to answer, at most 200.",
+            "schema": { "type": "integer", "default": 50 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserSessionPage" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/user-sessions/{id}": {
+      "delete": {
+        "tags": ["User sessions"],
+        "operationId": "deleteAdminUserSessions",
+        "summary": "End a user’s session",
+        "description": "Signs out that browser. Their applications keep their tokens.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Done. There is no body." },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

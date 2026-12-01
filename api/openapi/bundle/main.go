@@ -1,4 +1,4 @@
-// Command bundle writes each API description bundled into one JSON document,
+// Command bundle writes each API's whole description as one JSON document
 // into the directory it is given, for Spectral to lint (make lint-api) and
 // openapi-typescript to read (make generate).
 package main
@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/a1i6ek/vard/api/openapi"
 )
@@ -21,13 +20,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	for _, root := range []string{openapi.AccountRoot, openapi.AdminRoot} {
-		document, err := openapi.JSON(root)
+	for _, api := range []string{openapi.Account, openapi.Admin} {
+		document, err := openapi.JSON(api)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		name := filepath.Join(os.Args[1], strings.TrimSuffix(root, ".yaml")+".json")
+		name := filepath.Join(os.Args[1], api+".json")
 		if err := os.WriteFile(name, document, 0o644); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)

@@ -76,10 +76,10 @@ func TestSessionCookiesAreHostOnlyOverHTTPS(t *testing.T) {
 	}
 }
 
-// A session is read under the one name its listener writes it with: the
+// A session is read under the one name its site writes it with: the
 // __Host- one over https, the bare one over http. Under the other name it is
 // none, and so are two of it.
-func TestSessionCookiesAreReadUnderTheirListenersName(t *testing.T) {
+func TestSessionCookiesAreReadUnderTheirSitesName(t *testing.T) {
 	cases := []struct {
 		name    string
 		secure  bool

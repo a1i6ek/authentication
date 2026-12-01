@@ -6,18 +6,18 @@ the day-to-day part.
 
 ## Running it
 
-Prereqs: Go (see `go.mod`), Postgres, Redis (optional), Node, Bun (the two
+Prereqs: Go (see `go.mod`), Postgres, Redis (optional), Node, Bun (the
 web apps), Java 25 + Maven Wrapper for the Spring example.
 
 ```sh
 cp .env.example .env          # fill in the database DSN and a VARD_SECRET_KEY
 make migrate-up               # schema
-make dev                      # API on :8080/:8081, apps on http://localhost:5173 and :5174
+make dev                      # API on :8080, apps on http://localhost:5173, :5174 and :5175
 ```
 
 `scripts/start.sh` overrides the issuer and app URLs to the local addresses
 and trusts only the local proxies, whatever `.env` says. Production builds:
-`make start` (builds the binary and both apps). The whole check suite:
+`make start` (builds the binary and every app). The whole check suite:
 `make ci` (= `check` + live integration tests + config + vulnerability
 scans). `make check` alone is lint + unit tests and is the bar every change
 must clear.
@@ -30,11 +30,11 @@ on stdin), or the setup page on a fresh database. Secrets:
 
 | I want to…                                   | Where |
 | -------------------------------------------- | ----- |
-| add a REST endpoint                          | a method on the subject's handler in `internal/httpapi/<subject>`; mount it in `internal/httpapi/server.go` behind its session/permission middleware; describe it in `api/openapi/<account|admin>/<tag>.yaml` in the same commit |
+| add a REST endpoint                          | a method on the subject's handler in `internal/httpapi/<subject>`; mount it in `internal/httpapi/server.go` behind its session/permission middleware; describe it in `api/openapi/<account|admin>/<tag>.json` in the same commit |
 | add business logic                           | the service package (`internal/oauth`, `internal/signin`, …) — never in the handler; return values or `authreq.Error`, never HTTP |
 | add a SQL query                              | `internal/store` (one file per subject); a new cross-domain invariant is a new `…In(tx, …)` composition inside the store |
 | validate permissions                         | the route group in `server.go` (`session.Can`, `session.CanAnywhere`, `session.RequireSuperAdmin`); handlers narrow with `session.Allowed`/`Reach` when a route spans applications |
-| add an error answer                          | `respond.Define(status, "code", respond.Admin|Public|Both)` beside the handler (or `respond/shared.go`); add the code to `common.yaml`'s `ProblemCode`, the sentence as `error.<code>` in `i18n/<app>/server.en.json`; OAuth endpoints extend `authreq`'s error catalogue instead |
+| add an error answer                          | `respond.Define(status, "code", respond.Admin|Public|Both)` beside the handler (or `respond/shared.go`); add the code to `common.json`'s `ProblemCode`, the sentence as `error.<code>` in `i18n/<app>/server.en.json`; OAuth endpoints extend `authreq`'s error catalogue instead |
 | add a model type                             | its own file in `internal/model`, embedding `Base`, registered in `model.All()` (bump `TestAllListsEveryModel`); sealed columns get a `…Where` in `model/sealed.go` and join `store.SealedColumns` |
 | add a migration                              | `make migrate-new name=x` (a changelog under `internal/database/migrations/changelogs`); never edit `migrations/setup` once released; an index on a growing table is `CONCURRENTLY` via `addOutsideTransaction`; a `down` is required |
 | add middleware                               | `internal/httpapi/middleware` for the shared chain; per-route guards belong in `internal/httpapi/session` — and only if they aren't better done in the handler |

@@ -1,0 +1,509 @@
+{
+  "paths": {
+    "/api/v1/account/login-options": {
+      "get": {
+        "tags": ["Sign-in"],
+        "operationId": "listAccountLoginOptions",
+        "summary": "Get the sign-in options",
+        "description": "The options of the login flow for a sign-in under way, or of the default flow.",
+        "parameters": [
+          {
+            "name": "request",
+            "in": "query",
+            "description": "The sign-in under way. Without one, the default flow’s options are answered.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["login"],
+                  "properties": { "login": { "$ref": "#/components/schemas/LoginOptions" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/requests/{handle}": {
+      "get": {
+        "tags": ["Sign-in"],
+        "operationId": "getAccountRequests",
+        "summary": "Get a sign-in under way",
+        "description": "The application it is for, as its sign-in page shows it.",
+        "parameters": [
+          { "name": "handle", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignInRequest" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/applications/{client_id}": {
+      "get": {
+        "tags": ["Sign-in"],
+        "operationId": "getAccountApplications",
+        "summary": "Get an application",
+        "description": "Lets the signed-out page offer a way back to it.",
+        "parameters": [
+          { "name": "client_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["application"],
+                  "additionalProperties": false,
+                  "properties": { "application": { "$ref": "#/components/schemas/Application" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLogin",
+        "summary": "Sign in",
+        "description": "For a sign-in under way, also says where to go next.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["request", "email", "password", "remember"],
+                "additionalProperties": false,
+                "properties": {
+                  "email": { "type": "string" },
+                  "password": { "type": "string" },
+                  "remember": { "type": "boolean" },
+                  "request": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignedIn" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/code": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginCode",
+        "summary": "Finish with an emailed code",
+        "description": "Answers as the sign-in itself does.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["handle", "code"],
+                "additionalProperties": false,
+                "properties": { "code": { "type": "string" }, "handle": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignedIn" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/code/resend": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginCodeResend",
+        "summary": "Send another code",
+        "description": "Answers with the wait before the next one.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["handle"],
+                "additionalProperties": false,
+                "properties": { "handle": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["code"],
+                  "additionalProperties": false,
+                  "properties": { "code": { "$ref": "#/components/schemas/CodeChallenge" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/passkey": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginPasskey",
+        "summary": "Start a passkey sign-in",
+        "description": "With a passkey alone.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["request", "remember"],
+                "additionalProperties": false,
+                "properties": {
+                  "remember": { "type": "boolean" },
+                  "request": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["handle", "passkey"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "handle": { "type": "string" },
+                    "passkey": {
+                      "$ref": "#/components/schemas/PublicKeyCredentialRequestOptionsJSON"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/passkey/finish": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginPasskeyFinish",
+        "summary": "Finish a passkey sign-in",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["handle", "response"],
+                "additionalProperties": false,
+                "properties": { "handle": { "type": "string" }, "response": {} }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignedIn" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/second-factor": {
+      "get": {
+        "tags": ["Sign-in"],
+        "operationId": "listAccountLoginSecondFactor",
+        "summary": "Get the second-factor options",
+        "description": "For the sign-in the browser’s cookie names.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["second_factor"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "second_factor": { "$ref": "#/components/schemas/SecondFactorChallenge" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginSecondFactor",
+        "summary": "Finish with a second factor",
+        "description": "Answers as the sign-in itself does.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SecondFactorAnswer" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignedIn" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/second-factor/authenticator": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginSecondFactorAuthenticator",
+        "summary": "Start adding an authenticator app while signing in",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["authenticator"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "authenticator": { "$ref": "#/components/schemas/AuthenticatorSecret" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/second-factor/authenticator/confirm": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginSecondFactorAuthenticatorConfirm",
+        "summary": "Finish adding an authenticator app while signing in",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["cod"],
+                "additionalProperties": false,
+                "properties": { "cod": {} }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignedIn" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/second-factor/passkeys": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginSecondFactorPasskeys",
+        "summary": "Start adding a passkey while signing in",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["passkey"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "passkey": {
+                      "$ref": "#/components/schemas/PublicKeyCredentialCreationOptionsJSON"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/second-factor/passkeys/finish": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginSecondFactorPasskeysFinish",
+        "summary": "Finish adding a passkey while signing in",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["label", "response"],
+                "additionalProperties": false,
+                "properties": { "label": { "type": "string" }, "response": {} }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignedIn" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/login/second-factor/leave": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLoginSecondFactorLeave",
+        "summary": "Give up a waiting sign-in",
+        "description": "Answers where to go: the application, told `access_denied`, or the account page.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignedIn" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/step-up": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountStepUp",
+        "summary": "Start a step-up",
+        "description": "For the application a device asks for. Starts nothing when the session already meets its login flow.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["user_code"],
+                "additionalProperties": false,
+                "properties": { "user_code": {} }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SignedIn" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/logout": {
+      "post": {
+        "tags": ["Sign-in"],
+        "operationId": "postAccountLogout",
+        "summary": "Sign out of this browser",
+        "description": "Says where to go next: the application’s registered address, or the signed-out page.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["client_id", "post_logout_redirect_uri", "state", "ui_locales"],
+                "additionalProperties": false,
+                "properties": {
+                  "client_id": { "type": "string" },
+                  "post_logout_redirect_uri": { "type": "string" },
+                  "state": { "type": "string" },
+                  "ui_locales": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status", "location"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "location": { "type": "string" },
+                    "status": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

@@ -6,19 +6,19 @@ argument-hint: "[path, e.g. /settings]"
 Look at $ARGUMENTS (default: `/settings`) in a running
 panel, without disturbing whatever is already running.
 
-First check whether the normal stack is up — anything answering on 8080, 8081,
-5173 or 5174. If nothing is, `make dev` is the simple way and you can stop
+First check whether the normal stack is up — anything answering on 8080, 5173,
+5174 or 5175 (8081 too, under `make docker-local`). If nothing is, `make dev` is the simple way and you can stop
 reading. If something is, leave it alone and raise a throwaway instance beside
 it:
 
 1. A database of its own:
    `psql "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable" -c "CREATE DATABASE vard_preview;"`
 2. The API, built from the working tree into `bin/` (which is ignored), on
-   spare ports, applying its migrations on start:
+   a spare port, applying its migrations on start:
 
    ```sh
    go build -o bin/vard-preview ./cmd/vard
-   VARD_ADDR=:8090 VARD_ADMIN_ADDR=:8091 \
+   VARD_ADDR=127.0.0.1:8090 \
      VARD_DB_DSN="postgres://postgres:postgres@localhost:5432/vard_preview?sslmode=disable" \
      VARD_DB_DRIVER=postgres VARD_DB_MIGRATE=true \
      VARD_ISSUER=http://localhost:5183 VARD_ACCOUNT_URL=http://localhost:5183 \
@@ -38,9 +38,9 @@ it:
 3. The panel against it, from `web/console` — its server renders the pages
    and passes `/api/v1/admin` on to `API_URL`, so the browser calls the API
    on the panel's own origin:
-   `API_URL=http://localhost:8091 ./node_modules/.bin/vite dev --port 5184 --strictPort`
+   `API_URL=http://127.0.0.1:8090 ./node_modules/.bin/vite dev --port 5184 --strictPort`
    (and, for the sign-in pages, from `web/id`:
-   `API_URL=http://localhost:8090 ./node_modules/.bin/vite dev --port 5183 --strictPort`).
+   `API_URL=http://127.0.0.1:8090 ./node_modules/.bin/vite dev --port 5183 --strictPort`).
    The app's own Vite, not `bunx vite`: bunx can resolve a copy of its own,
    which starts without the SvelteKit plugin and answers every page 404.
 

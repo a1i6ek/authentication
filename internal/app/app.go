@@ -32,11 +32,11 @@ type App struct {
 	shared   *cache.Redis
 	store    *store.Store
 	provider *services.Provider
-	servers  map[string]*http.Server
+	server   *http.Server
 }
 
 // New connects to the database and Redis, makes sure the rows a fresh
-// installation needs exist, loads the keys, and builds both servers. What
+// installation needs exist, loads the keys, and builds the server. What
 // it opened is closed again if a later step fails.
 func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err error) {
 	// Each plain http address would have stopped the server without
@@ -44,6 +44,10 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 	// escape never quietly reaches production.
 	for _, reason := range cfg.Insecure {
 		log.Warn("INSECURE: serving plain http because VARD_ALLOW_INSECURE_HTTP=true; passwords and sessions cross the network in the clear — never in production", "reason", reason)
+	}
+
+	for _, setting := range cfg.Ignored {
+		log.Warn("a setting no longer does anything; remove it", "setting", setting)
 	}
 
 	a := &App{cfg: cfg, log: log}
@@ -109,20 +113,11 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 		return nil, err
 	}
 
-	public, err := httpapi.NewPublic(cfg, log, a.provider, a.shared)
+	handler, err := httpapi.New(cfg, a.store, sealer, log, a.provider, a.shared)
 	if err != nil {
 		return nil, err
 	}
-
-	adminEngine, err := httpapi.NewAdmin(cfg, a.store, sealer, log, a.provider, a.shared)
-	if err != nil {
-		return nil, err
-	}
-
-	a.servers = map[string]*http.Server{
-		"public": newServer(cfg.Addr, public),
-		"admin":  newServer(cfg.AdminAddr, adminEngine),
-	}
+	a.server = newServer(cfg.Addr, handler)
 
 	return a, nil
 }
@@ -163,10 +158,10 @@ func ensureMailSettings(ctx context.Context, st *store.Store, sealer *jose.Seale
 	return st.EnsureMailSettings(ctx, settings)
 }
 
-// Run serves both listeners and runs the background workers until ctx ends
-// or a listener fails, then stops everything in order (runInOrder).
+// Run serves requests and runs the background workers until ctx ends or the
+// listener fails, then stops everything in order (runInOrder).
 func (a *App) Run(ctx context.Context) error {
-	return runInOrder(ctx, a.log, a.servers, []func(context.Context){
+	return runInOrder(ctx, a.log, a.server, []func(context.Context){
 		a.provider.Signing.MaintainKeys,
 		func(ctx context.Context) { a.store.KeepSwept(ctx, a.cfg.AuditRetention, a.log) },
 		a.shared.KeepSettling,
@@ -175,18 +170,18 @@ func (a *App) Run(ctx context.Context) error {
 	}, a.close)
 }
 
-// runInOrder runs the servers and workers, and stops them in order, each
-// within shutdownGrace: the servers, so no request starts anything new; the
+// runInOrder runs the server and workers, and stops them in order, each
+// within shutdownGrace: the server, so no request starts anything new; the
 // workers, the back-channel sender among them, which finishes its posts
 // under way; and last closeAll, the database and Redis they all used.
-func runInOrder(ctx context.Context, log *slog.Logger, servers map[string]*http.Server, workers []func(context.Context), closeAll func()) error {
+func runInOrder(ctx context.Context, log *slog.Logger, server *http.Server, workers []func(context.Context), closeAll func()) error {
 	working, stopWorkers := context.WithCancel(context.Background())
 	var running sync.WaitGroup
 	for _, work := range workers {
 		running.Go(func() { work(working) })
 	}
 
-	err := serve(ctx, log, servers)
+	err := serve(ctx, log, server)
 
 	stopWorkers()
 	stopped, cancel := context.WithTimeout(context.Background(), shutdownGrace)

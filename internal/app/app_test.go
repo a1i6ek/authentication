@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Stopping goes in order: the servers first, so no request starts anything
+// Stopping goes in order: the server first, so no request starts anything
 // new; then the workers, which finish what the requests left them; and the
 // database and Redis are let go of last, once nothing uses them.
 func TestStoppingGoesInOrder(t *testing.T) {
@@ -25,7 +25,7 @@ func TestStoppingGoesInOrder(t *testing.T) {
 	}
 
 	// A request still under way when the stop comes: the server's shutdown
-	// waits for it, so its end is noted before anything after the servers.
+	// waits for it, so its end is noted before anything after it.
 	started := make(chan struct{})
 	handler := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		close(started)
@@ -65,7 +65,7 @@ func TestStoppingGoesInOrder(t *testing.T) {
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	err = runInOrder(ctx, log, map[string]*http.Server{"test": server}, []func(context.Context){worker},
+	err = runInOrder(ctx, log, server, []func(context.Context){worker},
 		func() { note("closed") })
 	if err != nil {
 		t.Fatal(err)

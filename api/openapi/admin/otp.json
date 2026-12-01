@@ -1,0 +1,42 @@
+{
+  "paths": {
+    "/api/v1/admin/otp": {
+      "get": {
+        "tags": ["One-time codes"],
+        "operationId": "listAdminOtp",
+        "summary": "Get the one-time code settings",
+        "description": "With the login flows that use them.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OTPResponse" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "patch": {
+        "tags": ["One-time codes"],
+        "operationId": "updateAdminOtp",
+        "summary": "Update the one-time code settings",
+        "description": "What is left out stays as it is.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/OTPSettingsInput" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/OTPResponse" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

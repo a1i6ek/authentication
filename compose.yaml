@@ -115,12 +115,12 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     healthcheck:
-      # Both listeners, each ready only while its database answers (/readyz;
-      # /healthz says only that the process is up).
+      # Ready only while its database answers (/readyz; /healthz says only
+      # that the process is up).
       test:
         [
           "CMD-SHELL",
-          "wget -qO /dev/null http://127.0.0.1:8080/readyz && wget -qO /dev/null http://127.0.0.1:8081/readyz",
+          "wget -qO /dev/null http://127.0.0.1:8080/readyz",
         ]
       interval: 10s
       timeout: 3s
@@ -164,7 +164,7 @@ services:
     networks: [edge, data]
 
   # The users' site: the sign-in pages, with the provider and the account API
-  # passed on to the public listener.
+  # passed on to the API.
   id:
     <<: *web
     image: vard-id:${VERSION:-dev}
@@ -179,8 +179,7 @@ services:
     networks:
       edge: { ipv4_address: 172.30.0.2 }
 
-  # The staff site: the panel, with the admin API passed on to the admin
-  # listener.
+  # The staff site: the panel, with the admin API passed on to the API.
   console:
     <<: *web
     image: vard-console:${VERSION:-dev}
@@ -190,7 +189,7 @@ services:
       args: { VERSION: "${VERSION:-dev}", ORIGIN: "${ADMIN_URL}" }
     environment:
       <<: *web-environment
-      API_URL: http://api:8081
+      API_URL: http://api:8080
     ports: ["${CONSOLE_PUBLISH:-127.0.0.1:3001}:3000"]
     networks:
       edge: { ipv4_address: 172.30.0.3 }

@@ -1,0 +1,74 @@
+{
+  "paths": {
+    "/api/v1/admin/signing-keys": {
+      "get": {
+        "tags": ["Signing keys"],
+        "operationId": "listAdminSigningKeys",
+        "summary": "List signing keys",
+        "description": "The one in use, the next one, and the retired ones still published.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["keys"],
+                  "properties": {
+                    "keys": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SigningKey" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/signing-keys/rotate": {
+      "post": {
+        "tags": ["Signing keys"],
+        "operationId": "postAdminSigningKeysRotate",
+        "summary": "Make new signing keys",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "immediate": { "type": "boolean" },
+                  "revoke_old": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["keys"],
+                  "properties": {
+                    "keys": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SigningKey" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

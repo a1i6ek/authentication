@@ -1,0 +1,381 @@
+{
+  "paths": {
+    "/api/v1/admin/applications": {
+      "get": {
+        "tags": ["Applications"],
+        "operationId": "listAdminApplications",
+        "summary": "List applications",
+        "description": "The ones you can see, by name.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Matched anywhere in the name, the description or the client ID.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "profile",
+            "in": "query",
+            "description": "Only applications of this kind.",
+            "schema": { "$ref": "#/components/schemas/ApplicationProfile" }
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "description": "Only enabled applications, or only disabled ones.",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many to answer, at most 500.",
+            "schema": { "type": "integer", "default": 50 }
+          },
+          { "$ref": "#/components/parameters/OffsetParameter" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationPage" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "tags": ["Applications"],
+        "operationId": "postAdminApplications",
+        "summary": "Create an application",
+        "description": "A confidential application’s secret is only ever shown in this answer.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationInput" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApplicationWithSecret" }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{id}": {
+      "get": {
+        "tags": ["Applications"],
+        "operationId": "getAdminApplications",
+        "summary": "Get an application",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApplicationWithSecret" }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "patch": {
+        "tags": ["Applications"],
+        "operationId": "updateAdminApplications",
+        "summary": "Update an application",
+        "description": "What is left out stays as it is. Its kind and client ID never change.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationInput" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApplicationWithSecret" }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "delete": {
+        "tags": ["Applications"],
+        "operationId": "deleteAdminApplications",
+        "summary": "Delete an application",
+        "description": "Its roles go with it. Access tokens already issued work until they expire.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Done. There is no body." },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{id}/secret": {
+      "post": {
+        "tags": ["Applications"],
+        "operationId": "postAdminApplicationsSecret",
+        "summary": "Replace the client secret",
+        "description": "With an overlap, the old secret keeps working for that long. Without one, it stops at once.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["overlap_seconds"],
+                "additionalProperties": false,
+                "properties": { "overlap_seconds": {} }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApplicationWithSecret" }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{id}/secret/previous": {
+      "delete": {
+        "tags": ["Applications"],
+        "operationId": "deleteAdminApplicationsSecretPrevious",
+        "summary": "Stop the previous client secret",
+        "description": "Ends the overlap a rotation gave the replaced secret, once every copy of the application has the new one or at once if the old one leaked. Refused with application_no_previous_secret when none is still working.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApplicationWithSecret" }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{id}/apis": {
+      "get": {
+        "tags": ["Applications"],
+        "operationId": "listAdminApplicationsApis",
+        "summary": "List an application’s API access",
+        "description": "Every API, with whether the application may ask for its tokens, and for which scopes.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["apis"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "apis": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/APIAccess" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{id}/apis/{api}": {
+      "put": {
+        "tags": ["Applications"],
+        "operationId": "putAdminApplicationsApis",
+        "summary": "Give an application access to an API",
+        "description": "Replaces the scopes it may ask for.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "api", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["scopes"],
+                "additionalProperties": false,
+                "properties": { "scopes": { "type": "array", "items": { "type": "string" } } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["apis"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "apis": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/APIAccess" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "delete": {
+        "tags": ["Applications"],
+        "operationId": "deleteAdminApplicationsApis",
+        "summary": "Remove an application’s access to an API",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "api", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["apis"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "apis": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/APIAccess" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{id}/token-preview": {
+      "post": {
+        "tags": ["Applications"],
+        "operationId": "postAdminApplicationsTokenPreview",
+        "summary": "Preview a token",
+        "description": "Says whether a token would be issued, why, and with which claims. Issues nothing.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/TokenPreviewInput" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["preview"],
+                  "additionalProperties": false,
+                  "properties": { "preview": { "$ref": "#/components/schemas/TokenPreview" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{id}/logout-deliveries": {
+      "get": {
+        "tags": ["Applications"],
+        "operationId": "listAdminApplicationsLogoutDeliveries",
+        "summary": "List logout notices",
+        "description": "Back-channel logout notices waiting or recently sent, and how each went.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["deliveries"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "deliveries": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/LogoutDelivery" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{id}/logs": {
+      "get": {
+        "tags": ["Applications"],
+        "operationId": "listAdminApplicationsLogs",
+        "summary": "List an application’s changes",
+        "description": "To its settings, credentials and API access, newest first.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationLogs" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

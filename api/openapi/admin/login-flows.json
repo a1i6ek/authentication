@@ -1,0 +1,135 @@
+{
+  "paths": {
+    "/api/v1/admin/login-flows": {
+      "get": {
+        "tags": ["Login flows"],
+        "operationId": "listAdminLoginFlows",
+        "summary": "List login flows",
+        "description": "With the steps a flow can have, and how many applications use each flow.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["flows", "step_kinds"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "flows": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/LoginFlow" }
+                    },
+                    "step_kinds": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/LoginStepSpec" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "tags": ["Login flows"],
+        "operationId": "postAdminLoginFlows",
+        "summary": "Create a login flow",
+        "description": "It starts disabled.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginFlowInput" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["flow"],
+                  "additionalProperties": false,
+                  "properties": { "flow": { "$ref": "#/components/schemas/LoginFlow" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/login-flows/{id}": {
+      "get": {
+        "tags": ["Login flows"],
+        "operationId": "getAdminLoginFlows",
+        "summary": "Get a login flow",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["flow"],
+                  "additionalProperties": false,
+                  "properties": { "flow": { "$ref": "#/components/schemas/LoginFlow" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "patch": {
+        "tags": ["Login flows"],
+        "operationId": "updateAdminLoginFlows",
+        "summary": "Update a login flow",
+        "description": "Its slug never changes.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginFlowInput" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["flow"],
+                  "additionalProperties": false,
+                  "properties": { "flow": { "$ref": "#/components/schemas/LoginFlow" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "delete": {
+        "tags": ["Login flows"],
+        "operationId": "deleteAdminLoginFlows",
+        "summary": "Delete a login flow",
+        "description": "Its applications use the default flow instead. The default flow cannot be deleted.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Done. There is no body." },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

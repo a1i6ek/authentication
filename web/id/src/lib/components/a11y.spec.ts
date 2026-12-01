@@ -6,6 +6,7 @@ import AccountSummary from './account/AccountSummary.svelte';
 import AuthenticatorSetup from './account/AuthenticatorSetup.svelte';
 import ProfileIntro from './account/ProfileIntro.svelte';
 import Decision from './auth/Decision.svelte';
+import ErrorCard from './auth/ErrorCard.svelte';
 import DeviceCodeField from './auth/DeviceCodeField.svelte';
 import DeviceOrigin from './auth/DeviceOrigin.svelte';
 import LegalLinkList from './auth/LegalLinkList.svelte';
@@ -31,6 +32,9 @@ const text = (words: string) => createRawSnippet(() => ({ render: () => `<span>$
 const nothing = () => {};
 
 describe('the sign-in pages are usable without seeing them', () => {
+	for (const status of [404, 403, 500])
+		it(`an error page for a ${status}`, () => expectAccessible(ErrorCard, { status }));
+
 	it('a text field', () => expectAccessible(TextField, { label: 'Email', value: '' }));
 
 	it('a text field with a hint and an error', () =>
