@@ -1,8 +1,7 @@
 // Package setup is the first migration: the whole schema in one step,
 // schema/up.sql, and the rows an installation starts with (seed.go). A later
-// change is a changelog (internal/infrastructure/database/migrations/changelogs),
-// never an edit here: a migration that has run anywhere says the same thing
-// forever.
+// change is a changelog (internal/database/migrations/changelogs), never an
+// edit here: a migration that has run anywhere says the same thing forever.
 package setup
 
 import (
