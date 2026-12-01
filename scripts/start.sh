@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 #
-# Run the whole stack: the Vard API and the id and console apps. Each app
-# renders its pages and passes its API paths on to the API
-# (src/hooks.server.ts), so the browser talks to one origin per app:
+# Run the whole stack: the Vard API and the id, console and docs apps. id and
+# console render their pages and pass their API paths on to the API
+# (src/hooks.server.ts), so the browser talks to one origin per app; docs only
+# reads the API's descriptions:
 #
 #   http://localhost:5173  the sign-in pages, the provider, the account API
 #   http://localhost:5174  the panel and the admin API
+#   http://localhost:5175  the API documentation
 #
 #   scripts/start.sh dev   the apps as Vite dev servers, with hot reload
 #   scripts/start.sh prod  the API and the apps built, and run as they are
@@ -36,20 +38,26 @@ export VARD_ADMIN_URL=http://localhost:5174
 export VARD_TRUSTED_PROXIES=127.0.0.1/32,::1/128
 load_env
 
+# One port serves every API, the admin API included, and only the apps' servers
+# call it: whatever interface .env names, it stays on this machine.
 api_port="${VARD_ADDR:-:8080}" api_port="${api_port##*:}"
-admin_port="${VARD_ADMIN_ADDR:-:8081}" admin_port="${admin_port##*:}"
+export VARD_ADDR="127.0.0.1:$api_port"
+export API_URL="http://$VARD_ADDR"
+# What the documentation's examples call.
+export ID_URL="$VARD_ISSUER" CONSOLE_URL="$VARD_ADMIN_URL"
 
-# name  port  API it calls
+# name  port
 apps=(
-	"id      5173 http://localhost:$api_port"
-	"console 5174 http://localhost:$admin_port"
+	"id      5173"
+	"console 5174"
+	"docs    5175"
 )
 
 logs="$root/.logs"
 mkdir -p "$logs" bin
 
 # A port is taken when anything at all answers on it (curl exit 7: refused).
-for port in "$api_port" "$admin_port" 5173 5174; do
+for port in "$api_port" 5173 5174 5175; do
 	code=0 && curl -s -o /dev/null --max-time 1 "http://localhost:$port" || code=$?
 	[[ $code == 7 ]] || die "port $port is already in use"
 done
@@ -89,15 +97,15 @@ else
 fi
 
 for app in "${apps[@]}"; do
-	read -r name port api <<<"$app"
+	read -r name port <<<"$app"
 	if [[ $mode == prod ]]; then
 		# adapter-node's server, on loopback like the dev server, taking a
 		# body as large as the API does (a logo, a SAML response): its own
 		# default is 512K.
 		(cd "web/$name" && NODE_ENV=production HOST=127.0.0.1 PORT=$port \
-			BODY_SIZE_LIMIT=1M API_URL=$api exec node build) >>"$logs/$name.log" 2>&1 &
+			BODY_SIZE_LIMIT=1M exec node build) >>"$logs/$name.log" 2>&1 &
 	else
-		(cd "web/$name" && API_URL=$api exec node_modules/.bin/vite dev) >"$logs/$name.log" 2>&1 &
+		(cd "web/$name" && exec node_modules/.bin/vite dev) >"$logs/$name.log" 2>&1 &
 	fi
 	pids+=($!)
 	ready "$name" "http://localhost:$port" $! &

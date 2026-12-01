@@ -1,24 +1,28 @@
 # REST API guide
 
-The shape of Vard's HTTP APIs: the two servers, the resource layout, the
+The shape of Vard's HTTP APIs: the two routers, the resource layout, the
 conventions every endpoint follows, and how the contract is kept. The
 machine-readable source of truth is [`api/openapi/`](../../api/openapi) —
-served by each app at `/api/v1/openapi.json`, bundled into the binary, and
-the input to both apps' generated TypeScript types (`make generate`).
+JSON files built into the binary and merged (ADR 0017), served at
+`/api/v1/account/openapi.json` and `/api/v1/admin/openapi.json`, shown by
+`web/docs`, and the input to both apps' generated TypeScript types
+(`make generate`).
 
-## Two servers, one path each
+## One port, two routers
 
-The binary listens twice:
+The binary listens once, on `VARD_ADDR` (`127.0.0.1:8080` by default), and
+`httpapi.New` picks a router by path (ADR 0016):
 
-| Server  | Default  | Serves                                                                 |
-| ------- | -------- | ---------------------------------------------------------------------- |
-| public  | `:8080`  | OAuth 2.0 / OpenID Connect protocol endpoints and the account API      |
-| admin   | `:8081`  | the console's admin API                                                |
+| Router | Paths             | Serves                                                                         |
+| ------ | ----------------- | ------------------------------------------------------------------------------ |
+| admin  | `/api/v1/admin/…` | the console's admin API                                                        |
+| public | everything else   | OAuth 2.0 / OpenID Connect protocol endpoints, the account API, health checks |
 
 A path exists on exactly one of them — that is decided only in
 `internal/httpapi/server.go` (`registerPublicRoutes`, `registerAdminRoutes`),
-nowhere else. Both are plain HTTP behind the web apps, which proxy them so
-the browser talks to one origin per app.
+nowhere else. Each router has its own cookies, CSRF origin, HSTS and rate
+limits. The port is plain HTTP behind the web apps, which proxy it so the
+browser talks to one origin per app; it is never published.
 
 ## Protocol endpoints are not REST
 
@@ -72,7 +76,7 @@ Sub-resources are nested under their owner (`/applications/{id}/apis`,
   `application/problem+json` with `type`, `title`, `status`, `detail`, plus
   `code` and `params` the apps translate. Problem `type`s are stable URLs of
   the form `<issuer>/problems/<code>` and are catalogued in the OpenAPI
-  document (`common.yaml`).
+  document (`common.json`).
 - **Versioning**: `/api/v1` today; a breaking change is a new version, not a
   silent reshape (ADR 0011).
 

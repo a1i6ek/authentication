@@ -1,0 +1,150 @@
+{
+  "paths": {
+    "/api/v1/account/consent": {
+      "get": {
+        "tags": ["Consent and devices"],
+        "operationId": "listAccountConsent",
+        "summary": "Get what an application asks for",
+        "parameters": [
+          {
+            "name": "request",
+            "in": "query",
+            "description": "The sign-in under way.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["consent"],
+                  "additionalProperties": false,
+                  "properties": { "consent": { "$ref": "#/components/schemas/ConsentPage" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "tags": ["Consent and devices"],
+        "operationId": "postAccountConsent",
+        "summary": "Answer the consent page",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StepAnswer" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["redirect_to"],
+                  "additionalProperties": false,
+                  "properties": { "redirect_to": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/agreements": {
+      "post": {
+        "tags": ["Consent and devices"],
+        "operationId": "postAccountAgreements",
+        "summary": "Answer the agreements page",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StepAnswer" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["redirect_to"],
+                  "additionalProperties": false,
+                  "properties": { "redirect_to": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/device": {
+      "get": {
+        "tags": ["Consent and devices"],
+        "operationId": "listAccountDevice",
+        "summary": "Get what a device asks for",
+        "parameters": [
+          {
+            "name": "user_code",
+            "in": "query",
+            "description": "The code the device shows.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["device"],
+                  "additionalProperties": false,
+                  "properties": { "device": { "$ref": "#/components/schemas/DevicePage" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "tags": ["Consent and devices"],
+        "operationId": "postAccountDevice",
+        "summary": "Allow or refuse a device",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["user_code", "yes", "accept_terms"],
+                "additionalProperties": false,
+                "properties": {
+                  "accept_terms": { "type": "boolean" },
+                  "user_code": { "type": "string" },
+                  "yes": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Done. There is no body." },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

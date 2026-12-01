@@ -1,0 +1,121 @@
+{
+  "paths": {
+    "/api/v1/admin/user-fields": {
+      "get": {
+        "tags": ["User fields"],
+        "operationId": "listAdminUserFields",
+        "summary": "List user fields",
+        "description": "In the order they are shown.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["fields"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "fields": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/UserField" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "tags": ["User fields"],
+        "operationId": "postAdminUserFields",
+        "summary": "Create a user field",
+        "description": "Existing users have no value for it until they are edited.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/FieldInput" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["field"],
+                  "additionalProperties": false,
+                  "properties": { "field": { "$ref": "#/components/schemas/UserField" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/user-fields/{id}": {
+      "patch": {
+        "tags": ["User fields"],
+        "operationId": "updateAdminUserFields",
+        "summary": "Update a user field",
+        "description": "Its name and type never change.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["is_required", "is_unique", "label", "max", "min", "starts_with"],
+                "additionalProperties": false,
+                "properties": {
+                  "is_required": { "type": "boolean" },
+                  "is_unique": { "type": "boolean" },
+                  "label": { "type": "string" },
+                  "max": { "type": ["number", "null"] },
+                  "min": { "type": ["number", "null"] },
+                  "starts_with": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["field"],
+                  "additionalProperties": false,
+                  "properties": { "field": { "$ref": "#/components/schemas/UserField" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "delete": {
+        "tags": ["User fields"],
+        "operationId": "deleteAdminUserFields",
+        "summary": "Delete a user field",
+        "description": "Its value is dropped when each user is next saved.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Done. There is no body." },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

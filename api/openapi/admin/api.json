@@ -1,0 +1,47 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Admin API",
+    "version": "1",
+    "description": "What the admin panel calls, and what your own scripts can.\n\n- **Scripts** send an admin API access token: `Authorization: Bearer <token>`. Its scopes are what it may do.\n- **Your own profile**, and what only super admins may do, take the panel’s session instead of a token.\n- **Errors** are problem details (RFC 9457). Tell them apart by `code`, and show people `detail`.",
+    "license": { "name": "MIT", "identifier": "MIT" }
+  },
+  "servers": [{ "url": "/" }],
+  "tags": [
+    { "name": "Activity", "description": "What has happened, and who did it." },
+    { "name": "Applications", "description": "The applications people and services sign in to." },
+    { "name": "APIs", "description": "The APIs access tokens are for, and their scopes." },
+    { "name": "Login flows", "description": "The steps people sign in with." },
+    { "name": "Social sign-in", "description": "Providers such as Google and Apple." },
+    {
+      "name": "SSO connections",
+      "description": "Organizations’ own providers, over OpenID Connect or SAML."
+    },
+    {
+      "name": "One-time codes",
+      "description": "The codes emailed to people signing in. Super admins only."
+    },
+    { "name": "Users", "description": "The people who sign in, and the roles they hold." },
+    { "name": "User sessions", "description": "The browsers people are signed in on." },
+    { "name": "User fields", "description": "What is kept about each user." },
+    { "name": "User roles", "description": "Global roles, and each application’s own." },
+    {
+      "name": "Administrators",
+      "description": "Who may use the panel, and how they sign in. Super admins only."
+    },
+    { "name": "Admin roles", "description": "What administrators may do. Super admins only." },
+    { "name": "Organization", "description": "The name, logo and links people see." },
+    { "name": "Languages", "description": "The languages people can choose, and their text." },
+    { "name": "Mail", "description": "How email is sent, and what it says. Super admins only." },
+    {
+      "name": "Signing keys",
+      "description": "The keys tokens are signed with. Super admins only."
+    },
+    { "name": "Setup and sign-in", "description": "Setting the panel up, and signing in to it." },
+    {
+      "name": "Your profile",
+      "description": "The signed-in administrator’s own account. Takes the panel’s session."
+    },
+    { "name": "API description", "description": "This document." }
+  ]
+}

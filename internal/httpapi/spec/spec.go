@@ -41,8 +41,8 @@ func Match(t *testing.T, name string, value any, serverOnly ...string) {
 // Properties are the fields schema `name` declares, in the admin document
 // or else the account one, through allOf and $ref.
 func Properties(name string) ([]string, error) {
-	for _, root := range []string{openapi.AdminRoot, openapi.AccountRoot} {
-		document, err := openapi.Bundle(root)
+	for _, api := range []string{openapi.Admin, openapi.Account} {
+		document, err := openapi.Document(api)
 		if err != nil {
 			return nil, err
 		}

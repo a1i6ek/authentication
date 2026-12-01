@@ -11,7 +11,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List admin-permissions */
+		/** List the permissions a role can have */
 		get: operations['listAdminAdminPermissions'];
 		put?: never;
 		post?: never;
@@ -28,10 +28,13 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List admin-roles */
+		/**
+		 * List admin roles
+		 * @description By name, with how many administrators hold each.
+		 */
 		get: operations['listAdminAdminRoles'];
 		put?: never;
-		/** Post admin-roles */
+		/** Create an admin role */
 		post: operations['postAdminAdminRoles'];
 		delete?: never;
 		options?: never;
@@ -49,11 +52,17 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete admin-roles/{id} */
+		/**
+		 * Delete an admin role
+		 * @description Administrators who held it keep their other roles.
+		 */
 		delete: operations['deleteAdminAdminRoles'];
 		options?: never;
 		head?: never;
-		/** Update admin-roles/{id} */
+		/**
+		 * Update an admin role
+		 * @description Applies to every administrator who holds it on their next request.
+		 */
 		patch: operations['updateAdminAdminRoles'];
 		trace?: never;
 	};
@@ -64,10 +73,13 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List admins */
+		/**
+		 * List administrators
+		 * @description Newest first.
+		 */
 		get: operations['listAdminAdmins'];
 		put?: never;
-		/** Post admins */
+		/** Create an administrator */
 		post: operations['postAdminAdmins'];
 		delete?: never;
 		options?: never;
@@ -82,15 +94,21 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read admins/{id} */
+		/** Get an administrator */
 		get: operations['getAdminAdmins'];
 		put?: never;
 		post?: never;
-		/** Delete admins/{id} */
+		/**
+		 * Delete an administrator
+		 * @description This cannot be undone. You cannot delete yourself.
+		 */
 		delete: operations['deleteAdminAdmins'];
 		options?: never;
 		head?: never;
-		/** Update admins/{id} */
+		/**
+		 * Update an administrator
+		 * @description A new password, or losing the right to sign in, ends their sessions.
+		 */
 		patch: operations['updateAdminAdmins'];
 		trace?: never;
 	};
@@ -104,7 +122,10 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete admins/{id}/mfa */
+		/**
+		 * Reset an administrator’s second factor
+		 * @description Also signs them out everywhere. Manage your own from your profile.
+		 */
 		delete: operations['deleteAdminAdminsMfa'];
 		options?: never;
 		head?: never;
@@ -118,10 +139,13 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List apis */
+		/**
+		 * List APIs
+		 * @description By name.
+		 */
 		get: operations['listAdminApis'];
 		put?: never;
-		/** Post apis */
+		/** Create an API */
 		post: operations['postAdminApis'];
 		delete?: never;
 		options?: never;
@@ -136,15 +160,21 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read apis/{id} */
+		/** Get an API */
 		get: operations['getAdminApis'];
 		put?: never;
 		post?: never;
-		/** Delete apis/{id} */
+		/**
+		 * Delete an API
+		 * @description Its scopes, access and role grants go with it. Access tokens already issued work until they expire.
+		 */
 		delete: operations['deleteAdminApis'];
 		options?: never;
 		head?: never;
-		/** Update apis/{id} */
+		/**
+		 * Update an API
+		 * @description Its identifier never changes.
+		 */
 		patch: operations['updateAdminApis'];
 		trace?: never;
 	};
@@ -155,7 +185,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List apis/{id}/applications */
+		/**
+		 * List an API’s applications
+		 * @description The ones you can see, with their access. Change it through the application.
+		 */
 		get: operations['listAdminApisApplications'];
 		put?: never;
 		post?: never;
@@ -172,9 +205,15 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List apis/{id}/exchange-rules */
+		/**
+		 * List an API’s token exchange rules
+		 * @description Which applications may exchange another’s tokens for this API’s (RFC 8693).
+		 */
 		get: operations['listAdminApisExchangeRules'];
-		/** Replace apis/{id}/exchange-rules */
+		/**
+		 * Replace an API’s token exchange rules
+		 * @description Only what a rule names may be exchanged.
+		 */
 		put: operations['putAdminApisExchangeRules'];
 		post?: never;
 		delete?: never;
@@ -190,9 +229,15 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List apis/{id}/introspectors */
+		/**
+		 * List an API’s introspectors
+		 * @description The applications you can see, and whether each may check any of the API’s access tokens.
+		 */
 		get: operations['listAdminApisIntrospectors'];
-		/** Replace apis/{id}/introspectors */
+		/**
+		 * Replace an API’s introspectors
+		 * @description Each must be a confidential application. With none, only the client a token was issued to may check it.
+		 */
 		put: operations['putAdminApisIntrospectors'];
 		post?: never;
 		delete?: never;
@@ -208,7 +253,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List apis/{id}/logs */
+		/**
+		 * List an API’s changes
+		 * @description To the API and to who may use it, newest first.
+		 */
 		get: operations['listAdminApisLogs'];
 		put?: never;
 		post?: never;
@@ -225,10 +273,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List applications */
+		/**
+		 * List applications
+		 * @description The ones you can see, by name.
+		 */
 		get: operations['listAdminApplications'];
 		put?: never;
-		/** Post applications */
+		/**
+		 * Create an application
+		 * @description A confidential application’s secret is only ever shown in this answer.
+		 */
 		post: operations['postAdminApplications'];
 		delete?: never;
 		options?: never;
@@ -243,15 +297,21 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read applications/{id} */
+		/** Get an application */
 		get: operations['getAdminApplications'];
 		put?: never;
 		post?: never;
-		/** Delete applications/{id} */
+		/**
+		 * Delete an application
+		 * @description Its roles go with it. Access tokens already issued work until they expire.
+		 */
 		delete: operations['deleteAdminApplications'];
 		options?: never;
 		head?: never;
-		/** Update applications/{id} */
+		/**
+		 * Update an application
+		 * @description What is left out stays as it is. Its kind and client ID never change.
+		 */
 		patch: operations['updateAdminApplications'];
 		trace?: never;
 	};
@@ -262,7 +322,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List applications/{id}/apis */
+		/**
+		 * List an application’s API access
+		 * @description Every API, with whether the application may ask for its tokens, and for which scopes.
+		 */
 		get: operations['listAdminApplicationsApis'];
 		put?: never;
 		post?: never;
@@ -280,10 +343,13 @@ export interface paths {
 			cookie?: never;
 		};
 		get?: never;
-		/** Replace applications/{id}/apis/{api} */
+		/**
+		 * Give an application access to an API
+		 * @description Replaces the scopes it may ask for.
+		 */
 		put: operations['putAdminApplicationsApis'];
 		post?: never;
-		/** Delete applications/{id}/apis/{api} */
+		/** Remove an application’s access to an API */
 		delete: operations['deleteAdminApplicationsApis'];
 		options?: never;
 		head?: never;
@@ -297,7 +363,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List applications/{id}/logout-deliveries */
+		/**
+		 * List logout notices
+		 * @description Back-channel logout notices waiting or recently sent, and how each went.
+		 */
 		get: operations['listAdminApplicationsLogoutDeliveries'];
 		put?: never;
 		post?: never;
@@ -314,7 +383,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List what was done to an application, newest first */
+		/**
+		 * List an application’s changes
+		 * @description To its settings, credentials and API access, newest first.
+		 */
 		get: operations['listAdminApplicationsLogs'];
 		put?: never;
 		post?: never;
@@ -333,7 +405,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post applications/{id}/secret */
+		/**
+		 * Replace the client secret
+		 * @description With an overlap, the old secret keeps working for that long. Without one, it stops at once.
+		 */
 		post: operations['postAdminApplicationsSecret'];
 		delete?: never;
 		options?: never;
@@ -352,7 +427,7 @@ export interface paths {
 		put?: never;
 		post?: never;
 		/**
-		 * Stop the secret the last rotation replaced working now
+		 * Stop the previous client secret
 		 * @description Ends the overlap a rotation gave the replaced secret, once every copy of the application has the new one or at once if the old one leaked. Refused with application_no_previous_secret when none is still working.
 		 */
 		delete: operations['deleteAdminApplicationsSecretPrevious'];
@@ -370,7 +445,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post applications/{id}/token-preview */
+		/**
+		 * Preview a token
+		 * @description Says whether a token would be issued, why, and with which claims. Issues nothing.
+		 */
 		post: operations['postAdminApplicationsTokenPreview'];
 		delete?: never;
 		options?: never;
@@ -387,7 +465,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post auth/login */
+		/**
+		 * Sign in
+		 * @description Sets the session cookie.
+		 */
 		post: operations['postAdminAuthLogin'];
 		delete?: never;
 		options?: never;
@@ -404,7 +485,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post auth/logout */
+		/** Sign out */
 		post: operations['postAdminAuthLogout'];
 		delete?: never;
 		options?: never;
@@ -421,7 +502,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post auth/mfa */
+		/** Finish with a second factor */
 		post: operations['postAdminAuthMfa'];
 		delete?: never;
 		options?: never;
@@ -438,7 +519,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post auth/mfa/passkey */
+		/**
+		 * Start a passkey as the second factor
+		 * @description Answers what `navigator.credentials.get` needs.
+		 */
 		post: operations['postAdminAuthMfaPasskey'];
 		delete?: never;
 		options?: never;
@@ -453,7 +537,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read auth/session */
+		/**
+		 * Get how far the sign-in has got
+		 * @description Takes no session.
+		 */
 		get: operations['listAdminAuthSession'];
 		put?: never;
 		post?: never;
@@ -470,10 +557,13 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List languages */
+		/**
+		 * List languages
+		 * @description With how much of each app is translated.
+		 */
 		get: operations['listAdminLanguages'];
 		put?: never;
-		/** Post languages */
+		/** Create a language */
 		post: operations['postAdminLanguages'];
 		delete?: never;
 		options?: never;
@@ -491,11 +581,17 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete languages/{code} */
+		/**
+		 * Delete a language
+		 * @description Its text goes with it. Anyone using it gets the default on their next page.
+		 */
 		delete: operations['deleteAdminLanguages'];
 		options?: never;
 		head?: never;
-		/** Update languages/{code} */
+		/**
+		 * Update a language
+		 * @description Its names, and whether and where it is offered.
+		 */
 		patch: operations['updateAdminLanguages'];
 		trace?: never;
 	};
@@ -506,9 +602,12 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read languages/{code}/translations/{app} */
+		/** Get an app’s text in a language */
 		get: operations['getAdminLanguagesTranslations'];
-		/** Replace languages/{code}/translations/{app} */
+		/**
+		 * Replace an app’s text in a language
+		 * @description Unknown keys are dropped and counted.
+		 */
 		put: operations['putAdminLanguagesTranslations'];
 		post?: never;
 		delete?: never;
@@ -524,10 +623,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List login-flows */
+		/**
+		 * List login flows
+		 * @description With the steps a flow can have, and how many applications use each flow.
+		 */
 		get: operations['listAdminLoginFlows'];
 		put?: never;
-		/** Post login-flows */
+		/**
+		 * Create a login flow
+		 * @description It starts disabled.
+		 */
 		post: operations['postAdminLoginFlows'];
 		delete?: never;
 		options?: never;
@@ -542,15 +647,21 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read login-flows/{id} */
+		/** Get a login flow */
 		get: operations['getAdminLoginFlows'];
 		put?: never;
 		post?: never;
-		/** Delete login-flows/{id} */
+		/**
+		 * Delete a login flow
+		 * @description Its applications use the default flow instead. The default flow cannot be deleted.
+		 */
 		delete: operations['deleteAdminLoginFlows'];
 		options?: never;
 		head?: never;
-		/** Update login-flows/{id} */
+		/**
+		 * Update a login flow
+		 * @description Its slug never changes.
+		 */
 		patch: operations['updateAdminLoginFlows'];
 		trace?: never;
 	};
@@ -561,7 +672,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List logs */
+		/**
+		 * List activity
+		 * @description Newest first, with the cursor the next page starts from.
+		 */
 		get: operations['listAdminLogs'];
 		put?: never;
 		post?: never;
@@ -578,7 +692,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read logs/export */
+		/**
+		 * Export activity as CSV
+		 * @description Newest first, up to a limit.
+		 */
 		get: operations['listAdminLogsExport'];
 		put?: never;
 		post?: never;
@@ -595,14 +712,17 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read mail */
+		/** Get the mail settings */
 		get: operations['listAdminMail'];
 		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
-		/** Update mail */
+		/**
+		 * Update the mail settings
+		 * @description What is left out stays as it is, the password included.
+		 */
 		patch: operations['updateAdminMail'];
 		trace?: never;
 	};
@@ -613,7 +733,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List mail/content */
+		/**
+		 * Get the email text
+		 * @description In each offered language, beside the English.
+		 */
 		get: operations['listAdminMailContent'];
 		put?: never;
 		post?: never;
@@ -631,7 +754,10 @@ export interface paths {
 			cookie?: never;
 		};
 		get?: never;
-		/** Replace mail/content/{code} */
+		/**
+		 * Update a language’s email text
+		 * @description Only keys of the emails are taken.
+		 */
 		put: operations['putAdminMailContent'];
 		post?: never;
 		delete?: never;
@@ -649,7 +775,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post mail/test */
+		/**
+		 * Send a test email
+		 * @description With these settings, before they are saved. The stored password is used if none is given.
+		 */
 		post: operations['postAdminMailTest'];
 		delete?: never;
 		options?: never;
@@ -664,14 +793,17 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read me */
+		/**
+		 * Get your account
+		 * @description With the organization’s name and logo.
+		 */
 		get: operations['listAdminMe'];
 		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
-		/** Update me */
+		/** Change your name and email address */
 		patch: operations['updateAdminMe'];
 		trace?: never;
 	};
@@ -684,7 +816,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post me/password */
+		/**
+		 * Change your password
+		 * @description Takes your current one, and ends your other sessions.
+		 */
 		post: operations['postAdminMePassword'];
 		delete?: never;
 		options?: never;
@@ -699,7 +834,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List mfa */
+		/** Get your second factor */
 		get: operations['listAdminMfa'];
 		put?: never;
 		post?: never;
@@ -718,7 +853,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post mfa/passkeys */
+		/**
+		 * Start adding a passkey
+		 * @description Takes a code from the authenticator app, and answers what `navigator.credentials.create` needs.
+		 */
 		post: operations['postAdminMfaPasskeys'];
 		delete?: never;
 		options?: never;
@@ -735,7 +873,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post mfa/passkeys/finish */
+		/** Finish adding a passkey */
 		post: operations['postAdminMfaPasskeysFinish'];
 		delete?: never;
 		options?: never;
@@ -753,7 +891,10 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete mfa/passkeys/{id} */
+		/**
+		 * Remove a passkey
+		 * @description Takes a code from the authenticator app.
+		 */
 		delete: operations['deleteAdminMfaPasskeys'];
 		options?: never;
 		head?: never;
@@ -769,7 +910,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post mfa/recovery-codes */
+		/** Make new recovery codes */
 		post: operations['postAdminMfaRecoveryCodes'];
 		delete?: never;
 		options?: never;
@@ -786,9 +927,12 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post mfa/totp */
+		/**
+		 * Start adding an authenticator app
+		 * @description Answers the secret, and the address to show as a QR code.
+		 */
 		post: operations['postAdminMfaTotp'];
-		/** Delete mfa/totp */
+		/** Turn off two-factor sign-in */
 		delete: operations['deleteAdminMfaTotp'];
 		options?: never;
 		head?: never;
@@ -804,7 +948,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post mfa/totp/confirm */
+		/**
+		 * Finish adding an authenticator app
+		 * @description Takes a code from the app. The recovery codes are only ever shown in this answer.
+		 */
 		post: operations['postAdminMfaTotpConfirm'];
 		delete?: never;
 		options?: never;
@@ -819,7 +966,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** This description, bundled into one document */
+		/** Get this API description */
 		get: operations['describeAdminAPI'];
 		put?: never;
 		post?: never;
@@ -836,14 +983,17 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read organization */
+		/** Get the organization */
 		get: operations['listAdminOrganization'];
 		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
-		/** Update organization */
+		/**
+		 * Update the organization
+		 * @description What is left out stays as it is.
+		 */
 		patch: operations['updateAdminOrganization'];
 		trace?: never;
 	};
@@ -854,12 +1004,15 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read organization/logo */
+		/**
+		 * Get the logo
+		 * @description Any administrator may.
+		 */
 		get: operations['listAdminOrganizationLogo'];
-		/** Replace organization/logo */
+		/** Replace the logo */
 		put: operations['putAdminOrganizationLogo'];
 		post?: never;
-		/** Delete organization/logo */
+		/** Remove the logo */
 		delete: operations['deleteAdminOrganizationLogo'];
 		options?: never;
 		head?: never;
@@ -873,14 +1026,20 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List otp */
+		/**
+		 * Get the one-time code settings
+		 * @description With the login flows that use them.
+		 */
 		get: operations['listAdminOtp'];
 		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
-		/** Update otp */
+		/**
+		 * Update the one-time code settings
+		 * @description What is left out stays as it is.
+		 */
 		patch: operations['updateAdminOtp'];
 		trace?: never;
 	};
@@ -891,7 +1050,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read overview */
+		/**
+		 * Get the overview
+		 * @description Totals, sign-ins, daily activity and the latest entries for a range of days.
+		 */
 		get: operations['listAdminOverview'];
 		put?: never;
 		post?: never;
@@ -908,14 +1070,17 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read security */
+		/** Get the administrator sign-in settings */
 		get: operations['listAdminSecurity'];
 		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
-		/** Update security */
+		/**
+		 * Update the administrator sign-in settings
+		 * @description Requiring a second factor applies on each administrator’s next page load.
+		 */
 		patch: operations['updateAdminSecurity'];
 		trace?: never;
 	};
@@ -926,11 +1091,11 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List sessions */
+		/** List your sessions */
 		get: operations['listAdminSessions'];
 		put?: never;
 		post?: never;
-		/** Delete sessions */
+		/** End all your other sessions */
 		delete: operations['deleteAdminSessions'];
 		options?: never;
 		head?: never;
@@ -947,7 +1112,7 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete sessions/{id} */
+		/** End one of your other sessions */
 		delete: operations['deleteAdminSession'];
 		options?: never;
 		head?: never;
@@ -961,10 +1126,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read setup */
+		/**
+		 * Check whether setup is needed
+		 * @description It is until the first administrator exists.
+		 */
 		get: operations['listAdminSetup'];
 		put?: never;
-		/** Post setup */
+		/**
+		 * Create the first administrator
+		 * @description A super admin. Refused once any administrator exists.
+		 */
 		post: operations['postAdminSetup'];
 		delete?: never;
 		options?: never;
@@ -979,7 +1150,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List signing-keys */
+		/**
+		 * List signing keys
+		 * @description The one in use, the next one, and the retired ones still published.
+		 */
 		get: operations['listAdminSigningKeys'];
 		put?: never;
 		post?: never;
@@ -998,7 +1172,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post signing-keys/rotate */
+		/** Make new signing keys */
 		post: operations['postAdminSigningKeysRotate'];
 		delete?: never;
 		options?: never;
@@ -1013,10 +1187,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List social-providers */
+		/**
+		 * List social providers
+		 * @description With the kinds a new one may be.
+		 */
 		get: operations['listAdminSocialProviders'];
 		put?: never;
-		/** Post social-providers */
+		/**
+		 * Create a social provider
+		 * @description Its credentials are only proved by the first sign-in.
+		 */
 		post: operations['postAdminSocialProviders'];
 		delete?: never;
 		options?: never;
@@ -1031,15 +1211,21 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read social-providers/{id} */
+		/** Get a social provider */
 		get: operations['getAdminSocialProviders'];
 		put?: never;
 		post?: never;
-		/** Delete social-providers/{id} */
+		/**
+		 * Delete a social provider
+		 * @description The accounts stay, but some may lose their only way to sign in.
+		 */
 		delete: operations['deleteAdminSocialProviders'];
 		options?: never;
 		head?: never;
-		/** Update social-providers/{id} */
+		/**
+		 * Update a social provider
+		 * @description Its kind and slug never change.
+		 */
 		patch: operations['updateAdminSocialProviders'];
 		trace?: never;
 	};
@@ -1050,7 +1236,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List social-providers/{id}/secret */
+		/**
+		 * Get a social provider’s secret
+		 * @description Takes permission to change the provider. Every read is recorded in the activity log.
+		 */
 		get: operations['listAdminSocialProvidersSecret'];
 		put?: never;
 		post?: never;
@@ -1067,10 +1256,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List sso-connections */
+		/**
+		 * List SSO connections
+		 * @description With how many people sign in through each.
+		 */
 		get: operations['listAdminSsoConnections'];
 		put?: never;
-		/** Post sso-connections */
+		/**
+		 * Create an SSO connection
+		 * @description It starts disabled. A SAML connection gets its own signing key and certificate.
+		 */
 		post: operations['postAdminSsoConnections'];
 		delete?: never;
 		options?: never;
@@ -1087,7 +1282,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post sso-connections/test */
+		/**
+		 * Test an SSO provider
+		 * @description Tries an OpenID Connect issuer’s discovery, or a SAML provider’s metadata.
+		 */
 		post: operations['postAdminSsoConnectionsTest'];
 		delete?: never;
 		options?: never;
@@ -1102,15 +1300,21 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read sso-connections/{id} */
+		/** Get an SSO connection */
 		get: operations['getAdminSsoConnections'];
 		put?: never;
 		post?: never;
-		/** Delete sso-connections/{id} */
+		/**
+		 * Delete an SSO connection
+		 * @description The accounts stay, and sign in however else they can.
+		 */
 		delete: operations['deleteAdminSsoConnections'];
 		options?: never;
 		head?: never;
-		/** Update sso-connections/{id} */
+		/**
+		 * Update an SSO connection
+		 * @description Its slug and protocol never change.
+		 */
 		patch: operations['updateAdminSsoConnections'];
 		trace?: never;
 	};
@@ -1121,7 +1325,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List sso-connections/{id}/domains */
+		/**
+		 * List a connection’s domains
+		 * @description Whether each is proved, and the TXT record that proves it.
+		 */
 		get: operations['listAdminSsoConnectionsDomains'];
 		put?: never;
 		post?: never;
@@ -1140,7 +1347,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post sso-connections/{id}/domains/{domain}/check */
+		/**
+		 * Check a domain’s TXT record
+		 * @description Until it is found, the connection makes new accounts there but links to no existing one.
+		 */
 		post: operations['postAdminSsoConnectionsDomainsCheck'];
 		delete?: never;
 		options?: never;
@@ -1157,7 +1367,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post sso-connections/{id}/refresh-metadata */
+		/**
+		 * Refresh SAML metadata
+		 * @description Reads it again from its address, such as after the provider changes its certificate.
+		 */
 		post: operations['postAdminSsoConnectionsRefreshMetadata'];
 		delete?: never;
 		options?: never;
@@ -1172,10 +1385,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List user-fields */
+		/**
+		 * List user fields
+		 * @description In the order they are shown.
+		 */
 		get: operations['listAdminUserFields'];
 		put?: never;
-		/** Post user-fields */
+		/**
+		 * Create a user field
+		 * @description Existing users have no value for it until they are edited.
+		 */
 		post: operations['postAdminUserFields'];
 		delete?: never;
 		options?: never;
@@ -1193,11 +1412,17 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete user-fields/{id} */
+		/**
+		 * Delete a user field
+		 * @description Its value is dropped when each user is next saved.
+		 */
 		delete: operations['deleteAdminUserFields'];
 		options?: never;
 		head?: never;
-		/** Update user-fields/{id} */
+		/**
+		 * Update a user field
+		 * @description Its name and type never change.
+		 */
 		patch: operations['updateAdminUserFields'];
 		trace?: never;
 	};
@@ -1208,10 +1433,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List user-roles */
+		/**
+		 * List user roles
+		 * @description By name, each with its members and the roles it includes.
+		 */
 		get: operations['listAdminUserRoles'];
 		put?: never;
-		/** Post user-roles */
+		/**
+		 * Create a user role
+		 * @description Global when `application_id` is null, otherwise that application’s.
+		 */
 		post: operations['postAdminUserRoles'];
 		delete?: never;
 		options?: never;
@@ -1226,15 +1457,21 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read user-roles/{id} */
+		/** Get a user role */
 		get: operations['getAdminUserRoles'];
 		put?: never;
 		post?: never;
-		/** Delete user-roles/{id} */
+		/**
+		 * Delete a user role
+		 * @description Roles that included it stay. Users keep their other roles.
+		 */
 		delete: operations['deleteAdminUserRoles'];
 		options?: never;
 		head?: never;
-		/** Update user-roles/{id} */
+		/**
+		 * Update a user role
+		 * @description Whether it is global or an application’s never changes.
+		 */
 		patch: operations['updateAdminUserRoles'];
 		trace?: never;
 	};
@@ -1245,7 +1482,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List user-sessions */
+		/**
+		 * List active user sessions
+		 * @description Newest first.
+		 */
 		get: operations['listAdminUserSessions'];
 		put?: never;
 		post?: never;
@@ -1265,7 +1505,10 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete user-sessions/{id} */
+		/**
+		 * End a user’s session
+		 * @description Signs out that browser. Their applications keep their tokens.
+		 */
 		delete: operations['deleteAdminUserSessions'];
 		options?: never;
 		head?: never;
@@ -1279,10 +1522,13 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List users */
+		/**
+		 * List users
+		 * @description Newest first.
+		 */
 		get: operations['listAdminUsers'];
 		put?: never;
-		/** Post users */
+		/** Create a user */
 		post: operations['postAdminUsers'];
 		delete?: never;
 		options?: never;
@@ -1297,15 +1543,21 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read users/{id} */
+		/** Get a user */
 		get: operations['getAdminUsers'];
 		put?: never;
 		post?: never;
-		/** Delete users/{id} */
+		/**
+		 * Delete a user
+		 * @description This cannot be undone.
+		 */
 		delete: operations['deleteAdminUsers'];
 		options?: never;
 		head?: never;
-		/** Update users/{id} */
+		/**
+		 * Update a user
+		 * @description Replaces their email address, whether it is verified and their fields, and their password if a new one is given.
+		 */
 		patch: operations['updateAdminUsers'];
 		trace?: never;
 	};
@@ -1316,10 +1568,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List users/{id}/role-mappings */
+		/**
+		 * List where a user’s roles come from
+		 * @description Every role they hold, direct or inherited, and what each comes through.
+		 */
 		get: operations['listAdminUsersRoleMappings'];
 		put?: never;
-		/** Post users/{id}/role-mappings */
+		/**
+		 * Give a user roles
+		 * @description Adds to the ones they have. If any role is refused, none is given.
+		 */
 		post: operations['postAdminUsersRoleMappings'];
 		delete?: never;
 		options?: never;
@@ -1337,7 +1595,10 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete users/{id}/role-mappings/{role} */
+		/**
+		 * Take a role from a user
+		 * @description Only one they hold directly. To remove an inherited role, remove what it comes through.
+		 */
 		delete: operations['deleteAdminUsersRoleMappings'];
 		options?: never;
 		head?: never;
@@ -1351,7 +1612,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List users/{id}/roles */
+		/**
+		 * Get a user’s roles
+		 * @description As a token would carry them, direct and inherited.
+		 */
 		get: operations['listAdminUsersRoles'];
 		put?: never;
 		post?: never;
@@ -1371,7 +1635,10 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete users/{id}/sessions */
+		/**
+		 * Sign a user out everywhere
+		 * @description Ends their sessions and revokes their applications’ refresh tokens.
+		 */
 		delete: operations['deleteAdminUsersSessions'];
 		options?: never;
 		head?: never;
@@ -1388,7 +1655,10 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete users/{id}/social-accounts/{identity} */
+		/**
+		 * Disconnect a user’s social account
+		 * @description Their account and other ways to sign in stay.
+		 */
 		delete: operations['deleteAdminUsersSocialAccounts'];
 		options?: never;
 		head?: never;
@@ -1405,7 +1675,10 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete users/{id}/two-step */
+		/**
+		 * Turn off a user’s two-step verification
+		 * @description For someone who has lost every factor and recovery code.
+		 */
 		delete: operations['deleteAdminUsersTwoStep'];
 		options?: never;
 		head?: never;
@@ -2954,7 +3227,10 @@ export interface components {
 			};
 		};
 	};
-	parameters: never;
+	parameters: {
+		/** @description How many to skip. */
+		OffsetParameter: number;
+	};
 	requestBodies: never;
 	headers: never;
 	pathItems: never;
@@ -2970,7 +3246,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2986,14 +3262,17 @@ export interface operations {
 	};
 	listAdminAdminRoles: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Matched anywhere in the name or the description. */
+				search?: string;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3021,7 +3300,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -3046,7 +3325,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -3071,7 +3350,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3087,14 +3366,25 @@ export interface operations {
 	};
 	listAdminAdmins: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Matched anywhere in the username, the email address or the name. */
+				search?: string;
+				/** @description Only administrators with this status. */
+				status?: components['schemas']['AdminStatus'];
+				/** @description Only administrators who hold the admin role with this ID. */
+				role?: string;
+				/** @description How many to answer, at most 200. */
+				limit?: number;
+				/** @description How many to skip. */
+				offset?: components['parameters']['OffsetParameter'];
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3119,7 +3409,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -3144,7 +3434,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3169,7 +3459,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -3194,7 +3484,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3219,7 +3509,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3235,14 +3525,17 @@ export interface operations {
 	};
 	listAdminApis: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Matched anywhere in the name, the identifier or the description. */
+				search?: string;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3270,7 +3563,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -3295,7 +3588,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3320,7 +3613,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -3345,7 +3638,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3370,7 +3663,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3395,7 +3688,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3426,7 +3719,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3451,7 +3744,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3482,7 +3775,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3507,7 +3800,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3523,14 +3816,25 @@ export interface operations {
 	};
 	listAdminApplications: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Matched anywhere in the name, the description or the client ID. */
+				search?: string;
+				/** @description Only applications of this kind. */
+				profile?: components['schemas']['ApplicationProfile'];
+				/** @description Only enabled applications, or only disabled ones. */
+				enabled?: boolean;
+				/** @description How many to answer, at most 500. */
+				limit?: number;
+				/** @description How many to skip. */
+				offset?: components['parameters']['OffsetParameter'];
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3555,7 +3859,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -3578,7 +3882,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3601,7 +3905,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -3626,7 +3930,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3649,7 +3953,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3681,7 +3985,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3707,7 +4011,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3732,7 +4036,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3757,7 +4061,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3786,7 +4090,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3809,7 +4113,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3836,7 +4140,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3866,7 +4170,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3887,7 +4191,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3916,7 +4220,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3939,7 +4243,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3962,7 +4266,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3986,7 +4290,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4011,7 +4315,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -4036,7 +4340,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -4061,7 +4365,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4087,7 +4391,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4119,7 +4423,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4143,7 +4447,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4171,7 +4475,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -4196,7 +4500,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4221,7 +4525,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -4246,7 +4550,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4289,7 +4593,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4327,7 +4631,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4348,7 +4652,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4373,7 +4677,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4394,7 +4698,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4425,7 +4729,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4452,7 +4756,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4476,7 +4780,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4515,7 +4819,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4545,7 +4849,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4568,7 +4872,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4597,7 +4901,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4627,7 +4931,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4650,7 +4954,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -4675,7 +4979,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4704,7 +5008,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4727,7 +5031,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -4752,7 +5056,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4797,7 +5101,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4824,7 +5128,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4847,7 +5151,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4874,7 +5178,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4897,7 +5201,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4920,7 +5224,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4945,7 +5249,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4959,14 +5263,17 @@ export interface operations {
 	};
 	listAdminOverview: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description How many days to cover, at most 90. */
+				days?: number;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -4987,7 +5294,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5015,7 +5322,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5036,7 +5343,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5059,7 +5366,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5082,7 +5389,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -5101,7 +5408,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5128,7 +5435,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -5153,7 +5460,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5183,7 +5490,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5206,7 +5513,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5234,7 +5541,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -5259,7 +5566,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5284,7 +5591,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -5309,7 +5616,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5334,7 +5641,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5358,7 +5665,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5385,7 +5692,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -5412,7 +5719,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5435,7 +5742,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5460,7 +5767,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -5485,7 +5792,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5510,7 +5817,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5536,7 +5843,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5561,7 +5868,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5584,7 +5891,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5611,7 +5918,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -5636,7 +5943,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -5668,7 +5975,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5684,14 +5991,27 @@ export interface operations {
 	};
 	listAdminUserRoles: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Matched anywhere in the name or the description. */
+				search?: string;
+				/** @description Only global roles, or only applications’ roles. */
+				scope?: 'global' | 'application';
+				/** @description Only the roles of the application with this ID, whatever `scope` says. */
+				application?: string;
+				/** @description Only default roles, or only the others. */
+				default?: boolean;
+				/** @description How many to answer, at most 500. */
+				limit?: number;
+				/** @description How many to skip. */
+				offset?: components['parameters']['OffsetParameter'];
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5716,7 +6036,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -5741,7 +6061,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5766,7 +6086,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -5791,7 +6111,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5807,14 +6127,23 @@ export interface operations {
 	};
 	listAdminUserSessions: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Matched with the start of the email address: `ada` finds `ada@example.com`. */
+				search?: string;
+				/** @description Only the sessions of the user with this ID. */
+				user?: string;
+				/** @description The `next` of the page before. */
+				after?: string;
+				/** @description How many to answer, at most 200. */
+				limit?: number;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5837,7 +6166,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -5849,14 +6178,25 @@ export interface operations {
 	};
 	listAdminUsers: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Matched anywhere in the email address, the name or any field. */
+				search?: string;
+				/** @description Only users whose email address is verified, or is not. */
+				verified?: boolean;
+				/** @description Only users who hold the role with this ID. */
+				role?: string;
+				/** @description How many to answer, at most 200. */
+				limit?: number;
+				/** @description How many to skip. */
+				offset?: components['parameters']['OffsetParameter'];
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5881,7 +6221,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Created. */
 			201: {
 				headers: {
 					[name: string]: unknown;
@@ -5906,7 +6246,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5931,7 +6271,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -5956,7 +6296,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -5981,7 +6321,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -6012,7 +6352,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -6038,7 +6378,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -6054,7 +6394,10 @@ export interface operations {
 	};
 	listAdminUsersRoles: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Only the roles of the application with this client ID. */
+				client_id?: string;
+			};
 			header?: never;
 			path: {
 				id: string;
@@ -6063,7 +6406,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -6086,7 +6429,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -6113,7 +6456,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -6134,7 +6477,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;

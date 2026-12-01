@@ -1,0 +1,269 @@
+{
+  "paths": {
+    "/api/v1/account/social-providers": {
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "listAccountSocialProviders",
+        "summary": "List the social sign-in buttons",
+        "description": "With only what a button needs.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["providers"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "providers": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SocialProvider" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/oauth2/social/{slug}/start": {
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "startSocial",
+        "summary": "Go to a social provider",
+        "parameters": [
+          { "$ref": "#/components/parameters/SlugParameter" },
+          { "name": "request", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "next", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": { "302": { "$ref": "#/components/responses/RedirectResponse" } }
+      }
+    },
+    "/oauth2/social/{slug}/callback": {
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "finishSocial",
+        "summary": "Return from a social provider",
+        "parameters": [
+          { "$ref": "#/components/parameters/SlugParameter" },
+          {
+            "name": "code",
+            "in": "query",
+            "description": "The provider’s code.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "The state the sign-in started with.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "description": "Why the provider refused the sign-in.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "error_description",
+            "in": "query",
+            "description": "More about the refusal, for the log.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": { "302": { "$ref": "#/components/responses/RedirectResponse" } }
+      },
+      "post": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "finishSocialByForm",
+        "summary": "Return from a social provider with a form",
+        "description": "Used by Sign in with Apple.",
+        "parameters": [{ "$ref": "#/components/parameters/SlugParameter" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          }
+        },
+        "responses": { "302": { "$ref": "#/components/responses/RedirectResponse" } }
+      }
+    },
+    "/api/v1/account/sso": {
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "listAccountSso",
+        "summary": "List the SSO buttons",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["connections", "available"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "available": { "type": "boolean" },
+                    "connections": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SSOConnection" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/sso/discover": {
+      "post": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "postAccountSsoDiscover",
+        "summary": "Find the SSO connection for an address",
+        "description": "The one that owns the address’s domain.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["emai"],
+                "additionalProperties": false,
+                "properties": { "emai": {} }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["connection", "enforced"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "connection": { "$ref": "#/components/schemas/SSOConnection" },
+                    "enforced": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/oauth2/sso/{slug}/start": {
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "startSSO",
+        "summary": "Go to an SSO provider",
+        "parameters": [
+          { "$ref": "#/components/parameters/SlugParameter" },
+          { "name": "request", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "next", "in": "query", "required": false, "schema": { "type": "string" } },
+          {
+            "name": "login_hint",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": { "302": { "$ref": "#/components/responses/RedirectResponse" } }
+      }
+    },
+    "/oauth2/sso/{slug}/callback": {
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "finishSSO",
+        "summary": "Return from an OpenID Connect provider",
+        "description": "With its `code`, `state` and `iss`.",
+        "parameters": [
+          { "$ref": "#/components/parameters/SlugParameter" },
+          { "name": "code", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "state", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "iss", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "error", "in": "query", "required": false, "schema": { "type": "string" } },
+          {
+            "name": "error_description",
+            "in": "query",
+            "description": "Why the provider refused, for the log.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": { "302": { "$ref": "#/components/responses/RedirectResponse" } }
+      }
+    },
+    "/oauth2/sso/{slug}/acs": {
+      "post": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "holdSAMLResponse",
+        "summary": "Receive a SAML response",
+        "description": "The assertion consumer service. Holds the response until the browser comes back with `GET`.",
+        "parameters": [{ "$ref": "#/components/parameters/SlugParameter" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["SAMLResponse", "RelayState"],
+                "properties": {
+                  "SAMLResponse": { "type": "string" },
+                  "RelayState": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "303": { "$ref": "#/components/responses/RedirectResponse" } }
+      },
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "finishSAML",
+        "summary": "Finish a SAML sign-in",
+        "description": "Checks the held response, in the browser that started the sign-in.",
+        "parameters": [{ "$ref": "#/components/parameters/SlugParameter" }],
+        "responses": { "302": { "$ref": "#/components/responses/RedirectResponse" } }
+      }
+    },
+    "/oauth2/sso/{slug}/metadata": {
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "getSAMLMetadata",
+        "summary": "Get the SAML metadata",
+        "description": "This server’s, as the connection’s service provider.",
+        "parameters": [{ "$ref": "#/components/parameters/SlugParameter" }],
+        "responses": {
+          "200": {
+            "description": "The metadata.",
+            "content": { "application/samlmetadata+xml": { "schema": { "type": "string" } } }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/oauth2/sso/{slug}/jwks": {
+      "get": {
+        "tags": ["Social sign-in and SSO"],
+        "operationId": "getSSOKeys",
+        "summary": "Get an SSO connection’s key",
+        "description": "The one it signs its client assertions with (`private_key_jwt`).",
+        "parameters": [{ "$ref": "#/components/parameters/SlugParameter" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/KeySetResponse" },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

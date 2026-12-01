@@ -8,6 +8,7 @@ hosted sign-in pages and an admin panel.
 | API (Go)      | The provider, the account API and the admin API |
 | `web/id`      | Sign-in pages and each person's own account     |
 | `web/console` | The admin panel                                 |
+| `web/docs`    | The API documentation, for development          |
 
 ## Features
 
@@ -45,7 +46,7 @@ flowchart LR
     subgraph Vard
         id["web/id<br/>sign-in & account"]
         console["web/console<br/>admin panel"]
-        api["API (Go)<br/>:8080 public · :8081 admin"]
+        api["API (Go)<br/>:8080"]
     end
 
     db[(PostgreSQL)]
@@ -103,13 +104,14 @@ optionally, Redis 6.2+.
 
 ```sh
 make setup   # .env with a secret key, the database, dependencies
-make dev     # the API and both apps, with hot reload
+make dev     # the API and every app, with hot reload
 ```
 
 | Open                  | What                                    |
 | --------------------- | --------------------------------------- |
 | http://localhost:5174 | The admin panel: create the first admin |
 | http://localhost:5173 | Sign-in pages and the account           |
+| http://localhost:5175 | The API documentation                   |
 
 `make docker-local` runs the production stack on ports 8080 (id) and 8081
 (console). `make` lists every target.
@@ -166,7 +168,7 @@ documents each. The essentials:
 | Command                 | Does                                               |
 | ----------------------- | -------------------------------------------------- |
 | `make dev`              | Everything, with hot reload; logs in `.logs/`      |
-| `make check`            | Lint, type-check and unit tests, Go and both apps  |
+| `make check`            | Lint, type-check and unit tests, Go and every app  |
 | `make test-integration` | The live tests against Postgres (and Redis if set) |
 | `make fmt`              | Formats everything                                 |
 | `make generate`         | The apps' API types from `api/openapi/`            |
@@ -187,9 +189,10 @@ internal/
   crypto/          jose, totp, recovery; brand and config sit beside them
   httpapi/         the routes and one package per subject
   app/             builds and runs it all
-api/openapi/       the API descriptions
+api/openapi/       the API descriptions, in JSON
 i18n/              the English that ships
 web/id, web/console  the two apps
+web/docs             the API documentation (Scalar, rendered on the server)
 tests/integration/   the whole server over HTTP
 ```
 
@@ -201,11 +204,13 @@ tests/integration/   the whole server over HTTP
 - **Design system (console):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
   (`ads.css` and `ADS-LICENSE` in `web/console/src/lib/styles`; `web/id`
-  uses the same tokens for now). Tokens and specs only: no Atlassian logos,
+  uses the same tokens for now, and `web/docs` some of them). Tokens and specs only: no Atlassian logos,
   fonts or code.
 - **Icons:** [Remix Icon](https://remixicon.com) 4.8.0, Apache License 2.0;
   provider marks remain their owners' trademarks.
-- **Favicons:** the apps' is the Svelte logo from SvelteKit's template; the
+- **API documentation:** [Scalar](https://scalar.com), MIT.
+- **Favicons:** `web/docs` has a Remix Icon; the other apps' is the Svelte
+  logo from SvelteKit's template; the
   API's and the panel's default logo are a placeholder "V".
 
 ## License

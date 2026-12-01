@@ -114,9 +114,9 @@ Rules, enforced by `layers_test.go`:
 4. `jose.NewSealer` loads the secret keys; `seed` writes the singleton rows.
 5. `services.New` (in `httpapi/services`) builds the service provider —
    signing keys, then the use-case services.
-6. `httpapi.NewPublic` / `httpapi.NewAdmin` build the two gin engines and
-   mount every route.
-7. `Run` serves both listeners and starts the background workers
+6. `httpapi.New` builds the two gin engines, mounts every route, and puts
+   both behind one handler.
+7. `Run` serves it on one port and starts the background workers
    (key maintenance, audit sweeping, back-channel sender, metadata refresh),
    stopping everything in order within `shutdownGrace` (15 s) on signal.
 

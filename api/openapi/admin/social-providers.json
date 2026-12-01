@@ -1,0 +1,166 @@
+{
+  "paths": {
+    "/api/v1/admin/social-providers": {
+      "get": {
+        "tags": ["Social sign-in"],
+        "operationId": "listAdminSocialProviders",
+        "summary": "List social providers",
+        "description": "With the kinds a new one may be.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["providers", "kinds"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kinds": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SocialSpec" }
+                    },
+                    "providers": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SocialProvider" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "tags": ["Social sign-in"],
+        "operationId": "postAdminSocialProviders",
+        "summary": "Create a social provider",
+        "description": "Its credentials are only proved by the first sign-in.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SocialProviderInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["provider"],
+                  "additionalProperties": false,
+                  "properties": { "provider": { "$ref": "#/components/schemas/SocialProvider" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/social-providers/{id}": {
+      "get": {
+        "tags": ["Social sign-in"],
+        "operationId": "getAdminSocialProviders",
+        "summary": "Get a social provider",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["provider"],
+                  "additionalProperties": false,
+                  "properties": { "provider": { "$ref": "#/components/schemas/SocialProvider" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "patch": {
+        "tags": ["Social sign-in"],
+        "operationId": "updateAdminSocialProviders",
+        "summary": "Update a social provider",
+        "description": "Its kind and slug never change.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SocialProviderInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["provider"],
+                  "additionalProperties": false,
+                  "properties": { "provider": { "$ref": "#/components/schemas/SocialProvider" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "delete": {
+        "tags": ["Social sign-in"],
+        "operationId": "deleteAdminSocialProviders",
+        "summary": "Delete a social provider",
+        "description": "The accounts stay, but some may lose their only way to sign in.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Done. There is no body." },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/social-providers/{id}/secret": {
+      "get": {
+        "tags": ["Social sign-in"],
+        "operationId": "listAdminSocialProvidersSecret",
+        "summary": "Get a social provider’s secret",
+        "description": "Takes permission to change the provider. Every read is recorded in the activity log.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["secret", "kind"],
+                  "additionalProperties": false,
+                  "properties": { "kind": { "type": "string" }, "secret": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

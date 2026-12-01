@@ -29,26 +29,21 @@ func raw(t *testing.T, method, url, body string, headers map[string]string) int 
 	return res.StatusCode
 }
 
-// The admin API answers only on the admin listener; the provider only on the
-// public one.
-func TestLiveAdminAPIIsNotOnThePublicServer(t *testing.T) {
+// The provider, the account API and the admin API all answer on one address.
+func TestLiveOneAddressServesEveryAPI(t *testing.T) {
 	t.Parallel()
 
 	s := newLiveServer(t)
 	s.superAdmin()
 
-	if status := raw(t, http.MethodGet, s.root+"/api/v1/admin/setup", "", nil); status != http.StatusNotFound {
-		t.Errorf("public GET /api/v1/admin/setup = %d, want 404", status)
-	}
 	login := `{"username":"root@example.com","password":"root-password-1"}`
-	if status := raw(t, http.MethodPost, s.root+"/api/v1/admin/auth/login", login, map[string]string{"Content-Type": "application/json"}); status != http.StatusNotFound {
-		t.Errorf("public admin login = %d, want 404", status)
+	if status := raw(t, http.MethodPost, s.root+"/api/v1/admin/auth/login", login, map[string]string{"Content-Type": "application/json"}); status != http.StatusOK {
+		t.Errorf("admin login = %d, want 200", status)
 	}
-	if status := raw(t, http.MethodPost, s.adminRoot+"/api/v1/admin/auth/login", login, map[string]string{"Content-Type": "application/json"}); status != http.StatusOK {
-		t.Errorf("admin login on the admin server = %d, want 200", status)
-	}
-	if status := raw(t, http.MethodGet, s.adminRoot+"/.well-known/openid-configuration", "", nil); status != http.StatusNotFound {
-		t.Errorf("admin server discovery = %d, want 404", status)
+	for _, path := range []string{"/.well-known/openid-configuration", "/api/v1/account/organization", "/readyz"} {
+		if status := raw(t, http.MethodGet, s.root+path, "", nil); status != http.StatusOK {
+			t.Errorf("GET %s = %d, want 200", path, status)
+		}
 	}
 }
 
@@ -75,9 +70,9 @@ func TestLiveCookieAPIsRefuseOtherOrigins(t *testing.T) {
 			map[string]string{"Content-Type": "text/plain", "Origin": testAccountURL}, http.StatusUnsupportedMediaType},
 		{"the id app itself", s.root + "/api/v1/account/login", login,
 			map[string]string{"Content-Type": "application/json", "Origin": testAccountURL}, http.StatusUnauthorized},
-		{"the id app's origin on the admin API", s.adminRoot + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
+		{"the id app's origin on the admin API", s.root + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
 			map[string]string{"Content-Type": "application/json", "Origin": testAccountURL}, http.StatusForbidden},
-		{"the console itself", s.adminRoot + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
+		{"the console itself", s.root + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
 			map[string]string{"Content-Type": "application/json", "Origin": "http://admin.test"}, http.StatusOK},
 	}
 

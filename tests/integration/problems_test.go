@@ -134,7 +134,7 @@ func TestLiveErrorsCarryCodes(t *testing.T) {
 	}
 
 	// Sent as problem details, from either server.
-	for _, address := range []string{s.root + "/nothing-here", s.adminRoot + "/api/v1/admin/languages"} {
+	for _, address := range []string{s.root + "/nothing-here", s.root + "/api/v1/admin/languages"} {
 		res, err := http.Get(address)
 		if err != nil {
 			t.Fatal(err)

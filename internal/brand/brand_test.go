@@ -21,6 +21,7 @@ import (
 // language.
 var brands = map[string][]string{
 	"web/console/src/lib/brand.ts": {AdminSessionCookie, HostPrefix + AdminSessionCookie},
+	"web/docs/src/lib/brand.ts":    {},
 	"web/id/src/lib/brand.ts":      {UserSessionCookie, HostPrefix + UserSessionCookie, LanguageCookie},
 }
 

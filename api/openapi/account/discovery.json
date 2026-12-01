@@ -1,0 +1,126 @@
+{
+  "paths": {
+    "/.well-known/openid-configuration": {
+      "get": {
+        "tags": ["Discovery"],
+        "operationId": "discovery",
+        "summary": "Get the discovery document",
+        "description": "Every endpoint and what it supports (OpenID Connect Discovery, RFC 8414).",
+        "responses": {
+          "200": {
+            "description": "The document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["issuer", "authorization_endpoint", "token_endpoint", "jwks_uri"],
+                  "additionalProperties": true,
+                  "properties": {
+                    "issuer": { "type": "string" },
+                    "authorization_endpoint": { "type": "string" },
+                    "token_endpoint": { "type": "string" },
+                    "jwks_uri": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/jwks.json": {
+      "get": {
+        "tags": ["Discovery"],
+        "operationId": "keys",
+        "summary": "Get the signing keys",
+        "description": "The public keys tokens are checked with.",
+        "responses": { "200": { "$ref": "#/components/responses/KeySetResponse" } }
+      }
+    },
+    "/.well-known/apple-app-site-association": {
+      "get": {
+        "tags": ["Discovery"],
+        "operationId": "appleAssociation",
+        "summary": "List the iOS apps",
+        "description": "The apps that may use the sign-in passkeys (`webcredentials`).",
+        "responses": {
+          "200": {
+            "description": "The apps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["webcredentials"],
+                  "properties": {
+                    "webcredentials": {
+                      "type": "object",
+                      "required": ["apps"],
+                      "properties": { "apps": { "type": "array", "items": { "type": "string" } } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/.well-known/assetlinks.json": {
+      "get": {
+        "tags": ["Discovery"],
+        "operationId": "assetLinks",
+        "summary": "List the Android apps",
+        "description": "The apps that may use the sign-in passkeys (`get_login_creds`).",
+        "responses": {
+          "200": {
+            "description": "The apps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["relation", "target"],
+                    "properties": {
+                      "relation": { "type": "array", "items": { "type": "string" } },
+                      "target": {
+                        "type": "object",
+                        "required": ["namespace", "package_name", "sha256_cert_fingerprints"],
+                        "properties": {
+                          "namespace": { "type": "string" },
+                          "package_name": { "type": "string" },
+                          "sha256_cert_fingerprints": {
+                            "type": "array",
+                            "items": { "type": "string" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/account/openapi.json": {
+      "get": {
+        "tags": ["Discovery"],
+        "operationId": "describeAccountAPI",
+        "summary": "Get this API description",
+        "responses": {
+          "200": {
+            "description": "The OpenAPI 3.1 document.",
+            "content": {
+              "application/json": { "schema": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  }
+}

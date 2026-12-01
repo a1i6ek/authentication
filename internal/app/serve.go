@@ -32,19 +32,17 @@ func newServer(addr string, handler http.Handler) *http.Server {
 
 const shutdownGrace = 15 * time.Second
 
-// serve runs every server until ctx ends or one of them fails, then gives the
-// requests under way shutdownGrace to finish.
-func serve(ctx context.Context, log *slog.Logger, servers map[string]*http.Server) error {
-	failed := make(chan error, len(servers))
-	for name, server := range servers {
-		log.Info("server listening", "server", name, "addr", server.Addr)
+// serve runs the server until ctx ends or it fails, then gives the requests
+// under way shutdownGrace to finish.
+func serve(ctx context.Context, log *slog.Logger, server *http.Server) error {
+	log.Info("server listening", "addr", server.Addr)
 
-		go func() {
-			if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-				failed <- fmt.Errorf("the %s server: %w", name, err)
-			}
-		}()
-	}
+	failed := make(chan error, 1)
+	go func() {
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			failed <- fmt.Errorf("the server: %w", err)
+		}
+	}()
 
 	var err error
 	select {
@@ -56,9 +54,7 @@ func serve(ctx context.Context, log *slog.Logger, servers map[string]*http.Serve
 	shutdown, cancel := context.WithTimeout(context.Background(), shutdownGrace)
 	defer cancel()
 
-	for _, server := range servers {
-		_ = server.Shutdown(shutdown)
-	}
+	_ = server.Shutdown(shutdown)
 
 	return err
 }

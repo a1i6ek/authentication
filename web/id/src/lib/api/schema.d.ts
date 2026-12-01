@@ -11,7 +11,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** The iOS apps that may use the sign-in passkeys (webcredentials) */
+		/**
+		 * List the iOS apps
+		 * @description The apps that may use the sign-in passkeys (`webcredentials`).
+		 */
 		get: operations['appleAssociation'];
 		put?: never;
 		post?: never;
@@ -28,7 +31,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** The Android apps that may use the sign-in passkeys (get_login_creds) */
+		/**
+		 * List the Android apps
+		 * @description The apps that may use the sign-in passkeys (`get_login_creds`).
+		 */
 		get: operations['assetLinks'];
 		put?: never;
 		post?: never;
@@ -45,7 +51,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** The keys tokens are signed with */
+		/**
+		 * Get the signing keys
+		 * @description The public keys tokens are checked with.
+		 */
 		get: operations['keys'];
 		put?: never;
 		post?: never;
@@ -62,7 +71,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** The discovery document (OpenID Connect Discovery, RFC 8414) */
+		/**
+		 * Get the discovery document
+		 * @description Every endpoint and what it supports (OpenID Connect Discovery, RFC 8414).
+		 */
 		get: operations['discovery'];
 		put?: never;
 		post?: never;
@@ -81,7 +93,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post agreements */
+		/** Answer the agreements page */
 		post: operations['postAccountAgreements'];
 		delete?: never;
 		options?: never;
@@ -96,7 +108,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read applications/{client_id} */
+		/**
+		 * Get an application
+		 * @description Lets the signed-out page offer a way back to it.
+		 */
 		get: operations['getAccountApplications'];
 		put?: never;
 		post?: never;
@@ -113,7 +128,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List connected-applications */
+		/** List your connected applications */
 		get: operations['listAccountConnectedApplications'];
 		put?: never;
 		post?: never;
@@ -133,7 +148,10 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete connected-applications/{client_id} */
+		/**
+		 * Disconnect an application
+		 * @description Revokes its refresh tokens for you.
+		 */
 		delete: operations['deleteAccountConnectedApplications'];
 		options?: never;
 		head?: never;
@@ -147,10 +165,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read consent */
+		/** Get what an application asks for */
 		get: operations['listAccountConsent'];
 		put?: never;
-		/** Post consent */
+		/** Answer the consent page */
 		post: operations['postAccountConsent'];
 		delete?: never;
 		options?: never;
@@ -165,10 +183,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read device */
+		/** Get what a device asks for */
 		get: operations['listAccountDevice'];
 		put?: never;
-		/** Post device */
+		/** Allow or refuse a device */
 		post: operations['postAccountDevice'];
 		delete?: never;
 		options?: never;
@@ -185,7 +203,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post email */
+		/**
+		 * Start changing your email address
+		 * @description Takes your current password and a browser session: an access token is refused. Answers the same whether or not the address is taken.
+		 */
 		post: operations['postAccountEmail'];
 		delete?: never;
 		options?: never;
@@ -202,7 +223,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post forgot-password */
+		/**
+		 * Send a password reset link
+		 * @description Answers the same whether or not the address has an account.
+		 */
 		post: operations['postAccountForgotPassword'];
 		delete?: never;
 		options?: never;
@@ -217,7 +241,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List languages */
+		/**
+		 * List the languages
+		 * @description And the one shown to someone who has not chosen.
+		 */
 		get: operations['listAccountLanguages'];
 		put?: never;
 		post?: never;
@@ -234,7 +261,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read languages/{code} */
+		/**
+		 * Get a language’s text
+		 * @description With every key filled in.
+		 */
 		get: operations['getAccountLanguages'];
 		put?: never;
 		post?: never;
@@ -253,7 +283,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login */
+		/**
+		 * Sign in
+		 * @description For a sign-in under way, also says where to go next.
+		 */
 		post: operations['postAccountLogin'];
 		delete?: never;
 		options?: never;
@@ -268,7 +301,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read login-options */
+		/**
+		 * Get the sign-in options
+		 * @description The options of the login flow for a sign-in under way, or of the default flow.
+		 */
 		get: operations['listAccountLoginOptions'];
 		put?: never;
 		post?: never;
@@ -287,7 +323,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/code */
+		/**
+		 * Finish with an emailed code
+		 * @description Answers as the sign-in itself does.
+		 */
 		post: operations['postAccountLoginCode'];
 		delete?: never;
 		options?: never;
@@ -304,7 +343,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/code/resend */
+		/**
+		 * Send another code
+		 * @description Answers with the wait before the next one.
+		 */
 		post: operations['postAccountLoginCodeResend'];
 		delete?: never;
 		options?: never;
@@ -321,7 +363,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/passkey */
+		/**
+		 * Start a passkey sign-in
+		 * @description With a passkey alone.
+		 */
 		post: operations['postAccountLoginPasskey'];
 		delete?: never;
 		options?: never;
@@ -338,7 +383,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/passkey/finish */
+		/** Finish a passkey sign-in */
 		post: operations['postAccountLoginPasskeyFinish'];
 		delete?: never;
 		options?: never;
@@ -353,10 +398,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read login/second-factor */
+		/**
+		 * Get the second-factor options
+		 * @description For the sign-in the browser’s cookie names.
+		 */
 		get: operations['listAccountLoginSecondFactor'];
 		put?: never;
-		/** Post login/second-factor */
+		/**
+		 * Finish with a second factor
+		 * @description Answers as the sign-in itself does.
+		 */
 		post: operations['postAccountLoginSecondFactor'];
 		delete?: never;
 		options?: never;
@@ -373,7 +424,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/second-factor/authenticator */
+		/** Start adding an authenticator app while signing in */
 		post: operations['postAccountLoginSecondFactorAuthenticator'];
 		delete?: never;
 		options?: never;
@@ -390,7 +441,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/second-factor/authenticator/confirm */
+		/** Finish adding an authenticator app while signing in */
 		post: operations['postAccountLoginSecondFactorAuthenticatorConfirm'];
 		delete?: never;
 		options?: never;
@@ -407,7 +458,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/second-factor/leave */
+		/**
+		 * Give up a waiting sign-in
+		 * @description Answers where to go: the application, told `access_denied`, or the account page.
+		 */
 		post: operations['postAccountLoginSecondFactorLeave'];
 		delete?: never;
 		options?: never;
@@ -424,7 +478,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/second-factor/passkeys */
+		/** Start adding a passkey while signing in */
 		post: operations['postAccountLoginSecondFactorPasskeys'];
 		delete?: never;
 		options?: never;
@@ -441,7 +495,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post login/second-factor/passkeys/finish */
+		/** Finish adding a passkey while signing in */
 		post: operations['postAccountLoginSecondFactorPasskeysFinish'];
 		delete?: never;
 		options?: never;
@@ -458,7 +512,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post logout */
+		/**
+		 * Sign out of this browser
+		 * @description Says where to go next: the application’s registered address, or the signed-out page.
+		 */
 		post: operations['postAccountLogout'];
 		delete?: never;
 		options?: never;
@@ -473,14 +530,14 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read me */
+		/** Get your account */
 		get: operations['listAccountMe'];
 		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
-		/** Update me */
+		/** Change your name */
 		patch: operations['updateAccountMe'];
 		trace?: never;
 	};
@@ -491,7 +548,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** This description, bundled into one document */
+		/** Get this API description */
 		get: operations['describeAccountAPI'];
 		put?: never;
 		post?: never;
@@ -508,7 +565,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read organization */
+		/** Get the organization */
 		get: operations['listAccountOrganization'];
 		put?: never;
 		post?: never;
@@ -525,7 +582,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read organization/logo */
+		/** Get the organization’s logo */
 		get: operations['listAccountOrganizationLogo'];
 		put?: never;
 		post?: never;
@@ -544,7 +601,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post password */
+		/** Change your password */
 		post: operations['postAccountPassword'];
 		delete?: never;
 		options?: never;
@@ -561,7 +618,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post register */
+		/**
+		 * Create an account
+		 * @description For a sign-in under way, and signs it in.
+		 */
 		post: operations['postAccountRegister'];
 		delete?: never;
 		options?: never;
@@ -576,7 +636,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read requests/{handle} */
+		/**
+		 * Get a sign-in under way
+		 * @description The application it is for, as its sign-in page shows it.
+		 */
 		get: operations['getAccountRequests'];
 		put?: never;
 		post?: never;
@@ -593,10 +656,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read reset-password */
+		/** Check a password reset link */
 		get: operations['listAccountResetPassword'];
 		put?: never;
-		/** Post reset-password */
+		/** Set a new password with a reset link */
 		post: operations['postAccountResetPassword'];
 		delete?: never;
 		options?: never;
@@ -611,7 +674,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List sessions */
+		/** List your sessions */
 		get: operations['listAccountSessions'];
 		put?: never;
 		post?: never;
@@ -631,7 +694,7 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete sessions/{id} */
+		/** Sign another browser out */
 		delete: operations['deleteAccountSessions'];
 		options?: never;
 		head?: never;
@@ -645,7 +708,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List social-providers */
+		/**
+		 * List the social sign-in buttons
+		 * @description With only what a button needs.
+		 */
 		get: operations['listAccountSocialProviders'];
 		put?: never;
 		post?: never;
@@ -662,7 +728,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** List sso */
+		/** List the SSO buttons */
 		get: operations['listAccountSso'];
 		put?: never;
 		post?: never;
@@ -681,7 +747,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post sso/discover */
+		/**
+		 * Find the SSO connection for an address
+		 * @description The one that owns the address’s domain.
+		 */
 		post: operations['postAccountSsoDiscover'];
 		delete?: never;
 		options?: never;
@@ -698,7 +767,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post step-up */
+		/**
+		 * Start a step-up
+		 * @description For the application a device asks for. Starts nothing when the session already meets its login flow.
+		 */
 		post: operations['postAccountStepUp'];
 		delete?: never;
 		options?: never;
@@ -713,7 +785,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Read two-step */
+		/** Get your two-step verification */
 		get: operations['listAccountTwoStep'];
 		put?: never;
 		post?: never;
@@ -732,7 +804,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post two-step/authenticator */
+		/** Start adding an authenticator app */
 		post: operations['postAccountTwoStepAuthenticator'];
 		delete?: never;
 		options?: never;
@@ -749,7 +821,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post two-step/authenticator/confirm */
+		/** Finish adding an authenticator app */
 		post: operations['postAccountTwoStepAuthenticatorConfirm'];
 		delete?: never;
 		options?: never;
@@ -767,7 +839,7 @@ export interface paths {
 		get?: never;
 		put?: never;
 		post?: never;
-		/** Delete two-step/factors/{id} */
+		/** Remove a factor */
 		delete: operations['deleteAccountTwoStepFactors'];
 		options?: never;
 		head?: never;
@@ -783,7 +855,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post two-step/passkeys */
+		/** Start adding a passkey */
 		post: operations['postAccountTwoStepPasskeys'];
 		delete?: never;
 		options?: never;
@@ -800,7 +872,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post two-step/passkeys/finish */
+		/** Finish adding a passkey */
 		post: operations['postAccountTwoStepPasskeysFinish'];
 		delete?: never;
 		options?: never;
@@ -817,7 +889,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post two-step/recovery-codes */
+		/** Make new recovery codes */
 		post: operations['postAccountTwoStepRecoveryCodes'];
 		delete?: never;
 		options?: never;
@@ -834,7 +906,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Post verify-email */
+		/**
+		 * Verify an email address
+		 * @description Uses a verification link. A `POST`, so a mail scanner that follows links cannot use it up.
+		 */
 		post: operations['postAccountVerifyEmail'];
 		delete?: never;
 		options?: never;
@@ -850,7 +925,7 @@ export interface paths {
 			cookie?: never;
 		};
 		/**
-		 * Start a sign-in (RFC 6749 §4.1.1, PKCE required)
+		 * Start a sign-in
 		 * @description Sends the browser to the sign-in pages, or, signed in already, back to
 		 *     the application with a code. A refused request goes back with error and
 		 *     state when its redirect_uri is registered, and to the error page
@@ -859,7 +934,10 @@ export interface paths {
 		 */
 		get: operations['authorize'];
 		put?: never;
-		/** Start a sign-in, the parameters posted (OpenID Connect Core §3.1.2.1) */
+		/**
+		 * Start a sign-in with a form
+		 * @description The same as `GET`, with the parameters posted (OpenID Connect Core §3.1.2.1).
+		 */
 		post: operations['authorizeByForm'];
 		delete?: never;
 		options?: never;
@@ -876,7 +954,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Start a device's sign-in (RFC 8628) */
+		/**
+		 * Start a device sign-in
+		 * @description For a device without a browser (RFC 8628).
+		 */
 		post: operations['startDevice'];
 		delete?: never;
 		options?: never;
@@ -893,7 +974,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Say whether a token is live (RFC 7662), as JSON or signed (RFC 9701) */
+		/**
+		 * Check a token
+		 * @description Says whether a token is live (RFC 7662), as JSON or signed (RFC 9701).
+		 */
 		post: operations['introspect'];
 		delete?: never;
 		options?: never;
@@ -908,10 +992,13 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Sign out (RP-Initiated Logout) */
+		/**
+		 * Sign out
+		 * @description RP-Initiated Logout. Without an `id_token_hint`, the person is asked first.
+		 */
 		get: operations['logout'];
 		put?: never;
-		/** Sign out, the parameters posted */
+		/** Sign out with a form */
 		post: operations['logoutByForm'];
 		delete?: never;
 		options?: never;
@@ -928,7 +1015,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Push an authorization request (RFC 9126) */
+		/**
+		 * Push an authorization request
+		 * @description Sends a sign-in’s parameters straight to the server, so they are not in the browser’s address (RFC 9126).
+		 */
 		post: operations['pushAuthorization'];
 		delete?: never;
 		options?: never;
@@ -945,7 +1035,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Register a client (RFC 7591), with an initial access token */
+		/**
+		 * Register a client
+		 * @description Dynamic registration (RFC 7591), which takes an initial access token.
+		 */
 		post: operations['registerClient'];
 		delete?: never;
 		options?: never;
@@ -962,7 +1055,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Revoke a token (RFC 7009) */
+		/**
+		 * Revoke a token
+		 * @description RFC 7009.
+		 */
 		post: operations['revoke'];
 		delete?: never;
 		options?: never;
@@ -977,10 +1073,13 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** The provider's answer */
+		/** Return from a social provider */
 		get: operations['finishSocial'];
 		put?: never;
-		/** The provider's answer, posted (Sign in with Apple) */
+		/**
+		 * Return from a social provider with a form
+		 * @description Used by Sign in with Apple.
+		 */
 		post: operations['finishSocialByForm'];
 		delete?: never;
 		options?: never;
@@ -995,7 +1094,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Send the browser to the provider */
+		/** Go to a social provider */
 		get: operations['startSocial'];
 		put?: never;
 		post?: never;
@@ -1012,10 +1111,16 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Finish the SAML sign-in the held response answers, in the browser that started it */
+		/**
+		 * Finish a SAML sign-in
+		 * @description Checks the held response, in the browser that started the sign-in.
+		 */
 		get: operations['finishSAML'];
 		put?: never;
-		/** A SAML provider's response (the assertion consumer service) */
+		/**
+		 * Receive a SAML response
+		 * @description The assertion consumer service. Holds the response until the browser comes back with `GET`.
+		 */
 		post: operations['holdSAMLResponse'];
 		delete?: never;
 		options?: never;
@@ -1030,7 +1135,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** An OpenID Connect provider's answer (code, state, iss) */
+		/**
+		 * Return from an OpenID Connect provider
+		 * @description With its `code`, `state` and `iss`.
+		 */
 		get: operations['finishSSO'];
 		put?: never;
 		post?: never;
@@ -1047,7 +1155,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** The key the connection signs its client assertions with (private_key_jwt) */
+		/**
+		 * Get an SSO connection’s key
+		 * @description The one it signs its client assertions with (`private_key_jwt`).
+		 */
 		get: operations['getSSOKeys'];
 		put?: never;
 		post?: never;
@@ -1064,7 +1175,10 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** This server's SAML metadata, as the connection's service provider */
+		/**
+		 * Get the SAML metadata
+		 * @description This server’s, as the connection’s service provider.
+		 */
 		get: operations['getSAMLMetadata'];
 		put?: never;
 		post?: never;
@@ -1081,7 +1195,7 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Send the browser to the connection's provider */
+		/** Go to an SSO provider */
 		get: operations['startSSO'];
 		put?: never;
 		post?: never;
@@ -1101,7 +1215,7 @@ export interface paths {
 		get?: never;
 		put?: never;
 		/**
-		 * Issue tokens (RFC 6749 §3.2)
+		 * Get tokens
 		 * @description For an authorization code, a refresh token, a device code, client
 		 *     credentials or a token exchange (RFC 8693). A client authenticates with
 		 *     HTTP Basic, client_secret_post or a client assertion (RFC 7523). Every
@@ -1122,10 +1236,13 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** The signed-in user's claims (OpenID Connect Core §5.3) */
+		/**
+		 * Get the user’s claims
+		 * @description The claims the access token’s scopes allow (OpenID Connect Core §5.3).
+		 */
 		get: operations['userinfo'];
 		put?: never;
-		/** The signed-in user's claims, the token posted */
+		/** Get the user’s claims with a form */
 		post: operations['userinfoByForm'];
 		delete?: never;
 		options?: never;
@@ -1849,7 +1966,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -1874,7 +1991,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -1897,7 +2014,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -1922,7 +2039,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -1934,14 +2051,17 @@ export interface operations {
 	};
 	listAccountConsent: {
 		parameters: {
-			query?: never;
+			query: {
+				/** @description The sign-in under way. */
+				request: string;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -1968,7 +2088,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -1984,14 +2104,17 @@ export interface operations {
 	};
 	listAccountDevice: {
 		parameters: {
-			query?: never;
+			query: {
+				/** @description The code the device shows. */
+				user_code: string;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2022,7 +2145,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -2048,7 +2171,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2079,7 +2202,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2102,7 +2225,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2128,7 +2251,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2163,7 +2286,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2177,14 +2300,17 @@ export interface operations {
 	};
 	listAccountLoginOptions: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description The sign-in under way. Without one, the default flow’s options are answered. */
+				request?: string;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2214,7 +2340,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2241,7 +2367,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2271,7 +2397,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2302,7 +2428,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2323,7 +2449,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2350,7 +2476,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2371,7 +2497,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2400,7 +2526,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2421,7 +2547,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2442,7 +2568,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2472,7 +2598,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2502,7 +2628,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2526,7 +2652,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2556,7 +2682,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2601,7 +2727,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2624,7 +2750,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2652,7 +2778,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2679,7 +2805,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2702,7 +2828,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2716,14 +2842,17 @@ export interface operations {
 	};
 	listAccountResetPassword: {
 		parameters: {
-			query?: never;
+			query: {
+				/** @description The reset link’s token. */
+				token: string;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2753,7 +2882,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2776,7 +2905,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2801,7 +2930,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -2820,7 +2949,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2843,7 +2972,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2873,7 +3002,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2903,7 +3032,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2924,7 +3053,7 @@ export interface operations {
 		};
 		requestBody?: never;
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2953,7 +3082,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -2982,7 +3111,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3011,7 +3140,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description Done. There is no body. */
 			204: {
 				headers: {
 					[name: string]: unknown;
@@ -3036,7 +3165,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3066,7 +3195,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3093,7 +3222,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3121,7 +3250,7 @@ export interface operations {
 			};
 		};
 		responses: {
-			/** @description Done. */
+			/** @description OK. */
 			200: {
 				headers: {
 					[name: string]: unknown;
@@ -3376,7 +3505,16 @@ export interface operations {
 	};
 	finishSocial: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description The provider’s code. */
+				code?: string;
+				/** @description The state the sign-in started with. */
+				state?: string;
+				/** @description Why the provider refused the sign-in. */
+				error?: string;
+				/** @description More about the refusal, for the log. */
+				error_description?: string;
+			};
 			header?: never;
 			path: {
 				slug: components['parameters']['SlugParameter'];
@@ -3467,6 +3605,8 @@ export interface operations {
 				state?: string;
 				iss?: string;
 				error?: string;
+				/** @description Why the provider refused, for the log. */
+				error_description?: string;
 			};
 			header?: never;
 			path: {

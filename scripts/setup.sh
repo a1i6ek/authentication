@@ -41,6 +41,6 @@ scripts/db.sh create
 go run ./cmd/vard migrate up
 
 # The apps' dependencies.
-for app in console id; do (cd "web/$app" && bun install --frozen-lockfile); done
+for app in console id docs; do (cd "web/$app" && bun install --frozen-lockfile); done
 
 echo "Ready. Start everything with: make dev"

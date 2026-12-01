@@ -1,5 +1,5 @@
 /**
- * The admin API's types, each its schema in api/openapi/admin/schemas.yaml: generated into
+ * The admin API's types, each its schema in api/openapi/admin/components.json: generated into
  * schema.d.ts by `make generate` (openapi-typescript), never written here. A new type is a
  * schema there first.
  */

@@ -1,0 +1,40 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Account API",
+    "version": "1",
+    "description": "What applications use to sign people in, and what the sign-in and account pages call.\n\n- **Applications** need only *OAuth 2.0 and OpenID Connect* and *Discovery*.\n- **A person’s own account** takes their browser session. Where a browser is not required, an account API access token also works: `account.read` to read, `account.write` to change.\n- **Errors** are problem details (RFC 9457), except from the OAuth endpoints. Tell them apart by `code`, and show people `detail`.",
+    "license": { "name": "MIT", "identifier": "MIT" }
+  },
+  "servers": [{ "url": "/" }],
+  "tags": [
+    {
+      "name": "OAuth 2.0 and OpenID Connect",
+      "description": "What applications call to sign people in and get tokens. Errors are RFC 6749’s `error` and `error_description`, not problem details."
+    },
+    { "name": "Discovery", "description": "What the server publishes about itself." },
+    { "name": "Sign-in", "description": "The sign-in pages, from the first step to signing out." },
+    {
+      "name": "Consent and devices",
+      "description": "What only the person, in their own browser, may answer."
+    },
+    {
+      "name": "Registration and recovery",
+      "description": "New accounts, forgotten passwords and proving an address."
+    },
+    { "name": "Profile", "description": "The signed-in person’s own account." },
+    {
+      "name": "Two-step verification",
+      "description": "The signed-in person’s authenticator app, passkeys and recovery codes."
+    },
+    {
+      "name": "Sessions and connected applications",
+      "description": "Where the person is signed in, and what can act for them."
+    },
+    { "name": "Social sign-in and SSO", "description": "Signing in with another provider." },
+    {
+      "name": "Organization and languages",
+      "description": "What the sign-in pages show. Anyone may read it."
+    }
+  ]
+}

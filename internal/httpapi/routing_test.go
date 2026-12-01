@@ -72,12 +72,13 @@ func TestTheIDAppLetsTheProviderTakeFormPosts(t *testing.T) {
 	}
 }
 
-// Each app's pages hold who is signed in, so its policy refuses what would
-// let an injected tag do anything with them: no script but its own, no
+// The id and console pages hold who is signed in, and the documentation runs
+// a large script that is not ours, so each app's policy refuses what would let
+// an injected tag do anything with its pages: no script but its own, no
 // plugin, no <base> pointing its links elsewhere, no form sending what was
 // typed to another site, and no frame around it.
 func TestTheAppsPoliciesHoldTheirPagesIn(t *testing.T) {
-	for _, app := range []string{"id", "console"} {
+	for _, app := range []string{"id", "console", "docs"} {
 		config := read(t, "../../web/"+app+"/vite.config.ts")
 		for _, directive := range []string{
 			`'script-src': ['self']`,
@@ -89,6 +90,18 @@ func TestTheAppsPoliciesHoldTheirPagesIn(t *testing.T) {
 			if !strings.Contains(config, directive) {
 				t.Errorf("web/%s/vite.config.ts: the policy does not say %s", app, directive)
 			}
+		}
+	}
+}
+
+// The documentation's script is Scalar's, which can call its maker's servers
+// (an agent that uploads the description, a proxy, a registry). Its policy
+// keeps the browser from all of them, whatever the script is told.
+func TestTheDocumentationCallsNobodyElse(t *testing.T) {
+	config := read(t, "../../web/docs/vite.config.ts")
+	for _, directive := range []string{`'default-src': ['self']`, `'connect-src': ['self']`, `'img-src': ['self', 'data:']`, `'font-src': ['self']`} {
+		if !strings.Contains(config, directive) {
+			t.Errorf("web/docs/vite.config.ts: the policy does not say %s", directive)
 		}
 	}
 }

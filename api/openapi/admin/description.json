@@ -1,0 +1,20 @@
+{
+  "paths": {
+    "/api/v1/admin/openapi.json": {
+      "get": {
+        "tags": ["API description"],
+        "operationId": "describeAdminAPI",
+        "summary": "Get this API description",
+        "responses": {
+          "200": {
+            "description": "The OpenAPI 3.1 document.",
+            "content": {
+              "application/json": { "schema": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  }
+}

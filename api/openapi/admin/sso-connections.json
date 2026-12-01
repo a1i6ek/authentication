@@ -1,0 +1,245 @@
+{
+  "paths": {
+    "/api/v1/admin/sso-connections": {
+      "get": {
+        "tags": ["SSO connections"],
+        "operationId": "listAdminSsoConnections",
+        "summary": "List SSO connections",
+        "description": "With how many people sign in through each.",
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["connections"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "connections": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SSOConnection" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "tags": ["SSO connections"],
+        "operationId": "postAdminSsoConnections",
+        "summary": "Create an SSO connection",
+        "description": "It starts disabled. A SAML connection gets its own signing key and certificate.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SSOConnectionInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["connection"],
+                  "additionalProperties": false,
+                  "properties": { "connection": { "$ref": "#/components/schemas/SSOConnection" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/sso-connections/test": {
+      "post": {
+        "tags": ["SSO connections"],
+        "operationId": "postAdminSsoConnectionsTest",
+        "summary": "Test an SSO provider",
+        "description": "Tries an OpenID Connect issuer’s discovery, or a SAML provider’s metadata.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SSOTestInput" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/SSOTestResult" } }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/sso-connections/{id}": {
+      "get": {
+        "tags": ["SSO connections"],
+        "operationId": "getAdminSsoConnections",
+        "summary": "Get an SSO connection",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["connection"],
+                  "additionalProperties": false,
+                  "properties": { "connection": { "$ref": "#/components/schemas/SSOConnection" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "patch": {
+        "tags": ["SSO connections"],
+        "operationId": "updateAdminSsoConnections",
+        "summary": "Update an SSO connection",
+        "description": "Its slug and protocol never change.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SSOConnectionInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["connection"],
+                  "additionalProperties": false,
+                  "properties": { "connection": { "$ref": "#/components/schemas/SSOConnection" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "delete": {
+        "tags": ["SSO connections"],
+        "operationId": "deleteAdminSsoConnections",
+        "summary": "Delete an SSO connection",
+        "description": "The accounts stay, and sign in however else they can.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Done. There is no body." },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/sso-connections/{id}/refresh-metadata": {
+      "post": {
+        "tags": ["SSO connections"],
+        "operationId": "postAdminSsoConnectionsRefreshMetadata",
+        "summary": "Refresh SAML metadata",
+        "description": "Reads it again from its address, such as after the provider changes its certificate.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["connection"],
+                  "additionalProperties": false,
+                  "properties": { "connection": { "$ref": "#/components/schemas/SSOConnection" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/sso-connections/{id}/domains": {
+      "get": {
+        "tags": ["SSO connections"],
+        "operationId": "listAdminSsoConnectionsDomains",
+        "summary": "List a connection’s domains",
+        "description": "Whether each is proved, and the TXT record that proves it.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["domains"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "domains": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SSODomainProof" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/api/v1/admin/sso-connections/{id}/domains/{domain}/check": {
+      "post": {
+        "tags": ["SSO connections"],
+        "operationId": "postAdminSsoConnectionsDomainsCheck",
+        "summary": "Check a domain’s TXT record",
+        "description": "Until it is found, the connection makes new accounts there but links to no existing one.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "domain", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["domain"],
+                  "additionalProperties": false,
+                  "properties": { "domain": { "$ref": "#/components/schemas/SSODomainProof" } }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    }
+  }
+}

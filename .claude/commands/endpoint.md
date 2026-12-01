@@ -22,13 +22,14 @@ first — `internal/httpapi/fields/` is the smallest complete example.
    from `respond.Define`, with its sentence in `i18n/console/server.en.json`
    (see "An error" in CLAUDE.md) — never a sentence written in Go.
 4. Mount it in `registerAdminRoutes` in `internal/httpapi/server.go`, behind
-   `session.Require` and the permission it needs, on the admin server unless it
+   `session.Require` and the permission it needs, on the admin router unless it
    is genuinely public.
-5. Describe it in `api/openapi/admin/<tag>.yaml` (and reference it from
-   `api/openapi/admin.yaml`): its parameters, body and answer, with a schema
-   in `admin/schemas.yaml` for a new answer and a `spec.Match` pair for it
-   in the package's `types_test.go`; a new problem code in `common.yaml`'s
-   `ProblemCode`. The tests fail on a route the description lacks.
+5. Describe it in `api/openapi/admin/<tag>.json`: a summary that says what it
+   does ("Create a user"), a description if there is more to know, its
+   parameters, body and answer. A new answer's schema goes in
+   `admin/components.json`, with `examples` where a value is not obvious and
+   a `spec.Match` pair in the package's `types_test.go`; a new tag goes in
+   `admin/api.json`, and a new problem code in `common.json`'s `ProblemCode`. The tests fail on a route the description lacks.
 6. `h.audit.Record(...)` for anything that changes something, and a line in
    `web/console/src/lib/components/activity/actions.ts` for the new action.
 7. Tests: table-driven ones for the validation, and a `TestLive…` in

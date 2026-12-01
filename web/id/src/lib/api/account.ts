@@ -5,7 +5,7 @@ import type {
 import { request, type Fetch } from './client';
 import type { components } from './schema';
 
-/** The account API's types, each its schema in api/openapi/account/schemas.yaml, generated
+/** The account API's types, each its schema in api/openapi/account/components.json, generated
  *  into schema.d.ts by `make generate`. */
 type Schemas = components['schemas'];
 

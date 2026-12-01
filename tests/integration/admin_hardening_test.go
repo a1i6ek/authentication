@@ -15,7 +15,7 @@ import (
 func (c *client) adminCookie() string {
 	c.s.t.Helper()
 
-	root, err := url.Parse(c.s.adminRoot)
+	root, err := url.Parse(c.s.root)
 	if err != nil {
 		c.s.t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func (s *liveServer) withAdminCookie(value string) *client {
 	if err != nil {
 		s.t.Fatal(err)
 	}
-	root, _ := url.Parse(s.adminRoot)
+	root, _ := url.Parse(s.root)
 	jar.SetCookies(root, []*http.Cookie{{Name: brand.AdminSessionCookie, Value: value, Path: "/"}})
 
 	return &client{s: s, http: &http.Client{Jar: jar}}

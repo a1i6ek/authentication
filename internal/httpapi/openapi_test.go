@@ -15,23 +15,23 @@ import (
 )
 
 // The description is the source of truth for both apps' types, so it has
-// every route the servers answer, and nothing they do not: each method on
-// each path, the public server's in account.yaml, the admin server's in
-// admin.yaml. Only the orchestrator's probes are left out.
+// every route the server answers, and nothing it does not: each method on
+// each path, the public router's in account/ and the admin router's in
+// admin/. Only the orchestrator's probes are left out.
 func TestTheDescriptionHasEveryRouteAndNoOther(t *testing.T) {
 	tests := []struct {
 		name   string
 		engine *gin.Engine
-		root   string
+		api    string
 	}{
-		{"the public server", testEngine(), openapi.AccountRoot},
-		{"the admin server", testAdminEngine(), openapi.AdminRoot},
+		{"the public router", testEngine(), openapi.Account},
+		{"the admin router", testAdminEngine(), openapi.Admin},
 	}
 
 	parameter := regexp.MustCompile(`:(\w+)`)
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			document, err := openapi.Bundle(tt.root)
+			document, err := openapi.Document(tt.api)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -54,12 +54,12 @@ func TestTheDescriptionHasEveryRouteAndNoOther(t *testing.T) {
 
 			for _, key := range sortedKeys(served) {
 				if !described[key] {
-					t.Errorf("%s is served but not in %s", key, tt.root)
+					t.Errorf("%s is served but not in %s", key, tt.api)
 				}
 			}
 			for _, key := range sortedKeys(described) {
 				if !served[key] {
-					t.Errorf("%s is in %s but nothing serves it", key, tt.root)
+					t.Errorf("%s is in %s but nothing serves it", key, tt.api)
 				}
 			}
 		})
@@ -69,7 +69,7 @@ func TestTheDescriptionHasEveryRouteAndNoOther(t *testing.T) {
 // Every problem the API can answer with is named in the description's
 // ProblemCode, and nothing else is, so an app's types know every code.
 func TestTheDescriptionNamesEveryProblem(t *testing.T) {
-	document, err := openapi.Bundle(openapi.AdminRoot)
+	document, err := openapi.Document(openapi.Admin)
 	if err != nil {
 		t.Fatal(err)
 	}
