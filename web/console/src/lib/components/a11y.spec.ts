@@ -18,6 +18,7 @@ import { apiGuides, applicationGuides } from './applications/quickstarts';
 import LogoutDeliveryList from './applications/LogoutDeliveryList.svelte';
 import ProfilePicker from './applications/ProfilePicker.svelte';
 import FlowTable from './flows/FlowTable.svelte';
+import ErrorMessage from './layout/ErrorMessage.svelte';
 import { NEW_FLOW } from './flows/steps';
 import LogoField from './organization/LogoField.svelte';
 import RoleCodes from './profile/RoleCodes.svelte';
@@ -65,6 +66,9 @@ const admin = {
 } satisfies Admin;
 
 describe('the panel is usable without seeing it', () => {
+	for (const status of [404, 403, 500])
+		it(`an error page for a ${status}`, () => expectAccessible(ErrorMessage, { status }));
+
 	it("an application's logout notices: delivered, owed and given up", () =>
 		expectAccessible(LogoutDeliveryList, {
 			deliveries: [

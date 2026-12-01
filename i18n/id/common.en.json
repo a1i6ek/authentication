@@ -29,7 +29,17 @@
     "sign_in": "Sign in",
     "sign_out": "Sign out",
     "back_to_sign_in": "Back to sign in",
+    "go_to_account": "Go to your account",
+    "try_again": "Try again",
     "dismiss": "Dismiss"
+  },
+  "page_error": {
+    "not_found": "Page not found",
+    "not_found_body": "Check the address for a typing mistake. If you followed a link from an application, go back to it and try again.",
+    "failed": "Something went wrong",
+    "failed_body": "This page could not be loaded. Try again in a moment.",
+    "refused": "This page can’t be shown",
+    "refused_body": "Go back to the application you came from and try again."
   },
   "time": {
     "never": "Never"
