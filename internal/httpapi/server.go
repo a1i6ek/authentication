@@ -1,6 +1,6 @@
-// Package api builds the two HTTP servers and their route tables: the public
-// one (OAuth 2.0 / OpenID Connect and the account API) and the admin one (the
-// admin API). A path exists on one of them only.
+// Package httpapi builds the server's one handler from two routers and their
+// route tables: the public one (OAuth 2.0 / OpenID Connect and the account
+// API) and the admin one (the admin API). A path exists on one of them only.
 package httpapi
 
 import (
@@ -13,7 +13,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/vard/api/openapi"
 	"github.com/a1i6ek/vard/internal/admin"
 	"github.com/a1i6ek/vard/internal/authreq"
 	"github.com/a1i6ek/vard/internal/brand"
@@ -64,7 +63,39 @@ import (
 // one address.
 const TokenLimitMultiple = 10
 
-func NewPublic(cfg config.Config, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
+// adminPrefix is where the admin API is. Everything under it is the admin
+// router's, and nothing else is.
+const adminPrefix = "/api/v1/admin"
+
+// New builds the handler for the server's one port (ADR 0016). The two sites
+// keep a router each, because each has its own cookies, origin, HSTS and rate
+// limits: which router a request gets decides all of them at once.
+func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (http.Handler, error) {
+	public, err := newPublic(cfg, log, provider, shared)
+	if err != nil {
+		return nil, err
+	}
+
+	adminRouter, err := newAdmin(cfg, st, sealer, log, provider, shared)
+	if err != nil {
+		return nil, err
+	}
+
+	return split(public, adminRouter), nil
+}
+
+// split picks the router by the decoded path, which is what gin matches too.
+func split(public, adminRouter http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == adminPrefix || strings.HasPrefix(r.URL.Path, adminPrefix+"/") {
+			adminRouter.ServeHTTP(w, r)
+			return
+		}
+		public.ServeHTTP(w, r)
+	})
+}
+
+func newPublic(cfg config.Config, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
 	r, err := engine(cfg, log, cfg.Issuer)
 	if err != nil {
 		return nil, err
@@ -87,7 +118,7 @@ func NewPublic(cfg config.Config, log *slog.Logger, provider *services.Provider,
 	return r, nil
 }
 
-func NewAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
+func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
 	r, err := engine(cfg, log, cfg.AdminURL)
 	if err != nil {
 		return nil, err
@@ -104,7 +135,7 @@ func NewAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog
 
 	r.Use(session.CookieMode(cfg.SecureAdminCookies))
 
-	registerAdminRoutes(r, service, provider, cfg.AdminURL, log, adminHandlers{
+	registerAdminRoutes(r, service, provider, log, adminHandlers{
 		auth:         adminauth.New(adminauth.Deps{Admin: service, Store: st, Audit: recorder, Log: log, SecureCookies: cfg.SecureAdminCookies, Issuer: cfg.Issuer}),
 		mfa:          mfa.New(mfa.Deps{Admin: service, Log: log, SecureCookies: cfg.SecureAdminCookies}),
 		setup:        setup.New(setup.Deps{Store: st, Admin: service, Log: log}),
@@ -139,7 +170,7 @@ func adminIssuer(adminURL string) string {
 	return brand.Name
 }
 
-// engine is a listener's router; site is where browsers reach it, which says
+// engine is a site's router; site is where browsers reach it, which says
 // whether it is served over https.
 func engine(cfg config.Config, log *slog.Logger, site string) (*gin.Engine, error) {
 	r := gin.New()
@@ -194,7 +225,7 @@ type adminHandlers struct {
 }
 
 // registerPublicRoutes mounts every public route. What a path does is in the
-// handler, but that a path exists — and on which server — is only ever here.
+// handler, but that a path exists — and on which router — is only ever here.
 func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 	r.GET("/healthz", health)
 	r.GET("/readyz", h.ready)
@@ -250,7 +281,6 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 		accounts.GET("/requests/:handle", h.account.Request)
 		accounts.GET("/login-options", h.account.LoginOptions)
 		accounts.GET("/languages", h.account.Languages)
-		accounts.GET("/openapi.json", describe(openapi.AccountRoot))
 		accounts.GET("/languages/:code", h.account.LanguageText)
 		accounts.GET("/applications/:client_id", h.account.Application)
 		accounts.POST("/login", h.limit, h.account.Login)
@@ -299,10 +329,7 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 	r.NoRoute(notFound)
 }
 
-func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *services.Provider, adminURL string, log *slog.Logger, h adminHandlers) {
-	r.GET("/healthz", health)
-	r.GET("/readyz", ready(provider.OIDC))
-
+func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *services.Provider, log *slog.Logger, h adminHandlers) {
 	// Everything here is called by the console with the administrator's session
 	// cookie, so it only takes changes from the console's origin.
 	v1 := r.Group("/api/v1", h.csrf)
@@ -312,7 +339,6 @@ func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *service
 		v1.GET("/admin/setup", h.setup.Status)
 		v1.POST("/admin/setup", h.limit, h.setup.Create)
 		v1.POST("/admin/auth/login", h.limit, h.auth.Login)
-		v1.GET("/admin/openapi.json", describe(openapi.AdminRoot))
 
 		v1.GET("/admin/auth/session", h.auth.State)
 		v1.POST("/admin/auth/mfa", h.limit, h.auth.VerifyMFA)
@@ -538,19 +564,4 @@ func ready(provider *oidc.Service) gin.HandlerFunc {
 
 func notFound(c *gin.Context) {
 	respond.Fail(c, respond.NotFoundAny)
-}
-
-// describe answers the API's description (OpenAPI 3.1), bundled from the
-// copy built into the binary. It says nothing a reader of the source does
-// not know, so it takes no session.
-func describe(root string) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		document, err := openapi.JSON(root)
-		if err != nil {
-			respond.Failure(c, slog.Default(), err, "bundling the API description failed")
-			return
-		}
-		c.Header("Cache-Control", "public, max-age=3600")
-		c.Data(http.StatusOK, "application/json", document)
-	}
 }

@@ -39,11 +39,9 @@ import (
 type liveServer struct {
 	t   *testing.T
 	url string
-	// root is the public server's address: the issuer of its tokens.
+	// root is the server's address: the issuer of its tokens.
 	root string
-	// adminRoot is the admin server's.
-	adminRoot string
-	mail      *mailbox
+	mail *mailbox
 	// store is the server's own, for a test that checks what it keeps.
 	store *store.Store
 	// cache is the Redis the server reads through, or nil when the tests
@@ -153,9 +151,8 @@ func (s *liveServer) replica() *liveServer {
 	}, false)
 }
 
-// startNode serves the public and admin APIs on their own listeners
-// (apptest.Start). The issuer is the public listener's address unless one is
-// given. The first node seeds the database the way the server does on a fresh
+// startNode serves every API on one listener (apptest.Start). The issuer is
+// the server's address unless one is given. The first node seeds the database the way the server does on a fresh
 // installation.
 func startNode(t *testing.T, db *gorm.DB, dbCfg config.DB, shared *cache.Redis, mailer *mailbox, issuer string, change func(*config.Config), first bool) *liveServer {
 	t.Helper()
@@ -166,7 +163,7 @@ func startNode(t *testing.T, db *gorm.DB, dbCfg config.DB, shared *cache.Redis, 
 	})
 
 	return &liveServer{
-		t: t, url: server.Admin + "/api/v1/admin", root: server.Public, adminRoot: server.Admin,
+		t: t, url: server.Root + "/api/v1/admin", root: server.Root,
 		mail: mailer, store: server.Store, cache: server.Cache, db: server.DB, cfg: server.Config,
 		provider: server.Provider,
 	}

@@ -29,7 +29,7 @@ import (
 //   - app is the composition root: the one place every layer is wired
 //     together, and cmd only parses its flags and calls it.
 //
-// Migrations, i18n and the OpenAPI spec stand outside the layers; the
+// Migrations and i18n stand outside the layers; the
 // federation client (outbound) is an infrastructure tool of its own.
 var layerOf = map[string]string{
 	"internal":                     "root",
@@ -44,7 +44,6 @@ var layerOf = map[string]string{
 	"internal/store":               "infrastructure",
 	"internal/database/migrations": "migrations",
 	"i18n":                         "i18n",
-	"api/openapi":                  "spec",
 	"internal/outbound":            "outbound",
 	"internal/signing":             "signing",
 	"internal/authreq":             "authreq",
@@ -66,7 +65,6 @@ var layers = map[string][]string{
 	"domain":         {"platform", "brand", "config", "domain"},
 	"migrations":     {"platform", "brand", "config", "domain", "migrations"},
 	"i18n":           {"i18n"},
-	"spec":           {"spec"},
 	"infrastructure": {"platform", "brand", "config", "domain", "migrations", "i18n", "infrastructure"},
 	"outbound":       {"platform"},
 	"signing":        {"platform", "brand", "config", "domain", "i18n", "infrastructure"},
@@ -77,12 +75,12 @@ var layers = map[string][]string{
 	"oidc":           {"platform", "brand", "config", "domain", "i18n", "infrastructure", "outbound", "signing", "authreq", "signin", "oauth"},
 	"federation":     {"platform", "brand", "config", "domain", "i18n", "infrastructure", "outbound", "authreq", "signin", "oauth"},
 	"admin":          {"platform", "brand", "config", "domain", "i18n", "infrastructure"},
-	"transport":      {"platform", "brand", "config", "domain", "i18n", "spec", "infrastructure", "outbound", "signing", "authreq", "signin", "oauth", "oidc", "federation", "admin", "transport"},
+	"transport":      {"platform", "brand", "config", "domain", "i18n", "infrastructure", "outbound", "signing", "authreq", "signin", "oauth", "oidc", "federation", "admin", "transport"},
 	"app":            {"platform", "brand", "config", "domain", "migrations", "i18n", "infrastructure", "outbound", "signing", "authreq", "signin", "oauth", "oidc", "federation", "admin", "transport"},
 	"cmd":            {"brand", "config", "domain", "migrations", "app"},
 }
 
-var walked = []string{"internal", "cmd", "api"}
+var walked = []string{"internal", "cmd"}
 
 const module = "github.com/a1i6ek/vard/"
 

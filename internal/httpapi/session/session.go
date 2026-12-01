@@ -72,11 +72,11 @@ func writeCookie(c *gin.Context, which cookie, value string, maxAge int, secure 
 	})
 }
 
-// secureKey is where CookieMode leaves whether the listener's cookies are
+// secureKey is where CookieMode leaves whether the site's cookies are
 // the https ones.
 const secureKey = "session_cookies_secure"
 
-// CookieMode says, for every request a listener answers, whether its session
+// CookieMode says, for every request a site's router answers, whether its session
 // and sign-in cookies are the https ones, so each is read under the one name
 // it is written under.
 func CookieMode(secure bool) gin.HandlerFunc {
@@ -86,7 +86,7 @@ func CookieMode(secure bool) gin.HandlerFunc {
 	}
 }
 
-// read is a session or sign-in cookie's value under the name this listener
+// read is a session or sign-in cookie's value under the name this site
 // writes it with — the __Host- one over https — or "" when the browser sent
 // none, or two.
 func read(c *gin.Context, name string) string {

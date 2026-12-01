@@ -15,5 +15,5 @@
 //   - crypto, brand and config are the shared kernel; app is the composition
 //     root that wires everything together (cmd only parses flags).
 //
-// Migrations, i18n and the OpenAPI description stand outside the layers.
+// Migrations and i18n stand outside the layers.
 package internal

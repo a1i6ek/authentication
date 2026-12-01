@@ -9,7 +9,6 @@ import (
 	"context"
 	"io"
 	"log/slog"
-	"net/http"
 	"net/http/httptest"
 	"testing"
 
@@ -38,7 +37,7 @@ type Options struct {
 	DBConfig config.DB
 	Cache    *cache.Redis
 	Mailer   mail.Sender
-	// Issuer is the address tokens name; "" is the public listener's own.
+	// Issuer is the address tokens name; "" is the server's own.
 	Issuer string
 	// Configure changes the configuration before the server is built.
 	Configure func(*config.Config)
@@ -49,10 +48,10 @@ type Options struct {
 
 // Server is a running server.
 type Server struct {
-	// Public is the public listener's address; Admin the admin one's.
-	Public, Admin string
-	DB            *gorm.DB
-	Cache         *cache.Redis
+	// Root is the server's address, for every API.
+	Root  string
+	DB    *gorm.DB
+	Cache *cache.Redis
 	// Store is the server's own, for a test that checks what it keeps.
 	Store  *store.Store
 	Config config.Config
@@ -61,8 +60,7 @@ type Server struct {
 	Provider *services.Provider
 }
 
-// Start serves the public and admin APIs on listeners of their own, closed
-// when the test ends.
+// Start serves every API on a listener of its own, closed when the test ends.
 func Start(t *testing.T, o Options) *Server {
 	t.Helper()
 
@@ -77,17 +75,10 @@ func Start(t *testing.T, o Options) *Server {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
 	// The issuer has to be the address the server answers on, which is only
-	// known once it has a listener: so the listeners come first, and the
-	// routers are built to fit them.
-	var publicRouter, adminRouter http.Handler
-	publicServer := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		publicRouter.ServeHTTP(w, r)
-	}))
-	adminServer := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		adminRouter.ServeHTTP(w, r)
-	}))
-	root := "http://" + publicServer.Listener.Addr().String()
-	adminRoot := "http://" + adminServer.Listener.Addr().String()
+	// known once it has a listener: so the listener comes first, and the
+	// handler is built to fit it.
+	server := httptest.NewUnstartedServer(nil)
+	root := "http://" + server.Listener.Addr().String()
 	issuer := o.Issuer
 	if issuer == "" {
 		issuer = root
@@ -118,20 +109,13 @@ func Start(t *testing.T, o Options) *Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	publicEngine, err := httpapi.NewPublic(serverCfg, log, provider, o.Cache)
+	server.Config.Handler, err = httpapi.New(serverCfg, st, sealer, log, provider, o.Cache)
 	if err != nil {
 		t.Fatal(err)
 	}
-	adminEngine, err := httpapi.NewAdmin(serverCfg, st, sealer, log, provider, o.Cache)
-	if err != nil {
-		t.Fatal(err)
-	}
-	publicRouter, adminRouter = publicEngine, adminEngine
 
-	publicServer.Start()
-	adminServer.Start()
-	t.Cleanup(publicServer.Close)
-	t.Cleanup(adminServer.Close)
+	server.Start()
+	t.Cleanup(server.Close)
 
 	// The back-channel sender, as Run starts it: notices are queued by the
 	// requests and sent by this worker.
@@ -146,7 +130,7 @@ func Start(t *testing.T, o Options) *Server {
 		<-told
 	})
 
-	return &Server{Public: root, Admin: adminRoot, DB: o.DB, Cache: o.Cache, Store: st, Config: serverCfg, Provider: provider}
+	return &Server{Root: root, DB: o.DB, Cache: o.Cache, Store: st, Config: serverCfg, Provider: provider}
 }
 
 // seed writes what the server writes before serving that the tests rely on:

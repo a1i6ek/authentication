@@ -32,7 +32,7 @@ updates it.
                                                               │
                                                              (3) API_PATHS only, X-Forwarded-For set by the app
                                                               ▼
- Client apps, APIs ──(1)──▶ … ──▶ web/id ──────────────▶ API :8080 (public) / :8081 (admin)
+ Client apps, APIs ──(1)──▶ … ──▶ web/id ──────────────▶ API :8080 (every API, never published)
                                                               │
                                                              (4)
                                                               ▼
@@ -52,7 +52,9 @@ updates it.
    apps' own addresses (`VARD_TRUSTED_PROXIES`: loopback in development, the
    two containers' fixed addresses in `compose.yaml`). The app drops whatever
    the client sent in that header. Only the paths in each app's `API_PATHS`
-   cross.
+   cross, so the admin API, on the same port as the rest, is reached only
+   through the console. The port itself is on loopback unless configured
+   otherwise, and is never published (ADR 0016).
 4. **The API to its data.** Postgres and Redis sit on an internal network the
    apps are not on. The API runs as a role that may only read and write rows.
    Redis holds nothing that is not also in Postgres, and no session, code or
@@ -105,6 +107,14 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 | Logging a user out by linking to the logout endpoint          | A2       | "A logout without `id_token_hint` asks first."                                                                   |
 | A session or token living on after the user ends it           | A4       | "An access token ends with what it was issued in" — revocations read from Postgres, never a cache.               |
 | Script injection stealing what a page shows                   | A2, A8   | Content Security Policy without `unsafe-inline`; "An uploaded picture is what its bytes are" (no SVG logos).     |
+
+### The API's one port
+
+| Threat | Attacker | Answered by |
+| --- | --- | --- |
+| Reaching the admin API through the sign-in site, by its path or an escaped one | A1 | `web/id` does not pass `/api/v1/admin` on; no escaped path climbs to it (`TestNoPathOfTheIDAppReachesTheAdminAPI`). |
+| One site's origin used to change something through the other's API | A2, A5 | A router each, with its own CSRF origin and cookies (`TestEachSiteTakesChangesFromItsOwnOriginOnly`). |
+| Reaching the API's port directly | A1 | Loopback by default; the compose stack publishes only the apps. An operator who publishes it exposes the admin API, which then rests on its own sign-in. |
 
 ### Authorization and tokens
 

@@ -22,13 +22,12 @@ first — `internal/httpapi/fields/` is the smallest complete example.
    from `respond.Define`, with its sentence in `i18n/console/server.en.json`
    (see "An error" in CLAUDE.md) — never a sentence written in Go.
 4. Mount it in `registerAdminRoutes` in `internal/httpapi/server.go`, behind
-   `session.Require` and the permission it needs, on the admin server unless it
+   `session.Require` and the permission it needs, on the admin router unless it
    is genuinely public.
-5. Describe it in `api/openapi/admin/<tag>.yaml` (and reference it from
-   `api/openapi/admin.yaml`): its parameters, body and answer, with a schema
-   in `admin/schemas.yaml` for a new answer and a `spec.Match` pair for it
-   in the package's `types_test.go`; a new problem code in `common.yaml`'s
-   `ProblemCode`. The tests fail on a route the description lacks.
+5. Write the type of what it answers, and of what it is sent, in
+   `web/console/src/lib/api/types.ts`, and call it from `admin.ts`. Give each
+   new answer struct an `apitypes.Match` in the package's `types_test.go`: it
+   fails when the struct and the type do not have the same fields.
 6. `h.audit.Record(...)` for anything that changes something, and a line in
    `web/console/src/lib/components/activity/actions.ts` for the new action.
 7. Tests: table-driven ones for the validation, and a `TestLive…` in

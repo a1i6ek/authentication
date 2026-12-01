@@ -6,7 +6,6 @@
 	import { Portal } from '@ark-ui/svelte/portal';
 	import type { IconName } from '#lib/components/ui/index.js';
 	import type { Admin } from '#lib/api/index.js';
-	import { BRAND } from '#lib/brand.js';
 	import { IconButton, Kbd } from '#lib/components/ui/index.js';
 	import { visibleGroups } from './sidebar/sections';
 
@@ -16,7 +15,6 @@
 		group: string;
 		icon: IconName;
 		href: string;
-		external?: boolean;
 	};
 
 	let open = $state(false);
@@ -26,8 +24,8 @@
 
 	const admin = $derived(page.data.admin as Admin | undefined);
 
-	const commands = $derived<Command[]>([
-		...visibleGroups(admin).flatMap((group) =>
+	const commands = $derived<Command[]>(
+		visibleGroups(admin).flatMap((group) =>
 			group.items.map((item) => ({
 				id: item.route,
 				label: item.label,
@@ -35,16 +33,8 @@
 				icon: item.icon,
 				href: resolve(item.route)
 			}))
-		),
-		...BRAND.links.map((link) => ({
-			id: link.id,
-			label: link.label,
-			group: 'Help',
-			icon: link.icon,
-			href: link.href,
-			external: true
-		}))
-	]);
+		)
+	);
 
 	const matches = $derived(commands.filter((command) => fuzzy(command, query)));
 
@@ -148,11 +138,6 @@
 
 		open = false;
 
-		if (command.external) {
-			window.open(command.href, '_blank', 'noopener,noreferrer');
-			return;
-		}
-
 		// Already resolved, back where the list was built from the routes
 		// themselves — by here it is an address, not a route to look up.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
@@ -219,9 +204,7 @@
 									<i class={item.command.icon} aria-hidden="true"></i>
 									<span class="label">{item.command.label}</span>
 
-									{#if item.command.external}
-										<i class="ri-external-link-line" style:font-size="14px" aria-hidden="true"></i>
-									{:else if item.index === active}
+									{#if item.index === active}
 										<i class="ri-corner-down-left-line" style:font-size="14px" aria-hidden="true"
 										></i>
 									{/if}

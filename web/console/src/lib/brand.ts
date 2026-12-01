@@ -1,17 +1,13 @@
 /**
- * The console's brand: what it calls the product, its mark, the links in its Help menu, its
- * favicon, and every name it builds from the slug. The sign-in pages keep their own
- * (web/id/src/lib/brand.ts) and the server its own (internal/platform/brand); internal/platform/brand's tests hold
- * the three to the same slug and to the cookie names the server reads back. `make rename` renames
- * all three.
+ * The console's brand: what it calls the product, its mark, its favicon, and every name it builds
+ * from the slug. The sign-in pages keep their own (web/id/src/lib/brand.ts) and the server its own
+ * (internal/brand); internal/brand's tests hold the three to the same slug and to the cookie names
+ * the server reads back. `make rename` renames all three.
  *
  * An installation's own name and app logo are not here: an administrator sets them in Settings,
  * and the header shows them, with the panel's own mark (its icon) until a logo is uploaded.
  */
-import type { IconName } from '#lib/components/ui/index.js';
 import favicon from '#lib/assets/favicon.svg';
-
-type Link = { id: string; label: string; description: string; icon: IconName; href: string };
 
 export const BRAND = {
 	/** What a person reads. Never translated. */
@@ -24,18 +20,7 @@ export const BRAND = {
 	icon: 'ri-shield-keyhole-line',
 
 	/** Imported, so Vite builds it into the app and the URL works in production. */
-	favicon,
-
-	/** The Help menu and the command palette offer these, in this order. */
-	links: [
-		{
-			id: 'github',
-			label: 'GitHub',
-			description: 'Source, issues and releases',
-			icon: 'ri-github-fill',
-			href: 'https://github.com/a1i6ek/vard'
-		}
-	] satisfies Link[]
+	favicon
 } as const;
 
 /** A page's <title>: its parts, most specific first, the empty ones left out, then the product. */

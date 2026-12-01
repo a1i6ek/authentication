@@ -1,24 +1,24 @@
 # REST API guide
 
-The shape of Vard's HTTP APIs: the two servers, the resource layout, the
-conventions every endpoint follows, and how the contract is kept. The
-machine-readable source of truth is [`api/openapi/`](../../api/openapi) —
-served by each app at `/api/v1/openapi.json`, bundled into the binary, and
-the input to both apps' generated TypeScript types (`make generate`).
+The shape of Vard's HTTP APIs: the two routers, the resource layout, the
+conventions every endpoint follows, and how the server and the apps are kept
+in step.
 
-## Two servers, one path each
+## One port, two routers
 
-The binary listens twice:
+The binary listens once, on `VARD_ADDR` (`127.0.0.1:8080` by default), and
+`httpapi.New` picks a router by path (ADR 0016):
 
-| Server  | Default  | Serves                                                                 |
-| ------- | -------- | ---------------------------------------------------------------------- |
-| public  | `:8080`  | OAuth 2.0 / OpenID Connect protocol endpoints and the account API      |
-| admin   | `:8081`  | the console's admin API                                                |
+| Router | Paths             | Serves                                                                         |
+| ------ | ----------------- | ------------------------------------------------------------------------------ |
+| admin  | `/api/v1/admin/…` | the console's admin API                                                        |
+| public | everything else   | OAuth 2.0 / OpenID Connect protocol endpoints, the account API, health checks |
 
 A path exists on exactly one of them — that is decided only in
 `internal/httpapi/server.go` (`registerPublicRoutes`, `registerAdminRoutes`),
-nowhere else. Both are plain HTTP behind the web apps, which proxy them so
-the browser talks to one origin per app.
+nowhere else. Each router has its own cookies, CSRF origin, HSTS and rate
+limits. The port is plain HTTP behind the web apps, which proxy it so the
+browser talks to one origin per app; it is never published.
 
 ## Protocol endpoints are not REST
 
@@ -71,8 +71,8 @@ Sub-resources are nested under their owner (`/applications/{id}/apis`,
 - **Problem details** (RFC 9457) for every non-OAuth error:
   `application/problem+json` with `type`, `title`, `status`, `detail`, plus
   `code` and `params` the apps translate. Problem `type`s are stable URLs of
-  the form `<issuer>/problems/<code>` and are catalogued in the OpenAPI
-  document (`common.yaml`).
+  the form `<issuer>/problems/<code>`, each with its sentence in
+  `i18n/<app>/server.en.json`.
 - **Versioning**: `/api/v1` today; a breaking change is a new version, not a
   silent reshape (ADR 0011).
 
@@ -98,21 +98,19 @@ Sub-resources are nested under their owner (`/applications/{id}/apis`,
 
 Collection endpoints paginate with bounded offsets today (`offset`, `limit`
 capped by `query.MaxOffset` and a per-endpoint page cap). Ordering is
-deterministic (a unique tiebreaker); the OpenAPI document describes the
-parameters. Filters and sort fields are **allowlists validated in
+deterministic (a unique tiebreaker). Filters and sort fields are **allowlists validated in
 `validation.go`** — user input never becomes a SQL identifier or expression.
 
 ## The contract, and keeping it honest
 
-- `api/openapi/account` and `api/openapi/admin` describe every route, schema,
-  problem code, permission and example.
-- `TestTheDescriptionHasEveryRouteAndNoOther` fails if a route exists without
-  a description or a description names a route that does not exist.
-- `types_test.go` (`spec.Match`) holds each handler's response struct to its
-  OpenAPI schema — a new answer shape is a schema change in the same commit.
-- Both apps' TypeScript types are generated from the bundled document
-  (`make generate`); nobody writes them by hand, so they cannot drift.
-- Spectral lints the bundled documents (`make lint-api`).
+- Each app's types are in its `src/lib/api/types.ts`, written by hand
+  (ADR 0017).
+- `types_test.go` (`apitypes.Match`) holds an answer struct to the type an app
+  reads it with: both have the same fields, or the test fails. It compares
+  the names of an object's own fields, not their types.
+- `TestEveryRouteIsReachableThroughItsApp` fails if no app passes a route on.
+- `TestErrorCodesMatchTheCatalogs` holds the problem codes to the sentences
+  in `i18n/`.
 
 ## Health
 

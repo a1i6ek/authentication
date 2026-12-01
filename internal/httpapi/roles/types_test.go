@@ -3,12 +3,11 @@ package roles
 import (
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/httpapi/spec"
+	"github.com/a1i6ek/vard/internal/httpapi/apitypes"
 )
 
-// Each answer has the fields its schema in api/openapi declares, which both
-// apps' types are generated from.
-func TestAnswersMatchTheDescription(t *testing.T) {
-	spec.Match(t, "Role", roleResponse{})
-	spec.Match(t, "RolePage", pageResponse{})
+// Each answer has the fields of its type in web/console's types.ts.
+func TestAnswersMatchTheAppsTypes(t *testing.T) {
+	apitypes.Match(t, apitypes.Console, "Role", roleResponse{})
+	apitypes.Match(t, apitypes.Console, "RolePage", pageResponse{})
 }

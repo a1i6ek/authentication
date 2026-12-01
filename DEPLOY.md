@@ -32,8 +32,11 @@ infrastructure ─▶ 127.0.0.1:3000  id       ─┐
 
 ## First deployment
 
+The repository is private, so the server needs to be able to read it: give it
+a deploy key of its own, without write access.
+
 ```sh
-git clone https://github.com/a1i6ek/vard.git && cd vard
+git clone git@github.com:a1i6ek/vard.git && cd vard
 
 # compose.env, with new secrets — back it up: VARD_SECRET_KEY unlocks the
 # signing keys, and without it every token and session is lost.
@@ -65,6 +68,18 @@ git pull
 make db-backup               # first, always
 make docker-up               # rebuilds what changed, migrates the database on start
 ```
+
+### From a version before 2026-12-02
+
+- **The API has one port** (ADR 0016), 8080, and the admin API is on it. Never
+  publish it. A firewall rule on 8081 protects nothing now, and a proxy sent
+  straight to the API must refuse `/api/v1/admin`. Remove `VARD_ADMIN_ADDR`,
+  which does nothing: the server warns while it is set.
+- **Outside containers, `VARD_ADDR` is `127.0.0.1:8080` by default.** If it is
+  set to `:8080`, change it. If the apps run on another machine, set it to an
+  internal address.
+- **The API does not describe itself any more** (ADR 0017):
+  `/api/v1/account/openapi.json` and `/api/v1/admin/openapi.json` are gone.
 
 ### A database from before 2026-11-26
 

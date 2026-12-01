@@ -8,11 +8,12 @@ SvelteKit apps. `README.md` is the overview for people: keep it true.
 | `web/id`      | http://localhost:5173 | http://localhost:8080 | Sign-in pages and accounts |
 | `web/console` | http://localhost:5174 | http://localhost:8081 | The admin panel            |
 
-One Go binary serves `:8080` (provider and account API) and `:8081` (admin
-API). Each app is a SvelteKit Node server that renders its pages and passes
-its `API_PATHS` (`src/lib/server/api.ts`) on to `API_URL`, so each app is one
-origin and the browser never reaches the API. Postgres holds everything;
-Redis is an optional cache.
+One Go binary serves every API on `:8080`: `/api/v1/admin` has its own router,
+everything else the public one (ADR 0016). Never publish that port. Each app is
+a SvelteKit Node server that renders its pages and passes its `API_PATHS`
+(`src/lib/server/api.ts`) on to `API_URL`, so each app is one origin and the
+browser never reaches the API. Postgres holds everything; Redis is an optional
+cache.
 
 ## Commands
 
@@ -24,7 +25,6 @@ Redis is an optional cache.
 | Live tests             | `make test-integration` (every `TestLive…`, throwaway databases)          |
 | Everything, locally    | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
 | The example apps       | `make check-examples` (builds and type-checks `examples/`)        |
-| API types for the apps | `make generate`                                                           |
 | Migrations             | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
 | Production stack       | `make docker-local`; a server: `DEPLOY.md`                                |
 | Rename the project     | `make rename name="New Name" slug=newslug`                                |
@@ -48,7 +48,7 @@ internal/             layered, each importing only what is left of it
                         neither importing the other; admin/ is the panel's
   crypto/               jose, totp, recovery: primitives that know nothing of
                         the server; brand/ and config/ sit beside them
-  httpapi/              server.go (both route tables) and one package per
+  httpapi/              server.go (New, both route tables) and one package per
                         subject: handler.go, request.go, response.go,
                         validation.go; New(deps Deps)
   app/                  builds everything and runs it; apptest for tests
@@ -57,7 +57,6 @@ examples/             Go, Spring Boot, SvelteKit, Flutter and Expo apps
                       signing in and taking tokens; each its own project,
                       outside `make check` (`make check-examples`; code
                       files are held to the brand test too)
-api/openapi/          the API descriptions, the source of truth (ADR 0011)
 i18n/                 the English that ships: id/ (sign-in), console/ (problems)
 web/<app>/            an independent SvelteKit app each; nothing shared
 docs/                 clients.md, threat-model.md, adr/ (never rewritten)
@@ -137,6 +136,10 @@ every new case.
   account page under the default flow.
 - **Passwords** are Argon2id; lengths in `model` mirror both apps'
   `constants.ts`.
+- **One port, two routers** (ADR 0016). `httpapi.New` sends `/api/v1/admin` to
+  the admin router and the rest to the public one; each keeps its own cookies,
+  CSRF origin, HSTS and rate limits. `web/id` never passes `/api/v1/admin` on.
+  `VARD_ADDR` is loopback by default.
 - **No other site calls cookie APIs.** CORS opens only the provider
   endpoints, without credentials. CSRF takes state changes only as JSON from
   the app's own origin. `web/id` turns SvelteKit's origin check off for the
@@ -164,13 +167,13 @@ every new case.
 ## Adding things
 
 - **An endpoint:** a method in its package, mounted in `server.go` behind
-  `session.Require` and its permission, described in
-  `api/openapi/<account|admin>/<tag>.yaml` in the same change
-  (`TestTheDescriptionHasEveryRouteAndNoOther`). New answer structs get a
-  `spec.Match` in `types_test.go`. `/endpoint` walks through it.
+  `session.Require` and its permission. What an app reads or sends has a type
+  in that app's `src/lib/api/types.ts`, written by hand (ADR 0017), and each
+  answer struct an `apitypes.Match` in `types_test.go`, which holds the two
+  to the same fields. `/endpoint` walks through it.
 - **An error:** `respond.Define(status, "code", respond.Admin|Public|Both)`
-  beside the handler (or `respond/shared.go`), its code in `common.yaml`'s
-  `ProblemCode`, its sentence as `error.<code>` in `i18n/<app>/server.en.json`.
+  beside the handler (or `respond/shared.go`), its sentence as
+  `error.<code>` in `i18n/<app>/server.en.json`.
   Problem details (RFC 9457); OAuth endpoints keep RFC 6749's `error`.
 - **A model:** its own file, embedding `Base`, in `model.All()` (bump
   `TestAllListsEveryModel`). Strings `not null;default:''`; enums carry a
@@ -208,7 +211,7 @@ every new case.
 - **Text:** sign-in pages never hold a literal (`useTranslator()`, keys in
   `i18n/id/*.en.json`); the panel is English in the markup, showing the API's
   sentence for errors.
-- **The project's name** appears only in the brands (`internal/platform/brand`,
+- **The project's name** appears only in the brands (`internal/brand`,
   each app's `brand.ts`; `TestNothingElseSpellsTheName`).
 - **Styles:** plain CSS in each app's `src/lib/styles`; colours, spacing,
   radii, sizes and shadows only from tokens (Stylelint). Each app has its

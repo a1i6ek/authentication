@@ -45,7 +45,7 @@ flowchart LR
     subgraph Vard
         id["web/id<br/>sign-in & account"]
         console["web/console<br/>admin panel"]
-        api["API (Go)<br/>:8080 public · :8081 admin"]
+        api["API (Go)<br/>:8080"]
     end
 
     db[(PostgreSQL)]
@@ -116,18 +116,15 @@ make dev     # the API and both apps, with hot reload
 
 ## Docs and endpoints
 
-| Where                                  | What                                           |
-| -------------------------------------- | ---------------------------------------------- |
-| `/.well-known/openid-configuration`    | Discovery: every endpoint and what it supports |
-| `/.well-known/jwks.json`               | The public signing keys                        |
-| `/api/v1/account/openapi.json` (id)    | The account API, OpenAPI 3.1                   |
-| `/api/v1/admin/openapi.json` (console) | The admin API, OpenAPI 3.1                     |
-| `api/openapi/`                         | Both descriptions, the source of truth         |
-| `docs/clients.md`                      | Integrating each kind of application           |
-| `examples/`                            | Go, Spring Boot, SvelteKit, Flutter, Expo apps |
-| `docs/threat-model.md`                 | What is protected, and how                     |
-| `docs/adr/`                            | Why things are the way they are                |
-| `DEPLOY.md`                            | A server, from DNS to backups                  |
+| Where                               | What                                           |
+| ----------------------------------- | ---------------------------------------------- |
+| `/.well-known/openid-configuration` | Discovery: every endpoint and what it supports |
+| `/.well-known/jwks.json`            | The public signing keys                        |
+| `docs/clients.md`                   | Integrating each kind of application           |
+| `examples/`                         | Go, Spring Boot, SvelteKit, Flutter, Expo apps |
+| `docs/threat-model.md`              | What is protected, and how                     |
+| `docs/adr/`                         | Why things are the way they are                |
+| `DEPLOY.md`                         | A server, from DNS to backups                  |
 
 The provider's endpoints, on the id origin:
 
@@ -169,7 +166,6 @@ documents each. The essentials:
 | `make check`            | Lint, type-check and unit tests, Go and both apps  |
 | `make test-integration` | The live tests against Postgres (and Redis if set) |
 | `make fmt`              | Formats everything                                 |
-| `make generate`         | The apps' API types from `api/openapi/`            |
 | `make migrate-new`      | A new migration (`name=add_x`)                     |
 | `make db-reset`         | A fresh local database (asks first)                |
 
@@ -187,7 +183,6 @@ internal/
   crypto/          jose, totp, recovery; brand and config sit beside them
   httpapi/         the routes and one package per subject
   app/             builds and runs it all
-api/openapi/       the API descriptions
 i18n/              the English that ships
 web/id, web/console  the two apps
 tests/integration/   the whole server over HTTP
@@ -207,7 +202,3 @@ tests/integration/   the whole server over HTTP
   provider marks remain their owners' trademarks.
 - **Favicons:** the apps' is the Svelte logo from SvelteKit's template; the
   API's and the panel's default logo are a placeholder "V".
-
-## License
-
-[MIT](LICENSE)

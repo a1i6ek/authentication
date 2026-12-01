@@ -19,7 +19,7 @@ COMPOSE := docker compose -f compose.yaml --env-file compose.env
 # first that fails.
 each-app = for app in $(APPS); do echo "==> web/$$app"; (cd web/$$app && $(1)) || exit 1; done
 
-.PHONY: help setup deps tidy dev start run build build-api build-web generate \
+.PHONY: help setup deps tidy dev start run build build-api build-web \
 	fmt lint lint-go lint-web test test-go test-web test-integration bench vuln audit check check-examples ci \
 	migrate-up migrate-down migrate-status migrate-new db-create db-reset db-psql \
 	docker-up docker-local docker-env db-backup docker-down docker-reset docker-logs docker-build docker-ps docker-config \
@@ -33,10 +33,9 @@ help: ## Show this help
 setup: ## Prepare a fresh checkout: .env, the database, dependencies
 	@scripts/setup.sh
 
-deps: ## Install the Go modules, both apps' packages and the API description's linter
+deps: ## Install the Go modules and both apps' packages
 	go mod download
 	@$(call each-app,bun install --frozen-lockfile)
-	cd api/openapi && bun install --frozen-lockfile
 
 tidy: ## Tidy go.mod and go.sum
 	go mod tidy
@@ -49,7 +48,7 @@ dev: ## Start the API and both apps with hot reload — http://localhost:5173, :
 start: ## Start the API and both apps from production builds — `make start env=dev` for hot reload
 	@scripts/start.sh $(or $(env),prod)
 
-run: ## Start only the API — :8080 public, :8081 admin
+run: ## Start only the API — :8080
 	go run ./cmd/vard
 
 ## Build
@@ -61,11 +60,6 @@ build-api: ## Build the API into bin/vard
 
 build-web: ## Build both apps into web/*/build (run each with `node build`)
 	@$(call each-app,bun install --frozen-lockfile && bun run build)
-
-generate: ## Rewrite the generated files: both apps' API types
-	go run ./api/openapi/bundle bin/openapi
-	cd web/console && ./node_modules/.bin/openapi-typescript ../../bin/openapi/admin.json -o src/lib/api/schema.d.ts && ./node_modules/.bin/prettier --write src/lib/api/schema.d.ts
-	cd web/id && ./node_modules/.bin/openapi-typescript ../../bin/openapi/account.json -o src/lib/api/schema.d.ts && ./node_modules/.bin/prettier --write src/lib/api/schema.d.ts
 
 clean: ## Remove build output and logs
 	rm -rf bin .logs $(foreach app,$(APPS),web/$(app)/build web/$(app)/.svelte-kit)
@@ -80,7 +74,7 @@ fmt: ## Format every Go and app file in place
 	gofmt -w $(GO_DIRS)
 	@$(call each-app,bun run format)
 
-lint: lint-go lint-web lint-api ## Check formatting, vet, staticcheck, lint and type-check, changing nothing
+lint: lint-go lint-web ## Check formatting, vet, staticcheck, lint and type-check, changing nothing
 
 lint-go: ## Lint the Go code only
 	@unformatted="$$(gofmt -l $(GO_DIRS))"; [[ -z $$unformatted ]] || { echo "not formatted (make fmt):"; echo "$$unformatted"; exit 1; }
@@ -89,12 +83,6 @@ lint-go: ## Lint the Go code only
 
 lint-web: ## Lint and type-check both apps: Prettier, ESLint, Stylelint, svelte-check
 	@$(call each-app,bun run lint && bun run check)
-
-lint-api: ## Lint the API description with Spectral, bundled as it is served (into bin/openapi)
-	go run ./api/openapi/bundle bin/openapi
-	cd api/openapi && ./node_modules/.bin/spectral lint ../../bin/openapi/account.json ../../bin/openapi/admin.json --ruleset .spectral.yaml --fail-severity warn
-	@cd web/console && ./node_modules/.bin/openapi-typescript ../../bin/openapi/admin.json 2>/dev/null | ./node_modules/.bin/prettier --stdin-filepath src/lib/api/schema.d.ts | diff -q - src/lib/api/schema.d.ts >/dev/null || { echo "web/console/src/lib/api/schema.d.ts is not what the description says: make generate"; exit 1; }
-	@cd web/id && ./node_modules/.bin/openapi-typescript ../../bin/openapi/account.json 2>/dev/null | ./node_modules/.bin/prettier --stdin-filepath src/lib/api/schema.d.ts | diff -q - src/lib/api/schema.d.ts >/dev/null || { echo "web/id/src/lib/api/schema.d.ts is not what the description says: make generate"; exit 1; }
 
 test: test-go test-web ## Run the Go and app unit tests
 

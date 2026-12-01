@@ -53,7 +53,7 @@ func TestOnLoopback(t *testing.T) {
 }
 
 // A provider on this machine is reachable from a server in development and
-// refused by one in production, where loopback is the admin listener.
+// refused by one in production, where loopback is the API itself, the admin API included.
 func TestFederationClientAndLoopback(t *testing.T) {
 	local := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
 	defer local.Close()

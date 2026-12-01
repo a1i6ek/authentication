@@ -19,11 +19,10 @@ import (
 )
 
 type Config struct {
+	// Addr is the server's one listener, for the provider, the account API
+	// and the admin API. Only the apps' servers should reach it: keep it on an
+	// internal interface (ADR 0016).
 	Addr string
-
-	// AdminAddr is the admin API's own listener, so it is never on the public
-	// one. Keep it on an internal interface.
-	AdminAddr string
 
 	Issuer string
 
@@ -60,6 +59,10 @@ type Config struct {
 	// believes no one. Behind a proxy it must be set, or every request (and the
 	// rate limit) counts as the proxy's.
 	TrustedProxies []string
+
+	// Ignored are the settings that are set but no longer do anything, each
+	// with why, for the server to warn of.
+	Ignored []string
 
 	// SecretKey seals stored private keys and secrets. Losing it signs everyone
 	// out; leaking it with the database lets anyone sign tokens.
@@ -201,10 +204,9 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 
-	v.SetDefault(env("ADDR"), ":8080")
-	// The admin listener stays on loopback unless an installation says
-	// otherwise; the container image overrides it.
-	v.SetDefault(env("ADMIN_ADDR"), "127.0.0.1:8081")
+	// The listener serves the admin API too, so it stays on loopback unless
+	// an installation says otherwise; the container image overrides it.
+	v.SetDefault(env("ADDR"), "127.0.0.1:8080")
 	v.SetDefault(env("TRUSTED_PROXIES"), "")
 	v.SetDefault(env("RATE_LIMIT"), 20)
 	v.SetDefault(env("LOG_LEVEL"), "info")
@@ -236,7 +238,6 @@ func Load() (Config, error) {
 
 	cfg := Config{
 		Addr:                  v.GetString(env("ADDR")),
-		AdminAddr:             v.GetString(env("ADMIN_ADDR")),
 		Issuer:                issuer,
 		AccountURL:            accountURL,
 		PasskeyRPID:           strings.ToLower(strings.TrimSpace(v.GetString(env("PASSKEY_RP_ID")))),
@@ -349,10 +350,13 @@ func Load() (Config, error) {
 		}
 	}
 
-	// One listener for both would put the admin API back on the public one,
-	// which is exactly what the second listener is there to prevent.
-	if cfg.AdminAddr == "" || cfg.AdminAddr == cfg.Addr {
-		return Config{}, errors.New(env("ADMIN_ADDR") + " must be set, and differ from " + env("ADDR") + ": the admin API has its own listener")
+	if cfg.Addr == "" {
+		return Config{}, errors.New(env("ADDR") + " must not be empty")
+	}
+
+	// Someone who still sets it may think the admin API is kept apart by it.
+	if v.GetString(env("ADMIN_ADDR")) != "" {
+		cfg.Ignored = append(cfg.Ignored, env("ADMIN_ADDR")+": the admin API is served on "+env("ADDR"))
 	}
 
 	if mode := v.GetString(env("ADMIN_MFA")); mode != "required" && mode != "optional" {

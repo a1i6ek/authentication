@@ -3,17 +3,13 @@ package users
 import (
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/httpapi/spec"
+	"github.com/a1i6ek/vard/internal/httpapi/apitypes"
 	"github.com/a1i6ek/vard/internal/model"
 )
 
-// Each answer has the fields its schema in api/openapi declares, which both
-// apps' types are generated from.
-func TestAnswersMatchTheDescription(t *testing.T) {
-	spec.Match(t, "UserRecord", model.User{})
-	spec.Match(t, "UserPage", pageResponse{})
-	spec.Match(t, "RoleMapping", mappedRole{})
-	spec.Match(t, "UserRoles", rolesResponse{})
-	spec.Match(t, "HeldRoles", heldRoles{})
-	spec.Match(t, "ApplicationRoles", applicationRoles{})
+// Each answer has the fields of its type in web/console's types.ts.
+func TestAnswersMatchTheAppsTypes(t *testing.T) {
+	apitypes.Match(t, apitypes.Console, "UserRecord", model.User{})
+	apitypes.Match(t, apitypes.Console, "UserPage", pageResponse{})
+	apitypes.Match(t, apitypes.Console, "RoleMapping", mappedRole{})
 }

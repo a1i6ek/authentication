@@ -3,16 +3,15 @@ package sso
 import (
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/httpapi/spec"
+	"github.com/a1i6ek/vard/internal/httpapi/apitypes"
 )
 
-// Each answer has the fields its schema in api/openapi declares, which both
-// apps' types are generated from.
-func TestAnswersMatchTheDescription(t *testing.T) {
+// Each answer has the fields of its type in web/console's types.ts.
+func TestAnswersMatchTheAppsTypes(t *testing.T) {
 	// The model sends its certificate as sp_certificate too; the panel reads
 	// the copy under service_provider.
-	spec.Match(t, "SSOConnection", connectionResponse{}, "sp_certificate")
-	spec.Match(t, "SSOIdentityProvider", identityProvider{})
-	spec.Match(t, "SSOTestResult", testResponse{})
-	spec.Match(t, "SSODomainProof", domainProof{})
+	apitypes.Match(t, apitypes.Console, "SSOConnection", connectionResponse{}, "sp_certificate")
+	apitypes.Match(t, apitypes.Console, "SSOIdentityProvider", identityProvider{})
+	apitypes.Match(t, apitypes.Console, "SSOTestResult", testResponse{})
+	apitypes.Match(t, apitypes.Console, "SSODomainProof", domainProof{})
 }

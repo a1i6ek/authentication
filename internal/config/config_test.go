@@ -88,8 +88,10 @@ func TestLoadUsesDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if cfg.Addr != ":8080" {
-		t.Errorf("Addr = %q, want the default :8080", cfg.Addr)
+	// The listener serves the admin API, so nothing beyond this machine
+	// reaches it by default.
+	if cfg.Addr != "127.0.0.1:8080" {
+		t.Errorf("Addr = %q, want the default 127.0.0.1:8080", cfg.Addr)
 	}
 	if cfg.DB.Driver != "postgres" {
 		t.Errorf("Driver = %q, want the default postgres", cfg.DB.Driver)
@@ -106,8 +108,8 @@ func TestLoadUsesDefaults(t *testing.T) {
 	if cfg.Issuer != "http://localhost:8080" || cfg.AccountURL != cfg.Issuer || cfg.AdminURL != "http://localhost:8081" {
 		t.Errorf("Issuer, AccountURL, AdminURL = %q, %q, %q, want the local defaults", cfg.Issuer, cfg.AccountURL, cfg.AdminURL)
 	}
-	if cfg.AdminAddr != "127.0.0.1:8081" || cfg.RateLimit != 20 {
-		t.Errorf("AdminAddr, RateLimit = %q, %d, want 127.0.0.1:8081, 20", cfg.AdminAddr, cfg.RateLimit)
+	if cfg.RateLimit != 20 {
+		t.Errorf("RateLimit = %d, want 20", cfg.RateLimit)
 	}
 	if cfg.SecureUserCookies || cfg.SecureAdminCookies {
 		t.Error("cookies are secure on the http defaults, which a browser would not send back")
@@ -244,12 +246,28 @@ VARD_ADMIN_URL=http://localhost:5174
 	}
 }
 
-// The admin API must never share the public listener.
-func TestLoadRefusesOneListenerForBoth(t *testing.T) {
-	writeEnv(t, "VARD_DB_DSN=postgres://u:p@localhost:5432/db\nVARD_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\nVARD_ADDR=:9000\nVARD_ADMIN_ADDR=:9000\n")
+// An installation that still sets the admin API's old address starts, and is
+// told that the address does nothing.
+func TestLoadSaysTheAdminAddressIsIgnored(t *testing.T) {
+	for _, tt := range []struct {
+		name, env string
+		want      int
+	}{
+		{"set", "VARD_ADMIN_ADDR=:8081\n", 1},
+		{"empty", "VARD_ADMIN_ADDR=\n", 0},
+		{"not set", "", 0},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			writeEnv(t, "VARD_DB_DSN=postgres://u:p@localhost:5432/db\nVARD_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"+tt.env)
 
-	if _, err := Load(); err == nil {
-		t.Fatal("want an error when the admin listener is the public one")
+			cfg, err := Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(cfg.Ignored) != tt.want {
+				t.Errorf("Ignored = %q, want %d warnings", cfg.Ignored, tt.want)
+			}
+		})
 	}
 }
 
@@ -273,8 +291,8 @@ func TestLoadWithoutEnvFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Addr != ":8080" {
-		t.Errorf("Addr = %q, want the default :8080", cfg.Addr)
+	if cfg.Addr != "127.0.0.1:8080" {
+		t.Errorf("Addr = %q, want the default 127.0.0.1:8080", cfg.Addr)
 	}
 }
 
