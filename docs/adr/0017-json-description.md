@@ -1,7 +1,7 @@
 # 0017 The API description in JSON pieces
 
-- **Status:** Accepted (2026-12-01); replaces the YAML files of
-  [0011](0011-api-versioning.md). The rest of 0011 stands.
+- **Status:** Superseded by [0018](0018-no-api-description.md). Accepted
+  (2026-12-01); replaced the YAML files of [0011](0011-api-versioning.md).
 
 ## Context
 

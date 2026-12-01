@@ -1,6 +1,7 @@
-# Lint, unit tests, the Go vulnerability check and the compose file, on
-# every push and pull request. The integration tests and the apps' package
-# audit run locally only: `make ci` runs everything.
+# Lint, unit tests, the Go vulnerability check, the compose file and the
+# production stack, on every pull request and every push to main. The
+# integration tests and the apps' package audit run locally only: `make ci`
+# runs everything but the stack.
 name: ci
 
 on:
@@ -51,3 +52,30 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: make docker-config
+
+  # Builds the images and starts the stack as a server runs it, until every
+  # container is healthy. Nothing else notices an image that does not build,
+  # or an app that cannot reach the API.
+  stack:
+    name: production stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: make docker-local
+      - name: Each site reaches its own API, and no other
+        run: |
+          expect() {
+            got="$(curl -s -o /dev/null -w '%{http_code}' "$2")"
+            echo "$2: $got, want $1"
+            [[ $got == "$1" ]]
+          }
+          expect 200 http://localhost:8080/login
+          expect 200 http://localhost:8080/.well-known/openid-configuration
+          expect 200 http://localhost:8081/api/v1/admin/setup
+          expect 404 http://localhost:8080/api/v1/admin/setup
+          expect 404 'http://localhost:8080/api/v1/account/..%2fadmin/setup'
+          expect 404 http://localhost:8081/.well-known/openid-configuration
+      - name: Logs, if it failed
+        if: failure()
+        run: docker compose -f compose.yaml --env-file compose.env logs --tail 100

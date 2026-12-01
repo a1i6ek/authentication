@@ -13,8 +13,6 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY cmd ./cmd
-# The API description, which the server embeds and serves.
-COPY api ./api
 # Everything else of the server, the schema (embedded beside its package)
 # included, is under internal/. The shipped translations are a Go package of
 # their own at the top (i18n/i18n.go embeds the JSON beside it), because the

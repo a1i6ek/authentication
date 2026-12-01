@@ -3,15 +3,14 @@ package activity
 import (
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/httpapi/spec"
+	"github.com/a1i6ek/vard/internal/httpapi/apitypes"
 )
 
-// Each answer has the fields its schema in api/openapi declares, which both
-// apps' types are generated from.
-func TestAnswersMatchTheDescription(t *testing.T) {
-	spec.Match(t, "ActivityTarget", targetResponse{})
-	spec.Match(t, "ActivityEvent", eventResponse{})
-	spec.Match(t, "LogEntry", logResponse{})
-	spec.Match(t, "LogPage", logsResponse{})
-	spec.Match(t, "Overview", overviewResponse{})
+// Each answer has the fields of its type in web/console's types.ts.
+func TestAnswersMatchTheAppsTypes(t *testing.T) {
+	apitypes.Match(t, apitypes.Console, "ActivityTarget", targetResponse{})
+	apitypes.Match(t, apitypes.Console, "ActivityEvent", eventResponse{})
+	apitypes.Match(t, apitypes.Console, "LogEntry", logResponse{})
+	apitypes.Match(t, apitypes.Console, "LogPage", logsResponse{})
+	apitypes.Match(t, apitypes.Console, "Overview", overviewResponse{})
 }

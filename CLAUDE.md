@@ -1,21 +1,19 @@
 # CLAUDE.md
 
-An OAuth 2.0 authorization server and OpenID Connect provider in Go, with
-three SvelteKit apps. `README.md` is the overview for people: keep it true.
+An OAuth 2.0 authorization server and OpenID Connect provider in Go, with two
+SvelteKit apps. `README.md` is the overview for people: keep it true.
 
 | App           | `make dev`            | `make docker-local`   | What                       |
 | ------------- | --------------------- | --------------------- | -------------------------- |
 | `web/id`      | http://localhost:5173 | http://localhost:8080 | Sign-in pages and accounts |
 | `web/console` | http://localhost:5174 | http://localhost:8081 | The admin panel            |
-| `web/docs`    | http://localhost:5175 | not in it             | The API documentation      |
 
 One Go binary serves every API on `:8080`: `/api/v1/admin` has its own router,
-everything else the public one (ADR 0016). Never publish that port. `web/id`
-and `web/console` are SvelteKit Node servers that render their pages and pass
-their `API_PATHS` (`src/lib/server/api.ts`) on to `API_URL`, so each is one
-origin and the browser never reaches the API. `web/docs` passes nothing on: its
-server reads the two `openapi.json` and renders them with Scalar. Postgres
-holds everything; Redis is an optional cache.
+everything else the public one (ADR 0016). Never publish that port. Each app is
+a SvelteKit Node server that renders its pages and passes its `API_PATHS`
+(`src/lib/server/api.ts`) on to `API_URL`, so each app is one origin and the
+browser never reaches the API. Postgres holds everything; Redis is an optional
+cache.
 
 ## Commands
 
@@ -27,7 +25,6 @@ holds everything; Redis is an optional cache.
 | Live tests             | `make test-integration` (every `TestLive…`, throwaway databases)          |
 | Everything, locally    | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
 | The example apps       | `make check-examples` (builds and type-checks `examples/`)        |
-| API types for the apps | `make generate`                                                           |
 | Migrations             | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
 | Production stack       | `make docker-local`; a server: `DEPLOY.md`                                |
 | Rename the project     | `make rename name="New Name" slug=newslug`                                |
@@ -60,8 +57,6 @@ examples/             Go, Spring Boot, SvelteKit, Flutter and Expo apps
                       signing in and taking tokens; each its own project,
                       outside `make check` (`make check-examples`; code
                       files are held to the brand test too)
-api/openapi/          the API descriptions, the source of truth: JSON pieces,
-                      merged (ADR 0011, 0017)
 i18n/                 the English that ships: id/ (sign-in), console/ (problems)
 web/<app>/            an independent SvelteKit app each; nothing shared
 docs/                 clients.md, threat-model.md, adr/ (never rewritten)
@@ -145,10 +140,6 @@ every new case.
   the admin router and the rest to the public one; each keeps its own cookies,
   CSRF origin, HSTS and rate limits. `web/id` never passes `/api/v1/admin` on.
   `VARD_ADDR` is loopback by default.
-- **The documentation** (`web/docs`) asks the API only for the descriptions in
-  `documents.ts`. Scalar is served by the app, never from a CDN; its agent,
-  telemetry, API client and test requests are off, and `connect-src 'self'`
-  holds it to that. Its pages have no inline script.
 - **No other site calls cookie APIs.** CORS opens only the provider
   endpoints, without credentials. CSRF takes state changes only as JSON from
   the app's own origin. `web/id` turns SvelteKit's origin check off for the
@@ -176,13 +167,13 @@ every new case.
 ## Adding things
 
 - **An endpoint:** a method in its package, mounted in `server.go` behind
-  `session.Require` and its permission, described in
-  `api/openapi/<account|admin>/<tag>.json` in the same change
-  (`TestTheDescriptionHasEveryRouteAndNoOther`). New answer structs get a
-  `spec.Match` in `types_test.go`. `/endpoint` walks through it.
+  `session.Require` and its permission. What an app reads or sends has a type
+  in that app's `src/lib/api/types.ts`, written by hand (ADR 0018), and each
+  answer struct an `apitypes.Match` in `types_test.go`, which holds the two
+  to the same fields. `/endpoint` walks through it.
 - **An error:** `respond.Define(status, "code", respond.Admin|Public|Both)`
-  beside the handler (or `respond/shared.go`), its code in `common.json`'s
-  `ProblemCode`, its sentence as `error.<code>` in `i18n/<app>/server.en.json`.
+  beside the handler (or `respond/shared.go`), its sentence as
+  `error.<code>` in `i18n/<app>/server.en.json`.
   Problem details (RFC 9457); OAuth endpoints keep RFC 6749's `error`.
 - **A model:** its own file, embedding `Base`, in `model.All()` (bump
   `TestAllListsEveryModel`). Strings `not null;default:''`; enums carry a
@@ -220,7 +211,7 @@ every new case.
 - **Text:** sign-in pages never hold a literal (`useTranslator()`, keys in
   `i18n/id/*.en.json`); the panel is English in the markup, showing the API's
   sentence for errors.
-- **The project's name** appears only in the brands (`internal/platform/brand`,
+- **The project's name** appears only in the brands (`internal/brand`,
   each app's `brand.ts`; `TestNothingElseSpellsTheName`).
 - **Styles:** plain CSS in each app's `src/lib/styles`; colours, spacing,
   radii, sizes and shadows only from tokens (Stylelint). Each app has its
@@ -231,11 +222,7 @@ every new case.
   tables, tags and lozenges follow its components' specs. Text is Inter
   (shipped); code is Consolas where installed, else the system's monospace
   (Consolas is Microsoft's, so it is not shipped). Icons are Remix Icon
-  4.8.0 classes (`icons.spec.ts`). `web/docs` has the console's look:
-  `themes.css` holds the few `--ds-*` values it needs (change them with the
-  console's) and draws Scalar's variables with them. `app.css` has the only
-  rules that name Scalar's own classes: after upgrading Scalar, look at both
-  themes.
+  4.8.0 classes (`icons.spec.ts`).
 - **SvelteKit 3:** `#lib/...` imports naming the file, no `svelte.config.js`,
   `resolve()` route ids, `refreshAll()`, data fetched in `load`, no browser
   globals while rendering.
@@ -250,7 +237,7 @@ every new case.
 ## Gotchas
 
 - **Never read `.env` or `compose.env`.** `.env.example` documents them.
-- **Do not restart a running stack** (8080, 8081, 5173–5175): `/preview`
+- **Do not restart a running stack** (8080, 8081, 5173, 5174): `/preview`
   runs one on spare ports.
 - **Never edit a migration that has run anywhere.**
 - **The browser opens the apps' ports only**; a path reaches the API only if

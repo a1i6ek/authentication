@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 #
-# Run the whole stack: the Vard API and the id, console and docs apps. id and
-# console render their pages and pass their API paths on to the API
-# (src/hooks.server.ts), so the browser talks to one origin per app; docs only
-# reads the API's descriptions:
+# Run the whole stack: the Vard API and the id and console apps. Each app
+# renders its pages and passes its API paths on to the API
+# (src/hooks.server.ts), so the browser talks to one origin per app:
 #
 #   http://localhost:5173  the sign-in pages, the provider, the account API
 #   http://localhost:5174  the panel and the admin API
-#   http://localhost:5175  the API documentation
 #
 #   scripts/start.sh dev   the apps as Vite dev servers, with hot reload
 #   scripts/start.sh prod  the API and the apps built, and run as they are
@@ -43,21 +41,18 @@ load_env
 api_port="${VARD_ADDR:-:8080}" api_port="${api_port##*:}"
 export VARD_ADDR="127.0.0.1:$api_port"
 export API_URL="http://$VARD_ADDR"
-# What the documentation's examples call.
-export ID_URL="$VARD_ISSUER" CONSOLE_URL="$VARD_ADMIN_URL"
 
 # name  port
 apps=(
 	"id      5173"
 	"console 5174"
-	"docs    5175"
 )
 
 logs="$root/.logs"
 mkdir -p "$logs" bin
 
 # A port is taken when anything at all answers on it (curl exit 7: refused).
-for port in "$api_port" 5173 5174 5175; do
+for port in "$api_port" 5173 5174; do
 	code=0 && curl -s -o /dev/null --max-time 1 "http://localhost:$port" || code=$?
 	[[ $code == 7 ]] || die "port $port is already in use"
 done

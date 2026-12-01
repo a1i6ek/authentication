@@ -6,24 +6,20 @@ SHELL         := bash
 .DELETE_ON_ERROR:
 MAKEFLAGS     += --no-print-directory
 
-APPS    := console id docs
+APPS    := console id
 # Not ./...: that walks into web/*/node_modules.
-PKGS    := . ./api/... ./cmd/... ./internal/... ./i18n/... ./tests/...
-GO_DIRS := api/openapi/*.go api/openapi/bundle cmd internal i18n tests layers_test.go
+PKGS    := . ./cmd/... ./internal/... ./i18n/... ./tests/...
+GO_DIRS := cmd internal i18n tests layers_test.go
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 # The end-to-end tests borrow the console's Prettier and TypeScript, with
 # settings of their own.
 COMPOSE := docker compose -f compose.yaml --env-file compose.env
 
-# The API description's files, formatted by the documentation's Prettier with
-# the settings beside them.
-DESCRIPTION := web/docs/node_modules/.bin/prettier --log-level warn api/openapi/common.json "api/openapi/{account,admin}/*.json"
-
 # $(call each-app,command): run the command in every app, stopping at the
 # first that fails.
 each-app = for app in $(APPS); do echo "==> web/$$app"; (cd web/$$app && $(1)) || exit 1; done
 
-.PHONY: help setup deps tidy dev start run build build-api build-web generate \
+.PHONY: help setup deps tidy dev start run build build-api build-web \
 	fmt lint lint-go lint-web test test-go test-web test-integration bench vuln audit check check-examples ci \
 	migrate-up migrate-down migrate-status migrate-new db-create db-reset db-psql \
 	docker-up docker-local docker-env db-backup docker-down docker-reset docker-logs docker-build docker-ps docker-config \
@@ -37,20 +33,19 @@ help: ## Show this help
 setup: ## Prepare a fresh checkout: .env, the database, dependencies
 	@scripts/setup.sh
 
-deps: ## Install the Go modules, every app's packages and the API description's linter
+deps: ## Install the Go modules and both apps' packages
 	go mod download
 	@$(call each-app,bun install --frozen-lockfile)
-	cd api/openapi && bun install --frozen-lockfile
 
 tidy: ## Tidy go.mod and go.sum
 	go mod tidy
 
 ## Run
 
-dev: ## Start the API and every app with hot reload — http://localhost:5173, :5174, :5175
+dev: ## Start the API and both apps with hot reload — http://localhost:5173, :5174
 	@scripts/start.sh dev
 
-start: ## Start the API and every app from production builds — `make start env=dev` for hot reload
+start: ## Start the API and both apps from production builds — `make start env=dev` for hot reload
 	@scripts/start.sh $(or $(env),prod)
 
 run: ## Start only the API — :8080
@@ -58,18 +53,13 @@ run: ## Start only the API — :8080
 
 ## Build
 
-build: build-api build-web ## Build the API and every app
+build: build-api build-web ## Build the API and both apps
 
 build-api: ## Build the API into bin/vard
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o bin/vard ./cmd/vard
 
-build-web: ## Build every app into web/*/build (run each with `node build`)
+build-web: ## Build both apps into web/*/build (run each with `node build`)
 	@$(call each-app,bun install --frozen-lockfile && bun run build)
-
-generate: ## Rewrite the generated files: both apps' API types
-	go run ./api/openapi/bundle bin/openapi
-	cd web/console && ./node_modules/.bin/openapi-typescript ../../bin/openapi/admin.json -o src/lib/api/schema.d.ts && ./node_modules/.bin/prettier --write src/lib/api/schema.d.ts
-	cd web/id && ./node_modules/.bin/openapi-typescript ../../bin/openapi/account.json -o src/lib/api/schema.d.ts && ./node_modules/.bin/prettier --write src/lib/api/schema.d.ts
 
 clean: ## Remove build output and logs
 	rm -rf bin .logs $(foreach app,$(APPS),web/$(app)/build web/$(app)/.svelte-kit)
@@ -80,27 +70,19 @@ rename: ## Rename the project — make rename name="Acme ID" slug=acme (each bra
 
 ## Quality
 
-fmt: ## Format every Go, app and API description file in place
+fmt: ## Format every Go and app file in place
 	gofmt -w $(GO_DIRS)
 	@$(call each-app,bun run format)
-	$(DESCRIPTION) --write
 
-lint: lint-go lint-web lint-api ## Check formatting, vet, staticcheck, lint and type-check, changing nothing
+lint: lint-go lint-web ## Check formatting, vet, staticcheck, lint and type-check, changing nothing
 
 lint-go: ## Lint the Go code only
 	@unformatted="$$(gofmt -l $(GO_DIRS))"; [[ -z $$unformatted ]] || { echo "not formatted (make fmt):"; echo "$$unformatted"; exit 1; }
 	go vet $(PKGS)
 	go tool staticcheck $(PKGS)
 
-lint-web: ## Lint and type-check every app: Prettier, ESLint, Stylelint, svelte-check
+lint-web: ## Lint and type-check both apps: Prettier, ESLint, Stylelint, svelte-check
 	@$(call each-app,bun run lint && bun run check)
-
-lint-api: ## Lint the API description: its formatting, then Spectral on each API as it is served
-	$(DESCRIPTION) --check
-	go run ./api/openapi/bundle bin/openapi
-	cd api/openapi && ./node_modules/.bin/spectral lint ../../bin/openapi/account.json ../../bin/openapi/admin.json --ruleset .spectral.yaml --fail-severity warn
-	@cd web/console && ./node_modules/.bin/openapi-typescript ../../bin/openapi/admin.json 2>/dev/null | ./node_modules/.bin/prettier --stdin-filepath src/lib/api/schema.d.ts | diff -q - src/lib/api/schema.d.ts >/dev/null || { echo "web/console/src/lib/api/schema.d.ts is not what the description says: make generate"; exit 1; }
-	@cd web/id && ./node_modules/.bin/openapi-typescript ../../bin/openapi/account.json 2>/dev/null | ./node_modules/.bin/prettier --stdin-filepath src/lib/api/schema.d.ts | diff -q - src/lib/api/schema.d.ts >/dev/null || { echo "web/id/src/lib/api/schema.d.ts is not what the description says: make generate"; exit 1; }
 
 test: test-go test-web ## Run the Go and app unit tests
 
@@ -152,7 +134,7 @@ vuln: ## Report known vulnerabilities the Go code calls; fails on any not in VUL
 #   release fixes it (4.0.7 is the last). Drop it when one does.
 AUDIT_IGNORE := --ignore=GHSA-g3hv-75wg-m249 --ignore=GHSA-fc5q-39xc-vjpf
 
-audit: ## Report known vulnerabilities in every app's packages (bun audit)
+audit: ## Report known vulnerabilities in both apps' packages (bun audit)
 	@$(call each-app,bun audit $(AUDIT_IGNORE))
 
 check: lint test ## Lint and unit-test everything: the check before a change is done

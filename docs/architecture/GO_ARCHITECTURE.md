@@ -52,7 +52,6 @@ internal/
   config/        the environment, validated
   brand/         the server's name and mark
   app/           the composition root (app.go, serve.go); apptest for tests
-api/openapi/     the machine-readable API contract, bundled into the binary
 i18n/            the English that ships
 tests/integration/  the whole server over real HTTP (TestLive…)
 examples/        five client applications
@@ -130,7 +129,7 @@ A handler package (`httpapi/<subject>`) is small and shaped the same way:
 - `handler.go` — one method per route: parse (`request.go`), validate
   (`validation.go`), call a service or the store, answer via `respond`.
 - `response.go` — the answer shapes; `types_test.go` checks them against the
-  OpenAPI schemas (`spec.Match`).
+  types the apps read them with (`apitypes.Match`).
 
 Handlers contain no business workflows, no token issuance, no authorization
 decisions (those live in `httpapi/session` middleware and the services), and
@@ -159,9 +158,9 @@ passwords, tokens or query strings.
   the store has real-database live tests.
 - **Live** (`tests/integration`, `TestLive…`) — the whole server over HTTP
   against throwaway Postgres databases and Redis. `make test-integration`.
-- **Contract** — `TestTheDescriptionHasEveryRouteAndNoOther` fails when a
-  route exists without OpenAPI documentation or vice versa; `types_test.go`
-  files hold every response shape to its schema.
+- **Contract** — `TestEveryRouteIsReachableThroughItsApp` fails when no app
+  passes a route on; `types_test.go` files hold the answers the apps read to
+  the apps' types.
 - **Layers** — `layers_test.go` (see above).
 - **Examples** — each example type-checks/builds (`make check-examples`) and
   `examples/check.sh` proves a real Vard token is accepted and everything

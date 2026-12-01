@@ -116,14 +116,6 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 | One site's origin used to change something through the other's API | A2, A5 | A router each, with its own CSRF origin and cookies (`TestEachSiteTakesChangesFromItsOwnOriginOnly`). |
 | Reaching the API's port directly | A1 | Loopback by default; the compose stack publishes only the apps. An operator who publishes it exposes the admin API, which then rests on its own sign-in. |
 
-### The API documentation
-
-| Threat | Attacker | Answered by |
-| --- | --- | --- |
-| Reaching the API through the documentation's server | A1 | It asks only for the descriptions in `documents.ts`, sends nothing of the reader's, and follows no redirect. |
-| Scalar's script sending the description, or anything else, to its maker | A4 | The agent, telemetry, API client and test requests are off, no proxy is named, and the policy's `connect-src 'self'` blocks background requests elsewhere (`TestTheDocumentationCallsNobodyElse`). |
-| Script injected through a description's text | A2 | `script-src 'self'` with no inline script, and the page's configuration is escaped JSON, which never runs. |
-
 ### Authorization and tokens
 
 | Threat                                                                                      | Attacker | Answered by                                                                                                                            |

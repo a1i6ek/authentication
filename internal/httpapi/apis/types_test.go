@@ -3,16 +3,15 @@ package apis
 import (
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/httpapi/spec"
+	"github.com/a1i6ek/vard/internal/httpapi/apitypes"
 )
 
-// Each answer has the fields its schema in api/openapi declares, which both
-// apps' types are generated from.
-func TestAnswersMatchTheDescription(t *testing.T) {
-	spec.Match(t, "API", apiResponse{})
-	spec.Match(t, "APIScope", scopeResponse{})
-	spec.Match(t, "APIApplication", applicationAccess{})
-	spec.Match(t, "APIIntrospector", introspector{})
-	spec.Match(t, "APIExchangeRule", exchangeRule{})
-	spec.Match(t, "APILogEntry", logEntry{})
+// Each answer has the fields of its type in web/console's types.ts.
+func TestAnswersMatchTheAppsTypes(t *testing.T) {
+	apitypes.Match(t, apitypes.Console, "API", apiResponse{})
+	apitypes.Match(t, apitypes.Console, "APIScope", scopeResponse{})
+	apitypes.Match(t, apitypes.Console, "APIApplication", applicationAccess{})
+	apitypes.Match(t, apitypes.Console, "APIIntrospector", introspector{})
+	apitypes.Match(t, apitypes.Console, "APIExchangeRule", exchangeRule{})
+	apitypes.Match(t, apitypes.Console, "APILogEntry", logEntry{})
 }

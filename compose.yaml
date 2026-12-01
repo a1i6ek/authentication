@@ -127,7 +127,7 @@ services:
       start_period: 30s
       retries: 6
     # The server gives requests under way 15s to finish (shutdownGrace in
-    # cmd/vard/main.go); Docker's own default is 10s, which would SIGKILL
+    # internal/app/serve.go); Docker's own default is 10s, which would SIGKILL
     # it half way through every deploy.
     stop_grace_period: 20s
     deploy: { resources: { limits: { memory: 512m, pids: 256 } } }

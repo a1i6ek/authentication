@@ -75,7 +75,6 @@ fi
 cat <<EOF
 ==> done: review it with git diff, then run make check.
     Still yours to do:
-    - the console's links (web/console/src/lib/brand.ts), if the repository moved
     - a new mark: each favicon (internal/brand/favicon.svg,
       web/*/src/lib/assets/favicon.svg) and icon (web/*/src/lib/brand.ts)
     - .env: rename every ${old_upper}_ variable to ${new_upper}_ (this never reads .env)

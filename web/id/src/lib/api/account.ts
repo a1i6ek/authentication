@@ -3,74 +3,29 @@ import type {
 	PublicKeyCredentialRequestOptionsJSON
 } from '@simplewebauthn/browser';
 import { request, type Fetch } from './client';
-import type { components } from './schema';
-
-/** The account API's types, each its schema in api/openapi/account/components.json, generated
- *  into schema.d.ts by `make generate`. */
-type Schemas = components['schemas'];
-
-export type Application = Schemas['Application'];
-
-export type Organization = Schemas['Organization'];
-
-export type LoginStep = Schemas['LoginStep'];
-
-/**
- * What these pages may offer, from the application's login flow or the default. The server
- * enforces it regardless.
- */
-export type LoginOptions = Schemas['LoginOptions'];
-
-export type PublicLanguage = Schemas['PublicLanguage'];
-
-export type SocialProvider = Schemas['SocialProvider'];
-
-export type SSOConnection = Schemas['SSOConnection'];
-
-export type SignInRequest = Schemas['SignInRequest'];
-
-export type CodeChallenge = Schemas['CodeChallenge'];
-
-export type SignedIn = Schemas['SignedIn'];
-
-export type SecondFactorMethod = Schemas['SecondFactorMethod'];
-
-/** What the second-factor page offers. The sign-in itself is named by a cookie the page never
-    sees. */
-export type SecondFactorChallenge = Schemas['SecondFactorChallenge'];
-
-export type SecondFactorAnswer = Schemas['SecondFactorAnswer'];
-
-export type Factor = Schemas['Factor'];
-
-export type TwoStep = Schemas['TwoStep'];
-
-/** Recovery codes, the one time they are shown; empty when none were made. */
-export type RecoveryCodes = Schemas['RecoveryCodes'];
-
-/** An authenticator being set up: the key, and the address its QR code draws. */
-export type AuthenticatorSecret = Schemas['AuthenticatorSecret'];
-
-export type User = Schemas['User'];
-
-export type Session = Schemas['Session'];
-
-export type ConnectedApplication = Schemas['ConnectedApplication'];
-
-/** One thing an application asks for. A standard scope is described by the page; an API's
-    scope comes with the API's own words. */
-export type RequestedScope = Schemas['RequestedScope'];
-
-export type ConsentPage = Schemas['ConsentPage'];
-
-/** A device waiting to be allowed; `agreements` when allowing it also accepts the
-    organization's terms, which its application's flow asks for. */
-export type DevicePage = Schemas['DevicePage'];
-
-/** The Agreements or Consent page's answer, for the sign-in it names. */
-export type StepAnswer = Schemas['StepAnswer'];
-
-export type RegisterInput = Schemas['RegisterInput'];
+import type {
+	Application,
+	AuthenticatorSecret,
+	CodeChallenge,
+	ConnectedApplication,
+	ConsentPage,
+	DevicePage,
+	LoginOptions,
+	Organization,
+	PublicLanguage,
+	RecoveryCodes,
+	RegisterInput,
+	SSOConnection,
+	SecondFactorAnswer,
+	SecondFactorChallenge,
+	Session,
+	SignInRequest,
+	SignedIn,
+	SocialProvider,
+	StepAnswer,
+	TwoStep,
+	User
+} from './types';
 
 const encode = encodeURIComponent;
 

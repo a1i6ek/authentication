@@ -1,6 +1,6 @@
 # 0011 The HTTP API's description, and its versions
 
-- **Status:** Accepted (2026-11-21)
+- **Status:** Accepted (2026-11-21); its description superseded by [0018](0018-no-api-description.md)
 - **Date:** 2026-11-21
 
 ## Context

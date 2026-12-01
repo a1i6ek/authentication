@@ -9,12 +9,10 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/vard/api/openapi"
 	"github.com/a1i6ek/vard/internal/admin"
 	"github.com/a1i6ek/vard/internal/authreq"
 	"github.com/a1i6ek/vard/internal/brand"
@@ -283,7 +281,6 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 		accounts.GET("/requests/:handle", h.account.Request)
 		accounts.GET("/login-options", h.account.LoginOptions)
 		accounts.GET("/languages", h.account.Languages)
-		accounts.GET("/openapi.json", describe(openapi.Account))
 		accounts.GET("/languages/:code", h.account.LanguageText)
 		accounts.GET("/applications/:client_id", h.account.Application)
 		accounts.POST("/login", h.limit, h.account.Login)
@@ -342,7 +339,6 @@ func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *service
 		v1.GET("/admin/setup", h.setup.Status)
 		v1.POST("/admin/setup", h.limit, h.setup.Create)
 		v1.POST("/admin/auth/login", h.limit, h.auth.Login)
-		v1.GET("/admin/openapi.json", describe(openapi.Admin))
 
 		v1.GET("/admin/auth/session", h.auth.State)
 		v1.POST("/admin/auth/mfa", h.limit, h.auth.VerifyMFA)
@@ -568,21 +564,4 @@ func ready(provider *oidc.Service) gin.HandlerFunc {
 
 func notFound(c *gin.Context) {
 	respond.Fail(c, respond.NotFoundAny)
-}
-
-// describe answers the API's description (OpenAPI 3.1), from the copy built
-// into the binary: put together once, since anyone may ask. It says nothing a
-// reader of the source does not know, so it takes no session.
-func describe(api string) gin.HandlerFunc {
-	description := sync.OnceValues(func() ([]byte, error) { return openapi.JSON(api) })
-
-	return func(c *gin.Context) {
-		document, err := description()
-		if err != nil {
-			respond.Failure(c, slog.Default(), err, "putting the API description together failed")
-			return
-		}
-		c.Header("Cache-Control", "public, max-age=3600")
-		c.Data(http.StatusOK, "application/json", document)
-	}
 }

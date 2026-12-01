@@ -81,12 +81,17 @@ func testHandler(t *testing.T, issuer, adminURL string) http.Handler {
 	return h
 }
 
+// adminPath is a path only the admin router has. It answers 401 without a
+// session, so a 404 says a request did not get there.
+const adminPath = "/api/v1/admin/me"
+
 func TestOneHandlerServesBothAPIs(t *testing.T) {
 	h := testHandler(t, "http://id.test", "http://console.test")
 
-	for _, path := range []string{"/healthz", "/api/v1/account/openapi.json", "/api/v1/admin/openapi.json"} {
-		if w := do(h, http.MethodGet, path, nil); w.Code != http.StatusOK {
-			t.Errorf("GET %s = %d, want 200", path, w.Code)
+	// The admin API asks for a session, which a path with no route does not.
+	for path, want := range map[string]int{"/healthz": http.StatusOK, adminPath: http.StatusUnauthorized} {
+		if w := do(h, http.MethodGet, path, nil); w.Code != want {
+			t.Errorf("GET %s = %d, want %d", path, w.Code, want)
 		}
 	}
 }
@@ -119,7 +124,7 @@ func TestEachSiteHasItsOwnHSTS(t *testing.T) {
 	} {
 		h := testHandler(t, tt.issuer, tt.adminURL)
 
-		for path, want := range map[string]bool{"/healthz": tt.onPublic, "/api/v1/admin/openapi.json": tt.onAdmin} {
+		for path, want := range map[string]bool{"/healthz": tt.onPublic, adminPath: tt.onAdmin} {
 			got := do(h, http.MethodGet, path, nil).Header().Get("Strict-Transport-Security") != ""
 			if got != want {
 				t.Errorf("issuer %s, console %s: HSTS on %s = %v, want %v", tt.issuer, tt.adminURL, path, got, want)
@@ -134,13 +139,13 @@ func TestNoPathOfTheIDAppReachesTheAdminAPI(t *testing.T) {
 	h := testHandler(t, "http://id.test", "http://console.test")
 
 	for _, path := range []string{
-		"/api/v1/account/..%2fadmin/openapi.json",
-		"/api/v1/account/..%2Fadmin%2Fopenapi.json",
-		"/api/v1/account/%2e%2e%2fadmin/openapi.json",
-		"/api/v1/account/..%5cadmin/openapi.json",
-		"/oauth2/..%2fapi/v1/admin/openapi.json",
-		"/.well-known/..%2fapi%2fv1%2fadmin%2fopenapi.json",
-		"//api/v1/admin/openapi.json",
+		"/api/v1/account/..%2fadmin/me",
+		"/api/v1/account/..%2Fadmin%2Fme",
+		"/api/v1/account/%2e%2e%2fadmin/me",
+		"/api/v1/account/..%5cadmin/me",
+		"/oauth2/..%2fapi/v1/admin/me",
+		"/.well-known/..%2fapi%2fv1%2fadmin%2fme",
+		"//api/v1/admin/me",
 		"/api/v1/administrators",
 	} {
 		if w := do(h, http.MethodGet, path, nil); w.Code != http.StatusNotFound {

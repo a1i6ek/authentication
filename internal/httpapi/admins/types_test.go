@@ -3,14 +3,13 @@ package admins
 import (
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/httpapi/spec"
+	"github.com/a1i6ek/vard/internal/httpapi/apitypes"
 )
 
-// Each answer has the fields its schema in api/openapi declares, which both
-// apps' types are generated from.
-func TestAnswersMatchTheDescription(t *testing.T) {
-	spec.Match(t, "AdminRecord", adminResponse{})
-	spec.Match(t, "AdminAssignment", assignmentResponse{})
-	spec.Match(t, "AdminPage", pageResponse{})
-	spec.Match(t, "Reference", reference{})
+// Each answer has the fields of its type in web/console's types.ts.
+func TestAnswersMatchTheAppsTypes(t *testing.T) {
+	apitypes.Match(t, apitypes.Console, "AdminRecord", adminResponse{})
+	apitypes.Match(t, apitypes.Console, "AdminAssignment", assignmentResponse{})
+	apitypes.Match(t, apitypes.Console, "AdminPage", pageResponse{})
+	apitypes.Match(t, apitypes.Console, "Reference", reference{})
 }
