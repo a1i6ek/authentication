@@ -93,7 +93,7 @@ func (s *Service) StartDevice(ctx context.Context, client ClientAuth, scope, aud
 			UserCodeHash:   s.userCodeHash(userCode),
 			ApplicationID:  app.ID,
 			Scope:          strings.Join(strings.Fields(scope), " "),
-			Audience:       audience,
+			Resource:       audience,
 			RequestIP:      model.Truncate(from.IP, 45),
 			RequestAgent:   model.Truncate(from.UserAgent, 255),
 			Status:         model.DevicePending,
@@ -194,7 +194,7 @@ func (s *Service) deviceToken(ctx context.Context, app *model.Application, p Tok
 		App:      app,
 		User:     user,
 		Scopes:   strings.Fields(device.Scope),
-		Audience: device.Audience,
+		Audience: device.Resource,
 		AuthTime: *device.AuthenticatedAt,
 		Methods:  device.Methods,
 		Session:  device.SessionID,
@@ -241,7 +241,7 @@ func (s *Service) DeviceFor(ctx context.Context, userCode string, session *signi
 		return nil, err
 	}
 
-	described, err := s.describeRequest(ctx, device.Application, device.Scope, device.Audience)
+	described, err := s.describeRequest(ctx, device.Application, device.Scope, device.Resource)
 	if err != nil {
 		return nil, err
 	}
@@ -288,7 +288,7 @@ func (s *Service) AnswerDevice(ctx context.Context, userCode string, session *si
 			return err
 		}
 
-		token, err := s.evaluate(ctx, device.Application, session.User, strings.Fields(device.Scope), device.Audience)
+		token, err := s.evaluate(ctx, device.Application, session.User, strings.Fields(device.Scope), device.Resource)
 		if err != nil {
 			return err
 		}

@@ -20,6 +20,7 @@ import (
 	"github.com/a1i6ek/vard/internal/httpapi"
 	"github.com/a1i6ek/vard/internal/httpapi/services"
 	"github.com/a1i6ek/vard/internal/mail"
+	"github.com/a1i6ek/vard/internal/metrics"
 	"github.com/a1i6ek/vard/internal/store"
 )
 
@@ -33,6 +34,7 @@ type App struct {
 	store    *store.Store
 	provider *services.Provider
 	server   *http.Server
+	metrics  *http.Server
 }
 
 // New connects to the database and Redis, makes sure the rows a fresh
@@ -62,6 +64,9 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 		return nil, err
 	}
 
+	if err := database.Watch(a.db); err != nil {
+		return nil, err
+	}
 	log.Info("database connected")
 
 	// A configured Redis that does not answer stops startup; none configured
@@ -83,6 +88,11 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 	}
 
 	a.store = store.New(a.db).WithCache(a.shared)
+	if a.shared != nil {
+		if err := metrics.Watch(a.shared.Collector()); err != nil {
+			return nil, err
+		}
+	}
 
 	sealer, err := jose.NewSealer(cfg.SecretKey, cfg.OldSecretKeys...)
 	if err != nil {
@@ -118,6 +128,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 		return nil, err
 	}
 	a.server = newServer(cfg.Addr, handler)
+	a.metrics = newMetricsServer(cfg.MetricsAddr)
 
 	return a, nil
 }
@@ -125,7 +136,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 // seed makes the singleton rows a fresh installation starts from, each from
 // the configuration, and leaves any that exist alone.
 func seed(ctx context.Context, cfg config.Config, st *store.Store, sealer *jose.Sealer) error {
-	if err := st.EnsureAdminSecurity(ctx, cfg.AdminMFARequired); err != nil {
+	if err := st.EnsureAdminSettings(ctx, cfg.AdminMFARequired); err != nil {
 		return err
 	}
 	if err := ensureMailSettings(ctx, st, sealer, cfg.Mail); err != nil {
@@ -161,13 +172,21 @@ func ensureMailSettings(ctx context.Context, st *store.Store, sealer *jose.Seale
 // Run serves requests and runs the background workers until ctx ends or the
 // listener fails, then stops everything in order (runInOrder).
 func (a *App) Run(ctx context.Context) error {
-	return runInOrder(ctx, a.log, a.server, []func(context.Context){
+	workers := []func(context.Context){
 		a.provider.Signing.MaintainKeys,
 		func(ctx context.Context) { a.store.KeepSwept(ctx, a.cfg.AuditRetention, a.log) },
 		a.shared.KeepSettling,
 		a.provider.OIDC.KeepTelling,
 		a.provider.Federation.KeepMetadataFresh,
-	}, a.close)
+	}
+	if a.metrics != nil {
+		workers = append(workers, func(ctx context.Context) {
+			if err := serve(ctx, a.log, a.metrics); err != nil {
+				a.log.Error("the metrics listener stopped; the API carries on without it", "error", err)
+			}
+		})
+	}
+	return runInOrder(ctx, a.log, a.server, workers, a.close)
 }
 
 // runInOrder runs the server and workers, and stops them in order, each

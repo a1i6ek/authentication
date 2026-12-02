@@ -12,6 +12,7 @@ import (
 	"github.com/a1i6ek/vard/internal/app"
 	"github.com/a1i6ek/vard/internal/brand"
 	"github.com/a1i6ek/vard/internal/config"
+	"github.com/a1i6ek/vard/internal/metrics"
 )
 
 // serveCommand runs the server until it is told to stop.
@@ -37,6 +38,7 @@ func serveCommand() int {
 
 func run(log *slog.Logger, level *slog.LevelVar) error {
 	log.Info("starting", "version", version)
+	metrics.SetVersion(version)
 
 	cfg, err := config.Load()
 	if err != nil {

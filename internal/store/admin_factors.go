@@ -13,8 +13,8 @@ import (
 	"github.com/a1i6ek/vard/internal/model"
 )
 
-func (s *Store) MFAFactors(ctx context.Context, admin uuid.UUID, method model.MFAMethod) ([]model.MFA, error) {
-	var factors []model.MFA
+func (s *Store) MFAFactors(ctx context.Context, admin uuid.UUID, method model.MFAMethod) ([]model.AdminFactor, error) {
+	var factors []model.AdminFactor
 	err := s.db.WithContext(ctx).
 		Where("admin_id = ? AND method = ?", admin, method).
 		Order("created_at DESC").
@@ -25,11 +25,11 @@ func (s *Store) MFAFactors(ctx context.Context, admin uuid.UUID, method model.MF
 
 // StartMFA stores a new, unconfirmed factor, removing any other unconfirmed one
 // of the same method: only the enrolment under way can be confirmed.
-func (s *Store) StartMFA(ctx context.Context, factor *model.MFA) error {
+func (s *Store) StartMFA(ctx context.Context, factor *model.AdminFactor) error {
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		err := tx.
 			Where("admin_id = ? AND method = ? AND confirmed_at IS NULL", factor.AdminID, factor.Method).
-			Delete(&model.MFA{}).Error
+			Delete(&model.AdminFactor{}).Error
 		if err != nil {
 			return err
 		}
@@ -43,11 +43,11 @@ func (s *Store) StartMFA(ctx context.Context, factor *model.MFA) error {
 	return err
 }
 
-func (s *Store) ConfirmMFA(ctx context.Context, factor *model.MFA) error {
+func (s *Store) ConfirmMFA(ctx context.Context, factor *model.AdminFactor) error {
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		err := tx.
 			Where("admin_id = ? AND method = ? AND id <> ?", factor.AdminID, factor.Method, factor.ID).
-			Delete(&model.MFA{}).Error
+			Delete(&model.AdminFactor{}).Error
 		if err != nil {
 			return err
 		}
@@ -64,7 +64,7 @@ func (s *Store) ConfirmMFA(ctx context.Context, factor *model.MFA) error {
 // ClaimMFAStep records the step a code was accepted for; only one of two
 // concurrent claims succeeds.
 func (s *Store) ClaimMFAStep(ctx context.Context, factor uuid.UUID, at time.Time) (bool, error) {
-	result := s.db.WithContext(ctx).Model(&model.MFA{}).
+	result := s.db.WithContext(ctx).Model(&model.AdminFactor{}).
 		Where("id = ? AND (last_used_at IS NULL OR last_used_at < ?)", factor, at).
 		Update("last_used_at", at)
 
@@ -78,7 +78,7 @@ func (s *Store) ConsumeRecoveryCode(ctx context.Context, factor uuid.UUID, hash 
 	consumed := false
 
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var row model.MFA
+		var row model.AdminFactor
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&row, "id = ?", factor).Error; err != nil {
 			return translate(err)
 		}
@@ -91,7 +91,7 @@ func (s *Store) ConsumeRecoveryCode(ctx context.Context, factor uuid.UUID, hash 
 		consumed = true
 		// Through the struct, with the column named, so the codes go through
 		// their JSON serializer; a plain column update would not.
-		return tx.Model(&row).Select("RecoveryCodes").Updates(&model.MFA{
+		return tx.Model(&row).Select("RecoveryCodes").Updates(&model.AdminFactor{
 			RecoveryCodes: slices.Delete(slices.Clone(row.RecoveryCodes), index, index+1),
 		}).Error
 	})
@@ -99,13 +99,13 @@ func (s *Store) ConsumeRecoveryCode(ctx context.Context, factor uuid.UUID, hash 
 	return consumed, err
 }
 
-func (s *Store) SetRecoveryCodes(ctx context.Context, factor *model.MFA) error {
-	return s.db.WithContext(ctx).Model(factor).Select("RecoveryCodes").Updates(&model.MFA{RecoveryCodes: factor.RecoveryCodes}).Error
+func (s *Store) SetRecoveryCodes(ctx context.Context, factor *model.AdminFactor) error {
+	return s.db.WithContext(ctx).Model(factor).Select("RecoveryCodes").Updates(&model.AdminFactor{RecoveryCodes: factor.RecoveryCodes}).Error
 }
 
 func (s *Store) RemoveMFA(ctx context.Context, admin uuid.UUID, keep *uuid.UUID, at time.Time) error {
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Where("admin_id = ?", admin).Delete(&model.MFA{}).Error; err != nil {
+		if err := tx.Where("admin_id = ?", admin).Delete(&model.AdminFactor{}).Error; err != nil {
 			return err
 		}
 
@@ -129,10 +129,10 @@ func (s *Store) RemoveMFA(ctx context.Context, admin uuid.UUID, keep *uuid.UUID,
 // StartAdminPasskey keeps a passkey being added, its ceremony in Secret,
 // removing any other passkey left half-added. The confirmed ones stay: an
 // administrator may have several.
-func (s *Store) StartAdminPasskey(ctx context.Context, factor *model.MFA) error {
+func (s *Store) StartAdminPasskey(ctx context.Context, factor *model.AdminFactor) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		err := tx.Where("admin_id = ? AND method = ? AND confirmed_at IS NULL", factor.AdminID, model.MFAMethodWebAuthn).
-			Delete(&model.MFA{}).Error
+			Delete(&model.AdminFactor{}).Error
 		if err != nil {
 			return err
 		}
@@ -143,8 +143,8 @@ func (s *Store) StartAdminPasskey(ctx context.Context, factor *model.MFA) error 
 
 // ConfirmAdminPasskey keeps the credential the browser made in place of the
 // ceremony, and turns the passkey on.
-func (s *Store) ConfirmAdminPasskey(ctx context.Context, factor *model.MFA) error {
-	err := s.db.WithContext(ctx).Model(&model.MFA{}).
+func (s *Store) ConfirmAdminPasskey(ctx context.Context, factor *model.AdminFactor) error {
+	err := s.db.WithContext(ctx).Model(&model.AdminFactor{}).
 		Where("id = ? AND confirmed_at IS NULL", factor.ID).
 		Updates(map[string]any{
 			"secret": factor.Secret, "credential_id": factor.CredentialID,
@@ -160,7 +160,7 @@ func (s *Store) ConfirmAdminPasskey(ctx context.Context, factor *model.MFA) erro
 // UsedAdminPasskey keeps a passkey's credential as its last sign-in left it,
 // its counter moved on.
 func (s *Store) UsedAdminPasskey(ctx context.Context, factor uuid.UUID, sealed string, at time.Time) error {
-	return s.db.WithContext(ctx).Model(&model.MFA{}).
+	return s.db.WithContext(ctx).Model(&model.AdminFactor{}).
 		Where("id = ?", factor).
 		Updates(map[string]any{"secret": sealed, "last_used_at": at}).Error
 }
@@ -170,7 +170,7 @@ func (s *Store) UsedAdminPasskey(ctx context.Context, factor uuid.UUID, sealed s
 func (s *Store) RemoveAdminPasskey(ctx context.Context, admin, factor uuid.UUID) (bool, error) {
 	result := s.db.WithContext(ctx).
 		Where("id = ? AND admin_id = ? AND method = ?", factor, admin, model.MFAMethodWebAuthn).
-		Delete(&model.MFA{})
+		Delete(&model.AdminFactor{})
 	if result.Error == nil {
 		s.forget(ctx, cache.Admins)
 	}

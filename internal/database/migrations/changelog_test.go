@@ -64,11 +64,7 @@ func TestANewChangelogIsTheNextNumber(t *testing.T) {
 // `make migrate-new` writes there, from the module root: a move that misses
 // the constant would only show the next time somebody adds a migration.
 func TestChangelogsAreWrittenWhereTheyAre(t *testing.T) {
-	found, err := filepath.Glob(filepath.Join("../../..", ChangelogsDir, "0*_*.go"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(found) == 0 {
-		t.Errorf("%s holds no changelogs", ChangelogsDir)
+	if _, err := os.Stat(filepath.Join("../../..", ChangelogsDir, "changelogs.go")); err != nil {
+		t.Errorf("%s is not where the changelogs are registered: %v", ChangelogsDir, err)
 	}
 }

@@ -81,19 +81,19 @@ make docker-up               # rebuilds what changed, migrates the database on s
 - **The API does not describe itself any more** (ADR 0018):
   `/api/v1/account/openapi.json` and `/api/v1/admin/openapi.json` are gone.
 
-### A database from before 2026-11-26
+### A database from before v0.0.1
 
-The migrations were squashed into one setup on 2026-11-26
-(`internal/database/migrations/setup`), as they were once
-before. A database an earlier version made names changes in its history this
+The migrations were squashed into one setup for v0.0.1
+(`internal/database/migrations/setup`), with tables and columns renamed,
+and goose now records versions in `schema_migrations`. A database an earlier version made names changes in its history this
 server does not have, so the server refuses it at start and says so; it is
 not stepped forward. Back it up and start on a new, empty database: its rows
 are not carried over. A development database is rebuilt with `make db-reset`.
 What changed in each release before then is in the git history.
 
-### Upgrading to 1.0.0
+### A weak secret key
 
-1.0.0 refuses to start with a weak `VARD_SECRET_KEY`, whatever else is set: a
+The server refuses to start with a weak `VARD_SECRET_KEY`, whatever else is set: a
 key made only of hex digits needs at least 64 characters, and any other key at
 least 43 characters and 16 distinct ones. A key made with `openssl rand -base64
 32` (what `make docker-env` writes) or `openssl rand -hex 32` passes. The key
@@ -135,6 +135,10 @@ make docker-ps                         # every container healthy
 make docker-logs service=api           # the API's log
 curl -sI https://id.example.com/.well-known/openid-configuration   # 200, with HSTS
 ```
+
+Prometheus scrapes the API at `api:9464/metrics` from the internal
+`vard_metrics` network: run it in a compose project of its own that joins
+that network as external. Nothing publishes the port.
 
 ## Settings
 

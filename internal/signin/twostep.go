@@ -438,7 +438,7 @@ func (s *Service) stepUp(ctx context.Context, current *Session, request string, 
 
 	s.authreq.Record(ctx, current.User, current.User.Email, "user.step_up", client, map[string]any{"method": method})
 
-	return &SignInResult{Session: &Session{Record: record, User: current.User}, Token: token, Request: request, Remember: record.Remember}, nil
+	return &SignInResult{Session: &Session{Record: record, User: current.User}, Token: token, Request: request, Remember: record.RememberMe}, nil
 }
 
 // signInFor is the waiting sign-in the handle names, as the browser that

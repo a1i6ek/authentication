@@ -1,21 +1,23 @@
 /* Colour palettes. A control names a palette (data-palette="danger"), never a
-   colour; the palette sets the variables every variant draws with: solid,
-   solid-text, solid-hover, subtle, fg and border. */
+   colour; the palette sets the variables every variant draws with, all of
+   them the Atlassian Design System's tokens. */
 
 [data-palette='neutral'] {
-	--palette-solid: var(--color-primary);
-	--palette-solid-text: var(--color-primary-text);
-	--palette-solid-hover: var(--color-primary-hover);
-	--palette-subtle: var(--ds-background-neutral);
-	--palette-subtle-hover: var(--ds-background-neutral-hovered);
-	--palette-fg: var(--color-text);
-	--palette-border: var(--color-input-border);
+	--palette-solid: var(--ds-background-brand-bold);
+	--palette-solid-hover: var(--ds-background-brand-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-brand-bold-pressed);
+	--palette-solid-text: var(--ds-text-inverse);
+	--palette-subtle: var(--ds-background-neutral-subtle-hovered);
+	--palette-subtle-hover: var(--ds-background-neutral-subtle-pressed);
+	--palette-fg: var(--ds-text-subtle);
+	--palette-border: var(--ds-border);
 }
 
 [data-palette='danger'] {
 	--palette-solid: var(--ds-background-danger-bold);
-	--palette-solid-text: var(--ds-text-inverse);
 	--palette-solid-hover: var(--ds-background-danger-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-danger-bold-pressed);
+	--palette-solid-text: var(--ds-text-inverse);
 	--palette-subtle: var(--ds-background-danger);
 	--palette-subtle-hover: var(--ds-background-danger-hovered);
 	--palette-fg: var(--ds-text-danger);
@@ -24,8 +26,9 @@
 
 [data-palette='success'] {
 	--palette-solid: var(--ds-background-success-bold);
-	--palette-solid-text: var(--ds-text-inverse);
 	--palette-solid-hover: var(--ds-background-success-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-success-bold-pressed);
+	--palette-solid-text: var(--ds-text-inverse);
 	--palette-subtle: var(--ds-background-success);
 	--palette-subtle-hover: var(--ds-background-success-hovered);
 	--palette-fg: var(--ds-text-success);
@@ -34,8 +37,9 @@
 
 [data-palette='info'] {
 	--palette-solid: var(--ds-background-information-bold);
-	--palette-solid-text: var(--ds-text-inverse);
 	--palette-solid-hover: var(--ds-background-information-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-information-bold-pressed);
+	--palette-solid-text: var(--ds-text-inverse);
 	--palette-subtle: var(--ds-background-information);
 	--palette-subtle-hover: var(--ds-background-information-hovered);
 	--palette-fg: var(--ds-text-information);
@@ -44,8 +48,9 @@
 
 [data-palette='warning'] {
 	--palette-solid: var(--ds-background-warning-bold);
-	--palette-solid-text: var(--ds-text-warning-inverse);
 	--palette-solid-hover: var(--ds-background-warning-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-warning-bold-pressed);
+	--palette-solid-text: var(--ds-text-warning-inverse);
 	--palette-subtle: var(--ds-background-warning);
 	--palette-subtle-hover: var(--ds-background-warning-hovered);
 	--palette-fg: var(--ds-text-warning);
@@ -53,56 +58,65 @@
 }
 
 /* Controls: anything shaped like a button wears .control with data-size
-   (sm | md | lg), data-variant (solid | subtle | outline | ghost | plain |
-   link) and data-palette. The three combine freely; none writes a colour. */
+   (sm | md | lg), data-variant and data-palette. They are the Atlassian
+   Design System's buttons (@atlaskit/button, its new button):
+     solid            primary (or danger, warning) — the one main action
+     subtle, outline  default — transparent, a 1px border, subtle text
+     ghost            subtle — no border until pointed at; icon buttons
+     link, plain      the words alone
+   aria-pressed="true" or data-selected marks a selected one. */
 
 .control {
 	display: inline-flex;
+	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
-	gap: var(--space-2);
-	border: 1px solid transparent;
-	border-radius: var(--radius-control);
+	gap: var(--ds-space-075);
+	max-width: 100%;
+	border: var(--ds-border-width) solid transparent;
+	border-radius: var(--ds-radius-medium);
 	background: transparent;
 	color: var(--palette-fg);
 	font-family: var(--font-sans);
+	font-size: var(--text-base);
 	font-weight: 500;
+	line-height: var(--leading-md);
 	white-space: nowrap;
 	text-decoration: none;
+	vertical-align: middle;
 	cursor: pointer;
 	transition:
-		background-color var(--speed-fast),
-		border-color var(--speed-fast),
-		color var(--speed-fast),
-		opacity var(--speed-fast);
+		background-color 0.15s cubic-bezier(0.4, 1, 0.6, 1),
+		border-color 0.15s cubic-bezier(0.4, 1, 0.6, 1),
+		color 0.15s cubic-bezier(0.4, 1, 0.6, 1);
 }
 
-.control:disabled,
-.control[aria-disabled='true'],
+.control:focus-visible {
+	outline: var(--ds-border-width-focused) solid var(--ds-border-focused);
+	outline-offset: var(--ds-border-width-focused);
+}
+
 .control[data-loading] {
-	cursor: not-allowed;
-	opacity: 0.5;
+	cursor: progress;
 }
 
 /* ---------------------------------------------------------------- sizes */
 
 .control[data-size='sm'] {
 	height: var(--control-height-sm);
-	padding: 0 var(--space-3);
-	border-radius: var(--radius-control-sm);
-	font-size: var(--text-sm);
+	padding: 0 var(--ds-space-150);
+	border-radius: var(--ds-radius-small);
+	gap: var(--ds-space-050);
 }
 
 .control[data-size='md'] {
 	height: var(--control-height);
-	padding: 0 var(--space-4);
-	font-size: var(--text-base);
+	padding: 0 var(--ds-space-150);
 }
 
 .control[data-size='lg'] {
 	height: var(--control-height-lg);
-	padding: 0 var(--space-5);
-	font-size: var(--text-lg);
+	padding: 0 var(--ds-space-200);
 }
 
 /* An icon button is a square control with no text. */
@@ -129,41 +143,37 @@
 	color: var(--palette-solid-text);
 }
 
-.control[data-variant='solid']:hover:not(:disabled, [aria-disabled='true']) {
+.control[data-variant='solid']:hover {
 	background: var(--palette-solid-hover);
 }
 
-.control[data-variant='subtle'] {
-	background: var(--palette-subtle);
-	color: var(--palette-fg);
+.control[data-variant='solid']:active {
+	background: var(--palette-solid-pressed);
 }
 
-.control[data-variant='subtle']:hover:not(:disabled, [aria-disabled='true']) {
-	background: var(--palette-subtle-hover);
-}
-
+.control[data-variant='subtle'],
 .control[data-variant='outline'] {
 	border-color: var(--palette-border);
 	color: var(--palette-fg);
 }
 
-.control[data-variant='outline']:hover:not(:disabled, [aria-disabled='true']) {
+.control[data-variant='subtle']:hover,
+.control[data-variant='outline']:hover,
+.control[data-variant='ghost']:hover {
 	background: var(--palette-subtle);
 }
 
-/* Ghost is the quiet one: nothing until it is pointed at. Icon buttons are
-   ghost by default, which is why they sit in a toolbar without crowding it. */
+.control[data-variant='subtle']:active,
+.control[data-variant='outline']:active,
+.control[data-variant='ghost']:active {
+	background: var(--palette-subtle-hover);
+}
+
 .control[data-variant='ghost'] {
-	color: var(--color-text-hint);
-	font-weight: 400;
-}
-
-.control[data-variant='ghost']:hover:not(:disabled, [aria-disabled='true']) {
-	background: var(--palette-subtle);
 	color: var(--palette-fg);
 }
 
-/* Plain is a control with no box at all — a link that happens to be a
+/* Plain is a control with no box at all: a link that happens to be a
    button. */
 .control[data-variant='plain'] {
 	height: auto;
@@ -174,8 +184,26 @@
 	text-underline-offset: 2px;
 }
 
-.control[data-variant='plain']:hover:not(:disabled, [aria-disabled='true']) {
-	color: var(--palette-solid);
+.control[data-variant='plain']:hover {
+	color: var(--ds-text);
+}
+
+/* Link reads as a link: the words alone, underlined when pointed at. */
+.control[data-variant='link'] {
+	height: auto;
+	padding: 0;
+	color: var(--ds-link);
+	font-size: inherit;
+}
+
+.control[data-variant='link']:hover {
+	color: var(--ds-link);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.control[data-variant='link']:active {
+	color: var(--ds-link-pressed);
 }
 
 /* A block control spans its container: a form's own buttons. */
@@ -183,19 +211,44 @@
 	width: 100%;
 }
 
-/* Link is a control that reads as a link: the words alone, in the link
-   colour, underlined when pointed at. For an action inside a sentence or
-   under a form (send the code again, use another way). */
-.control[data-variant='link'] {
-	height: auto;
-	padding: 0;
-	color: var(--color-link);
-	font-size: inherit;
+/* Selected: a toggled tool, the chosen one of a set. */
+.control[aria-pressed='true'],
+.control[data-selected] {
+	border-color: var(--ds-border-selected);
+	background: var(--ds-background-selected);
+	color: var(--ds-text-selected);
 }
 
-.control[data-variant='link']:hover:not(:disabled, [aria-disabled='true']) {
-	text-decoration: underline;
-	text-underline-offset: 3px;
+.control[aria-pressed='true']:hover,
+.control[data-selected]:hover {
+	background: var(--ds-background-selected-hovered);
+}
+
+.control[aria-pressed='true']:active,
+.control[data-selected]:active {
+	background: var(--ds-background-selected-pressed);
+}
+
+/* Disabled, after everything else so no hover or press shows through:
+   solid ones on the disabled fill, the rest keep only a faint border. */
+.control:disabled,
+.control[aria-disabled='true'] {
+	border-color: transparent;
+	background: transparent;
+	color: var(--ds-text-disabled);
+	cursor: not-allowed;
+}
+
+.control[data-variant='solid']:disabled,
+.control[data-variant='solid'][aria-disabled='true'] {
+	background: var(--ds-background-disabled);
+}
+
+.control[data-variant='subtle']:disabled,
+.control[data-variant='subtle'][aria-disabled='true'],
+.control[data-variant='outline']:disabled,
+.control[data-variant='outline'][aria-disabled='true'] {
+	border-color: var(--ds-border-disabled);
 }
 
 /* -------------------------------------------------------------- loading */
@@ -350,6 +403,7 @@
 .field-box [data-part='input']:hover,
 .field-box [data-part='textarea']:hover,
 .field-box [data-scope='select'][data-part='trigger']:hover {
+	border-color: var(--color-input-border-hover);
 	background: var(--color-field-hover);
 }
 
@@ -586,6 +640,7 @@
 }
 
 .field-box[data-compact]:hover {
+	border-color: var(--color-input-border-hover);
 	background: var(--color-field-hover);
 }
 
@@ -823,13 +878,9 @@
 	}
 }
 
-/* Checkbox. Used to tick rows in a table: a square that fills with the
-   brand colour when it is on. */
-
-/* Positioned, as the switch's root is, so the native input Ark hides
-   absolutely inside it stays inside it. Unpositioned, the input belongs to
-   whatever positioned box is further up, and in a panel that scrolls it
-   lengthens the scroll of the box outside instead. */
+/* Checkbox, as the Atlassian Design System's: a 16px box on the input fill
+   with a 1px border, filled with the selected blue when on. Positioned, so
+   the native input Ark hides absolutely inside it stays inside it. */
 [data-scope='checkbox'][data-part='root'] {
 	position: relative;
 	display: inline-flex;
@@ -841,38 +892,37 @@
 [data-scope='checkbox'][data-part='control'] {
 	display: grid;
 	place-items: center;
-	width: 20px;
-	height: 20px;
-	border: 2px solid var(--color-input-border);
-	border-radius: var(--radius-check);
-	background: var(--color-surface);
-	color: var(--color-brand-text);
+	width: 16px;
+	height: 16px;
+	border: var(--ds-border-width) solid var(--ds-border-input);
+	border-radius: var(--ds-radius-small);
+	background: var(--ds-background-input);
+	color: var(--ds-icon-inverse);
 	transition:
-		border-color var(--speed),
-		background-color var(--speed);
+		border-color 0.2s ease-in-out,
+		background-color 0.2s ease-in-out;
 }
 
-/* Hover: a grey halfway to the text, visible on both themes (3:1 or more)
-   and never mistaken for the brand a ticked box wears. */
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover [data-part='control'] {
-	border-color: color-mix(in srgb, var(--color-text) 50%, var(--color-input-border));
+	background: var(--ds-background-input-hovered);
 }
 
 [data-scope='checkbox'][data-part='control'][data-state='checked'],
 [data-scope='checkbox'][data-part='control'][data-state='indeterminate'] {
-	border-color: var(--color-brand);
-	background: var(--color-brand);
-	color: var(--color-brand-text);
+	border-color: var(--ds-background-selected-bold);
+	background: var(--ds-background-selected-bold);
 }
 
-/* Ticked, the border is already the brand's, so the pointer presses it rather
-   than greying it — the press a button gives. Said after the state above
-   because it is that state plus the pointer, and the two weigh the same. */
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover
 	[data-part='control'][data-state='checked'],
 [data-scope='checkbox'][data-part='root']:not([data-disabled]):hover
 	[data-part='control'][data-state='indeterminate'] {
-	border-color: var(--color-brand-hover);
+	border-color: var(--ds-background-selected-bold-hovered);
+	background: var(--ds-background-selected-bold-hovered);
+}
+
+[data-scope='checkbox'][data-part='control'][data-invalid] {
+	border-color: var(--ds-border-danger);
 }
 
 /* The indicator carries the hidden attribute when the box is off, so it must
@@ -881,9 +931,16 @@
 	line-height: 0;
 }
 
-[data-scope='checkbox'][data-part='root'][data-disabled] {
+[data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled)) {
+	color: var(--ds-text-disabled);
 	cursor: not-allowed;
-	opacity: 0.5;
+}
+
+[data-scope='checkbox'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='control'] {
+	border-color: var(--ds-background-disabled);
+	background: var(--ds-background-disabled);
+	color: var(--ds-icon-disabled);
 }
 
 [data-scope='checkbox'][data-part='label'] {
@@ -891,15 +948,13 @@
 }
 
 [data-scope='checkbox'][data-part='root']:has(:focus-visible) [data-part='control'] {
-	outline: 2px solid var(--color-info);
-	outline-offset: 1px;
+	outline: var(--ds-border-width-focused) solid var(--ds-border-focused);
+	outline-offset: var(--ds-border-width-focused);
 }
 
-/* Switch. A boolean is the toggle itself: no filled box around it, the way
-   PocketBase shows a record's true/false fields. */
-
-/* Only the switch itself is pressed (see components/ui/switch.ts), so only
-   it says so under the pointer; the words beside it are for reading. */
+/* Switch, as the Atlassian Design System's toggle: a 36 by 20 track, dark
+   grey off and green on, with a white thumb. Only the switch itself is
+   pressed (components/ui/switch.ts); the words beside it are for reading. */
 [data-scope='switch'][data-part='root'] {
 	position: relative;
 	display: inline-flex;
@@ -909,56 +964,54 @@
 	cursor: default;
 }
 
-[data-scope='switch'][data-part='root'][data-disabled] [data-part='control'] {
-	cursor: not-allowed;
-}
-
 [data-scope='switch'][data-part='control'] {
 	flex: none;
-	cursor: pointer;
 	display: flex;
 	align-items: center;
-	width: 42px;
-	height: 25px;
+	box-sizing: content-box;
+	width: 32px;
+	height: 16px;
 	padding: var(--nudge-2);
+	border-radius: var(--ds-radius-full);
+	background: var(--ds-background-neutral-bold);
+	cursor: pointer;
+	transition: background-color 0.15s cubic-bezier(0.4, 1, 0.6, 1);
+}
 
-	/* A pill with a round thumb, the way Telegram draws one. */
-	border-radius: var(--radius-round);
-	background: var(--color-secondary-alt);
-	transition: background-color var(--speed);
+[data-scope='switch'][data-part='control']:hover {
+	background: var(--ds-background-neutral-bold-hovered);
 }
 
 [data-scope='switch'][data-part='control'][data-state='checked'] {
-	background: var(--color-brand);
+	background: var(--ds-background-success-bold);
 }
 
-/* The pointer on a switch that had no answer to it at all. Off, the track
-   moves a quarter of the way to the theme's own text — darker than the track
-   on a light page, lighter than it on a dark one, so one rule serves both
-   themes instead of naming a grey that is right in only one of them. On, the
-   press is the brand's own hover, as it is everywhere else in the panel.
-   Neither answers for a switch that is off limits. */
-[data-scope='switch'][data-part='root']:not([data-disabled])
-	[data-part='control']:not([data-state='checked']):hover {
-	background: color-mix(in srgb, var(--color-text) 25%, var(--color-secondary-alt));
-}
-
-[data-scope='switch'][data-part='root']:not([data-disabled])
-	[data-part='control'][data-state='checked']:hover {
-	background: var(--color-brand-hover);
+[data-scope='switch'][data-part='control'][data-state='checked']:hover {
+	background: var(--ds-background-success-bold-hovered);
 }
 
 [data-scope='switch'][data-part='thumb'] {
-	width: 21px;
-	height: 21px;
-	border-radius: var(--radius-round);
-	background: var(--color-brand-text);
-	box-shadow: var(--shadow-sm);
-	transition: transform var(--speed);
+	width: 12px;
+	height: 12px;
+	margin: var(--nudge-2);
+	border-radius: var(--ds-radius-full);
+	background: var(--ds-icon-inverse);
+	transition: transform 0.15s cubic-bezier(0.4, 1, 0.6, 1);
 }
 
 [data-scope='switch'][data-part='thumb'][data-state='checked'] {
-	transform: translateX(17px);
+	transform: translateX(16px);
+}
+
+[data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='control'] {
+	background: var(--ds-background-disabled);
+	cursor: not-allowed;
+}
+
+[data-scope='switch'][data-part='root']:is([data-disabled], :has(input:disabled))
+	[data-part='thumb'] {
+	background: var(--ds-icon-disabled);
 }
 
 [data-scope='switch'][data-part='label'] {
@@ -966,8 +1019,16 @@
 	font-size: var(--text-base);
 }
 
-[data-scope='switch'][data-part='root'][data-focus] [data-part='control'] {
-	box-shadow: 0 0 0 var(--nudge-3) color-mix(in srgb, var(--color-info), transparent 80%);
+[data-scope='switch'][data-part='root'][data-focus-visible] [data-part='control'] {
+	outline: var(--ds-border-width-focused) solid var(--ds-border-focused);
+	outline-offset: var(--ds-border-width-focused);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-scope='switch'][data-part='control'],
+	[data-scope='switch'][data-part='thumb'] {
+		transition: none;
+	}
 }
 
 /* Dialog: a card over a dimmed page by default; .fullscreen (FullscreenDialog)
@@ -1554,4 +1615,33 @@
 	.drawer[data-scope='dialog'][data-part='content'][data-state] {
 		animation-duration: 1ms;
 	}
+}
+
+/* Nothing that cannot be changed offers to be: no text cursor, no caret, no pointer. A field is
+   disabled on its own or by a disabled fieldset around a whole form (a panel page the
+   administrator may only read), which sets no data-disabled, so :disabled is matched too.
+   Last in the sheet, so it wins over every hover and pointer above. */
+.field-box :is(input, textarea):disabled,
+.field-box [data-scope='select'][data-part='trigger']:disabled,
+.field-box [data-scope='date-picker'][data-part='trigger']:disabled {
+	border-color: var(--ds-background-disabled);
+	background: var(--ds-background-disabled);
+	color: var(--color-text-disabled);
+	cursor: not-allowed;
+}
+
+.field-root[data-disabled] :is(label, [data-part='label']),
+.field-box:has(:is(input, textarea, [data-part='trigger']):disabled)
+	:is(label, [data-part='label']) {
+	cursor: not-allowed;
+}
+
+:is(input, textarea):is(:disabled, [readonly]) {
+	caret-color: transparent;
+}
+
+:is(input, textarea)[readonly],
+.field-root[data-readonly] :is([data-part='input'], [data-part='textarea'], label),
+.field-box [data-scope='date-picker'][data-part='trigger'][data-readonly] {
+	cursor: default;
 }

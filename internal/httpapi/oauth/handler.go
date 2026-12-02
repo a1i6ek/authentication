@@ -16,6 +16,7 @@ import (
 	"github.com/a1i6ek/vard/internal/federation"
 	"github.com/a1i6ek/vard/internal/httpapi/respond"
 	"github.com/a1i6ek/vard/internal/httpapi/session"
+	"github.com/a1i6ek/vard/internal/metrics"
 	"github.com/a1i6ek/vard/internal/model"
 	"github.com/a1i6ek/vard/internal/oauth"
 	"github.com/a1i6ek/vard/internal/oidc"
@@ -331,20 +332,43 @@ func (h *Handler) ssoFailed(c *gin.Context, err error, note string) {
 // Token issues tokens.
 func (h *Handler) Token(c *gin.Context) {
 	noStore(c)
+	grant := grantLabel(c.PostForm("grant_type"))
 
 	params, err := tokenParams(c)
 	if err != nil {
+		metrics.Tokens.WithLabelValues(grant, errorCode(err)).Inc()
 		h.oauthError(c, err)
 		return
 	}
 
 	tokens, err := h.oauth.Token(c.Request.Context(), params)
 	if err != nil {
+		metrics.Tokens.WithLabelValues(grant, errorCode(err)).Inc()
 		h.oauthError(c, err)
 		return
 	}
 
+	metrics.Tokens.WithLabelValues(grant, "issued").Inc()
 	c.JSON(http.StatusOK, tokens)
+}
+
+// grantLabel is a grant type as its metrics name it: one this server knows,
+// or "other", so a caller cannot add series by sending made-up ones.
+func grantLabel(grant string) string {
+	switch grant {
+	case model.GrantAuthorizationCode, model.GrantRefreshToken, model.GrantClientCredentials,
+		model.GrantDeviceCode, model.GrantTokenExchange:
+		return grant
+	}
+	return "other"
+}
+
+// errorCode is the OAuth error a failure answers with, from a fixed list.
+func errorCode(err error) string {
+	if failure, ok := errors.AsType[*authreq.Error](err); ok {
+		return failure.Code
+	}
+	return authreq.ErrServerError
 }
 
 // PushAuthorization takes an authorization request server to server, and

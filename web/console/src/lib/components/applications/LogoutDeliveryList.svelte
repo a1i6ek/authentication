@@ -31,16 +31,18 @@
 					<code title="Session">{delivery.session_id}</code>
 					{#if delivery.status === 'delivered' && delivery.delivered_at}
 						<span class="detail">
-							Taken {formatDateTime(delivery.delivered_at)}, after {tries(delivery.tries)}
+							Taken {formatDateTime(delivery.delivered_at)}, after {tries(delivery.attempts)}
 						</span>
 					{:else if delivery.status === 'pending'}
 						<span class="detail">
-							{delivery.tries === 0 ? 'Not tried yet' : tries(delivery.tries)}{delivery.next_try_at
+							{delivery.attempts === 0
+								? 'Not tried yet'
+								: tries(delivery.attempts)}{delivery.next_try_at
 								? `; next ${formatDateTime(delivery.next_try_at)}`
 								: ''}
 						</span>
 					{:else}
-						<span class="detail">After {tries(delivery.tries)}</span>
+						<span class="detail">After {tries(delivery.attempts)}</span>
 					{/if}
 					{#if delivery.last_error && delivery.status !== 'delivered'}
 						<span class="error">{delivery.last_error}</span>

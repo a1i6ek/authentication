@@ -42,8 +42,8 @@ func (f UserFactor) SecretWhere() jose.Context {
 	return jose.Bind("user_factors", "secret", f.ID)
 }
 
-func (m MFA) SecretWhere() jose.Context {
-	return jose.Bind("mfa_factors", "secret", m.ID)
+func (m AdminFactor) SecretWhere() jose.Context {
+	return jose.Bind("admin_factors", "secret", m.ID)
 }
 
 func (k SigningKey) PrivateKeyWhere() jose.Context {

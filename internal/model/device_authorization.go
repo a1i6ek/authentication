@@ -40,7 +40,7 @@ type DeviceAuthorization struct {
 	ApplicationID uuid.UUID    `gorm:"type:uuid;not null;index"`
 	Application   *Application `gorm:"constraint:OnDelete:CASCADE"`
 	Scope         string       `gorm:"type:text;not null"`
-	Audience      string       `gorm:"size:255;not null;default:''"`
+	Resource      string       `gorm:"size:255;not null;default:''"`
 
 	// Where the device asked from, shown to the person allowing it, so a
 	// code somebody else started reads as somebody else's.

@@ -2,7 +2,7 @@
 // file each, numbered in the order they run: 00002_x.go is version 2. Each
 // adds itself from its init function with add; make migrate-new name=x
 // writes the next one. A changelog that has run anywhere is never edited.
-// The history before 2026-11-26 was squashed into the setup (version 1).
+// The history before v0.0.1 was squashed into the setup (version 1).
 package changelogs
 
 import (
@@ -18,6 +18,8 @@ var all []*goose.Migration
 
 // add registers a changelog under its file's number. Both directions run in
 // one transaction, so a change that fails half way leaves nothing behind.
+//
+//lint:ignore U1000 every changelog registers itself with it; none since v0.0.1 yet
 func add(version int64, up, down func(context.Context, *sql.Tx) error) {
 	all = append(all, goose.NewGoMigration(version, &goose.GoFunc{RunTx: up}, &goose.GoFunc{RunTx: down}))
 }

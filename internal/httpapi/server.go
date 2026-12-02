@@ -96,7 +96,7 @@ func split(public, adminRouter http.Handler) http.Handler {
 }
 
 func newPublic(cfg config.Config, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
-	r, err := engine(cfg, log, cfg.Issuer)
+	r, err := engine(cfg, log, "public", cfg.Issuer)
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +119,7 @@ func newPublic(cfg config.Config, log *slog.Logger, provider *services.Provider,
 }
 
 func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
-	r, err := engine(cfg, log, cfg.AdminURL)
+	r, err := engine(cfg, log, "admin", cfg.AdminURL)
 	if err != nil {
 		return nil, err
 	}
@@ -170,9 +170,9 @@ func adminIssuer(adminURL string) string {
 	return brand.Name
 }
 
-// engine is a site's router; site is where browsers reach it, which says
-// whether it is served over https.
-func engine(cfg config.Config, log *slog.Logger, site string) (*gin.Engine, error) {
+// engine is a site's router, named in its metrics; site is where browsers
+// reach it, which says whether it is served over https.
+func engine(cfg config.Config, log *slog.Logger, name, site string) (*gin.Engine, error) {
 	r := gin.New()
 
 	// Gin believes every X-Forwarded-For header unless told otherwise, which
@@ -182,7 +182,7 @@ func engine(cfg config.Config, log *slog.Logger, site string) (*gin.Engine, erro
 	}
 
 	r.Use(respond.ProblemsAt(cfg.Issuer))
-	r.Use(middleware.Chain(log, cors.New(), strings.HasPrefix(site, "https://"))...)
+	r.Use(middleware.Chain(name, log, cors.New(), strings.HasPrefix(site, "https://"))...)
 
 	return r, nil
 }

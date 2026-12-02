@@ -193,7 +193,7 @@ func (s *Service) authorize(ctx context.Context, p AuthorizeParams, session *sig
 		Nonce:               p.Nonce,
 		CodeChallenge:       p.CodeChallenge,
 		CodeChallengeMethod: p.CodeChallengeMethod,
-		Audience:            p.Resource,
+		Resource:            p.Resource,
 		LoginHint:           p.LoginHint,
 		ForceConsent:        slices.Contains(prompts, "consent"),
 		ExpiresAt:           now.Add(model.AuthorizationRequestLifetime),
@@ -386,9 +386,9 @@ func (s *Service) finish(ctx context.Context, req *model.AuthorizationRequest, h
 
 	// Evaluate now, as the token endpoint will, so a user who cannot get a
 	// token is refused before a code is issued.
-	token, err := s.evaluate(ctx, app, user, strings.Fields(req.Scope), req.Audience)
+	token, err := s.evaluate(ctx, app, user, strings.Fields(req.Scope), req.Resource)
 	if errors.Is(err, errUnknownResource) {
-		return s.authreq.RedirectError(req.RedirectURI, req.State, authreq.ErrAccessDenied, "no API has the identifier "+req.Audience), nil
+		return s.authreq.RedirectError(req.RedirectURI, req.State, authreq.ErrAccessDenied, "no API has the identifier "+req.Resource), nil
 	}
 	if err != nil {
 		return "", err
@@ -444,7 +444,7 @@ func (s *Service) finish(ctx context.Context, req *model.AuthorizationRequest, h
 		Nonce:               req.Nonce,
 		CodeChallenge:       req.CodeChallenge,
 		CodeChallengeMethod: req.CodeChallengeMethod,
-		Audience:            req.Audience,
+		Resource:            req.Resource,
 		AuthenticatedAt:     session.AuthenticatedAt,
 		Methods:             session.Methods,
 		ExpiresAt:           now.Add(model.AuthorizationCodeLifetime),

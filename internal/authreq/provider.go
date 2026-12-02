@@ -30,11 +30,6 @@ const (
 	PageLogout  = "/logout"
 )
 
-// Issuer is the server's issuer, the origin clients address it at.
-func (s *Service) Issuer() string {
-	return s.issuer
-}
-
 type Client struct {
 	IP        string
 	UserAgent string

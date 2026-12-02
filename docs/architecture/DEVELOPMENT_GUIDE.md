@@ -106,7 +106,7 @@ apps call the go-app's API from a device; there is no emulator step in CI.
 ## Troubleshooting
 
 - **`migrate` refuses an old database**: the history was squashed
-  (2026-11-26); a database older than the squash is refused — take a dump and
+  for v0.0.1; a database older than the squash is refused — take a dump and
   start from the setup schema, or restore into a fresh one.
 - **The apps say the API is unreachable**: `make dev` must own the addresses;
   check `.logs/` for the API and each app.

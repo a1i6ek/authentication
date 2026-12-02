@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
+
+	"github.com/a1i6ek/vard/internal/metrics"
 )
 
 // Connection timeouts, so a slow client cannot hold a goroutine forever. Bodies
@@ -31,6 +33,16 @@ func newServer(addr string, handler http.Handler) *http.Server {
 }
 
 const shutdownGrace = 15 * time.Second
+
+// newMetricsServer serves /metrics alone, or is nil with no address.
+func newMetricsServer(addr string) *http.Server {
+	if addr == "" {
+		return nil
+	}
+	mux := http.NewServeMux()
+	mux.Handle("GET /metrics", metrics.Handler())
+	return newServer(addr, mux)
+}
 
 // serve runs the server until ctx ends or it fails, then gives the requests
 // under way shutdownGrace to finish.

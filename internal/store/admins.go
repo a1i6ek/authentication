@@ -75,7 +75,7 @@ func withAssignments(db *gorm.DB) *gorm.DB {
 		}).
 		Preload("Assignments.Role").
 		Preload("Assignments.Application").
-		Preload("MFA", "confirmed_at IS NOT NULL")
+		Preload("Factors", "confirmed_at IS NOT NULL")
 }
 
 func (s *Store) AdminByUsername(ctx context.Context, username string) (*model.Admin, error) {
@@ -104,7 +104,7 @@ func (s *Store) AdminByID(ctx context.Context, id uuid.UUID) (*model.Admin, erro
 type principal struct {
 	Admin       model.Admin                 `json:"admin"`
 	Assignments []model.AdminRoleAssignment `json:"assignments"`
-	Factors     []model.MFA                 `json:"factors"`
+	Factors     []model.AdminFactor         `json:"factors"`
 }
 
 // AdminPrincipal is AdminByID for authorisation, read through the session
@@ -117,7 +117,7 @@ func (s *Store) AdminPrincipal(ctx context.Context, id uuid.UUID) (*model.Admin,
 			return principal{}, err
 		}
 
-		return principal{Admin: *admin, Assignments: admin.Assignments, Factors: admin.MFA}, nil
+		return principal{Admin: *admin, Assignments: admin.Assignments, Factors: admin.Factors}, nil
 	})
 	if err != nil {
 		return nil, err
@@ -125,7 +125,7 @@ func (s *Store) AdminPrincipal(ctx context.Context, id uuid.UUID) (*model.Admin,
 
 	admin := kept.Admin
 	admin.Assignments = kept.Assignments
-	admin.MFA = kept.Factors
+	admin.Factors = kept.Factors
 
 	return &admin, nil
 }
@@ -235,7 +235,7 @@ func (s *Store) DeleteAdmin(ctx context.Context, admin *model.Admin) error {
 		statements := []string{
 			"DELETE FROM admin_role_assignments WHERE admin_id = @id",
 			"DELETE FROM admin_sessions WHERE admin_id = @id",
-			"DELETE FROM mfa_factors WHERE admin_id = @id",
+			"DELETE FROM admin_factors WHERE admin_id = @id",
 		}
 
 		for _, statement := range statements {

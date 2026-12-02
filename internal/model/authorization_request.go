@@ -21,7 +21,7 @@ type AuthorizationRequest struct {
 	Nonce               string `gorm:"type:text;not null;default:''"`
 	CodeChallenge       string `gorm:"size:128;not null;default:''"`
 	CodeChallengeMethod string `gorm:"size:8;not null;default:''"`
-	Audience            string `gorm:"size:255;not null;default:''"`
+	Resource            string `gorm:"size:255;not null;default:''"`
 	LoginHint           string `gorm:"size:255;not null;default:''"`
 	// ForceConsent is prompt=consent: the consent page is shown even when
 	// the user has allowed everything asked before.

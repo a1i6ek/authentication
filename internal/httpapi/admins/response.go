@@ -111,7 +111,7 @@ type securityResponse struct {
 	WithMFA        int64 `json:"with_mfa"`
 }
 
-func newSecurityResponse(security model.AdminSecurity, total, withMFA int64) securityResponse {
+func newSecurityResponse(security model.AdminSettings, total, withMFA int64) securityResponse {
 	return securityResponse{
 		RequireMFA:         security.RequireMFA,
 		IdleTimeoutMinutes: int(security.IdleTimeout().Minutes()),

@@ -675,7 +675,7 @@ export type LogoutDelivery = {
 	next_try_at: string | null;
 	session_id: string;
 	status: 'pending' | 'delivered' | 'failed';
-	tries: number;
+	attempts: number;
 	user_id: string;
 };
 

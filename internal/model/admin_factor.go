@@ -6,13 +6,13 @@ import (
 	"github.com/google/uuid"
 )
 
-type MFA struct {
+type AdminFactor struct {
 	Base
 
 	AdminID uuid.UUID `gorm:"type:uuid;index;not null" json:"admin_id"`
 	Admin   Admin     `gorm:"foreignKey:AdminID" json:"-"`
 
-	Method MFAMethod `gorm:"type:varchar(32);not null;check:chk_mfa_factors_method,method IN ('totp','webauthn')" json:"method"`
+	Method MFAMethod `gorm:"type:varchar(32);not null;check:chk_admin_factors_method,method IN ('totp','webauthn')" json:"method"`
 	Label  string    `gorm:"size:100;not null;default:''" json:"label,omitempty"`
 
 	// Secret is sealed: the TOTP seed, or a passkey's credential. While a
@@ -30,20 +30,20 @@ type MFA struct {
 	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
 }
 
-func (MFA) TableName() string {
-	return "mfa_factors"
+func (AdminFactor) TableName() string {
+	return "admin_factors"
 }
 
 // IsConfirmed reports whether enrolment was finished. An unconfirmed factor
 // must not be accepted at sign-in.
-func (m MFA) IsConfirmed() bool {
+func (m AdminFactor) IsConfirmed() bool {
 	return m.ConfirmedAt != nil
 }
 
 // HasMFA reports whether the administrator has a confirmed second factor. The
 // store loads only confirmed factors onto an administrator, so any is one.
 func (a Admin) HasMFA() bool {
-	for _, factor := range a.MFA {
+	for _, factor := range a.Factors {
 		if factor.IsConfirmed() {
 			return true
 		}
@@ -51,7 +51,7 @@ func (a Admin) HasMFA() bool {
 	return false
 }
 
-func (m MFA) UsedStep(period time.Duration) int64 {
+func (m AdminFactor) UsedStep(period time.Duration) int64 {
 	if m.LastUsedAt == nil {
 		return 0
 	}

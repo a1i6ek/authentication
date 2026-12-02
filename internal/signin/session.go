@@ -343,7 +343,7 @@ func (s *Service) openSession(
 		AuthenticatedAt: now,
 		Methods:         methods,
 		ExpiresAt:       now.Add(time.Duration(flow.SessionLifetimeHours) * time.Hour),
-		Remember:        remember && flow.AllowRememberMe,
+		RememberMe:      remember && flow.AllowRememberMe,
 		IP:              client.IP,
 		UserAgent:       model.Truncate(client.UserAgent, 255),
 	}
@@ -366,7 +366,7 @@ func (s *Service) openSession(
 		Session:      &Session{Record: record, User: user},
 		Token:        token,
 		Request:      request,
-		Remember:     record.Remember,
+		Remember:     record.RememberMe,
 		KnownBrowser: known,
 	}, nil
 }

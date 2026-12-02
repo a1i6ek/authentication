@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/a1i6ek/vard/internal/metrics"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -29,6 +30,7 @@ func (c *Cache) Get(ctx context.Context, group, entry string, dst any) bool {
 	switch {
 	case errors.Is(err, redis.Nil):
 		c.recovered()
+		metrics.CacheReads.WithLabelValues(group, "miss").Inc()
 		return false
 	case err != nil:
 		c.failed(err)
@@ -36,6 +38,7 @@ func (c *Cache) Get(ctx context.Context, group, entry string, dst any) bool {
 	}
 
 	c.recovered()
+	metrics.CacheReads.WithLabelValues(group, "hit").Inc()
 
 	return json.Unmarshal(raw, dst) == nil
 }
@@ -174,6 +177,7 @@ func (c *Cache) GetAt(ctx context.Context, group, entry string, dst any) (int64,
 	switch {
 	case errors.Is(err, redis.Nil):
 		c.recovered()
+		metrics.CacheReads.WithLabelValues(group, "miss").Inc()
 		return generation, false
 	case err != nil:
 		c.failed(err)
@@ -181,6 +185,7 @@ func (c *Cache) GetAt(ctx context.Context, group, entry string, dst any) (int64,
 	}
 
 	c.recovered()
+	metrics.CacheReads.WithLabelValues(group, "hit").Inc()
 
 	return generation, json.Unmarshal(raw, dst) == nil
 }

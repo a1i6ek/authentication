@@ -167,7 +167,7 @@ type LogoutNotice struct {
 	// ID is the notice's row in logout_deliveries, once queued.
 	ID        uuid.UUID
 	CreatedAt time.Time
-	Tries     int
+	Attempts  int
 	// Enabled is whether the application is still on, when claimed.
 	Enabled bool
 

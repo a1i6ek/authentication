@@ -46,6 +46,7 @@ internal/             layered, each importing only what is left of it
   signin/               the sign-in use cases
   oauth/                the token protocol; oidc/ and federation/ on top,
                         neither importing the other; admin/ is the panel's
+  metrics/              Prometheus: every counter, served on VARD_METRICS_ADDR
   crypto/               jose, totp, recovery: primitives that know nothing of
                         the server; brand/ and config/ sit beside them
   httpapi/              server.go (New, both route tables) and one package per
@@ -192,8 +193,14 @@ every new case.
   (`make migrate-new`), written out, with a `down`. An index on a growing
   table is `CONCURRENTLY` via `addOutsideTransaction`. The drift test
   (`TestLiveTheMigrationsMakeWhatTheModelsDescribe`) holds models and
-  migrations together. The history was squashed on 2026-11-26: older
-  databases are refused (`ErrSquashedHistory`). `/migration` walks through it.
+  migrations together. The history was squashed for v0.0.1 and goose
+  records versions in `schema_migrations`: a database with
+  `goose_db_version`, or a version not here, is refused
+  (`ErrSquashedHistory`). `/migration` walks through it.
+- **A metric:** a package-level vector in `internal/metrics`, labelled only
+  with bounded values (a route's pattern, an action, a grant type known
+  here), never an address, an id or what a caller typed. Served on
+  `VARD_METRICS_ADDR`, apart from the API (ADR 0020).
 - **A permission:** `model/admin_permission.go`, `session.Can`, and
   `AdminPermissionName` in the console's `types.ts`.
 - **An activity entry:** `audit.Record`, then its sentence and icon in the

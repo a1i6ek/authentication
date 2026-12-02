@@ -50,6 +50,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"overrides": {
-		"esbuild": "^0.28.2"
+		"esbuild": "^0.28.2",
+		"minimatch": "11.0.9"
 	}
 }

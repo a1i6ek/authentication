@@ -27,7 +27,7 @@ type RefreshToken struct {
 	Session   *UserSession `gorm:"constraint:OnDelete:SET NULL"`
 
 	Scope           string     `gorm:"type:text;not null"`
-	Audience        string     `gorm:"size:255;not null;default:''"`
+	Resource        string     `gorm:"size:255;not null;default:''"`
 	AuthenticatedAt time.Time  `gorm:"not null"`
 	Methods         StringList `gorm:"type:jsonb;serializer:json"`
 

@@ -24,6 +24,10 @@ type Config struct {
 	// internal interface (ADR 0016).
 	Addr string
 
+	// MetricsAddr serves Prometheus's /metrics, apart from the API; empty
+	// serves none. Only the scraper should reach it.
+	MetricsAddr string
+
 	Issuer string
 
 	AccountURL string
@@ -168,6 +172,7 @@ type Redis struct {
 	Port      int
 	Username  string
 	Password  string
+	TLS       bool
 	CacheDB   int
 	SessionDB int
 	Prefix    string
@@ -238,6 +243,7 @@ func Load() (Config, error) {
 
 	cfg := Config{
 		Addr:                  v.GetString(env("ADDR")),
+		MetricsAddr:           strings.TrimSpace(v.GetString(env("METRICS_ADDR"))),
 		Issuer:                issuer,
 		AccountURL:            accountURL,
 		PasskeyRPID:           strings.ToLower(strings.TrimSpace(v.GetString(env("PASSKEY_RP_ID")))),
@@ -277,6 +283,7 @@ func Load() (Config, error) {
 			Port:      v.GetInt(env("REDIS_PORT")),
 			Username:  v.GetString(env("REDIS_USERNAME")),
 			Password:  v.GetString(env("REDIS_PASSWORD")),
+			TLS:       v.GetBool(env("REDIS_TLS")),
 			CacheDB:   v.GetInt(env("REDIS_CACHE_DB")),
 			SessionDB: v.GetInt(env("REDIS_SESSION_DB")),
 			Prefix:    v.GetString(env("REDIS_PREFIX")),

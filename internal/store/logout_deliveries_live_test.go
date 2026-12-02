@@ -69,7 +69,7 @@ func TestLiveEachLogoutNoticeIsClaimedOnce(t *testing.T) {
 		t.Errorf("within the lease, %d notices were claimed again", len(batch))
 	}
 	batch, err := st.ClaimLogouts(ctx, now.Add(2*time.Minute), time.Minute, 100)
-	if err != nil || len(batch) != len(notices) || batch[0].Tries != 2 {
+	if err != nil || len(batch) != len(notices) || batch[0].Attempts != 2 {
 		t.Errorf("past the lease: %d claimed (tries %v), %v; want every one again, on its second try", len(batch), triesOf(batch), err)
 	}
 }
@@ -78,7 +78,7 @@ func triesOf(batch []LogoutNotice) int {
 	if len(batch) == 0 {
 		return 0
 	}
-	return batch[0].Tries
+	return batch[0].Attempts
 }
 
 func TestALogoutIsTriedLessOftenEachTime(t *testing.T) {

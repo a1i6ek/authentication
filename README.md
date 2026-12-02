@@ -154,7 +154,8 @@ documents each. The essentials:
 | `VARD_DB_DSN`          | PostgreSQL                                                       |
 | `VARD_ISSUER`          | The id app's public URL, the issuer                              |
 | `VARD_ADMIN_URL`       | The console's public URL                                         |
-| `VARD_REDIS_HOST`      | Redis; empty runs without                                        |
+| `VARD_REDIS_HOST`      | Redis; empty runs without (`VARD_REDIS_TLS` for managed ones)    |
+| `VARD_METRICS_ADDR`    | Prometheus's `/metrics`, on a listener of its own; empty is off  |
 | `VARD_TRUSTED_PROXIES` | The apps' servers, the only callers trusted to say who calls     |
 | `VARD_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |
 

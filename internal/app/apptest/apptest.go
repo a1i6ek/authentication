@@ -139,7 +139,7 @@ func seed(t *testing.T, st *store.Store, cfg config.Config) {
 	t.Helper()
 
 	ctx := context.Background()
-	if err := st.EnsureAdminSecurity(ctx, cfg.AdminMFARequired); err != nil {
+	if err := st.EnsureAdminSettings(ctx, cfg.AdminMFARequired); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.EnsureSystemAPIs(ctx); err != nil {

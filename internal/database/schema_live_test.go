@@ -46,12 +46,12 @@ func TestLiveTheMigrationsMakeWhatTheModelsDescribe(t *testing.T) {
 			|| CASE WHEN is_nullable = 'NO' THEN ' not null' ELSE '' END
 			|| COALESCE(' default ' || column_default, '')
 			FROM information_schema.columns
-			WHERE table_schema = 'public' AND table_name <> 'goose_db_version'`},
+			WHERE table_schema = 'public' AND table_name <> 'schema_migrations'`},
 		{name: "constraints", query: `SELECT conrelid::regclass || ' ' || conname || ' ' || pg_get_constraintdef(oid)
 			FROM pg_constraint
-			WHERE connamespace = 'public'::regnamespace AND conrelid::regclass::text <> 'goose_db_version'`},
+			WHERE connamespace = 'public'::regnamespace AND conrelid::regclass::text <> 'schema_migrations'`},
 		{name: "indexes", subset: true, query: `SELECT indexdef FROM pg_indexes
-			WHERE schemaname = 'public' AND tablename <> 'goose_db_version'`},
+			WHERE schemaname = 'public' AND tablename <> 'schema_migrations'`},
 	} {
 		t.Run(part.name, func(t *testing.T) {
 			made, want := rows(t, migrated, part.query), rows(t, described, part.query)
@@ -80,7 +80,7 @@ func TestLiveTheMigrationsGoDownAndUpAgain(t *testing.T) {
 
 	applied := func() int64 {
 		var version int64
-		if err := db.Raw("SELECT COALESCE(MAX(version_id), 0) FROM goose_db_version WHERE is_applied").Scan(&version).Error; err != nil {
+		if err := db.Raw("SELECT COALESCE(MAX(version_id), 0) FROM schema_migrations WHERE is_applied").Scan(&version).Error; err != nil {
 			t.Fatal(err)
 		}
 		return version
@@ -91,7 +91,7 @@ func TestLiveTheMigrationsGoDownAndUpAgain(t *testing.T) {
 		}
 	}
 	if left := rows(t, db, `SELECT tablename FROM pg_tables
-		WHERE schemaname = 'public' AND tablename <> 'goose_db_version'`); len(left) != 0 {
+		WHERE schemaname = 'public' AND tablename <> 'schema_migrations'`); len(left) != 0 {
 		t.Errorf("down left %v", left)
 	}
 
@@ -270,7 +270,7 @@ func TestLiveTheServerRunsAsARoleThatCannotChangeTheSchema(t *testing.T) {
 		"CREATE TABLE stolen (id int)",
 		"ALTER TABLE users ADD COLUMN stolen text",
 		"DROP TABLE audit_logs",
-		"DELETE FROM goose_db_version",
+		"DELETE FROM schema_migrations",
 	} {
 		if err := db.Exec(statement).Error; err == nil || !strings.Contains(err.Error(), "permission denied") &&
 			!strings.Contains(err.Error(), "must be owner") {
@@ -314,25 +314,26 @@ func TestLiveAFreshInstallationStartsAsItsRuntimeRole(t *testing.T) {
 	}
 }
 
-// A database a squashed history made says by its goose versions that it has
-// run changes this server does not have; it is refused rather than started
-// on, whether from the first squash (no setup yet, version 6) or the second
-// (the old setup and changelogs up to 29).
+// A database a squashed history made has run changes this server does not
+// have; it is refused rather than started on, whether it is from before
+// v0.0.1 (goose_db_version, even at version 1 alone) or names a version
+// in schema_migrations that is not here.
 func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
 	for _, test := range []struct {
 		name     string
+		table    string
 		versions string
 	}{
-		{"before the first squash", "(0, true), (1, true), (6, true)"},
-		{"before the second squash", "(0, true), (1, true), (2, true), (29, true)"},
+		{"from before v0.0.1", "goose_db_version", "(0, true), (1, true)"},
+		{"with a version not here", "schema_migrations", "(0, true), (1, true), (2, true)"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			db, _ := databasetest.Empty(t)
 			for _, statement := range []string{
-				"CREATE TABLE goose_db_version (id serial PRIMARY KEY, version_id bigint NOT NULL, is_applied boolean NOT NULL, tstamp timestamp DEFAULT now())",
-				"INSERT INTO goose_db_version (version_id, is_applied) VALUES " + test.versions,
+				"CREATE TABLE " + test.table + " (id serial PRIMARY KEY, version_id bigint NOT NULL, is_applied boolean NOT NULL, tstamp timestamp DEFAULT now())",
+				"INSERT INTO " + test.table + " (version_id, is_applied) VALUES " + test.versions,
 				"CREATE TABLE users (id uuid PRIMARY KEY)",
 			} {
 				if err := db.Exec(statement).Error; err != nil {

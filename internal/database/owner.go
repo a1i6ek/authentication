@@ -100,7 +100,7 @@ func grantRuntime(owner *gorm.DB, runtimeDSN string, log *slog.Logger) error {
 			`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "` + role + `"`,
 			`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "` + role + `"`,
 			// Which migrations ran is the owner's to say.
-			`REVOKE ALL ON goose_db_version FROM "` + role + `"`,
+			`REVOKE ALL ON schema_migrations FROM "` + role + `"`,
 		} {
 			if err := tx.Exec(statement).Error; err != nil {
 				return fmt.Errorf("grant the runtime role: %w", err)

@@ -1,6 +1,7 @@
 package database
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -10,12 +11,12 @@ import (
 	"time"
 
 	"github.com/pressly/goose/v3"
+	"github.com/pressly/goose/v3/database"
 	"github.com/pressly/goose/v3/lock"
 	"gorm.io/gorm"
 
 	"github.com/a1i6ek/vard/internal/brand"
 	"github.com/a1i6ek/vard/internal/database/migrations"
-	"github.com/a1i6ek/vard/internal/database/migrations/reset"
 )
 
 // Migrate applies every migration that has not run.
@@ -49,38 +50,38 @@ func Migrate(db *gorm.DB, log *slog.Logger) error {
 	return nil
 }
 
+// VersionTable is where goose records which migrations have run.
+const VersionTable = "schema_migrations"
+
 // ErrSquashedHistory is a database migrated by a history this server no
-// longer has: the migrations were squashed into one setup since (most
-// recently on 2026-11-26), so its goose versions name changes that are not
-// here, and goose would either run nothing on a schema it does not know or
-// run the setup over tables that exist.
+// longer has: the migrations before v0.0.1 kept their versions in
+// goose_db_version, and any since are squashed into the setup, so goose
+// would either run nothing on a schema it does not know or run the setup
+// over tables that exist.
 var ErrSquashedHistory = errors.New("this database was made by migrations that have since been squashed " +
 	"into one setup, and cannot be stepped forward: back it up and start the server on a new, empty " +
 	"database (a development one: make db-reset)")
 
-// refuseSquashedHistory answers ErrSquashedHistory for a database that has
-// applied a version no migration here has, or one whose earlier migrations
-// here it never ran: an old history reused the numbers, and this project
-// never migrates out of order. A new database has no versions table at all,
-// and goose's own row is version 0.
+// refuseSquashedHistory answers ErrSquashedHistory for a database from
+// before v0.0.1, or one that has applied a version no migration here has.
+// A new database has neither versions table, and goose's own row is 0.
 func refuseSquashedHistory(db *gorm.DB) error {
-	var exists bool
-	if err := db.Raw(`SELECT to_regclass('goose_db_version') IS NOT NULL`).Scan(&exists).Error; err != nil || !exists {
-		return err
+	var before, exists bool
+	err := db.Raw(`SELECT to_regclass('goose_db_version') IS NOT NULL, to_regclass(?) IS NOT NULL`, VersionTable).
+		Row().Scan(&before, &exists)
+	if err != nil || before {
+		return cmp.Or(err, ErrSquashedHistory)
+	}
+	if !exists {
+		return nil
 	}
 
 	var applied []int64
-	err := db.Raw(`SELECT DISTINCT version_id FROM goose_db_version WHERE version_id > 0 AND is_applied`).
+	err = db.Raw(`SELECT DISTINCT version_id FROM ` + VersionTable + ` WHERE version_id > 0 AND is_applied`).
 		Scan(&applied).Error
 	if err != nil {
 		return err
 	}
-
-	ran := map[int64]bool{}
-	for _, version := range applied {
-		ran[version] = true
-	}
-
 	known := map[int64]bool{}
 	for _, migration := range migrations.All() {
 		known[migration.Version] = true
@@ -88,11 +89,6 @@ func refuseSquashedHistory(db *gorm.DB) error {
 	for _, version := range applied {
 		if !known[version] {
 			return ErrSquashedHistory
-		}
-		for _, migration := range migrations.All() {
-			if migration.Version < version && !ran[migration.Version] {
-				return ErrSquashedHistory
-			}
 		}
 	}
 	return nil
@@ -118,9 +114,11 @@ func MigrateDown(db *gorm.DB, log *slog.Logger) error {
 	return nil
 }
 
-// MigrateReset takes every migration down and up again (internal/database/migrations/reset).
-// A database from before a squash has downs this server does not have, so
-// its tables are dropped instead, and it is built up from nothing.
+// MigrateReset takes every migration down and up again: what is left is what
+// a new installation starts with, and every row that was there is gone. It
+// is for a development database (make db-reset). A database from before a
+// squash has downs this server does not have, so its tables are dropped
+// instead.
 func MigrateReset(db *gorm.DB, log *slog.Logger) error {
 	if err := refuseSquashedHistory(db); errors.Is(err, ErrSquashedHistory) {
 		if err := dropEveryTable(db); err != nil {
@@ -136,8 +134,12 @@ func MigrateReset(db *gorm.DB, log *slog.Logger) error {
 		return err
 	}
 
-	if err := reset.Run(context.Background(), provider); err != nil {
-		return err
+	ctx := context.Background()
+	if _, err := provider.DownTo(ctx, 0); err != nil {
+		return fmt.Errorf("take the database down: %w", err)
+	}
+	if _, err := provider.Up(ctx); err != nil {
+		return fmt.Errorf("build the database again: %w", err)
 	}
 
 	log.Info("database reset")
@@ -211,7 +213,13 @@ func newProvider(db *gorm.DB) (*goose.Provider, error) {
 		return nil, err
 	}
 
-	return goose.NewProvider(goose.DialectPostgres, sqlDB, nil,
+	store, err := database.NewStore(database.DialectPostgres, VersionTable)
+	if err != nil {
+		return nil, err
+	}
+
+	return goose.NewProvider(goose.DialectCustom, sqlDB, nil,
+		goose.WithStore(store),
 		goose.WithGoMigrations(migrations.All()...),
 		goose.WithDisableGlobalRegistry(true),
 		goose.WithSessionLocker(locker),

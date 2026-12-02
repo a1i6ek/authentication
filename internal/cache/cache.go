@@ -11,6 +11,7 @@ package cache
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -20,6 +21,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
+	"github.com/a1i6ek/vard/internal/brand"
 	"github.com/a1i6ek/vard/internal/config"
 )
 
@@ -38,7 +40,7 @@ const (
 
 	Admins        = "admins"
 	Clients       = "clients"
-	AdminSecurity = "admin_security"
+	AdminSettings = "admin_settings"
 	Grants        = "grants"
 
 	// Overview is the panel's dashboard numbers, kept for OverviewTTL and
@@ -54,7 +56,7 @@ const OverviewTTL = 30 * time.Second
 // listed here.
 var Groups = map[string][]string{
 	CacheDatabase:   {Languages, Organization, LoginFlows, SocialButtons, SSOButtons, OTPSettings, Overview},
-	SessionDatabase: {Admins, Clients, AdminSecurity, Grants},
+	SessionDatabase: {Admins, Clients, AdminSettings, Grants},
 }
 
 type Redis struct {
@@ -165,11 +167,12 @@ func Open(ctx context.Context, cfg config.Redis, log *slog.Logger) (*Redis, erro
 }
 
 func open(ctx context.Context, cfg config.Redis, name string, number int, log *slog.Logger) (*Cache, error) {
-	client := redis.NewClient(&redis.Options{
-		Addr:     cfg.Addr(),
-		Username: cfg.Username,
-		Password: cfg.Password,
-		DB:       number,
+	options := &redis.Options{
+		Addr:       cfg.Addr(),
+		ClientName: brand.Slug + "-" + name,
+		Username:   cfg.Username,
+		Password:   cfg.Password,
+		DB:         number,
 		// A cache slower than the database is useless, so it fails fast and
 		// cools down instead of retrying per request.
 		DialTimeout:   time.Second,
@@ -177,7 +180,13 @@ func open(ctx context.Context, cfg config.Redis, name string, number int, log *s
 		MaxRetries:    1,
 		ReadTimeout:   500 * time.Millisecond,
 		WriteTimeout:  500 * time.Millisecond,
-	})
+		// A request that is given up on stops waiting for Redis too.
+		ContextTimeoutEnabled: true,
+	}
+	if cfg.TLS {
+		options.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, ServerName: cfg.Host}
+	}
+	client := redis.NewClient(options)
 
 	ping, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
