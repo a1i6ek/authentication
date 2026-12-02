@@ -76,8 +76,10 @@ func (s *Store) CreateUser(ctx context.Context, user *model.User) error {
 	}))
 }
 
+// SaveUser writes everything but whether the user is blocked: a copy read
+// before a block and saved after it would undo it (SetUserBlocked).
 func (s *Store) SaveUser(ctx context.Context, user *model.User) error {
-	return translate(s.db.WithContext(ctx).Omit(clause.Associations).Save(user).Error)
+	return translate(s.db.WithContext(ctx).Omit(clause.Associations, "IsBlocked").Save(user).Error)
 }
 
 // SaveUserProfile writes only the name, so a stale snapshot cannot roll back a

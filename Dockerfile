@@ -34,5 +34,6 @@ COPY --from=build /out/vard ./vard
 USER 10001:10001
 ENV GIN_MODE=release VARD_ADDR=:8080
 # Every API, the admin API included: never published; only the apps reach it.
-EXPOSE 8080
+# 9464 is /metrics, when VARD_METRICS_ADDR asks for it: only a scraper.
+EXPOSE 8080 9464
 ENTRYPOINT ["/app/vard"]

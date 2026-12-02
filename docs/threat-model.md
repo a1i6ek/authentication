@@ -99,22 +99,23 @@ browser; denial of service by volume, which is the infrastructure's to absorb.
 
 ### Sessions and cookies
 
-| Threat                                                        | Attacker | Answered by                                                                                                      |
-| ------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| Session fixation or tossing from a sibling subdomain          | A5       | "Session cookies are read through `session.Token` …" — `__Host-` cookies over https, duplicates treated as none. |
-| Cross-site request forgery against the account and admin APIs | A2       | "Browsers are held to exact origin lists"; state-changing requests must be JSON.                                 |
-| Clickjacking the Consent or Agreements page                   | A2       | "The apps run no script they did not ship" — `frame-ancestors 'none'`.                                           |
-| Logging a user out by linking to the logout endpoint          | A2       | "A logout without `id_token_hint` asks first."                                                                   |
-| A session or token living on after the user ends it           | A4       | "An access token ends with what it was issued in" — revocations read from Postgres, never a cache.               |
-| Script injection stealing what a page shows                   | A2, A8   | Content Security Policy without `unsafe-inline`; "An uploaded picture is what its bytes are" (no SVG logos).     |
+| Threat                                                                           | Attacker | Answered by                                                                                                                                 |
+| -------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session fixation or tossing from a sibling subdomain                             | A5       | "Session cookies are read through `session.Token` …" — `__Host-` cookies over https, duplicates treated as none.                            |
+| Cross-site request forgery against the account and admin APIs                    | A2       | "Browsers are held to exact origin lists"; state-changing requests must be JSON.                                                            |
+| Clickjacking the Consent or Agreements page                                      | A2       | "The apps run no script they did not ship" — `frame-ancestors 'none'`.                                                                      |
+| Logging a user out by linking to the logout endpoint                             | A2       | "A logout without `id_token_hint` asks first."                                                                                              |
+| A blocked user acting through what they had, or finishing a sign-in begun before | A4       | "A blocked user is frozen" — one transaction ends sessions, tokens, devices, links, codes and waiting sign-ins; unblocking ends them again. |
+| A session or token living on after the user ends it                              | A4       | "An access token ends with what it was issued in" — revocations read from Postgres, never a cache.                                          |
+| Script injection stealing what a page shows                                      | A2, A8   | Content Security Policy without `unsafe-inline`; "An uploaded picture is what its bytes are" (no SVG logos).                                |
 
 ### The API's one port
 
-| Threat | Attacker | Answered by |
-| --- | --- | --- |
-| Reaching the admin API through the sign-in site, by its path or an escaped one | A1 | `web/id` does not pass `/api/v1/admin` on; no escaped path climbs to it (`TestNoPathOfTheIDAppReachesTheAdminAPI`). |
-| One site's origin used to change something through the other's API | A2, A5 | A router each, with its own CSRF origin and cookies (`TestEachSiteTakesChangesFromItsOwnOriginOnly`). |
-| Reaching the API's port directly | A1 | Loopback by default; the compose stack publishes only the apps. An operator who publishes it exposes the admin API, which then rests on its own sign-in. |
+| Threat                                                                         | Attacker | Answered by                                                                                                                                              |
+| ------------------------------------------------------------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reaching the admin API through the sign-in site, by its path or an escaped one | A1       | `web/id` does not pass `/api/v1/admin` on; no escaped path climbs to it (`TestNoPathOfTheIDAppReachesTheAdminAPI`).                                      |
+| One site's origin used to change something through the other's API             | A2, A5   | A router each, with its own CSRF origin and cookies (`TestEachSiteTakesChangesFromItsOwnOriginOnly`).                                                    |
+| Reaching the API's port directly                                               | A1       | Loopback by default; the compose stack publishes only the apps. An operator who publishes it exposes the admin API, which then rests on its own sign-in. |
 
 ### Authorization and tokens
 

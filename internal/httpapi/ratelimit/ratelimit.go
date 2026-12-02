@@ -14,6 +14,7 @@ import (
 
 	"github.com/a1i6ek/vard/internal/cache"
 	"github.com/a1i6ek/vard/internal/httpapi/respond"
+	"github.com/a1i6ek/vard/internal/metrics"
 )
 
 var RateLimited = respond.Define(http.StatusTooManyRequests, "rate_limited", respond.Both)
@@ -124,6 +125,7 @@ func (l *Limiter) Middleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ok, wait := l.Allow(c.Request.Context(), bucketFor(c.ClientIP()))
 		if !ok {
+			metrics.RateLimited.WithLabelValues(l.scope).Inc()
 			seconds := int(wait/time.Second) + 1
 			c.Header("Retry-After", strconv.Itoa(seconds))
 			respond.Abort(c, RateLimited, "seconds", seconds)

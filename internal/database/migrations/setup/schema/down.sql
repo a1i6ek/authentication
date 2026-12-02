@@ -2,10 +2,11 @@
 -- drops the foreign keys between them, so the order does not matter.
 
 DROP TABLE IF EXISTS
+    admin_factors,
     admin_role_assignments,
     admin_roles,
-    admin_security,
     admin_sessions,
+    admin_settings,
     admins,
     api_introspectors,
     api_scopes,
@@ -19,14 +20,12 @@ DROP TABLE IF EXISTS
     client_assertions,
     consents,
     device_authorizations,
-    dpop_proofs,
     email_verifications,
     languages,
     login_codes,
     login_flows,
     logout_deliveries,
     mail_settings,
-    mfa_factors,
     organization_logos,
     organizations,
     otp_settings,

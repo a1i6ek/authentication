@@ -67,11 +67,39 @@ func (s *Service) SessionFor(ctx context.Context, token string) (*Session, error
 
 	// The throttle is on password sign-in, not on existing sessions; otherwise
 	// anyone could sign a user out with wrong passwords.
-	if !user.IsActive {
+	if !user.CanSignIn() {
 		return nil, nil
 	}
 
 	return &Session{Record: *record, User: user}, nil
+}
+
+// BlockedSession says whether the token names a session, ended or not, of a
+// user who is blocked. Blocking ends sessions, so this is how a browser that
+// was signed in learns why: having the token, it had proved whose account it
+// is. One that has expired says nothing any more.
+func (s *Service) BlockedSession(ctx context.Context, token string) (bool, error) {
+	if token == "" {
+		return false, nil
+	}
+
+	record, err := s.store.UserSessionByHash(ctx, model.HashSecret(token))
+	if errors.Is(err, store.ErrNotFound) {
+		return false, nil
+	}
+	if err != nil || !s.now().Before(record.ExpiresAt) {
+		return false, err
+	}
+
+	user, err := s.store.User(ctx, record.UserID)
+	if errors.Is(err, store.ErrNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+
+	return user.IsBlocked, nil
 }
 
 func (s *Service) SignIn(ctx context.Context, email, password, request string, remember bool, client authreq.Client) (*SignInResult, error) {
@@ -126,10 +154,10 @@ func (s *Service) SignIn(ctx context.Context, email, password, request string, r
 		return nil, authreq.ErrInvalidCredentials
 	}
 
-	if !user.IsActive {
-		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": "inactive"})
+	if !user.CanSignIn() {
+		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": user.Refusal()})
 
-		return nil, authreq.ErrInvalidCredentials
+		return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 	}
 
 	if rehash {
@@ -315,7 +343,7 @@ func (s *Service) openSession(
 		AuthenticatedAt: now,
 		Methods:         methods,
 		ExpiresAt:       now.Add(time.Duration(flow.SessionLifetimeHours) * time.Hour),
-		Remember:        remember && flow.AllowRememberMe,
+		RememberMe:      remember && flow.AllowRememberMe,
 		IP:              client.IP,
 		UserAgent:       model.Truncate(client.UserAgent, 255),
 	}
@@ -338,7 +366,7 @@ func (s *Service) openSession(
 		Session:      &Session{Record: record, User: user},
 		Token:        token,
 		Request:      request,
-		Remember:     record.Remember,
+		Remember:     record.RememberMe,
 		KnownBrowser: known,
 	}, nil
 }

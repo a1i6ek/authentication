@@ -20,6 +20,7 @@
 		"language_default_required": "Make another language the default rather than unmarking this one.",
 		"language_default_protected": "Make another language the default before removing this one.",
 		"language_base_protected": "English is what every other language falls back to, so it stays.",
+		"language_built_in": "{name} comes with the server, so it stays. Turn it off instead.",
 		"translation_app_not_found": "There is no such part of the product to translate.",
 		"translation_too_long": "The text of {key} must be at most {max} characters.",
 		"sso_connection_not_found": "There is no such connection.",

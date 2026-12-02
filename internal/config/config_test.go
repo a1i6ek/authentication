@@ -315,8 +315,8 @@ func TestLoadRedis(t *testing.T) {
 		{
 			name: "everything named",
 			env: base + "VARD_REDIS_HOST=localhost\nVARD_REDIS_PORT=6380\nVARD_REDIS_USERNAME=app\n" +
-				"VARD_REDIS_PASSWORD=pw\nVARD_REDIS_CACHE_DB=3\nVARD_REDIS_SESSION_DB=4\nVARD_REDIS_PREFIX=staging:\n",
-			want: Redis{Host: "localhost", Port: 6380, Username: "app", Password: "pw", CacheDB: 3, SessionDB: 4, Prefix: "staging:"},
+				"VARD_REDIS_PASSWORD=pw\nVARD_REDIS_TLS=true\nVARD_REDIS_CACHE_DB=3\nVARD_REDIS_SESSION_DB=4\nVARD_REDIS_PREFIX=staging:\n",
+			want: Redis{Host: "localhost", Port: 6380, Username: "app", Password: "pw", TLS: true, CacheDB: 3, SessionDB: 4, Prefix: "staging:"},
 		},
 		{
 			name:    "a port that is not one",

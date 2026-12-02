@@ -26,7 +26,7 @@ func TestEachCheckListsWhatGoAccepts(t *testing.T) {
 		{&DeviceAuthorization{}, "Status", "status", texts([]DeviceStatus{DevicePending, DeviceApproved, DeviceDenied})},
 		{&LogoutDelivery{}, "Status", "status", texts(LogoutStatuses)},
 		{&MailSettings{}, "Encryption", "encryption", texts(MailEncryptions)},
-		{&MFA{}, "Method", "method", texts(MFAMethods)},
+		{&AdminFactor{}, "Method", "method", texts(MFAMethods)},
 		{&UserFactor{}, "Method", "method", texts(MFAMethods)},
 		{&SSOConnection{}, "ClientAuth", "client_auth", texts(SSOClientAuths)},
 		{&SSOConnection{}, "Protocol", "protocol", texts([]SSOProtocol{SSOProtocolOIDC, SSOProtocolSAML})},

@@ -61,7 +61,7 @@ func New(st *store.Store, sealer *jose.Sealer, log *slog.Logger, issuer string, 
 // MFARequired reports whether every administrator must use a second factor.
 // When the setting cannot be read the answer is yes.
 func (s *Service) MFARequired(ctx context.Context) bool {
-	security, err := s.store.AdminSecurity(ctx)
+	security, err := s.store.AdminSettings(ctx)
 	if err != nil {
 		s.log.Error("reading the admin security settings failed", "error", err)
 		return true
@@ -193,7 +193,7 @@ func (s *Service) Session(ctx context.Context, token string) (*model.Admin, *mod
 		return nil, nil, StateNone, ErrNoSession
 	}
 
-	security, err := s.store.AdminSecurity(ctx)
+	security, err := s.store.AdminSettings(ctx)
 	if err != nil {
 		return nil, nil, StateNone, err
 	}

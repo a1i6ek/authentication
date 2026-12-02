@@ -6,10 +6,12 @@
 #   make docker-env public=https://id.example.com admin=https://admin.example.com
 #   make docker-up
 #
-# Two networks. `edge` is the apps and the API: the apps pass the API's paths
-# on, and the API reaches out from it (mail, social and SSO providers,
+# Three networks. `edge` is the apps and the API: the apps pass the API's
+# paths on, and the API reaches out from it (mail, social and SSO providers,
 # back-channel logout). `data` is Postgres and Redis with the API, and is
-# internal: no route out, and nothing on it the apps can reach.
+# internal: no route out, and nothing on it the apps can reach. `metrics` is
+# the API's /metrics alone, internal too: a Prometheus joins it as the
+# external network vard_metrics.
 
 name: vard
 
@@ -59,7 +61,7 @@ x-web-environment: &web-environment
 services:
   postgres:
     <<: *hardened
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_DB: vard
       POSTGRES_USER: vard
@@ -71,7 +73,9 @@ services:
       retries: 30
     shm_size: 128m
     deploy: { resources: { limits: { pids: 512 } } }
-    volumes: [postgres:/var/lib/postgresql/data]
+    # Postgres 18 keeps each major version's data in a folder of its own
+    # under here, so an upgrade can run beside the old one.
+    volumes: [postgres:/var/lib/postgresql]
     networks: [data]
 
   # The cache in front of Postgres, and the rate limit's shared counts.
@@ -82,8 +86,8 @@ services:
   redis:
     <<: *hardened
     image: redis:8-alpine
-    # A password, because what is in here decides who is signed in: a
-    # session put here is believed.
+    # A password, because what is in here decides what administrators and
+    # applications may do: a cached grant is believed until it is forgotten.
     command:
       [
         "sh",
@@ -153,6 +157,7 @@ services:
       VARD_REQUIRE_PAR: ${VARD_REQUIRE_PAR:-false}
       VARD_PASSKEY_RP_ID: ${VARD_PASSKEY_RP_ID:-}
       VARD_LOG_LEVEL: ${VARD_LOG_LEVEL:-info}
+      VARD_METRICS_ADDR: ":9464"
       # Only the two apps forward a caller's address, from their fixed
       # addresses below — not the whole subnet, which is also the API.
       VARD_TRUSTED_PROXIES: 172.30.0.2/32,172.30.0.3/32
@@ -161,7 +166,7 @@ services:
       VARD_SMTP_USERNAME: ${VARD_SMTP_USERNAME:-}
       VARD_SMTP_PASSWORD: ${VARD_SMTP_PASSWORD:-}
       VARD_SMTP_FROM: ${VARD_SMTP_FROM:-}
-    networks: [edge, data]
+    networks: [edge, data, metrics]
 
   # The users' site: the sign-in pages, with the provider and the account API
   # passed on to the API.
@@ -204,6 +209,8 @@ networks:
         - subnet: 172.30.0.0/24
           ip_range: 172.30.0.128/25
   data:
+    internal: true
+  metrics:
     internal: true
 
 volumes:

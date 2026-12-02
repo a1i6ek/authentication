@@ -117,6 +117,7 @@ func TestErrorParametersAreSent(t *testing.T) {
 		"admin_role_permission_unknown":      {"permission"},
 		"mail_content_too_long":              {"key"},
 		"user_field_built_in":                {"name"},
+		"language_built_in":                  {"name"},
 		"user_field_value_taken":             {"field"},
 		"user_role_inherits_forbidden":       {"role"},
 		"user_role_inherits_foreign":         {"role"},

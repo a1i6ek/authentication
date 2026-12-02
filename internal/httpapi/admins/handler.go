@@ -164,7 +164,7 @@ func (h *Handler) UpdateSecurity(c *gin.Context) {
 		return
 	}
 
-	security, err := h.store.AdminSecurity(c.Request.Context())
+	security, err := h.store.AdminSettings(c.Request.Context())
 	if err != nil {
 		respond.Failure(c, h.log, err, "loading the admin security settings failed")
 		return
@@ -181,7 +181,7 @@ func (h *Handler) UpdateSecurity(c *gin.Context) {
 		security.IdleTimeoutMinutes = *req.IdleTimeoutMinutes
 	}
 
-	if err := h.store.SaveAdminSecurity(c.Request.Context(), security); err != nil {
+	if err := h.store.SaveAdminSettings(c.Request.Context(), security); err != nil {
 		respond.Failure(c, h.log, err, "saving the admin security settings failed")
 		return
 	}
@@ -198,7 +198,7 @@ func (h *Handler) UpdateSecurity(c *gin.Context) {
 func (h *Handler) answerSecurity(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	security, err := h.store.AdminSecurity(ctx)
+	security, err := h.store.AdminSettings(ctx)
 	if err != nil {
 		respond.Failure(c, h.log, err, "loading the admin security settings failed")
 		return

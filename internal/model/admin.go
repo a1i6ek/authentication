@@ -28,7 +28,7 @@ type Admin struct {
 
 	Assignments []AdminRoleAssignment `gorm:"constraint:OnDelete:CASCADE" json:"-"`
 	Sessions    []AdminSession        `gorm:"constraint:OnDelete:CASCADE" json:"-"`
-	MFA         []MFA                 `gorm:"constraint:OnDelete:CASCADE" json:"-"`
+	Factors     []AdminFactor         `gorm:"constraint:OnDelete:CASCADE" json:"-"`
 }
 
 // TableName pins the table name so renaming the struct cannot silently rename

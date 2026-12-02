@@ -1,3 +1,5 @@
+import { resolve } from '$app/paths';
+
 export class ApiError extends Error {
 	constructor(
 		readonly status: number,
@@ -8,6 +10,12 @@ export class ApiError extends Error {
 		super(message);
 		this.name = 'ApiError';
 	}
+}
+
+/** Whether the API said the user is blocked, which it says only to somebody who has proved whose
+ *  account it is. */
+export function isBlocked(err: unknown): boolean {
+	return err instanceof ApiError && err.code === 'account_blocked';
 }
 
 export type Fetch = typeof globalThis.fetch;
@@ -43,7 +51,16 @@ export async function request<T>(path: string, options: Options = {}): Promise<T
 
 	const payload: unknown = response.status === 204 ? {} : await response.json().catch(() => ({}));
 
-	if (!response.ok) throw failureOf(response.status, payload);
+	if (!response.ok) {
+		const failure = failureOf(response.status, payload);
+		// Wherever in the pages it is found out, and whatever that page would
+		// have said. A full navigation, so nothing of the account stays on
+		// screen. A load on the server has no window: see session.ts.
+		if (isBlocked(failure) && typeof window !== 'undefined') {
+			window.location.replace(resolve('/(auth)/blocked'));
+		}
+		throw failure;
+	}
 
 	return payload as T;
 }

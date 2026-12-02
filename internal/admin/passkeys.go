@@ -88,7 +88,7 @@ func (s *Service) BeginPasskey(ctx context.Context, admin *model.Admin, code str
 		return nil, err
 	}
 
-	factor := model.MFA{AdminID: admin.ID, Method: model.MFAMethodWebAuthn, Label: "Passkey", Secret: sealed}
+	factor := model.AdminFactor{AdminID: admin.ID, Method: model.MFAMethodWebAuthn, Label: "Passkey", Secret: sealed}
 	factor.ID = id
 	if err := s.store.StartAdminPasskey(ctx, &factor); err != nil {
 		return nil, err
@@ -103,7 +103,7 @@ func (s *Service) FinishPasskey(ctx context.Context, admin *model.Admin, label s
 	if err != nil {
 		return err
 	}
-	index := slices.IndexFunc(pending, func(f model.MFA) bool { return !f.IsConfirmed() })
+	index := slices.IndexFunc(pending, func(f model.AdminFactor) bool { return !f.IsConfirmed() })
 	if index < 0 {
 		return ErrNotEnrolling
 	}
@@ -260,7 +260,7 @@ func (s *Service) VerifySignInWithPasskey(ctx context.Context, token string, res
 
 // passkeyAnswer is the passkey that answered the ceremony, its counter moved
 // on, or nil when the answer is not one of the administrator's.
-func (s *Service) passkeyAnswer(ctx context.Context, admin *model.Admin, ceremonyJSON string, response []byte) (*model.MFA, error) {
+func (s *Service) passkeyAnswer(ctx context.Context, admin *model.Admin, ceremonyJSON string, response []byte) (*model.AdminFactor, error) {
 	var ceremony webauthn.SessionData
 	if err := json.Unmarshal([]byte(ceremonyJSON), &ceremony); err != nil {
 		return nil, err
@@ -287,7 +287,7 @@ func (s *Service) passkeyAnswer(ctx context.Context, admin *model.Admin, ceremon
 	}
 
 	id := base64.RawURLEncoding.EncodeToString(credential.ID)
-	index := slices.IndexFunc(factors, func(f model.MFA) bool { return f.CredentialID == id })
+	index := slices.IndexFunc(factors, func(f model.AdminFactor) bool { return f.CredentialID == id })
 	if index < 0 {
 		return nil, nil
 	}
@@ -304,13 +304,13 @@ func (s *Service) passkeyAnswer(ctx context.Context, admin *model.Admin, ceremon
 }
 
 // passkeys are the administrator's confirmed passkeys and their credentials.
-func (s *Service) passkeys(ctx context.Context, admin *model.Admin) ([]model.MFA, []webauthn.Credential, error) {
+func (s *Service) passkeys(ctx context.Context, admin *model.Admin) ([]model.AdminFactor, []webauthn.Credential, error) {
 	all, err := s.store.MFAFactors(ctx, admin.ID, model.MFAMethodWebAuthn)
 	if err != nil {
 		return nil, nil, err
 	}
 
-	factors := slices.DeleteFunc(all, func(f model.MFA) bool { return !f.IsConfirmed() })
+	factors := slices.DeleteFunc(all, func(f model.AdminFactor) bool { return !f.IsConfirmed() })
 	credentials := make([]webauthn.Credential, 0, len(factors))
 	for _, factor := range factors {
 		var credential webauthn.Credential

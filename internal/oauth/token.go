@@ -227,7 +227,7 @@ func (s *Service) exchangeCode(ctx context.Context, app *model.Application, p To
 		App:      app,
 		User:     user,
 		Scopes:   strings.Fields(code.Scope),
-		Audience: code.Audience,
+		Audience: code.Resource,
 		Nonce:    code.Nonce,
 		AuthTime: code.AuthenticatedAt,
 		Methods:  code.Methods,
@@ -325,7 +325,7 @@ func (s *Service) refresh(ctx context.Context, app *model.Application, p TokenPa
 		App:      app,
 		User:     user,
 		Scopes:   scopes,
-		Audience: old.Audience,
+		Audience: old.Resource,
 		AuthTime: old.AuthenticatedAt,
 		Methods:  old.Methods,
 		Session:  old.SessionID,
@@ -472,7 +472,7 @@ func (s *Service) newRefreshToken(ctx context.Context, g authreq.Grant, scope st
 		CodeID:          g.CodeID,
 		SessionID:       g.Session,
 		Scope:           scope,
-		Audience:        g.Audience,
+		Resource:        g.Audience,
 		AuthenticatedAt: g.AuthTime,
 		Methods:         g.Methods,
 		ExpiresAt:       now.Add(time.Duration(g.App.RefreshTokenLifetime) * time.Second),
@@ -810,7 +810,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 			}
 		}
 
-		// A user turned off or deleted since is no longer vouched for, as
+		// A user turned off, blocked or deleted since is no longer vouched for, as
 		// userinfo and the refresh grant already say; a service token's
 		// subject is the client itself.
 		if claims.Subject != claims.ClientID {
@@ -825,7 +825,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 			if err != nil {
 				return nil, nil, err
 			}
-			if !user.IsActive {
+			if !user.CanSignIn() {
 				return app, inactive, nil
 			}
 		}
@@ -847,7 +847,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 		return app, inactive, nil
 	}
 
-	// A token for a user who has since been turned off is spent, not live:
+	// A token for a user since turned off or blocked is spent, not live:
 	// the refresh grant itself would refuse it, so introspection says so too.
 	// Only a user who is gone or off: a database that does not answer is an
 	// error the caller can retry, not every token reported dead.
@@ -858,7 +858,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 	if err != nil {
 		return nil, nil, err
 	}
-	if !user.IsActive {
+	if !user.CanSignIn() {
 		return app, inactive, nil
 	}
 

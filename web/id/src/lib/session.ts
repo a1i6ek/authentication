@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { ApiError, account, type User } from '#lib/api/index.js';
+import { ApiError, account, isBlocked, type User } from '#lib/api/index.js';
 import { safeNext } from '#lib/utils/next.js';
 
 /** Who is signed in, asked of the API: the session cookie is HttpOnly, so
@@ -9,6 +9,7 @@ export async function currentUser(fetch: typeof globalThis.fetch): Promise<User 
 	try {
 		return (await account.me(fetch)).user;
 	} catch (err) {
+		if (isBlocked(err)) toBlocked();
 		if (err instanceof ApiError && err.status === 401) return null;
 		// The API unreachable or failing is an error page, not a crash: the
 		// page cannot say who is signed in, so it does not guess.
@@ -49,6 +50,7 @@ export async function asUser<T>(call: () => Promise<T>, url: URL): Promise<T> {
 	try {
 		return await call();
 	} catch (err) {
+		if (isBlocked(err)) toBlocked();
 		if (err instanceof ApiError && err.status === 401) toSignIn(url);
 		throw err;
 	}
@@ -60,4 +62,9 @@ function toSignIn(url: URL): never {
 		303,
 		`${resolve('/(auth)/login')}?next=${encodeURIComponent(url.pathname + url.search)}`
 	);
+}
+
+/** The page that says the account is blocked. */
+function toBlocked(): never {
+	redirect(303, resolve('/(auth)/blocked'));
 }

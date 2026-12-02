@@ -30,10 +30,12 @@ type languageResponse struct {
 	IsDefault bool `json:"is_default"`
 	Position  int  `json:"position"`
 
-	// Base marks English, which ships with the server and which every other
-	// language falls back to: it cannot be turned off or removed, and what is
-	// stored for it only changes the shipped text.
+	// Base marks English, which every other language falls back to: it
+	// cannot be turned off or removed.
 	Base bool `json:"base"`
+	// BuiltIn marks a language whose text ships with the server: it cannot
+	// be removed, and what is stored for it only changes the shipped text.
+	BuiltIn bool `json:"built_in"`
 
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -82,14 +84,12 @@ func newLanguageResponse(language model.Language, text map[string]map[string]str
 		IsDefault:  language.IsDefault,
 		Position:   language.Position,
 		Base:       base,
+		BuiltIn:    i18n.IsShipped(language.Code),
 		UpdatedAt:  language.UpdatedAt,
 	}
 
 	for _, app := range out.Apps {
-		messages := text[string(app)]
-		if base {
-			messages = i18n.Resolve(app, messages)
-		}
+		messages := i18n.Own(app, language.Code, text[string(app)])
 		out.Coverage[app], out.Missing[app] = i18n.Coverage(app, messages)
 	}
 

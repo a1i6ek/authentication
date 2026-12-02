@@ -12,9 +12,10 @@ import (
 )
 
 // seed writes the rows an installation needs to start: the admin roles, the
-// organisation, the default login flow and English. Columns are named, so a
-// later model change cannot change it. There is no administrator: the first
-// is made at setup, so no default password exists anywhere.
+// organisation, the default login flow and the shipped languages. Columns
+// are named, so a later model change cannot change it. There is no
+// administrator: the first is made at setup, so no default password exists
+// anywhere.
 func seed(db *gorm.DB) error {
 	now := time.Now()
 	row := func(what, statement string, values ...any) error {
@@ -72,11 +73,23 @@ func seed(db *gorm.DB) error {
 		return err
 	}
 
-	language := model.DefaultLanguage()
-	return row("the default language", `INSERT INTO languages
-		(id, created_at, updated_at, code, name, native_name, is_enabled, is_default, position)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		language.Code, language.Name, language.NativeName, language.IsEnabled, language.IsDefault, language.Position)
+	// The languages the sign-in pages ship in (i18n.Shipped), written out:
+	// what this migration seeds never changes with that list.
+	languages := []model.Language{
+		model.DefaultLanguage(),
+		{Code: "ru", Name: "Russian", NativeName: "Русский", IsEnabled: true, Position: 2},
+		{Code: "ky", Name: "Kyrgyz", NativeName: "Кыргызча", IsEnabled: true, Position: 3},
+	}
+	for _, language := range languages {
+		err := row("the language "+language.Code, `INSERT INTO languages
+			(id, created_at, updated_at, code, name, native_name, is_enabled, is_default, position)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			language.Code, language.Name, language.NativeName, language.IsEnabled, language.IsDefault, language.Position)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // startingRoles are the admin roles a panel is given, and what each grants.

@@ -86,9 +86,9 @@ func (s *Service) AccountCaller(ctx context.Context, token string) (*AccountCall
 	if err != nil {
 		return nil, err
 	}
-	// Active, and not unlocked: a token was issued to a signed-in user, and
+	// Able to sign in, and not unlocked: a token was issued to a signed-in user, and
 	// the throttle on wrong passwords is on signing in (see SessionFor).
-	if !user.IsActive {
+	if !user.CanSignIn() {
 		return nil, ErrTokenRefused
 	}
 

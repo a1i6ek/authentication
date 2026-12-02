@@ -48,7 +48,7 @@ func (s *Store) ClaimLogouts(ctx context.Context, now time.Time, lease time.Dura
 	var claimed []LogoutNotice
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Raw(`
-			SELECT deliveries.id, deliveries.created_at, deliveries.tries + 1 AS tries,
+			SELECT deliveries.id, deliveries.created_at, deliveries.attempts + 1 AS attempts,
 				deliveries.session_id, deliveries.user_id, deliveries.email,
 				apps.id AS application_id, apps.name AS application, apps.client_id, apps.is_enabled AS enabled,
 				apps.backchannel_logout_uri AS uri, apps.id_token_signed_response_alg AS signing_alg
@@ -67,7 +67,7 @@ func (s *Store) ClaimLogouts(ctx context.Context, now time.Time, lease time.Dura
 			ids[i] = notice.ID
 		}
 		return tx.Model(&model.LogoutDelivery{}).Where("id IN ?", ids).
-			Updates(map[string]any{"tries": gorm.Expr("tries + 1"), "next_try_at": now.Add(lease), "updated_at": now}).Error
+			Updates(map[string]any{"attempts": gorm.Expr("attempts + 1"), "next_try_at": now.Add(lease), "updated_at": now}).Error
 	})
 	return claimed, err
 }

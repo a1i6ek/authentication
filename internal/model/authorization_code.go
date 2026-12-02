@@ -29,7 +29,7 @@ type AuthorizationCode struct {
 	Nonce               string     `gorm:"type:text;not null;default:''"`
 	CodeChallenge       string     `gorm:"size:128;not null;default:''"`
 	CodeChallengeMethod string     `gorm:"size:8;not null;default:''"`
-	Audience            string     `gorm:"size:255;not null;default:''"`
+	Resource            string     `gorm:"size:255;not null;default:''"`
 	AuthenticatedAt     time.Time  `gorm:"not null"`
 	Methods             StringList `gorm:"type:jsonb;serializer:json"`
 

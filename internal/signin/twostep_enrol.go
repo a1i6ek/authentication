@@ -82,7 +82,7 @@ func (s *Service) enrolling(ctx context.Context, handle string, current *Session
 
 	user := pending.User
 	if !user.CanSignIn() {
-		return factorOwner{}, nil, authreq.ErrInvalidCredentials
+		return factorOwner{}, nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 	}
 	if pending.LinkConnectionID != nil {
 		return factorOwner{}, nil, ErrTwoStepNotOffered

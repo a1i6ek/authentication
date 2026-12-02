@@ -231,7 +231,7 @@ type logoutDelivery struct {
 	SessionID   uuid.UUID          `json:"session_id"`
 	UserID      uuid.UUID          `json:"user_id"`
 	Status      model.LogoutStatus `json:"status"`
-	Tries       int                `json:"tries"`
+	Attempts    int                `json:"attempts"`
 	LastError   string             `json:"last_error"`
 	CreatedAt   time.Time          `json:"created_at"`
 	NextTryAt   *time.Time         `json:"next_try_at"`
@@ -246,7 +246,7 @@ func newLogoutDeliveriesResponse(deliveries []model.LogoutDelivery) logoutDelive
 	out := make([]logoutDelivery, 0, len(deliveries))
 	for _, d := range deliveries {
 		item := logoutDelivery{
-			ID: d.ID, SessionID: d.SessionID, UserID: d.UserID, Status: d.Status, Tries: d.Tries,
+			ID: d.ID, SessionID: d.SessionID, UserID: d.UserID, Status: d.Status, Attempts: d.Attempts,
 			LastError: d.LastError, CreatedAt: d.CreatedAt, DeliveredAt: d.DeliveredAt,
 		}
 		if d.Status == model.LogoutPending {

@@ -50,6 +50,7 @@
     "social_email_unverified": "The provider has not confirmed this email address is yours, so no account was made with it. Confirm the address with the provider, or register with a password.",
     "social_registration_closed": "This provider cannot create new accounts here.",
     "social_blocked": "This account cannot sign in.",
+    "account_blocked": "This account is blocked.",
     "social_sso_required": "Your organisation signs you in through single sign-on. Go back to the sign-in page and use it.",
     "sso_unknown": "That single sign-on connection is not available.",
     "sso_expired": "This sign-in took too long or has already been used. Start again.",

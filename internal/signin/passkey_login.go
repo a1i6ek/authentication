@@ -128,8 +128,8 @@ func (s *Service) FinishPasskeySignIn(ctx context.Context, handle string, respon
 	}
 
 	if !user.CanSignIn() {
-		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": "locked or inactive"})
-		return nil, ErrPasskeySignInFailed
+		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": user.Refusal()})
+		return nil, authreq.CannotSignIn(user, ErrPasskeySignInFailed)
 	}
 
 	factor, err := s.store.UserFactorByCredential(ctx, user.ID, base64.RawURLEncoding.EncodeToString(credential.ID))

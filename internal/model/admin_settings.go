@@ -2,7 +2,7 @@ package model
 
 import "time"
 
-type AdminSecurity struct {
+type AdminSettings struct {
 	Base
 
 	RequireMFA bool `gorm:"not null" json:"require_mfa"`
@@ -20,20 +20,20 @@ const (
 	MaxAdminIdleTimeout     = 12 * 60
 )
 
-func (AdminSecurity) TableName() string {
-	return "admin_security"
+func (AdminSettings) TableName() string {
+	return "admin_settings"
 }
 
-// DefaultAdminSecurity is what is read before the settings are seeded: a
+// DefaultAdminSettings is what is read before the settings are seeded: a
 // second factor required, as a fresh installation is seeded with unless
 // VARD_ADMIN_MFA says otherwise.
-func DefaultAdminSecurity() AdminSecurity {
-	return AdminSecurity{RequireMFA: true, IdleTimeoutMinutes: DefaultAdminIdleTimeout}
+func DefaultAdminSettings() AdminSettings {
+	return AdminSettings{RequireMFA: true, IdleTimeoutMinutes: DefaultAdminIdleTimeout}
 }
 
 // IdleTimeout is IdleTimeoutMinutes as a duration, the default for a row
 // that has none.
-func (s AdminSecurity) IdleTimeout() time.Duration {
+func (s AdminSettings) IdleTimeout() time.Duration {
 	if s.IdleTimeoutMinutes <= 0 {
 		return DefaultAdminIdleTimeout * time.Minute
 	}

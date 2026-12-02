@@ -25,7 +25,7 @@ type AdminSession struct {
 	PasskeyCeremony string `gorm:"type:text;not null;default:''" json:"-"`
 
 	// LastSeenAt is when the session was last used, to the minute: it ends
-	// once AdminSecurity's idle timeout passes without use.
+	// once AdminSettings' idle timeout passes without use.
 	LastSeenAt time.Time `gorm:"not null" json:"last_seen_at"`
 
 	UserAgent string `gorm:"size:255;not null;default:''" json:"user_agent,omitempty"`

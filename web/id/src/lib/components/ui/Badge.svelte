@@ -6,13 +6,15 @@
 		tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 		size?: 'sm' | 'md';
 		icon?: IconName;
+		/** Keeps the words' own case: a name or an identifier, not a status. */
+		verbatim?: boolean;
 		children: Snippet;
 	};
 
-	let { tone = 'neutral', size = 'md', icon, children }: Props = $props();
+	let { tone = 'neutral', size = 'md', icon, verbatim = false, children }: Props = $props();
 </script>
 
-<span class={['badge', tone, size]}>
+<span class={['badge', tone, size, verbatim && 'verbatim']}>
 	{#if icon}<i class={icon} aria-hidden="true"></i>{/if}
 	{@render children()}
 </span>
@@ -30,6 +32,10 @@
 		font-variant-numeric: tabular-nums;
 		text-transform: uppercase;
 		white-space: nowrap;
+	}
+
+	.verbatim {
+		text-transform: none;
 	}
 
 	.badge i {

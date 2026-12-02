@@ -112,7 +112,7 @@ func (s *Service) ConsentFor(ctx context.Context, handle string, session *signin
 		return nil, err
 	}
 
-	return s.describeRequest(ctx, req.Application, req.Scope, req.Audience)
+	return s.describeRequest(ctx, req.Application, req.Scope, req.Resource)
 }
 
 // describeRequest is what an application asks for, as a page lists it: the

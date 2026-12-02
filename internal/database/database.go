@@ -63,6 +63,10 @@ func Open(cfg config.DB, log *slog.Logger) (*gorm.DB, error) {
 		sqlDB.SetConnMaxIdleTime(5 * time.Minute)
 	}
 
+	if err := countEvents(db); err != nil {
+		return nil, err
+	}
+
 	if unencrypted(cfg.DSN) {
 		log.Warn("the database connection is not encrypted; set sslmode=verify-full for a database reached over a network")
 	}

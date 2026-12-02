@@ -56,7 +56,7 @@ type LogoutDelivery struct {
 	Email string `gorm:"size:255;not null;default:''" json:"-"`
 
 	Status      LogoutStatus `gorm:"size:16;not null;check:chk_logout_deliveries_status,status IN ('pending','delivered','failed');index:idx_logout_deliveries_due,priority:1" json:"status"`
-	Tries       int          `gorm:"not null" json:"tries"`
+	Attempts    int          `gorm:"not null" json:"tries"`
 	NextTryAt   time.Time    `gorm:"not null;index:idx_logout_deliveries_due,priority:2" json:"next_try_at"`
 	LastError   string       `gorm:"size:255;not null;default:''" json:"last_error"`
 	DeliveredAt *time.Time   `json:"delivered_at,omitempty"`

@@ -1,6 +1,8 @@
-/* The apps' tokens: fonts, type scale, sizes, and the names every component
-   draws with, mapped onto the Atlassian Design System's tokens (ads.css) for
-   colours, elevation, radii and spacing. */
+/* The sign-in pages' tokens: the panel's (web/console's themes.css), copied
+   so both apps look alike, plus the few the sign-in shell adds at the end of
+   :root. Fonts, type scale, sizes, and the names every component draws with,
+   mapped onto the Atlassian Design System's tokens (ads.css) for colours,
+   elevation, radii and spacing. */
 
 :root {
 	--font-system-sans:
@@ -25,9 +27,7 @@
 	--icon-md: 16px;
 	--icon-lg: 20px;
 	--icon-xl: 26px;
-	--leading-2xs: 15px;
 	--leading-xs: 16px;
-	--leading-sm: 18px;
 	--leading-md: 20px;
 	--leading-lg: 24px;
 	--leading-xl: 26px;
@@ -36,13 +36,11 @@
 	--radius-sm: var(--ds-radius-small);
 	--radius-md: var(--ds-radius-medium);
 	--radius-lg: var(--ds-radius-large);
-	--radius-xl: var(--ds-radius-xlarge);
-	--radius-2xl: var(--ds-radius-xxlarge);
 	--radius-round: var(--ds-radius-full);
 	--radius-key: var(--radius-xs);
 	--radius-check: var(--ds-radius-small);
-	--radius-mark: var(--radius-md);
 	--radius-tile: var(--radius-md);
+	--radius-mark: var(--radius-md);
 	--radius-field: var(--radius-md);
 	--radius-control: var(--radius-md);
 	--radius-control-sm: var(--radius-sm);
@@ -66,7 +64,6 @@
 	--nudge-9: 9px;
 	--nudge-11: 11px;
 	--nudge-12: 12px;
-	--nudge-13: 13px;
 	--nudge-14: 14px;
 	--control-height: 32px;
 	--control-height-sm: 24px;
@@ -80,8 +77,6 @@
 	--page-gutter: 16px;
 	--dialog-column-width: 880px;
 	--scrollbar-size: 10px;
-	--app-radius: var(--radius-xl);
-	--app-inset: 12px;
 	--speed-fast: 70ms;
 	--speed: 140ms;
 	--speed-slow: 200ms;
@@ -96,7 +91,6 @@
 	--color-body: var(--ds-surface);
 	--color-surface-alt: var(--ds-surface-sunken);
 	--color-primary: var(--color-brand);
-	--color-primary-hover: var(--color-brand-hover);
 	--color-primary-text: var(--color-brand-text);
 	--color-secondary: var(--ds-background-neutral);
 	--color-secondary-alt: var(--ds-background-neutral-hovered);
@@ -111,11 +105,10 @@
 	--color-field-hover: var(--ds-background-input-hovered);
 	--color-field-focus: var(--ds-background-input-pressed);
 	--color-input-border: var(--ds-border-input);
-	--color-input-border-hover: var(--ds-border-bold);
+	--color-input-border-hover: var(--ds-border-input);
 	--color-border: var(--ds-border);
 	--color-link: var(--ds-link);
 	--color-focus: var(--ds-border-focused);
-	--color-input-hover: var(--ds-background-input-hovered);
 	--color-border-strong: var(--ds-border-bold);
 	--color-success: var(--ds-text-success);
 	--color-danger: var(--ds-text-danger);
@@ -125,13 +118,10 @@
 	--surface-danger: var(--ds-background-danger);
 	--surface-info: var(--ds-background-information);
 	--surface-warning: var(--ds-background-warning);
-	--shadow-sm: var(--ds-shadow-raised);
 	--shadow-toast: var(--ds-shadow-overlay);
-	--shadow-edge: var(--ds-border);
-	--color-shade: var(--ds-background-neutral-bold);
 	--color-qr-background: #fff;
-	--shadow-card: var(--ds-shadow-raised);
-	--shadow-panel: var(--ds-shadow-raised);
+	--shadow-card: none;
+	--shadow-panel: none;
 	--shadow-md: var(--ds-shadow-overlay);
 	--selection: var(--ds-background-selected-hovered);
 	--color-overlay: var(--ds-blanket);
@@ -148,15 +138,15 @@
 	--nav-hover: var(--ds-background-neutral-subtle-hovered);
 	--nav-text: var(--ds-text-subtle);
 	--nav-icon: var(--ds-icon-subtle);
-	--nav-current: var(--ds-background-selected);
-	--nav-current-text: var(--ds-text-selected);
+	--nav-current: var(--ds-background-brand-bold);
+	--nav-current-hover: var(--ds-background-brand-bold-hovered);
+	--nav-current-text: var(--ds-text-inverse);
 	--popover-surface: var(--ds-surface-overlay);
 	--popover-surface-alt: var(--ds-surface-sunken);
 	--popover-secondary: var(--ds-background-neutral);
 	--popover-secondary-alt: var(--ds-background-neutral-hovered);
 	--popover-border: var(--ds-border);
 	--popover-input-border: var(--ds-border-input);
-	--popover-input-border-hover: var(--ds-border-bold);
 	--popover-field: var(--ds-background-input);
 	--popover-field-hover: var(--ds-background-input-hovered);
 	--popover-field-focus: var(--ds-background-input-pressed);
@@ -167,7 +157,6 @@
 	--dialog-secondary-alt: var(--ds-background-neutral-hovered);
 	--dialog-border: var(--ds-border);
 	--dialog-input-border: var(--ds-border-input);
-	--dialog-input-border-hover: var(--ds-border-bold);
 	--dialog-field: var(--ds-background-input);
 	--dialog-field-hover: var(--ds-background-input-hovered);
 	--dialog-field-focus: var(--ds-background-input-pressed);
@@ -186,6 +175,10 @@
 	--color-scheme: light;
 
 	color-scheme: light;
+
+	/* The sign-in shell: the card's corner and its inset from the window. */
+	--app-radius: var(--ds-radius-xlarge);
+	--app-inset: 12px;
 }
 
 @media (min-width: 48rem) {
@@ -209,7 +202,6 @@
 	--color-secondary-alt: var(--popover-secondary-alt);
 	--color-border: var(--popover-border);
 	--color-input-border: var(--popover-input-border);
-	--color-input-border-hover: var(--popover-input-border-hover);
 	--color-field: var(--popover-field);
 	--color-field-hover: var(--popover-field-hover);
 	--color-field-focus: var(--popover-field-focus);
@@ -223,7 +215,6 @@
 	--color-secondary-alt: var(--dialog-secondary-alt);
 	--color-border: var(--dialog-border);
 	--color-input-border: var(--dialog-input-border);
-	--color-input-border-hover: var(--dialog-input-border-hover);
 	--color-field: var(--dialog-field);
 	--color-field-hover: var(--dialog-field-hover);
 	--color-field-focus: var(--dialog-field-focus);
@@ -231,6 +222,29 @@
 }
 
 :root[data-theme='dark'] {
+	--ds-surface: #0f0f0f;
+	--ds-surface-hovered: #171718;
+	--ds-surface-pressed: #1f1f21;
+	--ds-surface-sunken: #0a0a0a;
+	--ds-surface-raised: #161617;
+	--ds-surface-raised-hovered: #1e1e20;
+	--ds-surface-raised-pressed: #262628;
+	--ds-surface-overlay: #1c1c1e;
+	--ds-surface-overlay-hovered: #242426;
+	--ds-surface-overlay-pressed: #2c2c2f;
+	--ds-elevation-surface-current: #0f0f0f;
+	--ds-background-input: #0b0b0c;
+	--ds-background-input-hovered: #121214;
+	--ds-background-input-pressed: #0b0b0c;
+	--color-input-border: #303036;
+	--color-input-border-hover: #46464e;
+	--popover-surface: #161618;
+	--popover-border: #2a2a2f;
+	--popover-input-border: #303036;
+	--dialog-surface: #121214;
+	--dialog-surface-alt: #0d0d0e;
+	--dialog-border: #26262b;
+	--dialog-input-border: #303036;
 	--syntax-token-keyword: #79c0ff;
 	--syntax-token-string: #7ee787;
 	--syntax-token-string-expression: #7ee787;
@@ -244,6 +258,29 @@
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
+		--ds-surface: #0f0f0f;
+		--ds-surface-hovered: #171718;
+		--ds-surface-pressed: #1f1f21;
+		--ds-surface-sunken: #0a0a0a;
+		--ds-surface-raised: #161617;
+		--ds-surface-raised-hovered: #1e1e20;
+		--ds-surface-raised-pressed: #262628;
+		--ds-surface-overlay: #1c1c1e;
+		--ds-surface-overlay-hovered: #242426;
+		--ds-surface-overlay-pressed: #2c2c2f;
+		--ds-elevation-surface-current: #0f0f0f;
+		--ds-background-input: #0b0b0c;
+		--ds-background-input-hovered: #121214;
+		--ds-background-input-pressed: #0b0b0c;
+		--color-input-border: #303036;
+		--color-input-border-hover: #46464e;
+		--popover-surface: #161618;
+		--popover-border: #2a2a2f;
+		--popover-input-border: #303036;
+		--dialog-surface: #121214;
+		--dialog-surface-alt: #0d0d0e;
+		--dialog-border: #26262b;
+		--dialog-input-border: #303036;
 		--syntax-token-keyword: #79c0ff;
 		--syntax-token-string: #7ee787;
 		--syntax-token-string-expression: #7ee787;

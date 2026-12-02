@@ -1,7 +1,11 @@
-// Package i18n is the English that ships (id/ for the sign-in pages,
-// console/ for the admin API's problems) and a go-i18n Catalog that formats
-// any language's text. Other languages live in the database, added from the
-// panel. Placeholders are ICU {name}, as svelte-i18n formats them.
+// Package i18n is the text that ships: the sign-in pages' (id/) in the
+// Shipped languages, and the admin API's problems (console/) in English
+// alone, as the panel is. A go-i18n Catalog
+// that formats any language's text. More languages are added from the panel,
+// which may also change the shipped text: what is stored comes first. English
+// is what every language falls back to, key by key. Placeholders are ICU
+// {name}, as svelte-i18n formats them; there are no plural forms, so a
+// sentence is written to read right with any number.
 package i18n
 
 import (
@@ -17,7 +21,7 @@ import (
 	"golang.org/x/text/language"
 )
 
-//go:embed id/*.en.json console/*.en.json
+//go:embed id/*.json console/*.json
 var files embed.FS
 
 type App string
@@ -47,6 +51,70 @@ func ParseApp(name string) (App, bool) {
 // Base is the language every other falls back to.
 const Base = "en"
 
+// ShippedLanguage is a language whose text comes with the server: it is
+// installed everywhere (migration 6) and cannot be removed.
+type ShippedLanguage struct {
+	Code       string
+	Name       string
+	NativeName string
+}
+
+// Shipped are the languages the sign-in pages come with, English first.
+var Shipped = []ShippedLanguage{
+	{Code: Base, Name: "English", NativeName: "English"},
+	{Code: "ru", Name: "Russian", NativeName: "Русский"},
+	{Code: "ky", Name: "Kyrgyz", NativeName: "Кыргызча"},
+}
+
+// shippedFor are the languages an app's text ships in: the panel, and so the
+// admin API, is English only.
+func shippedFor(app App) []ShippedLanguage {
+	if app == Console {
+		return Shipped[:1]
+	}
+	return Shipped
+}
+
+// IsShipped says whether a language's text comes with the server.
+func IsShipped(code string) bool {
+	return slices.ContainsFunc(Shipped, func(one ShippedLanguage) bool { return one.Code == code })
+}
+
+// Translation is the text a shipped language comes with for an app, or nil
+// for a language that does not ship. Callers must not change it.
+func Translation(app App, code string) Messages {
+	return load().text[app][code]
+}
+
+// Own is a language's own text: what was stored for it over what it ships
+// with, without the English that fills the rest.
+func Own(app App, code string, stored Messages) Messages {
+	out := Messages{}
+	for _, layer := range []Messages{Translation(app, code), stored} {
+		for key, text := range layer {
+			if strings.TrimSpace(text) != "" {
+				out[key] = text
+			}
+		}
+	}
+
+	return out
+}
+
+// Overrides is what of a language's text differs from what it ships with:
+// all that is worth storing, so the shipped text can improve underneath.
+func Overrides(app App, code string, messages Messages) Messages {
+	shipped := Translation(app, code)
+	out := Messages{}
+	for key, text := range messages {
+		if text != shipped[key] {
+			out[key] = text
+		}
+	}
+
+	return out
+}
+
 type Messages = map[string]string
 
 // Keys are the keys an app has, sorted.
@@ -63,7 +131,7 @@ func Text(app App, key string) (string, bool) {
 
 // English is the shipped English of an app as a Catalog.
 func English(app App) *Catalog {
-	return load().catalogs[app]
+	return load().catalogs[app][Base]
 }
 
 // Coverage is how much of an app's keys messages translates.
@@ -168,34 +236,64 @@ func (c *Catalog) Localize(key string, params map[string]any) string {
 }
 
 type shipped struct {
-	english  map[App]Messages
-	keys     map[App][]string
-	catalogs map[App]*Catalog
+	english map[App]Messages
+	keys    map[App][]string
+	// text is each shipped language's own, and catalogs each one's filled
+	// in with English, by app and code.
+	text     map[App]map[string]Messages
+	catalogs map[App]map[string]*Catalog
 }
 
 // load reads the embedded files once. They are compiled in, so one that does
 // not parse is a broken build: the tests fail on it before anything ships.
 var load = sync.OnceValue(func() *shipped {
-	out := &shipped{english: map[App]Messages{}, keys: map[App][]string{}, catalogs: map[App]*Catalog{}}
+	out := &shipped{
+		english: map[App]Messages{}, keys: map[App][]string{},
+		text: map[App]map[string]Messages{}, catalogs: map[App]map[string]*Catalog{},
+	}
 
 	for _, app := range catalogued {
-		english, err := readApp(app)
-		if err != nil {
-			panic(err)
+		out.text[app] = map[string]Messages{}
+		out.catalogs[app] = map[string]*Catalog{}
+
+		for _, one := range shippedFor(app) {
+			text, err := readApp(app, one.Code)
+			if err != nil {
+				panic(err)
+			}
+			out.text[app][one.Code] = text
 		}
 
+		english := out.text[app][Base]
+		if len(english) == 0 {
+			panic(fmt.Sprintf("i18n/%s has no %s text: it is what every language falls back to", app, Base))
+		}
 		out.english[app] = english
 		out.keys[app] = slices.Sorted(maps.Keys(english))
-		out.catalogs[app] = NewCatalog(Base, english)
+	}
+
+	// Resolve reads load() too, so the catalogs are made once the English is
+	// in place, without it.
+	for _, app := range catalogued {
+		for _, one := range shippedFor(app) {
+			filled := Messages{}
+			for key, text := range out.english[app] {
+				filled[key] = text
+				if own := out.text[app][one.Code][key]; strings.TrimSpace(own) != "" {
+					filled[key] = own
+				}
+			}
+			out.catalogs[app][one.Code] = NewCatalog(one.Code, filled)
+		}
 	}
 
 	return out
 })
 
-// readApp parses an app's files with go-i18n, which flattens nested groups to
-// dotted keys. A key given in two files is refused.
-func readApp(app App) (Messages, error) {
-	paths, err := fs.Glob(files, string(app)+"/*."+Base+".json")
+// readApp parses an app's files in one language with go-i18n, which flattens
+// nested groups to dotted keys. A key given in two files is refused.
+func readApp(app App, code string) (Messages, error) {
+	paths, err := fs.Glob(files, string(app)+"/*."+code+".json")
 	if err != nil {
 		return nil, err
 	}
@@ -215,10 +313,6 @@ func readApp(app App) (Messages, error) {
 			}
 			out[message.ID] = message.Other
 		}
-	}
-
-	if len(out) == 0 {
-		return nil, fmt.Errorf("i18n/%s has no %s text: it is what every language falls back to", app, Base)
 	}
 
 	return out, nil

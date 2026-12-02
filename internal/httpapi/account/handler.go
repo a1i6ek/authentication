@@ -468,12 +468,32 @@ func (h *Handler) RequireSession(c *gin.Context) {
 		return
 	}
 	if current == nil {
-		respond.Abort(c, respond.NotSignedIn)
+		h.refuseSession(c, token)
 		return
 	}
 
 	signedin.Set(c, current)
 	c.Next()
+}
+
+// refuseSession answers a browser whose cookie is no session: that its user
+// is blocked, when it was theirs. That is said once, and the cookie cleared,
+// or a shared browser could never reach the sign-in page for anybody else.
+func (h *Handler) refuseSession(c *gin.Context, token string) {
+	blocked, err := h.signin.BlockedSession(c.Request.Context(), token)
+	if err != nil {
+		h.fail(c, err, "checking whether a session's user is blocked failed")
+		c.Abort()
+		return
+	}
+	if blocked {
+		session.ClearUser(c, h.secure)
+		h.fail(c, authreq.ErrAccountBlocked, "")
+		c.Abort()
+		return
+	}
+
+	respond.Abort(c, respond.NotSignedIn)
 }
 
 func (h *Handler) requireToken(c *gin.Context, token string) {

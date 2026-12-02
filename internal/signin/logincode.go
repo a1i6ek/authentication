@@ -98,7 +98,7 @@ func (s *Service) SubmitLoginCode(ctx context.Context, handle, typed string, cli
 
 	user := waiting.code.User
 	if user == nil || !user.CanSignIn() {
-		return nil, authreq.ErrInvalidCredentials
+		return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 	}
 
 	// The guess is taken before the code is looked at, so of several typed
@@ -151,7 +151,7 @@ func (s *Service) ResendLoginCode(ctx context.Context, handle string, client aut
 
 	user := waiting.code.User
 	if user == nil || !user.CanSignIn() {
-		return nil, authreq.ErrInvalidCredentials
+		return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 	}
 
 	now := s.now()

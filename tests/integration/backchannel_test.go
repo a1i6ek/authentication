@@ -362,7 +362,7 @@ func TestLiveALogoutNoticeIsKeptUntilDelivered(t *testing.T) {
 			type delivery struct {
 				SessionID string  `json:"session_id"`
 				Status    string  `json:"status"`
-				Tries     int     `json:"tries"`
+				Tries     int     `json:"attempts"`
 				LastError string  `json:"last_error"`
 				NextTryAt *string `json:"next_try_at"`
 			}

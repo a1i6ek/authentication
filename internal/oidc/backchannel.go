@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/a1i6ek/vard/internal/crypto/jose"
+	"github.com/a1i6ek/vard/internal/metrics"
 	"github.com/a1i6ek/vard/internal/model"
 	"github.com/a1i6ek/vard/internal/oauth"
 	"github.com/a1i6ek/vard/internal/outbound"
@@ -140,24 +141,27 @@ func (s *Service) deliverLogout(ctx context.Context, notice store.LogoutNotice) 
 	}
 
 	if err == nil {
+		metrics.LogoutDeliveries.WithLabelValues("delivered").Inc()
 		if err := s.store.LogoutDelivered(ctx, notice.ID, s.now()); err != nil {
 			s.log.Error("recording a delivered logout failed", "error", err)
 		}
 		return
 	}
 
-	next := now.Add(model.LogoutRetryAfter(notice.Tries))
+	next := now.Add(model.LogoutRetryAfter(notice.Attempts))
 	retry := !errors.As(err, new(errRefused)) && !errors.Is(err, errNoLongerTold) &&
 		next.Before(notice.CreatedAt.Add(model.LogoutRetryFor))
 	if retry {
+		metrics.LogoutDeliveries.WithLabelValues("retrying").Inc()
 		if err := s.store.RetryLogout(ctx, notice.ID, next, err.Error(), now); err != nil {
 			s.log.Error("putting off a logout failed", "error", err)
 		}
 		return
 	}
 
+	metrics.LogoutDeliveries.WithLabelValues("abandoned").Inc()
 	s.log.Warn("telling an application of a logout failed",
-		"client_id", notice.ClientID, "session", notice.SessionID, "tries", notice.Tries, "error", err)
+		"client_id", notice.ClientID, "session", notice.SessionID, "attempts", notice.Attempts, "error", err)
 
 	entry := &model.AuditLog{
 		ActorEmail: notice.Email,
@@ -166,7 +170,7 @@ func (s *Service) deliverLogout(ctx context.Context, notice store.LogoutNotice) 
 		TargetID:   notice.ApplicationID.String(),
 		Metadata: map[string]any{
 			"application": notice.Application, "user": notice.UserID.String(),
-			"tries": notice.Tries, "reason": err.Error(),
+			"attempts": notice.Attempts, "reason": err.Error(),
 		},
 	}
 	if err := s.store.LogoutFailed(ctx, notice.ID, err.Error(), entry, now); err != nil {

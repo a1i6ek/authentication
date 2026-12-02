@@ -190,7 +190,7 @@ func (s *Service) exchangeSubject(ctx context.Context, token, kind string) (*exc
 		return nil, errBadSubject
 	}
 
-	// A user's token speaks for them only while they are active.
+	// A user's token speaks for them only while they can sign in.
 	if subject.subject != subject.originClient {
 		id, err := uuid.Parse(subject.subject)
 		if err != nil {
@@ -203,7 +203,7 @@ func (s *Service) exchangeSubject(ctx context.Context, token, kind string) (*exc
 		if err != nil {
 			return nil, err
 		}
-		if !user.IsActive {
+		if !user.CanSignIn() {
 			return nil, errBadSubject
 		}
 		subject.user = user

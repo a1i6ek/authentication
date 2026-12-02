@@ -35,7 +35,7 @@ func liveService(t *testing.T, requireMFA bool) (*Service, *clock) {
 	db, _ := databasetest.Open(t)
 	st := store.New(db)
 
-	if err := st.EnsureAdminSecurity(ctx, requireMFA); err != nil {
+	if err := st.EnsureAdminSettings(ctx, requireMFA); err != nil {
 		t.Fatal(err)
 	}
 
@@ -83,12 +83,12 @@ func TestLiveSessionsEndAtTheirLifetime(t *testing.T) {
 
 			// Nothing touches the session as the clock moves, so the longest
 			// idle timeout keeps it from ending sooner than its lifetime.
-			security, err := s.store.AdminSecurity(ctx)
+			security, err := s.store.AdminSettings(ctx)
 			if err != nil {
 				t.Fatal(err)
 			}
 			security.IdleTimeoutMinutes = model.MaxAdminIdleTimeout
-			if err := s.store.SaveAdminSecurity(ctx, security); err != nil {
+			if err := s.store.SaveAdminSettings(ctx, security); err != nil {
 				t.Fatal(err)
 			}
 

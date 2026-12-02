@@ -2,6 +2,8 @@ package authreq
 
 import (
 	"net/http"
+
+	"github.com/a1i6ek/vard/internal/model"
 )
 
 const (
@@ -76,18 +78,21 @@ func Problems() []*Problem {
 // The errors of signing a user in. They are what the sign-in pages show, so
 // they say what went wrong without saying which accounts exist.
 var (
-	ErrInvalidCredentials    = NewProblem("invalid_credentials")
-	ErrRequestExpired        = NewProblem("request_expired")
-	ErrRegistrationClosed    = NewProblem("registration_closed")
-	ErrEmailTaken            = NewProblem("email_taken")
-	ErrResetInvalid          = NewProblem("reset_invalid")
-	ErrTermsRequired         = NewProblem("terms_required")
-	ErrDetailsRequired       = NewProblem("details_required")
-	ErrPasswordTooLong       = NewProblem("password_too_long")
-	ErrPasswordNotOffered    = NewProblem("password_not_offered")
-	ErrEmailNotVerified      = NewProblem("email_not_verified")
-	ErrVerificationInvalid   = NewProblem("verification_invalid")
-	ErrSignInClosed          = NewProblem("sign_in_closed")
+	ErrInvalidCredentials  = NewProblem("invalid_credentials")
+	ErrRequestExpired      = NewProblem("request_expired")
+	ErrRegistrationClosed  = NewProblem("registration_closed")
+	ErrEmailTaken          = NewProblem("email_taken")
+	ErrResetInvalid        = NewProblem("reset_invalid")
+	ErrTermsRequired       = NewProblem("terms_required")
+	ErrDetailsRequired     = NewProblem("details_required")
+	ErrPasswordTooLong     = NewProblem("password_too_long")
+	ErrPasswordNotOffered  = NewProblem("password_not_offered")
+	ErrEmailNotVerified    = NewProblem("email_not_verified")
+	ErrVerificationInvalid = NewProblem("verification_invalid")
+	ErrSignInClosed        = NewProblem("sign_in_closed")
+	// ErrAccountBlocked is only for somebody who has proved whose account it
+	// is (CannotSignIn): to anybody else it would say the account exists.
+	ErrAccountBlocked        = NewProblem("account_blocked")
 	ErrEmailChangeNotOffered = NewProblem("email_change_not_offered")
 
 	ErrCodeInvalid      = NewProblem("code_invalid")
@@ -106,3 +111,14 @@ var (
 	ErrSocialBlocked            = NewProblem("social_blocked")
 	ErrSocialNotOffered         = NewProblem("social_not_offered")
 )
+
+// CannotSignIn is what a user who may not sign in is told once they have
+// proved who they are, with a password, code, passkey or provider: that they
+// are blocked, or else `otherwise`. Before that, they are told what a
+// stranger is.
+func CannotSignIn(user *model.User, otherwise *Problem) *Problem {
+	if user != nil && user.IsBlocked {
+		return ErrAccountBlocked
+	}
+	return otherwise
+}

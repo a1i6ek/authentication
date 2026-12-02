@@ -516,6 +516,8 @@ export type UserRecord = {
 	has_password: boolean;
 	id: string;
 	is_active: boolean;
+	/** Blocked by an administrator, which only blocking and unblocking change. */
+	is_blocked: boolean;
 	is_email_verified: boolean;
 	is_password_temporary: boolean;
 	last_login_at: string | null;
@@ -673,7 +675,7 @@ export type LogoutDelivery = {
 	next_try_at: string | null;
 	session_id: string;
 	status: 'pending' | 'delivered' | 'failed';
-	tries: number;
+	attempts: number;
 	user_id: string;
 };
 
@@ -946,6 +948,8 @@ export type LocaleApp = 'id';
 export type Language = {
 	apps: LocaleApp[];
 	base: boolean;
+	/** Its text ships with the server: it cannot be removed, only turned off. */
+	built_in: boolean;
 	code: string;
 	coverage: {
 		id?: number;

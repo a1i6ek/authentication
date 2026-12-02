@@ -15,7 +15,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// Version is the setup's place in goose_db_version; every changelog comes
+// Version is the setup's place in schema_migrations; every changelog comes
 // after it.
 const Version = 1
 

@@ -46,6 +46,7 @@ internal/             layered, each importing only what is left of it
   signin/               the sign-in use cases
   oauth/                the token protocol; oidc/ and federation/ on top,
                         neither importing the other; admin/ is the panel's
+  metrics/              Prometheus: every counter, served on VARD_METRICS_ADDR
   crypto/               jose, totp, recovery: primitives that know nothing of
                         the server; brand/ and config/ sit beside them
   httpapi/              server.go (New, both route tables) and one package per
@@ -57,7 +58,7 @@ examples/             Go, Spring Boot, SvelteKit, Flutter and Expo apps
                       signing in and taking tokens; each its own project,
                       outside `make check` (`make check-examples`; code
                       files are held to the brand test too)
-i18n/                 the English that ships: id/ (sign-in), console/ (problems)
+i18n/                 the text that ships: id/ (sign-in, en/ru/ky), console/ (problems, en)
 web/<app>/            an independent SvelteKit app each; nothing shared
 docs/                 clients.md, threat-model.md, adr/ (never rewritten)
 ```
@@ -152,6 +153,13 @@ every new case.
   a DNS-proved domain; trusts `email_verified` only as a real `true`.
 - **The first proof of an address** ends everything before it
   (`clearBeforeProofIn`).
+- **A blocked user is frozen** (`is_blocked`, written only by
+  `store.SetUserBlocked`; `SaveUser` omits it). Every check is
+  `CanSignIn()`, never `IsActive` alone. Blocking and unblocking each end
+  sessions, tokens, devices, emailed links and codes, and waiting sign-ins
+  in one transaction, so nothing begun around a block survives it.
+  `account_blocked` is said only after a proof (`authreq.CannotSignIn`);
+  a wrong password still answers `invalid_credentials`.
 - **Ending a session, family, grant or user** writes `token_revocations` in
   the same transaction; `verifyAccessToken` checks it, never a cache.
   Back-channel notices are queued in that transaction too (ADR 0008).
@@ -173,7 +181,8 @@ every new case.
   to the same fields. `/endpoint` walks through it.
 - **An error:** `respond.Define(status, "code", respond.Admin|Public|Both)`
   beside the handler (or `respond/shared.go`), its sentence as
-  `error.<code>` in `i18n/<app>/server.en.json`.
+  `error.<code>` in `i18n/<app>/server.en.json` (for `id`, in `.ru` and `.ky`
+  too).
   Problem details (RFC 9457); OAuth endpoints keep RFC 6749's `error`.
 - **A model:** its own file, embedding `Base`, in `model.All()` (bump
   `TestAllListsEveryModel`). Strings `not null;default:''`; enums carry a
@@ -184,8 +193,14 @@ every new case.
   (`make migrate-new`), written out, with a `down`. An index on a growing
   table is `CONCURRENTLY` via `addOutsideTransaction`. The drift test
   (`TestLiveTheMigrationsMakeWhatTheModelsDescribe`) holds models and
-  migrations together. The history was squashed on 2026-11-26: older
-  databases are refused (`ErrSquashedHistory`). `/migration` walks through it.
+  migrations together. The history was squashed for v0.0.1 and goose
+  records versions in `schema_migrations`: a database with
+  `goose_db_version`, or a version not here, is refused
+  (`ErrSquashedHistory`). `/migration` walks through it.
+- **A metric:** a package-level vector in `internal/metrics`, labelled only
+  with bounded values (a route's pattern, an action, a grant type known
+  here), never an address, an id or what a caller typed. Served on
+  `VARD_METRICS_ADDR`, apart from the API (ADR 0020).
 - **A permission:** `model/admin_permission.go`, `session.Can`, and
   `AdminPermissionName` in the console's `types.ts`.
 - **An activity entry:** `audit.Record`, then its sentence and icon in the
@@ -196,8 +211,11 @@ every new case.
   Everything works with no Redis.
 - **A setting people sign in under:** a singleton row seeded from
   configuration, owned by the panel after.
-- **A language:** only English ships (`i18n/**/*.en.json`); others are added
-  in the panel.
+- **A language:** the sign-in pages and emails ship in English, Russian and
+  Kyrgyz (`i18n/id/*.{en,ru,ky}.json`, `i18n.Shipped`, ADR 0019): a new key
+  goes in all three (`TestEveryShippedLanguageTranslatesEverything`). The
+  panel and the admin API are English only. Other languages are added in the
+  panel; what it saves for a shipped one is stored only where it differs.
 - **A panel page:** a folder in `src/routes/(panel)/` with `+page.ts`
   (`requirePermission`, the typed client in `lib/api/admin.ts`), query
   options in `lib/query/`, components in `lib/components/<feature>/`, and an
@@ -209,8 +227,9 @@ every new case.
 ## Conventions
 
 - **Text:** sign-in pages never hold a literal (`useTranslator()`, keys in
-  `i18n/id/*.en.json`); the panel is English in the markup, showing the API's
-  sentence for errors.
+  `i18n/id/*.json`); the panel is English in the markup, showing the API's
+  sentence for errors. Sentences have no plural forms: write them to read
+  right with any number (`Осталось попыток: {count}`).
 - **The project's name** appears only in the brands (`internal/brand`,
   each app's `brand.ts`; `TestNothingElseSpellsTheName`).
 - **Styles:** plain CSS in each app's `src/lib/styles`; colours, spacing,

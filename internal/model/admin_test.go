@@ -296,10 +296,10 @@ func TestSessionIsActive(t *testing.T) {
 func TestMFAIsConfirmed(t *testing.T) {
 	now := time.Now()
 
-	if (MFA{}).IsConfirmed() {
+	if (AdminFactor{}).IsConfirmed() {
 		t.Error("an unconfirmed factor reported itself confirmed")
 	}
-	if !(MFA{ConfirmedAt: &now}).IsConfirmed() {
+	if !(AdminFactor{ConfirmedAt: &now}).IsConfirmed() {
 		t.Error("a confirmed factor reported itself unconfirmed")
 	}
 }

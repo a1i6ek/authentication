@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/cache"
 	"github.com/a1i6ek/vard/internal/cache/cachetest"
 )
 
@@ -87,7 +86,7 @@ func TestLiveNoSessionIsKeptInRedis(t *testing.T) {
 	if held == nil {
 		t.Fatal("no session database")
 	}
-	keys, _, err := held.Keys(context.Background(), cache.KeyQuery{Search: "session:"})
+	keys, err := held.KeyNames(context.Background(), "session:")
 	if err != nil {
 		t.Fatal(err)
 	}

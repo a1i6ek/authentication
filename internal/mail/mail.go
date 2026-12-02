@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/a1i6ek/vard/internal/metrics"
 )
 
 type Message struct {
@@ -81,7 +83,16 @@ func (m *Mailer) Send(ctx context.Context, msg Message) error {
 		return nil
 	}
 
-	return Deliver(ctx, settings, msg)
+	err = Deliver(ctx, settings, msg)
+	metrics.Mail.WithLabelValues(outcome(err)).Inc()
+	return err
+}
+
+func outcome(err error) string {
+	if err != nil {
+		return "failed"
+	}
+	return "sent"
 }
 
 func Deliver(ctx context.Context, settings Settings, msg Message) error {

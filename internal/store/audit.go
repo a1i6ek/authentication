@@ -202,7 +202,7 @@ func (s *Store) Counts(ctx context.Context, now, since time.Time) (Counts, error
 	err := s.db.WithContext(ctx).Raw(`
 		SELECT
 			(SELECT COUNT(*) FROM users) AS users,
-			(SELECT COUNT(*) FROM users WHERE is_active) AS active_users,
+			(SELECT COUNT(*) FROM users WHERE is_active AND NOT is_blocked) AS active_users,
 			(SELECT COUNT(*) FROM users WHERE created_at >= @since) AS new_users,
 			(SELECT COUNT(*) FROM applications) AS applications,
 			(SELECT COUNT(*) FROM applications WHERE is_enabled) AS enabled_applications,

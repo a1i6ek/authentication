@@ -131,7 +131,7 @@ func (s *Service) BeginTOTP(ctx context.Context, admin *model.Admin, currentCode
 		return nil, err
 	}
 
-	factor := model.MFA{
+	factor := model.AdminFactor{
 		AdminID: admin.ID,
 		Method:  model.MFAMethodTOTP,
 		Label:   "Authenticator app",
@@ -154,7 +154,7 @@ func (s *Service) ConfirmTOTP(ctx context.Context, admin *model.Admin, token, co
 		return nil, "", err
 	}
 
-	var pending *model.MFA
+	var pending *model.AdminFactor
 	for i := range factors {
 		if !factors[i].IsConfirmed() {
 			pending = &factors[i]
@@ -281,7 +281,7 @@ func (s *Service) ResetMFA(ctx context.Context, target *model.Admin) error {
 	return s.store.RemoveMFA(ctx, target.ID, nil, s.now())
 }
 
-func (s *Service) check(ctx context.Context, admin *model.Admin, factor *model.MFA, code string, req Request) (string, error) {
+func (s *Service) check(ctx context.Context, admin *model.Admin, factor *model.AdminFactor, code string, req Request) (string, error) {
 	now := s.now()
 
 	// Reserved before comparing, so parallel guesses are bounded by the
@@ -335,7 +335,7 @@ func (s *Service) failed(ctx context.Context, admin *model.Admin, req Request, r
 	return ErrInvalidCode
 }
 
-func (s *Service) confirmedFactor(ctx context.Context, admin *model.Admin) (*model.MFA, error) {
+func (s *Service) confirmedFactor(ctx context.Context, admin *model.Admin) (*model.AdminFactor, error) {
 	factors, err := s.store.MFAFactors(ctx, admin.ID, model.MFAMethodTOTP)
 	if err != nil {
 		return nil, err
@@ -350,7 +350,7 @@ func (s *Service) confirmedFactor(ctx context.Context, admin *model.Admin) (*mod
 	return nil, ErrMFADisabled
 }
 
-func (s *Service) secretOf(factor model.MFA) (string, error) {
+func (s *Service) secretOf(factor model.AdminFactor) (string, error) {
 	sealed, err := base64.StdEncoding.DecodeString(factor.Secret)
 	if err != nil {
 		return "", fmt.Errorf("auth: stored TOTP secret is not base64: %w", err)
@@ -366,7 +366,7 @@ func (s *Service) secretOf(factor model.MFA) (string, error) {
 
 // factorSecret is where an administrator's factor keeps its sealed secret.
 func factorSecret(factor uuid.UUID) jose.Context {
-	return model.MFA{Base: model.Base{ID: factor}}.SecretWhere()
+	return model.AdminFactor{Base: model.Base{ID: factor}}.SecretWhere()
 }
 
 const recoveryCodePurpose = "admin recovery code"

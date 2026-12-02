@@ -362,7 +362,7 @@ func (s *Service) SubmitSecondFactor(ctx context.Context, handle string, current
 	user := pending.User
 	now := s.now()
 	if !user.CanSignIn() {
-		return nil, authreq.ErrInvalidCredentials
+		return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 	}
 
 	keys := s.keysFor(user.Email, client)
@@ -438,7 +438,7 @@ func (s *Service) stepUp(ctx context.Context, current *Session, request string, 
 
 	s.authreq.Record(ctx, current.User, current.User.Email, "user.step_up", client, map[string]any{"method": method})
 
-	return &SignInResult{Session: &Session{Record: record, User: current.User}, Token: token, Request: request, Remember: record.Remember}, nil
+	return &SignInResult{Session: &Session{Record: record, User: current.User}, Token: token, Request: request, Remember: record.RememberMe}, nil
 }
 
 // signInFor is the waiting sign-in the handle names, as the browser that

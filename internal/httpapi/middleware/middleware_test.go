@@ -26,9 +26,9 @@ func TestChainRunsEverythingInOrder(t *testing.T) {
 		c.Next()
 	}
 
-	chain := Chain(log, passed, false)
-	if len(chain) != 5 {
-		t.Fatalf("Chain() has %d handlers, want 5", len(chain))
+	chain := Chain("test", log, passed, false)
+	if len(chain) != 6 {
+		t.Fatalf("Chain() has %d handlers, want 6", len(chain))
 	}
 
 	r := gin.New()
@@ -66,7 +66,7 @@ func TestChainLetsThePassedHandlerAbort(t *testing.T) {
 	stop := func(c *gin.Context) { c.AbortWithStatus(http.StatusNoContent) }
 
 	r := gin.New()
-	r.Use(Chain(log, stop, false)...)
+	r.Use(Chain("test", log, stop, false)...)
 	r.GET("/thing", func(*gin.Context) { reached = true })
 
 	w := httptest.NewRecorder()
@@ -87,7 +87,7 @@ func TestChainRecoversFromAPanic(t *testing.T) {
 	nothing := func(c *gin.Context) { c.Next() }
 
 	r := gin.New()
-	r.Use(Chain(log, nothing, false)...)
+	r.Use(Chain("test", log, nothing, false)...)
 	r.GET("/boom", func(*gin.Context) { panic("boom") })
 
 	w := httptest.NewRecorder()
