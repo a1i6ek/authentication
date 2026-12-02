@@ -176,9 +176,15 @@
 
 	color-scheme: light;
 
-	/* The sign-in shell: the card's corner and its inset from the window. */
+	/* The sign-in shell and the account: the card's corner, the column a
+	   sign-in step takes, the account's reading width and its bars. */
 	--app-radius: var(--ds-radius-xlarge);
 	--app-inset: 12px;
+	--auth-width: 26rem;
+	--account-width: 64rem;
+	--content-width: 44rem;
+	--bar-height: 56px;
+	--tab-bar-height: 60px;
 }
 
 @media (min-width: 48rem) {

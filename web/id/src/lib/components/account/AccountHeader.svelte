@@ -64,23 +64,26 @@
 		position: sticky;
 		top: 0;
 		z-index: 10;
+		padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 		border-bottom: 1px solid var(--color-border);
-		background: color-mix(in srgb, var(--color-surface), transparent 8%);
-		backdrop-filter: blur(10px);
-		overscroll-behavior: none;
+		background: color-mix(in srgb, var(--color-surface), transparent 6%);
+		backdrop-filter: blur(12px);
 	}
 
 	.bar {
-		width: 100%;
-		max-width: var(--account-width);
-		margin: 0 auto;
-		padding-left: var(--account-gutter);
-		padding-right: var(--account-gutter);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-3);
-		height: 64px;
+		gap: var(--space-2);
+		width: 100%;
+		max-width: var(--account-width);
+		height: var(--bar-height);
+		margin: 0 auto;
+		padding: 0 var(--space-3) 0 var(--space-4);
+	}
+
+	.home {
+		min-width: 0;
 	}
 
 	.home:hover {
@@ -90,7 +93,7 @@
 	.end {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2);
+		gap: var(--space-1);
 		min-width: 0;
 	}
 
@@ -99,13 +102,20 @@
 		align-items: center;
 		gap: var(--space-2);
 		min-width: 0;
-		padding: 0 var(--space-2);
+		padding: 0 var(--space-1);
+	}
+
+	/* On a phone the avatar says who is signed in; the name and address
+	   join it once there is room. */
+	.text,
+	.signout {
+		display: none;
 	}
 
 	.text {
-		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		max-width: 14rem;
 		line-height: 1.25;
 	}
 
@@ -121,10 +131,23 @@
 		font-size: var(--text-sm);
 	}
 
-	@media (max-width: 40rem) {
-		.text,
+	@media (min-width: 40rem) {
+		.bar {
+			padding: 0 var(--space-5);
+		}
+
+		.end {
+			gap: var(--space-2);
+		}
+
 		.signout {
-			display: none;
+			display: inline;
+		}
+	}
+
+	@media (min-width: 56rem) {
+		.text {
+			display: flex;
 		}
 	}
 </style>

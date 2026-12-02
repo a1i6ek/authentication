@@ -22,12 +22,14 @@
 	const support = $derived(supportLinks(organization));
 </script>
 
-<!-- The frame around a page outside the account: signing in, or an error. -->
+<!-- The frame around a page outside the account: signing in, or an error.
+     On a phone the step fills the screen under a bar of its own; from 40rem
+     it is a card, centred on a sunken page. -->
 <div class="shell">
-	<div class="corner">
+	<header class="bar">
 		<LanguagePicker {languages} current={language} />
 		<ThemeToggle />
-	</div>
+	</header>
 
 	<main>
 		<div class="column">
@@ -54,52 +56,47 @@
 <style>
 	.shell {
 		display: grid;
-		grid-template-rows: 1fr auto;
-		min-height: calc(100dvh - (var(--app-inset) * 2));
-		margin: var(--app-inset);
-		border-radius: var(--app-radius);
-		border: 1px solid var(--color-border);
-		overflow: clip;
-		padding: 0 var(--space-4);
-		background: var(--color-body);
+		grid-template-rows: auto 1fr auto;
+		min-height: 100dvh;
+		padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+			env(safe-area-inset-left);
+		background: var(--color-surface);
 	}
 
-	.corner {
-		position: fixed;
-		top: var(--space-3);
-		right: var(--space-3);
-		z-index: 10;
+	.bar {
 		display: flex;
 		align-items: center;
+		justify-content: flex-end;
 		gap: var(--space-1);
+		height: var(--bar-height);
+		padding: 0 var(--space-3);
 	}
 
 	main {
-		display: grid;
-		place-items: center;
-		padding: var(--space-7) 0 var(--space-5);
+		display: flex;
+		justify-content: center;
+		padding: var(--space-2) var(--space-4) var(--space-6);
 	}
 
 	.column {
 		width: 100%;
-		max-width: 27rem;
+		max-width: var(--auth-width);
 	}
 
 	footer {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
+		align-items: flex-start;
 		gap: var(--space-2);
-		padding: var(--space-4) 0 var(--space-5);
+		padding: var(--space-4);
+		border-top: 1px solid var(--color-border);
 		color: var(--color-text-hint);
 		font-size: var(--text-sm);
-		text-align: center;
 	}
 
 	.help {
 		display: flex;
 		align-items: center;
-		justify-content: center;
 		flex-wrap: wrap;
 		gap: var(--space-1) var(--space-2);
 	}
@@ -109,18 +106,29 @@
 		font-weight: 700;
 	}
 
-	@media (max-width: 30rem) {
+	@media (min-width: 40rem) {
 		.shell {
-			min-height: 100dvh;
-			margin: 0;
-			border-radius: 0;
-			border: 0;
-			background: var(--color-surface);
+			background: var(--color-surface-alt);
+		}
+
+		.bar {
+			padding: 0 var(--space-4);
 		}
 
 		main {
-			place-items: start center;
-			padding-top: calc(var(--space-7) + var(--space-3));
+			align-items: center;
+			padding: var(--space-5) var(--space-5) var(--space-7);
+		}
+
+		footer {
+			align-items: center;
+			padding: var(--space-5);
+			border-top: 0;
+			text-align: center;
+		}
+
+		.help {
+			justify-content: center;
 		}
 	}
 </style>
