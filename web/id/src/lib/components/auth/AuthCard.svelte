@@ -58,30 +58,33 @@
 {/if}
 
 <style>
+	/* Mobile first: the step is the page, its heading on the same left edge
+	   as every field and button under it. */
 	.card {
 		width: 100%;
-		padding: var(--space-5) var(--space-5) calc(var(--space-5) + var(--nudge-4));
-		border: 1px solid var(--color-border);
-		border-radius: var(--app-radius);
-		background: var(--color-surface);
-		box-shadow: var(--shadow-card);
 	}
 
 	header {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
+		align-items: flex-start;
 		gap: var(--space-2);
-		margin-bottom: var(--space-6);
-		text-align: center;
+		margin-bottom: var(--space-5);
 	}
 
 	h1 {
-		margin-top: var(--space-2);
-		font-size: 1.5rem;
+		margin-top: var(--space-3);
+		font-size: var(--text-2xl);
 		font-weight: 700;
 		line-height: 1.25;
 		letter-spacing: -0.01em;
+	}
+
+	.subtitle {
+		color: var(--color-text-hint);
+		font-size: var(--text-lg);
+		line-height: 1.45;
+		overflow-wrap: anywhere;
 	}
 
 	.body {
@@ -90,14 +93,8 @@
 		gap: var(--space-4);
 	}
 
-	.subtitle {
-		color: var(--color-text-hint);
-		font-size: var(--text-lg);
-	}
-
 	.below {
 		margin-top: var(--space-5);
-		text-align: center;
 		color: var(--color-text-hint);
 	}
 
@@ -107,10 +104,9 @@
 
 	.legal {
 		display: flex;
-		justify-content: center;
 		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-5);
-		margin-top: var(--space-3);
+		gap: var(--space-1) var(--space-4);
+		margin-top: var(--space-4);
 		font-size: var(--text-sm);
 	}
 
@@ -122,13 +118,20 @@
 		color: var(--color-text);
 	}
 
-	@media (max-width: 30rem) {
+	@media (min-width: 40rem) {
 		.card {
-			padding: var(--space-2) 0 0;
-			border: 0;
-			border-radius: 0;
-			background: transparent;
-			box-shadow: none;
+			padding: var(--space-6);
+			border: 1px solid var(--color-border);
+			border-radius: var(--app-radius);
+			background: var(--color-surface);
+		}
+
+		.below {
+			text-align: center;
+		}
+
+		.legal {
+			justify-content: center;
 		}
 	}
 </style>

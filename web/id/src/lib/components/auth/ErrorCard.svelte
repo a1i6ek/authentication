@@ -40,17 +40,20 @@
 		flex-direction: column;
 		gap: var(--space-5);
 		width: 100%;
-		padding: var(--space-6) var(--space-5) var(--space-5);
-		border: 1px solid var(--color-border);
-		border-radius: var(--app-radius);
-		background: var(--color-surface);
-		box-shadow: var(--shadow-card);
-		text-align: center;
+	}
+
+	@media (min-width: 40rem) {
+		.card {
+			padding: var(--space-6);
+			border: 1px solid var(--color-border);
+			border-radius: var(--app-radius);
+			background: var(--color-surface);
+		}
 	}
 
 	.number {
 		color: var(--color-brand);
-		font-size: 4.5rem;
+		font-size: 3.5rem;
 		font-weight: 700;
 		line-height: 1;
 		letter-spacing: -0.04em;
@@ -77,15 +80,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
-	}
-
-	@media (max-width: 30rem) {
-		.card {
-			padding: var(--space-2) 0 0;
-			border: 0;
-			border-radius: 0;
-			background: transparent;
-			box-shadow: none;
-		}
 	}
 </style>
