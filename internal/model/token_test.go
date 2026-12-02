@@ -230,6 +230,13 @@ func TestEvaluateTokenRefusals(t *testing.T) {
 			reason: "the user is inactive",
 		},
 		{
+			name: "a blocked user, though active",
+			change: func(f *fixture, r *TokenRequest) {
+				r.User.IsBlocked = true
+			},
+			reason: "the user is blocked",
+		},
+		{
 			name: "a required role the user does not hold",
 			change: func(f *fixture, r *TokenRequest) {
 				r.Application.RequireRoleAssignment = true

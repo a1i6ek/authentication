@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// A language, end to end: English alone on a fresh installation, another added
+// A language, end to end: the shipped ones on a fresh installation, another added
 // and translated in the panel, offered to the sign-in pages and served to them
 // with its gaps filled in, made the default, and removed again.
 
@@ -59,19 +59,24 @@ func TestLiveLanguages(t *testing.T) {
 	s := newLiveServer(t)
 	super := s.superAdmin()
 
-	// A fresh installation has English and nothing else: whole, offered and
-	// the default. Every other language is added here.
+	// A fresh installation has the shipped languages, each whole and
+	// offered, English the default. Every other language is added here.
 	var list languageList
 	super.must(http.StatusOK, http.MethodGet, "/languages", nil, &list)
 
-	english := list.find("en")
-	switch {
-	case len(list.Languages) != 1 || english == nil:
-		t.Fatalf("languages = %+v, want English alone", list.Languages)
-	case english.Coverage["id"] != 100:
-		t.Errorf("English covers %d%% of the sign-in pages, want all of them", english.Coverage["id"])
-	case !english.Enabled || !english.IsDefault:
-		t.Errorf("English = %+v, want it offered and the default", english)
+	if len(list.Languages) != 3 {
+		t.Fatalf("languages = %+v, want English, Russian and Kyrgyz", list.Languages)
+	}
+	for _, code := range []string{"en", "ru", "ky"} {
+		shipped := list.find(code)
+		switch {
+		case shipped == nil:
+			t.Fatalf("%s is not installed", code)
+		case shipped.Coverage["id"] != 100:
+			t.Errorf("%s covers %d%% of the sign-in pages, want all of them", code, shipped.Coverage["id"])
+		case !shipped.Enabled || shipped.IsDefault != (code == "en"):
+			t.Errorf("%s = %+v, want it offered, and only English the default", code, shipped)
+		}
 	}
 
 	// The panel is written in English, in its own markup, so no language is
@@ -140,8 +145,8 @@ func TestLiveLanguages(t *testing.T) {
 	}
 	s.public("/languages", &offered)
 
-	if len(offered.Languages) != 2 || offered.Languages[1].Code != "de" || offered.Default != "en" {
-		t.Errorf("offered = %+v, want en then de, en the default", offered)
+	if len(offered.Languages) != 4 || offered.Languages[3].Code != "de" || offered.Default != "en" {
+		t.Errorf("offered = %+v, want the shipped languages then de, en the default", offered)
 	}
 
 	var text struct {
@@ -223,4 +228,59 @@ func TestLiveLanguages(t *testing.T) {
 	super.must(http.StatusNotFound, http.MethodPut, "/languages/en-GB/translations/console", map[string]any{
 		"messages": map[string]string{"error.unknown": "…"},
 	}, nil)
+}
+
+// A shipped language comes with its text, which the panel may change key by
+// key: only what differs is stored, so the shipped text still fills the rest.
+// It may be turned off, never removed.
+func TestLiveShippedLanguages(t *testing.T) {
+	t.Parallel()
+
+	s := newLiveServer(t)
+	super := s.superAdmin()
+
+	var text struct {
+		Messages map[string]string `json:"messages"`
+	}
+	if status := s.public("/languages/ru", &text); status != http.StatusOK {
+		t.Fatalf("Russian's text = %d", status)
+	}
+	if text.Messages["action.sign_in"] != "Войти" {
+		t.Errorf("action.sign_in in Russian = %q, want the shipped Войти", text.Messages["action.sign_in"])
+	}
+
+	// The editor starts from the shipped text, and saving it back with one
+	// key reworded stores that key alone.
+	var draft struct {
+		Messages map[string]string `json:"messages"`
+	}
+	super.must(http.StatusOK, http.MethodGet, "/languages/ru/translations/id", nil, &draft)
+	if draft.Messages["action.sign_in"] != "Войти" {
+		t.Fatalf("the editor's Russian action.sign_in = %q, want the shipped text", draft.Messages["action.sign_in"])
+	}
+	draft.Messages["action.sign_in"] = "Вход"
+	super.must(http.StatusOK, http.MethodPut, "/languages/ru/translations/id", map[string]any{"messages": draft.Messages}, nil)
+
+	var stored int
+	if err := s.db.Raw(`SELECT count(*) FROM translations t, jsonb_object_keys(t.messages)
+		WHERE t.language_id = (SELECT id FROM languages WHERE code = 'ru') AND t.app = 'id'`).Scan(&stored).Error; err != nil {
+		t.Fatal(err)
+	}
+	if stored != 1 {
+		t.Errorf("%d Russian keys stored, want only the one reworded", stored)
+	}
+	s.public("/languages/ru", &text)
+	if text.Messages["action.sign_in"] != "Вход" || text.Messages["action.sign_out"] != "Выйти" {
+		t.Errorf("Russian after the save: sign in %q, sign out %q; want the reworded and the shipped", text.Messages["action.sign_in"], text.Messages["action.sign_out"])
+	}
+
+	var refused struct {
+		Code string `json:"code"`
+	}
+	for _, code := range []string{"ru", "ky"} {
+		if status := super.do(http.MethodDelete, "/languages/"+code, nil, &refused); status != http.StatusBadRequest || refused.Code != "language_built_in" {
+			t.Errorf("deleting %s = %d %q, want 400 language_built_in", code, status, refused.Code)
+		}
+	}
+	super.must(http.StatusOK, http.MethodPatch, "/languages/ky", map[string]any{"is_enabled": false}, nil)
 }

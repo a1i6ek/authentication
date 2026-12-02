@@ -362,7 +362,7 @@ func (s *Service) SubmitSecondFactor(ctx context.Context, handle string, current
 	user := pending.User
 	now := s.now()
 	if !user.CanSignIn() {
-		return nil, authreq.ErrInvalidCredentials
+		return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 	}
 
 	keys := s.keysFor(user.Email, client)

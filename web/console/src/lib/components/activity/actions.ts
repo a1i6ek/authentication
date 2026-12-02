@@ -355,6 +355,19 @@ const actions: Record<string, Action> = {
 		tone: 'danger',
 		icon: 'ri-user-line'
 	},
+	'user.blocked': {
+		label: 'User blocked',
+		verb: 'blocked, and signed out everywhere,',
+		category: 'users',
+		tone: 'danger',
+		icon: 'ri-user-forbid-line'
+	},
+	'user.unblocked': {
+		label: 'User unblocked',
+		verb: 'unblocked',
+		category: 'users',
+		icon: 'ri-user-follow-line'
+	},
 	'user.deactivated': {
 		label: 'User turned off',
 		verb: 'turned off, and signed out everywhere,',

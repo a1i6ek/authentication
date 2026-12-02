@@ -51,7 +51,7 @@ func (s *Service) ForgotPassword(ctx context.Context, email, request, language s
 
 func (s *Service) sendReset(ctx context.Context, email, request, language string, client authreq.Client) error {
 	user, err := s.store.UserByEmail(ctx, strings.TrimSpace(email))
-	if errors.Is(err, store.ErrNotFound) || err == nil && !user.IsActive {
+	if errors.Is(err, store.ErrNotFound) || err == nil && !user.CanSignIn() {
 		return nil
 	}
 	if err != nil {
@@ -155,6 +155,10 @@ func (s *Service) ResetPassword(ctx context.Context, token, password string, cli
 	}
 	if err != nil {
 		return err
+	}
+	// The block used the link up; one mailed as it happened is refused here.
+	if user.IsBlocked {
+		return authreq.ErrAccountBlocked
 	}
 
 	if err := s.refuseBreached(ctx, password); err != nil {

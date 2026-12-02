@@ -59,8 +59,10 @@ var ErrSquashedHistory = errors.New("this database was made by migrations that h
 	"database (a development one: make db-reset)")
 
 // refuseSquashedHistory answers ErrSquashedHistory for a database that has
-// applied a version no migration here has. A new database has no versions
-// table at all, and goose's own row is version 0.
+// applied a version no migration here has, or one whose earlier migrations
+// here it never ran: an old history reused the numbers, and this project
+// never migrates out of order. A new database has no versions table at all,
+// and goose's own row is version 0.
 func refuseSquashedHistory(db *gorm.DB) error {
 	var exists bool
 	if err := db.Raw(`SELECT to_regclass('goose_db_version') IS NOT NULL`).Scan(&exists).Error; err != nil || !exists {
@@ -74,6 +76,11 @@ func refuseSquashedHistory(db *gorm.DB) error {
 		return err
 	}
 
+	ran := map[int64]bool{}
+	for _, version := range applied {
+		ran[version] = true
+	}
+
 	known := map[int64]bool{}
 	for _, migration := range migrations.All() {
 		known[migration.Version] = true
@@ -81,6 +88,11 @@ func refuseSquashedHistory(db *gorm.DB) error {
 	for _, version := range applied {
 		if !known[version] {
 			return ErrSquashedHistory
+		}
+		for _, migration := range migrations.All() {
+			if migration.Version < version && !ran[migration.Version] {
+				return ErrSquashedHistory
+			}
 		}
 	}
 	return nil

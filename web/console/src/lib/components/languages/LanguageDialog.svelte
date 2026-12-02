@@ -213,6 +213,10 @@
 									English ships with the server, and every other language is a translation of it: a
 									key another language has no text for is shown in English. What is saved here
 									replaces the shipped text. It cannot be turned off or removed.
+								{:else if language.built_in}
+									Its translation ships with the server. What is saved here replaces the shipped
+									text key by key; a key nobody changed keeps the shipped text as it improves. It
+									can be turned off, not removed.
 								{:else}
 									Added on this page. A key it has no text for is shown in English until somebody
 									translates it.
@@ -254,7 +258,7 @@
 							</div>
 						</FormSection>
 
-						{#if canWrite && !language.base && !language.is_default}
+						{#if canWrite && !language.built_in && !language.is_default}
 							<DangerZone
 								title="Remove this language"
 								description="Its text goes with it, and anybody who chose it gets the default from their next page."

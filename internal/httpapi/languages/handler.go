@@ -186,6 +186,9 @@ func (h *Handler) Delete(c *gin.Context) {
 	case errors.Is(err, store.ErrProtectedLanguage) && language.Code == model.BaseLanguage:
 		respond.Fail(c, baseStays)
 		return
+	case errors.Is(err, store.ErrProtectedLanguage) && i18n.IsShipped(language.Code):
+		respond.Fail(c, shippedStays, "name", language.Name)
+		return
 	case errors.Is(err, store.ErrProtectedLanguage):
 		respond.Fail(c, defaultStays)
 		return
@@ -228,6 +231,12 @@ func (h *Handler) Translation(c *gin.Context) {
 			respond.Failure(c, h.log, err, "loading the base language failed")
 			return
 		}
+	}
+
+	// A shipped language is edited from the text it ships with. English's
+	// is the base column already, so only what was stored for it is its own.
+	if language.Code != model.BaseLanguage {
+		messages = i18n.Own(app, language.Code, messages)
 	}
 
 	c.JSON(http.StatusOK, translationResponse{
@@ -278,6 +287,10 @@ func (h *Handler) SaveTranslation(c *gin.Context) {
 			}
 		}
 	}
+
+	// Only what differs from the shipped text is stored, so a better
+	// shipped translation still reaches every key nobody changed.
+	messages = i18n.Overrides(app, language.Code, messages)
 
 	if key := model.TooLongMessage(messages); key != "" {
 		respond.Fail(c, translationTooLong, "key", key, "max", model.MaxMessageLength)

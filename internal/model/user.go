@@ -15,6 +15,10 @@ type User struct {
 	FirstName       string `gorm:"size:100;not null;default:''" json:"first_name"`
 	LastName        string `gorm:"size:100;not null;default:''" json:"last_name"`
 	IsActive        bool   `gorm:"not null" json:"is_active"`
+	// IsBlocked freezes the account: an administrator blocked the user, who
+	// cannot sign in, act or change anything until they are unblocked. Only
+	// store.SetUserBlocked writes it.
+	IsBlocked bool `gorm:"not null;default:false" json:"is_blocked"`
 
 	PasswordHash string `gorm:"size:255;not null;default:''" json:"-"`
 	// IsPasswordTemporary marks a password an administrator chose for the
@@ -79,8 +83,23 @@ func (u *User) SetPassword(password string) error {
 	return nil
 }
 
+// CanSignIn says whether the user may sign in, and whether anything issued
+// to them still speaks for them. Check this, never IsActive or IsBlocked
+// alone.
 func (u User) CanSignIn() bool {
-	return u.IsActive
+	return u.Refusal() == ""
+}
+
+// Refusal is why the user may not sign in, for the activity log, or "".
+func (u User) Refusal() string {
+	switch {
+	case u.IsBlocked:
+		return "blocked"
+	case !u.IsActive:
+		return "inactive"
+	default:
+		return ""
+	}
 }
 
 func (u User) FullName() string {

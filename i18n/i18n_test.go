@@ -10,21 +10,65 @@ import (
 	"testing"
 )
 
-// English is the only language that ships: every other is added in the panel.
-func TestOnlyEnglishShips(t *testing.T) {
+// Every language the sign-in pages ship in has a file for each of English's, with the same
+// keys and, in each sentence, the same placeholders: a missing key falls back
+// to English, which a reader would see mid-page, and a lost placeholder drops
+// what it was to say. The admin API's text is English alone, as the panel is.
+func TestEveryShippedLanguageTranslatesEverything(t *testing.T) {
 	err := fs.WalkDir(files, ".", func(name string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
 			return err
 		}
-		if !strings.HasSuffix(name, "."+Base+".json") {
-			t.Errorf("%s ships: only %s files belong in i18n/, other languages are added in the panel", name, Base)
+		app := App(strings.Split(name, "/")[0])
+		if !slices.ContainsFunc(shippedFor(app), func(one ShippedLanguage) bool { return strings.HasSuffix(name, "."+one.Code+".json") }) {
+			t.Errorf("%s is in no language %s ships in: the panel is English only, other sign-in languages are added in the panel", name, app)
 		}
-
 		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	for _, app := range catalogued {
+		english := load().english[app]
+		englishFiles, _ := fs.Glob(files, string(app)+"/*."+Base+".json")
+
+		for _, one := range shippedFor(app)[1:] {
+			t.Run(string(app)+"/"+one.Code, func(t *testing.T) {
+				for _, path := range englishFiles {
+					translated := strings.TrimSuffix(path, "."+Base+".json") + "." + one.Code + ".json"
+					if _, err := fs.Stat(files, translated); err != nil {
+						t.Errorf("%s has no %s", path, translated)
+					}
+				}
+
+				text := Translation(app, one.Code)
+				for key, sentence := range english {
+					own, ok := text[key]
+					switch {
+					case !ok || strings.TrimSpace(own) == "":
+						t.Errorf("%s is not translated", key)
+					case !slices.Equal(placeholdersIn(own), placeholdersIn(sentence)):
+						t.Errorf("%s: placeholders %v, English has %v", key, placeholdersIn(own), placeholdersIn(sentence))
+					}
+				}
+				for key := range text {
+					if _, ok := english[key]; !ok {
+						t.Errorf("%s is not in English: nothing looks it up", key)
+					}
+				}
+			})
+		}
+	}
+}
+
+func placeholdersIn(sentence string) []string {
+	var names []string
+	for _, match := range placeholder.FindAllStringSubmatch(sentence, -1) {
+		names = append(names, match[1])
+	}
+	slices.Sort(names)
+	return slices.Compact(names)
 }
 
 // Every key in the files is read: go-i18n takes a group whose keys are all
@@ -33,7 +77,7 @@ func TestOnlyEnglishShips(t *testing.T) {
 func TestEveryKeyIsRead(t *testing.T) {
 	for _, app := range catalogued {
 		t.Run(string(app), func(t *testing.T) {
-			paths, err := fs.Glob(files, string(app)+"/*.json")
+			paths, err := fs.Glob(files, string(app)+"/*."+Base+".json")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -56,7 +100,7 @@ func TestKeysAreNestedAndLowerCase(t *testing.T) {
 	part := regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
 	for _, app := range catalogued {
-		paths, _ := fs.Glob(files, string(app)+"/*.json")
+		paths, _ := fs.Glob(files, string(app)+"/*."+Base+".json")
 
 		for _, path := range paths {
 			for _, key := range leaves(t, path) {
@@ -71,9 +115,9 @@ func TestKeysAreNestedAndLowerCase(t *testing.T) {
 	}
 }
 
-// The admin API's English is the console's errors and nothing else, and it is
-// never offered for translation.
-func TestConsoleTextIsTheAdminAPIsEnglish(t *testing.T) {
+// The admin API's text is the console's errors and nothing else (the panel
+// keeps its own), and it is not translated in the panel.
+func TestConsoleTextIsTheAdminAPIsErrors(t *testing.T) {
 	keys := Keys(Console)
 	if len(keys) == 0 {
 		t.Fatal("i18n/console has no keys: the admin API has no English to answer with")
@@ -86,7 +130,7 @@ func TestConsoleTextIsTheAdminAPIsEnglish(t *testing.T) {
 	}
 
 	if slices.Contains(Apps, Console) {
-		t.Error("the panel is offered for translation: it is written in English")
+		t.Error("the admin API's text is offered for translation in the panel: it ships translated")
 	}
 }
 

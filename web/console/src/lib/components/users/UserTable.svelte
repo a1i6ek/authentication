@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Application, SocialKind, UserField, UserRecord } from '#lib/api/index.js';
-	import { Badge, Code, type Column, DataTable, Tooltip } from '#lib/components/ui/index.js';
+	import { Badge, Code, type Column, DataTable, Tag, Tooltip } from '#lib/components/ui/index.js';
 	import { markFor as providerMark } from '#lib/components/social/providers.js';
 	import FieldValue from './FieldValue.svelte';
 	import { valueOf } from './fields';
@@ -34,6 +34,7 @@
 
 	const columns = $derived<Column[]>([
 		{ key: 'id', label: 'ID', min: '10rem' },
+		{ key: 'status', label: 'Status', min: '7rem' },
 		...fields.map((field) => ({
 			key: field.name,
 			label: field.label || field.name,
@@ -66,6 +67,16 @@
 >
 	{#snippet row(user)}
 		<td><Code title={user.id}>{shortId(user.id)}</Code></td>
+
+		<td>
+			{#if user.is_blocked}
+				<Tag tone="danger" dot>Blocked</Tag>
+			{:else if user.is_active}
+				<Tag tone="success" dot>Active</Tag>
+			{:else}
+				<Tag tone="neutral" dot>Inactive</Tag>
+			{/if}
+		</td>
 
 		{#each fields as field (field.name)}
 			<td><FieldValue type={field.type} value={valueOf(user, field)} /></td>

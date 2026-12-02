@@ -85,6 +85,9 @@ func (s *Service) signInThroughSSO(
 		if user, err = s.store.User(ctx, identity.UserID); err != nil {
 			return nil, err
 		}
+		if !user.CanSignIn() {
+			return nil, s.ssoBlocked(ctx, user, connection, client)
+		}
 		if err := s.store.MarkSSOIdentityUsed(ctx, identity, email, now); err != nil {
 			return nil, err
 		}
@@ -118,10 +121,6 @@ func (s *Service) signInThroughSSO(
 		if err := s.signin.LinkSSOIdentity(ctx, user, connection.Name, identity, false, client); err != nil {
 			return nil, err
 		}
-	}
-
-	if !user.CanSignIn() {
-		return nil, s.ssoBlocked(ctx, user, connection, client)
 	}
 
 	if err := s.syncFromSSO(ctx, connection, user, person, client); err != nil {
@@ -218,9 +217,9 @@ func (s *Service) holdSSOLink(ctx context.Context, user *model.User, flow *model
 
 func (s *Service) ssoBlocked(ctx context.Context, user *model.User, connection *model.SSOConnection, client authreq.Client) error {
 	s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{
-		"reason": "inactive", "connection": connection.Name,
+		"reason": user.Refusal(), "connection": connection.Name,
 	})
-	return authreq.ErrInvalidCredentials
+	return authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 }
 
 func (s *Service) syncFromSSO(ctx context.Context, connection *model.SSOConnection, user *model.User, person *signin.SSOPerson, client authreq.Client) error {

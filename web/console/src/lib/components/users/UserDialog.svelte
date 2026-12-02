@@ -28,6 +28,7 @@
 	import { submit } from '#lib/forms.js';
 	import { additional } from './fields';
 	import { UserForm } from './form.svelte';
+	import UserBlock from './UserBlock.svelte';
 	import UserExtraFields from './UserExtraFields.svelte';
 	import UserProviders from './UserProviders.svelte';
 	import UserTwoStep from './UserTwoStep.svelte';
@@ -231,6 +232,14 @@
 							user={current}
 							{editable}
 							onreset={() => current && (current = { ...current, two_step_enabled: false })}
+						/>
+					{/if}
+
+					{#if current}
+						<UserBlock
+							user={current}
+							{editable}
+							onchanged={(blocked) => current && (current = { ...current, is_blocked: blocked })}
 						/>
 					{/if}
 

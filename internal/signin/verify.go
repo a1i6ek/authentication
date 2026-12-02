@@ -103,21 +103,21 @@ func (s *Service) VerifyEmail(ctx context.Context, token, password string, sessi
 		return authreq.ErrVerificationInvalid
 	}
 
-	// A change of address may not move an account off a domain that must use
-	// SSO, even with an older link.
-	if verification.IsChange() {
-		owner, err := s.store.User(ctx, verification.UserID)
-		if err != nil {
-			return err
-		}
-		if err := s.SSORequiredFor(ctx, owner.Email); err != nil {
-			return err
-		}
-	}
-
 	owner, err := s.store.User(ctx, verification.UserID)
 	if err != nil {
 		return err
+	}
+	// The block used the link up; one mailed as it happened is refused here.
+	if owner.IsBlocked {
+		return authreq.ErrAccountBlocked
+	}
+
+	// A change of address may not move an account off a domain that must use
+	// SSO, even with an older link.
+	if verification.IsChange() {
+		if err := s.SSORequiredFor(ctx, owner.Email); err != nil {
+			return err
+		}
 	}
 
 	// Checked before the link is spent, so a wrong password leaves it for

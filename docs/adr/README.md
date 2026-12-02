@@ -32,3 +32,4 @@ Each record has four parts:
 | [0016 One port for every API](0016-one-port.md)                                                    | Accepted                                                                   |
 | [0017 The API description in JSON pieces](0017-json-description.md)                                | Superseded by 0018                                                         |
 | [0018 No API description](0018-no-api-description.md)                                              | Accepted                                                                   |
+| [0019 Russian and Kyrgyz ship with the sign-in pages](0019-shipped-languages.md)                   | Accepted                                                                   |

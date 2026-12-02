@@ -56,8 +56,8 @@ const (
 )
 
 // EvaluateToken is the one place a token request is down-scoped: nothing for
-// a disabled application, a missing grant, an inactive user or a missing
-// required role; API scopes only as the application and, where the API
+// a disabled application, a missing grant, an inactive or blocked user or a
+// missing required role; API scopes only as the application and, where the API
 // enforces roles, the user's roles allow; offline_access only where the API
 // allows refresh; roles only when the application asserts them.
 func EvaluateToken(r TokenRequest) TokenPreview {
@@ -76,8 +76,8 @@ func EvaluateToken(r TokenRequest) TokenPreview {
 		return deny("a token without a user needs the client_credentials grant, which the application does not have")
 	case r.User != nil && !app.SignsUsersIn():
 		return deny("a token for a user needs the authorization_code or device code grant, which the application does not have")
-	case r.User != nil && !r.User.IsActive:
-		return deny("the user is inactive")
+	case r.User != nil && !r.User.CanSignIn():
+		return deny("the user is " + r.User.Refusal())
 	case r.API != nil && !r.Authorized:
 		return deny("the application is not authorised for " + r.API.Identifier)
 	}

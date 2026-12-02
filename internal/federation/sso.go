@@ -307,6 +307,10 @@ func (s *Service) takeSSOLogin(ctx context.Context, slug, state, binding string)
 }
 
 func (s *Service) SSOErrorPage(err error) string {
+	if errors.Is(err, authreq.ErrAccountBlocked) {
+		return s.accountURL + authreq.PageBlocked
+	}
+
 	reason := ErrSSOUpstream
 
 	var known *authreq.Problem
@@ -333,5 +337,5 @@ const ssoErrorCode = "sso_sign_in_failed"
 
 func IsSSOFailure(err error) bool {
 	var known *authreq.Problem
-	return errors.Is(err, authreq.ErrInvalidCredentials) || errors.As(err, &known) && strings.HasPrefix(known.Code, "sso_")
+	return errors.Is(err, authreq.ErrInvalidCredentials) || errors.Is(err, authreq.ErrAccountBlocked) || errors.As(err, &known) && strings.HasPrefix(known.Code, "sso_")
 }

@@ -71,22 +71,29 @@ func (s *Store) SignOutUser(ctx context.Context, user uuid.UUID, at time.Time) (
 
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var err error
-		if ended, err = revokeUserSessionsIn(tx, at, "user_id = ? AND expires_at > ?", user, at); err != nil {
-			return err
-		}
+		ended, tokens, err = signOutUserIn(tx, user, at)
 		sessions = int64(len(ended.sessions))
 
-		if tokens, err = revokeUserRefreshIn(tx, at, user); err != nil {
-			return err
-		}
-
-		return tx.Exec(pendingEmailChangesUsed, map[string]any{"at": at, "user": user}).Error
+		return err
 	})
 	if err == nil {
 		s.sessionsEnded(ctx, ended)
 	}
 
 	return sessions, tokens, err
+}
+
+// signOutUserIn ends a user's sessions, tokens and waiting devices, and the
+// changes of address they asked for.
+func signOutUserIn(tx *gorm.DB, user uuid.UUID, at time.Time) (ended endedSessions, tokens int64, err error) {
+	if ended, err = revokeUserSessionsIn(tx, at, "user_id = ? AND expires_at > ?", user, at); err != nil {
+		return ended, 0, err
+	}
+	if tokens, err = revokeUserRefreshIn(tx, at, user); err != nil {
+		return ended, 0, err
+	}
+
+	return ended, tokens, tx.Exec(pendingEmailChangesUsed, map[string]any{"at": at, "user": user}).Error
 }
 
 func (s *Store) CreateUserSession(ctx context.Context, session *model.UserSession) error {

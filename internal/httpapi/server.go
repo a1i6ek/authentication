@@ -392,6 +392,8 @@ func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *service
 		writeUsers.DELETE("/users/:id", h.users.Delete)
 		writeUsers.DELETE("/users/:id/social-accounts/:identity", h.users.Disconnect)
 		writeUsers.DELETE("/users/:id/two-step", h.users.ResetTwoStep)
+		writeUsers.PUT("/users/:id/block", h.users.Block)
+		writeUsers.DELETE("/users/:id/block", h.users.Unblock)
 		writeUsers.DELETE("/users/:id/sessions", h.userSessions.SignOutUser)
 		writeUsers.DELETE("/user-sessions/:id", h.userSessions.End)
 

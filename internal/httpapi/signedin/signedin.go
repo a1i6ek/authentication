@@ -99,6 +99,7 @@ var problems = func() map[string]respond.Problem {
 		authreq.ErrCodeAttemptsUsed.Code:            http.StatusGone,
 		authreq.ErrCodeTooSoon.Code:                 http.StatusTooManyRequests,
 		authreq.ErrSignInClosed.Code:                http.StatusForbidden,
+		authreq.ErrAccountBlocked.Code:              http.StatusForbidden,
 		authreq.ErrEmailChangeNotOffered.Code:       http.StatusForbidden,
 		authreq.ErrBrowserRequired.Code:             http.StatusForbidden,
 		signin.ErrSecondFactorExpired.Code:          http.StatusGone,

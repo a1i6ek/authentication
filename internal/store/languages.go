@@ -121,7 +121,7 @@ func (s *Store) SaveLanguage(ctx context.Context, language *model.Language) erro
 }
 
 func (s *Store) DeleteLanguage(ctx context.Context, language *model.Language) error {
-	if language.Code == model.BaseLanguage || language.IsDefault {
+	if i18n.IsShipped(language.Code) || language.IsDefault {
 		return ErrProtectedLanguage
 	}
 
@@ -200,10 +200,11 @@ func (s *Store) ResolvedTranslation(ctx context.Context, language *model.Languag
 }
 
 func (s *Store) resolveTranslation(ctx context.Context, language *model.Language, app i18n.App) (map[string]string, error) {
-	own, err := s.Translation(ctx, language.ID, string(app))
+	stored, err := s.Translation(ctx, language.ID, string(app))
 	if err != nil {
 		return nil, err
 	}
+	own := i18n.Own(app, language.Code, stored)
 
 	if language.Code == model.BaseLanguage {
 		return i18n.Resolve(app, own), nil

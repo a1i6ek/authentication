@@ -296,6 +296,38 @@ func (h *Handler) Update(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"user": user})
 }
 
+// Block freezes a user's account and signs them out everywhere, at once.
+func (h *Handler) Block(c *gin.Context) {
+	h.setBlocked(c, true, "user.blocked")
+}
+
+// Unblock lets a blocked user sign in again. Nothing they had comes back.
+func (h *Handler) Unblock(c *gin.Context) {
+	h.setBlocked(c, false, "user.unblocked")
+}
+
+// setBlocked answers the same when the user already was, and records nothing.
+func (h *Handler) setBlocked(c *gin.Context, blocked bool, action string) {
+	user, ok := h.find(c)
+	if !ok {
+		return
+	}
+
+	change, err := h.store.SetUserBlocked(c.Request.Context(), user.ID, blocked, time.Now())
+	if err != nil {
+		respond.Failure(c, h.log, err, "blocking or unblocking a user failed")
+		return
+	}
+
+	if change.Changed {
+		h.audit.RecordWith(c, action, targetType, user.ID.String(), map[string]any{
+			"email": user.Email, "sessions": change.Sessions, "tokens": change.Tokens,
+		})
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
 // Roles returns the roles a user holds as a token would carry them: global
 // roles and each application's, direct and inherited. `client_id` narrows to
 // one application; applications the administrator cannot see are left out.

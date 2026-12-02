@@ -237,6 +237,10 @@ func safePath(next string) bool {
 }
 
 func (s *Service) SocialErrorPage(err error) string {
+	if errors.Is(err, authreq.ErrAccountBlocked) {
+		return s.accountURL + authreq.PageBlocked
+	}
+
 	reason := authreq.ErrSocialUpstream
 
 	var known *authreq.Problem
@@ -274,6 +278,7 @@ func IsSocialFailure(err error) bool {
 		authreq.ErrSocialRegistrationClosed,
 		authreq.ErrSocialSSORequired,
 		authreq.ErrInvalidCredentials,
+		authreq.ErrAccountBlocked,
 	} {
 		if errors.Is(err, known) {
 			return true

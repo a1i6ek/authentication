@@ -810,7 +810,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 			}
 		}
 
-		// A user turned off or deleted since is no longer vouched for, as
+		// A user turned off, blocked or deleted since is no longer vouched for, as
 		// userinfo and the refresh grant already say; a service token's
 		// subject is the client itself.
 		if claims.Subject != claims.ClientID {
@@ -825,7 +825,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 			if err != nil {
 				return nil, nil, err
 			}
-			if !user.IsActive {
+			if !user.CanSignIn() {
 				return app, inactive, nil
 			}
 		}
@@ -847,7 +847,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 		return app, inactive, nil
 	}
 
-	// A token for a user who has since been turned off is spent, not live:
+	// A token for a user since turned off or blocked is spent, not live:
 	// the refresh grant itself would refuse it, so introspection says so too.
 	// Only a user who is gone or off: a database that does not answer is an
 	// error the caller can retry, not every token reported dead.
@@ -858,7 +858,7 @@ func (s *Service) introspect(ctx context.Context, client ClientAuth, token strin
 	if err != nil {
 		return nil, nil, err
 	}
-	if !user.IsActive {
+	if !user.CanSignIn() {
 		return app, inactive, nil
 	}
 

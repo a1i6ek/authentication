@@ -194,6 +194,10 @@ export const usersApi = {
 
 	remove: (id: string) => api.delete<void>(`/admin/users/${id}`),
 
+	block: (id: string) => api.put<void>(`/admin/users/${id}/block`),
+
+	unblock: (id: string) => api.delete<void>(`/admin/users/${id}/block`),
+
 	addField: (field: FieldInput) => api.post<{ field: UserField }>('/admin/user-fields', field),
 
 	updateField: (id: string, rules: FieldRules & { label: string }) =>

@@ -51,9 +51,9 @@ func (s *Service) signInWithIdentity(
 		}
 		if !user.CanSignIn() {
 			s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{
-				"reason": "inactive", "provider": provider.Name,
+				"reason": user.Refusal(), "provider": provider.Name,
 			})
-			return nil, authreq.ErrInvalidCredentials
+			return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 		}
 
 		if err := s.store.MarkIdentityUsed(ctx, identity, email, now); err != nil {
@@ -84,7 +84,7 @@ func (s *Service) signInWithIdentity(
 			return nil, authreq.ErrSocialLinkRefused
 		}
 		if !user.CanSignIn() {
-			return nil, authreq.ErrInvalidCredentials
+			return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 		}
 
 		if err := s.connectIdentity(ctx, user, provider, who, email, now); err != nil {
