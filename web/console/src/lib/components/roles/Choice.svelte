@@ -78,10 +78,10 @@
 	}
 
 	.name {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		font-weight: 700;
-		line-height: var(--leading-md);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
+		line-height: var(--line-height-md);
 	}
 
 	.disabled .name {
@@ -91,7 +91,7 @@
 	.description,
 	.reason {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.4;
 	}
 

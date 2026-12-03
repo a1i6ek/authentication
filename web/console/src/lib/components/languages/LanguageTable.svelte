@@ -95,7 +95,7 @@
 
 	.english {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.bars {
@@ -139,7 +139,7 @@
 
 	.percent {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		font-variant-numeric: tabular-nums;
 	}
 

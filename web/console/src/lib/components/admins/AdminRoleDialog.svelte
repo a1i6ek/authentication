@@ -76,7 +76,7 @@
 {#snippet actions()}
 	<Button variant="subtle" onclick={() => (open = false)} disabled={saving}>Cancel</Button>
 	<Button type="submit" loading={saving} disabled={saving || name.trim() === ''}>
-		{saving ? 'Saving…' : editing ? 'Save changes' : 'Create role'}
+		{editing ? 'Save changes' : 'Create role'}
 	</Button>
 {/snippet}
 
@@ -183,8 +183,8 @@
 
 	.label {
 		padding-left: var(--space-2);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.list {

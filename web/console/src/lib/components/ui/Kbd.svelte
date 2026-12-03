@@ -21,8 +21,8 @@
 		border-radius: var(--radius-key);
 		background: var(--color-surface-alt);
 		color: var(--color-text-hint);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-sm);
 		line-height: 1;
 	}
 </style>

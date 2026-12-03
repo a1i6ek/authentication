@@ -139,7 +139,7 @@
 
 			{#snippet action()}
 				{#if written(spec)}
-					<Button size="sm" variant="subtle" icon="ri-restart-line" onclick={() => revert(spec)}>
+					<Button variant="subtle" icon="ri-restart-line" onclick={() => revert(spec)}>
 						Use the shipped text
 					</Button>
 				{/if}
@@ -185,6 +185,6 @@
 		gap: var(--space-1) var(--space-2);
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

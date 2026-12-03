@@ -264,7 +264,7 @@
 	.lead {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.or {
@@ -273,7 +273,7 @@
 		gap: var(--space-3);
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.or::before,

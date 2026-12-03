@@ -6,33 +6,36 @@
    ringed in a quiet grey that lightens under the pointer. */
 
 :root {
-	--font-system-sans:
+	--font-family-system-sans:
 		system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Noto Sans', Ubuntu,
 		Cantarell, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
-	--font-system-mono:
-		ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono',
-		monospace;
-	--font-sans: 'Inter', var(--font-system-sans);
+	--font-family-system-mono:
+		ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
 
-	/* Consolas where it is installed (every Windows machine, most with Office),
-	   else the system's own: it is Microsoft's, so it is not shipped. */
-	--font-mono: Consolas, var(--font-system-mono);
-	--text-3xs: 10px;
-	--text-2xs: 11px;
-	--text-xs: 12px;
-	--text-sm: 13px;
-	--text-base: 14px;
-	--text-lg: 15px;
-	--text-xl: 19px;
-	--text-2xl: 24px;
+	/* Fira, shipped (fonts.css); the system's faces only stand in while it
+	   loads. */
+	--font-family-sans: 'Fira Sans', var(--font-family-system-sans);
+	--font-family-mono: 'Fira Mono', var(--font-family-system-mono);
+
+	/* A standard application scale: sm for labels and small print, md for
+	   text, lg to 2xl for titles; xs only for badges and key hints. */
+	--font-size-xs: 11px;
+	--font-size-sm: 12px;
+	--font-size-md: 14px;
+	--font-size-lg: 16px;
+	--font-size-xl: 20px;
+	--font-size-2xl: 24px;
+	--font-weight-regular: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
 	--icon-md: 16px;
 	--icon-lg: 20px;
 	--icon-xl: 26px;
-	--leading-xs: 16px;
-	--leading-md: 20px;
-	--leading-lg: 24px;
-	--leading-xl: 26px;
-	--line-height: 1.5;
+	--line-height-sm: 16px;
+	--line-height-md: 20px;
+	--line-height-lg: 24px;
+	--line-height-xl: 28px;
+	--line-height-body: 1.5;
 	--radius-xs: var(--ds-radius-xsmall);
 	--radius-sm: var(--ds-radius-small);
 	--radius-md: var(--ds-radius-medium);
@@ -79,6 +82,10 @@
 	--speed-fast: 70ms;
 	--speed: 140ms;
 	--speed-slow: 200ms;
+
+	/* Quick to answer, gentle to settle: the Atlassian Design System's
+	   ease-out, for what reacts to a pointer or the keyboard. */
+	--ease-out: cubic-bezier(0.15, 1, 0.3, 1);
 
 	/* Colours and elevation: the Atlassian Design System's tokens (ads.css),
 	   which switch with the theme themselves. */

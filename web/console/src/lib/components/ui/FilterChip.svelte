@@ -28,7 +28,7 @@
 		background: var(--surface-info);
 		color: var(--color-text);
 		font: inherit;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		white-space: nowrap;
 		cursor: pointer;
 		transition: filter var(--speed-fast);
@@ -39,7 +39,7 @@
 	}
 
 	.chip :global(strong) {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 </style>

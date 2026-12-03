@@ -191,9 +191,10 @@ tests/integration/   the whole server over HTTP
 
 ## Third-party assets
 
-- **Fonts:** Inter, from @fontsource 5.3, under the SIL Open Font License
-  1.1 (`OFL.txt` beside it). Code is set in Consolas where it is installed,
-  or the system's own monospace face; Consolas is not shipped.
+- **Fonts:** Fira Sans for text and Fira Mono for code, from @fontsource
+  5.3, under the SIL Open Font License 1.1 (`OFL.txt` beside them), shipped
+  with both apps. Type follows a standard scale: 12px labels, 14px text,
+  16, 20 and 24px titles; weights 400, 500 and 600.
 - **Design system (console):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
   (`ads.css` and `ADS-LICENSE` in `web/console/src/lib/styles`; `web/id`

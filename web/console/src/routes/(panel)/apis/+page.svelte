@@ -155,11 +155,11 @@
 >
 	{#snippet emptyAction()}
 		{#if narrowed}
-			<Button variant="subtle" size="sm" onclick={() => setSearchParams({ search: '' })}>
+			<Button variant="subtle" onclick={() => setSearchParams({ search: '' })}>
 				Clear search and filters
 			</Button>
 		{:else if canWrite}
-			<Button size="sm" onclick={() => (dialogOpen = true)}>
+			<Button onclick={() => (dialogOpen = true)}>
 				<i class="ri-add-line" aria-hidden="true"></i>
 				New API
 			</Button>
@@ -172,7 +172,7 @@
 {/if}
 
 <SelectionBar count={chosen.length} onReset={reset}>
-	<Button colorPalette="danger" size="sm" onclick={() => (confirmingDelete = true)} disabled={busy}>
+	<Button colorPalette="danger" onclick={() => (confirmingDelete = true)} disabled={busy}>
 		<i class="ri-delete-bin-line" aria-hidden="true"></i>
 		Delete
 	</Button>

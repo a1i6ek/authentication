@@ -218,15 +218,11 @@
 >
 	{#snippet emptyAction()}
 		{#if narrowed}
-			<Button
-				variant="subtle"
-				size="sm"
-				onclick={() => setSearchParams({ search: '', status: '' })}
-			>
+			<Button variant="subtle" onclick={() => setSearchParams({ search: '', status: '' })}>
 				Clear search and filters
 			</Button>
 		{:else if canWrite}
-			<Button size="sm" onclick={() => open(null)}>
+			<Button onclick={() => open(null)}>
 				<i class="ri-add-line" aria-hidden="true"></i>
 				Add provider
 			</Button>
@@ -239,15 +235,15 @@
 {/if}
 
 <SelectionBar count={chosen.length} onReset={reset}>
-	<Button size="sm" variant="subtle" onclick={() => run('enable')} disabled={busy}>
+	<Button variant="subtle" onclick={() => run('enable')} disabled={busy}>
 		<i class="ri-eye-line" aria-hidden="true"></i>
 		Offer
 	</Button>
-	<Button size="sm" variant="subtle" onclick={() => run('disable')} disabled={busy}>
+	<Button variant="subtle" onclick={() => run('disable')} disabled={busy}>
 		<i class="ri-eye-off-line" aria-hidden="true"></i>
 		Turn off
 	</Button>
-	<Button colorPalette="danger" size="sm" onclick={() => (confirmingRemove = true)} disabled={busy}>
+	<Button colorPalette="danger" onclick={() => (confirmingRemove = true)} disabled={busy}>
 		<i class="ri-delete-bin-line" aria-hidden="true"></i>
 		Remove
 	</Button>

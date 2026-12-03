@@ -249,15 +249,11 @@
 >
 	{#snippet emptyAction()}
 		{#if narrowed}
-			<Button
-				variant="subtle"
-				size="sm"
-				onclick={() => setSearchParams({ search: '', default: '' })}
-			>
+			<Button variant="subtle" onclick={() => setSearchParams({ search: '', default: '' })}>
 				Clear search and filters
 			</Button>
 		{:else if canCreate}
-			<Button size="sm" onclick={() => openRole(null)}>
+			<Button onclick={() => openRole(null)}>
 				<i class="ri-add-line" aria-hidden="true"></i>
 				New role
 			</Button>
@@ -275,11 +271,11 @@
 {/if}
 
 <SelectionBar count={chosen.length} onReset={reset}>
-	<Button colorPalette="danger" size="sm" onclick={() => (confirmingDelete = true)} disabled={busy}>
+	<Button colorPalette="danger" onclick={() => (confirmingDelete = true)} disabled={busy}>
 		<i class="ri-delete-bin-line" aria-hidden="true"></i>
 		Delete
 	</Button>
-	<Button size="sm" onclick={download} disabled={busy}>
+	<Button onclick={download} disabled={busy}>
 		<i class="ri-download-line" aria-hidden="true"></i>
 		JSON
 	</Button>

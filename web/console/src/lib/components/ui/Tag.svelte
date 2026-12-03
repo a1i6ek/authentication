@@ -60,20 +60,20 @@
 		border-radius: var(--ds-radius-small);
 		background: var(--ds-background-neutral);
 		color: var(--ds-text);
-		font-size: var(--text-sm);
-		font-weight: 400;
-		line-height: var(--leading-md);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-regular);
+		line-height: var(--line-height-md);
 		white-space: nowrap;
 	}
 
 	.small {
 		min-height: 16px;
-		font-size: var(--text-xs);
-		line-height: var(--leading-xs);
+		font-size: var(--font-size-sm);
+		line-height: var(--line-height-sm);
 	}
 
 	.mono {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 	}
 
 	.removable {
@@ -90,7 +90,7 @@
 		border-radius: var(--ds-radius-small);
 		background: transparent;
 		color: var(--ds-icon-subtle);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		cursor: pointer;
 		transition:
 			background-color var(--speed-fast),
@@ -109,7 +109,7 @@
 
 	.strong {
 		font-size: 0.8em;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.label:not(.dot).success {

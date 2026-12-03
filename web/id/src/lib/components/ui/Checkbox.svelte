@@ -47,6 +47,6 @@
 	}
 
 	[data-part='label'] :global(a) {
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 </style>

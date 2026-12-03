@@ -4,6 +4,7 @@
 	import { Field as ArkField } from '@ark-ui/svelte/field';
 	import CopyButton from './CopyButton.svelte';
 	import Field from './Field.svelte';
+	import Spinner from './Spinner.svelte';
 
 	type Props = Omit<HTMLInputAttributes, 'value' | 'size'> & {
 		label: string;
@@ -17,6 +18,8 @@
 		copyable?: boolean;
 		suffix?: string;
 		compact?: boolean;
+		/** Something is being looked up for this field: a spinner at its end. */
+		loading?: boolean;
 	};
 
 	let {
@@ -31,18 +34,21 @@
 		copyable = false,
 		suffix,
 		compact = false,
+		loading = false,
 		...input
 	}: Props = $props();
 </script>
 
 <Field {label} {icon} {hint} {error} {required} {disabled} {readOnly} {compact}>
-	{#if copyable || suffix}
-		<div class="adorned" class:copyable class:suffixed={suffix !== undefined}>
-			<ArkField.Input bind:value readonly={readOnly} {...input} />
+	{#if copyable || suffix || loading}
+		<div class="adorned" class:copyable class:loading class:suffixed={suffix !== undefined}>
+			<ArkField.Input bind:value readonly={readOnly} aria-busy={loading || undefined} {...input} />
 			{#if suffix}
 				<span class="suffix">{suffix}</span>
 			{/if}
-			{#if copyable}
+			{#if loading}
+				<span class="action spinning"><Spinner /></span>
+			{:else if copyable}
 				<span class="action"><CopyButton {value} {label} /></span>
 			{/if}
 		</div>
@@ -56,7 +62,8 @@
 		position: relative;
 	}
 
-	.copyable :global([data-part='input']) {
+	.copyable :global([data-part='input']),
+	.loading :global([data-part='input']) {
 		padding-right: calc(var(--space-6) + var(--nudge-6));
 	}
 
@@ -72,6 +79,17 @@
 		transform: translateY(-50%);
 	}
 
+	/* In the copy button's slot, centred in it. */
+	.spinning {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--control-height-sm);
+		height: var(--control-height-sm);
+		color: var(--color-text-hint);
+		pointer-events: none;
+	}
+
 	.suffix {
 		position: absolute;
 		top: 50%;
@@ -79,11 +97,12 @@
 		z-index: 2;
 		transform: translateY(-50%);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		pointer-events: none;
 	}
 
-	.copyable.suffixed .suffix {
+	.copyable.suffixed .suffix,
+	.loading.suffixed .suffix {
 		right: 46px;
 	}
 </style>

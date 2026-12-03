@@ -103,8 +103,8 @@
 		background: transparent;
 		color: var(--ds-text-subtle);
 		font: inherit;
-		font-size: var(--text-base);
-		font-weight: 500;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-medium);
 		white-space: nowrap;
 		cursor: pointer;
 		transition: color var(--speed-fast);
@@ -157,8 +157,8 @@
 		border-radius: var(--ds-radius-small);
 		background: var(--ds-background-neutral);
 		color: var(--ds-text-subtle);
-		font-size: var(--text-xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	button.selected .count {

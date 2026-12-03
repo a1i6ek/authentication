@@ -220,7 +220,7 @@
 						An authenticator app asks for a six-digit code when you sign in, so a password on its
 						own is not enough to get in as you.
 					</p>
-					<Button size="sm" onclick={() => (mode = 'enrolling')}>Set one up</Button>
+					<Button onclick={() => (mode = 'enrolling')}>Set one up</Button>
 				</div>
 			{:else}
 				<List label="Two-factor">
@@ -230,9 +230,7 @@
 					>
 						{#snippet lead()}<Thumb icon="ri-shield-keyhole-line" />{/snippet}
 						{#snippet end()}
-							<Button size="sm" variant="subtle" onclick={() => (mode = 'replacing')}>
-								Replace
-							</Button>
+							<Button variant="subtle" onclick={() => (mode = 'replacing')}>Replace</Button>
 						{/snippet}
 					</ListItem>
 
@@ -246,7 +244,6 @@
 							{#snippet lead()}<Thumb icon="ri-fingerprint-line" />{/snippet}
 							{#snippet end()}
 								<Button
-									size="sm"
 									variant="subtle"
 									onclick={() => {
 										removing = passkey.id;
@@ -265,7 +262,7 @@
 					>
 						{#snippet lead()}<Thumb icon="ri-fingerprint-line" />{/snippet}
 						{#snippet end()}
-							<Button size="sm" variant="subtle" onclick={() => (asking = 'passkey')}>Add</Button>
+							<Button variant="subtle" onclick={() => (asking = 'passkey')}>Add</Button>
 						{/snippet}
 					</ListItem>
 
@@ -277,19 +274,14 @@
 							<Tag small tone={codesLeft > 2 ? 'neutral' : 'warning'}>
 								{codesLeft} left
 							</Tag>
-							<Button size="sm" variant="subtle" onclick={() => (asking = 'codes')}>New</Button>
+							<Button variant="subtle" onclick={() => (asking = 'codes')}>New</Button>
 						{/snippet}
 					</ListItem>
 
 					{#if !mfa.required}
 						<ListItem title="Turn it off" description="A password alone will sign you in again.">
 							{#snippet end()}
-								<Button
-									size="sm"
-									variant="subtle"
-									colorPalette="danger"
-									onclick={() => (asking = 'disable')}
-								>
+								<Button variant="subtle" colorPalette="danger" onclick={() => (asking = 'disable')}>
 									Turn off
 								</Button>
 							{/snippet}
@@ -319,7 +311,6 @@
 
 						<div class="buttons">
 							<Button
-								size="sm"
 								variant="subtle"
 								disabled={busy}
 								onclick={() => {
@@ -331,7 +322,6 @@
 								Cancel
 							</Button>
 							<Button
-								size="sm"
 								colorPalette={asking === 'disable' || asking === 'remove' ? 'danger' : 'neutral'}
 								loading={busy}
 								disabled={busy || code.trim() === ''}
@@ -370,7 +360,6 @@
 					<div class="asking">
 						<div class="buttons">
 							<Button
-								size="sm"
 								variant="subtle"
 								colorPalette="danger"
 								onclick={() => (confirmingOthers = true)}
@@ -405,7 +394,7 @@
 	.quiet {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.padded {
@@ -423,7 +412,7 @@
 	.prose p {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.55;
 	}
 

@@ -326,7 +326,7 @@
 
 	.app {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.track {
@@ -350,7 +350,7 @@
 
 	.value {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}

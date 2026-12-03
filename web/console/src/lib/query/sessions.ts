@@ -7,13 +7,14 @@ export const SESSIONS_PAGE_SIZE = 50;
 
 export type SessionListParams = { search: string; user: string };
 
-export function sessionsOptions(params: SessionListParams, first: UserSessionPage) {
+/** Sessions, newest first; `first` is the page the route's load already fetched, if any. */
+export function sessionsOptions(params: SessionListParams, first?: UserSessionPage) {
 	return infiniteQueryOptions({
 		queryKey: keys.sessions.list(params),
 		queryFn: ({ pageParam }) =>
 			sessionsApi.list({ ...params, after: pageParam, limit: SESSIONS_PAGE_SIZE }),
 		initialPageParam: '',
 		getNextPageParam: (page: UserSessionPage) => page.next || undefined,
-		initialData: { pages: [first], pageParams: [''] }
+		...(first ? { initialData: { pages: [first], pageParams: [''] } } : {})
 	});
 }

@@ -139,7 +139,7 @@
 <style>
 	.asks {
 		margin: 0;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	p {

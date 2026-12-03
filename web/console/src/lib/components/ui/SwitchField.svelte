@@ -69,12 +69,12 @@
 	}
 
 	.text :global([data-part='label']) {
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.description {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.4;
 	}
 </style>

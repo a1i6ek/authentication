@@ -91,7 +91,7 @@
 	.verdict p {
 		margin: var(--nudge-2) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.decisions {
@@ -122,9 +122,9 @@
 
 	.decisions code {
 		color: var(--color-text);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.kind {
@@ -132,12 +132,12 @@
 		border-radius: var(--radius-round);
 		background: var(--color-secondary-alt);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.reason {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	@media (max-width: 34rem) {

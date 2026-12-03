@@ -57,8 +57,8 @@
 		padding: var(--nudge-4) var(--nudge-4) var(--nudge-4) var(--space-3);
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-secondary);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.corner {

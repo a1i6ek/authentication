@@ -53,8 +53,8 @@
 	small {
 		overflow: hidden;
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
-		font-weight: 400;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-regular);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

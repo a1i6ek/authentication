@@ -154,7 +154,7 @@
 	.lead {
 		margin: 0 0 var(--space-4);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.45;
 	}
 
@@ -174,8 +174,8 @@
 	}
 
 	.label {
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.subject {

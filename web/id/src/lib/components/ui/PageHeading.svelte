@@ -14,7 +14,7 @@
 
 <style>
 	h1 {
-		font-size: var(--text-2xl);
+		font-size: var(--font-size-2xl);
 		line-height: 1.2;
 	}
 

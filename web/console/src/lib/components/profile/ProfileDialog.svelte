@@ -72,7 +72,7 @@
 
 	.who span {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.roles {

@@ -162,6 +162,6 @@
 
 	.empty {
 		color: var(--color-text-disabled);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

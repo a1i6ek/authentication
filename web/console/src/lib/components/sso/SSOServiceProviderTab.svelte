@@ -111,7 +111,7 @@
 		/>
 
 		<div>
-			<Button variant="subtle" size="sm" onclick={() => downloadCertificate(current)}>
+			<Button variant="subtle" onclick={() => downloadCertificate(current)}>
 				<i class="ri-download-2-line" aria-hidden="true"></i>
 				Download signing certificate
 			</Button>
@@ -153,12 +153,7 @@
 
 			{#if canWrite && current.metadata_url}
 				<div>
-					<Button
-						variant="subtle"
-						size="sm"
-						onclick={() => refresh.mutate()}
-						loading={refresh.isPending}
-					>
+					<Button variant="subtle" onclick={() => refresh.mutate()} loading={refresh.isPending}>
 						<i class="ri-refresh-line" aria-hidden="true"></i>
 						Refresh metadata
 					</Button>
@@ -174,7 +169,7 @@
 		grid-template-columns: max-content 1fr;
 		gap: var(--space-1) var(--space-3);
 		margin: 0;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.facts dt {
@@ -187,6 +182,6 @@
 	}
 
 	.facts code {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 	}
 </style>

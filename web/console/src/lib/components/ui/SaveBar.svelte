@@ -13,10 +13,8 @@
 <div class="save-bar" role="region" aria-label="Unsaved changes">
 	<span class="label"><span class="dot" aria-hidden="true"></span>Unsaved changes</span>
 
-	<Button variant="subtle" size="sm" onclick={ondiscard} disabled={saving}>Discard</Button>
-	<Button type="submit" size="sm" loading={saving} disabled={saving || !ready}>
-		{saving ? 'Saving…' : 'Save changes'}
-	</Button>
+	<Button variant="subtle" onclick={ondiscard} disabled={saving}>Discard</Button>
+	<Button type="submit" loading={saving} disabled={saving || !ready}>Save changes</Button>
 </div>
 
 <style>
@@ -42,7 +40,7 @@
 		gap: var(--space-2);
 		min-width: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.dot {

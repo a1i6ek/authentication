@@ -40,7 +40,6 @@
 		<IconButton
 			icon="ri-close-line"
 			label="Close"
-			size="sm"
 			placement="bottom"
 			onclick={() => (open = false)}
 		/>
@@ -158,7 +157,7 @@
 		flex-shrink: 0;
 		max-width: 100%;
 		overflow: hidden;
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -169,7 +168,7 @@
 
 	.status {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.body {
@@ -189,7 +188,7 @@
 	.column > :global([data-scope='dialog'][data-part='description']) {
 		max-width: 64ch;
 		margin: 0 0 var(--space-4);
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 		line-height: 1.5;
 	}
 

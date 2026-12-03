@@ -47,8 +47,8 @@
 		overflow: hidden;
 		border-radius: var(--radius-control);
 		color: var(--nav-text);
-		font-weight: 500;
-		font-size: var(--text-base);
+		font-weight: var(--font-weight-medium);
+		font-size: var(--font-size-md);
 		white-space: nowrap;
 		text-decoration: none;
 		transition:
@@ -93,7 +93,7 @@
 	.row.current {
 		background: var(--nav-current);
 		color: var(--nav-current-text);
-		font-weight: 500;
+		font-weight: var(--font-weight-medium);
 	}
 
 	.row.current:hover {

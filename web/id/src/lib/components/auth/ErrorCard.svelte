@@ -54,7 +54,7 @@
 	.number {
 		color: var(--color-brand);
 		font-size: 3.5rem;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 		line-height: 1;
 		letter-spacing: -0.04em;
 	}
@@ -64,14 +64,14 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-lg);
-		line-height: var(--line-height);
+		font-size: var(--font-size-lg);
+		line-height: var(--line-height-body);
 	}
 
 	h1 {
 		color: var(--color-text);
-		font-size: 1.5rem;
-		font-weight: 700;
+		font-size: var(--font-size-2xl);
+		font-weight: var(--font-weight-semibold);
 		line-height: 1.25;
 		letter-spacing: -0.01em;
 	}

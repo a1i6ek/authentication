@@ -42,7 +42,7 @@
 
 	p {
 		margin: var(--nudge-2) 0 0;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	p :global(a) {
@@ -69,13 +69,13 @@
 	}
 
 	.lg strong {
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	.lg p {
 		max-width: 40rem;
 		margin-top: var(--space-1);
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 		line-height: 1.55;
 	}
 

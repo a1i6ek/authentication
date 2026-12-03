@@ -50,7 +50,6 @@
 	<IconButton
 		icon="ri-refresh-line"
 		label="Refresh the log"
-		size="sm"
 		loading={logs.isFetching}
 		onclick={() => logs.refetch()}
 	/>
@@ -104,7 +103,7 @@
 	.lead {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.5;
 	}
 
@@ -114,7 +113,7 @@
 		border: 1px dashed var(--color-border);
 		border-radius: var(--radius-box);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-align: center;
 	}
 
@@ -128,7 +127,7 @@
 		width: 100%;
 		min-width: 40rem;
 		border-collapse: collapse;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	th {
@@ -136,8 +135,8 @@
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-secondary-alt);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 		text-align: left;
 	}
 
@@ -163,7 +162,7 @@
 	}
 
 	code {
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-sm);
 	}
 </style>

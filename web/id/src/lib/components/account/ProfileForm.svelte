@@ -158,7 +158,7 @@
 
 	.label {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.value {
@@ -166,19 +166,19 @@
 		flex-direction: column;
 		gap: var(--nudge-2);
 		min-width: 0;
-		font-weight: 500;
+		font-weight: var(--font-weight-medium);
 		overflow-wrap: anywhere;
 	}
 
 	.value.empty {
 		color: var(--color-text-hint);
-		font-weight: 400;
+		font-weight: var(--font-weight-regular);
 	}
 
 	.hint {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
-		font-weight: 400;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-regular);
 	}
 
 	.rows > .fields {

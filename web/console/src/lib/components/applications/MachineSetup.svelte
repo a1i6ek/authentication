@@ -198,13 +198,13 @@
 
 	header h3 {
 		margin: 0;
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	header p {
 		margin: var(--space-1) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	dl {
@@ -228,7 +228,7 @@
 
 	dt {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	dd {
@@ -242,13 +242,13 @@
 
 	dd code {
 		overflow-wrap: anywhere;
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	.steps h4 {
 		margin: 0 0 var(--space-2);
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 	}
 
 	.steps ol {
@@ -257,12 +257,12 @@
 		gap: var(--space-2);
 		margin: 0;
 		padding-left: var(--space-4);
-		font-size: var(--text-sm);
-		line-height: var(--leading-md);
+		font-size: var(--font-size-md);
+		line-height: var(--line-height-md);
 	}
 
 	.steps code {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 		font-size: 0.92em;
 	}
 

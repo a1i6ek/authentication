@@ -169,7 +169,7 @@
 		display: grid;
 		gap: var(--space-2);
 		margin-top: var(--space-3);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.type-to-confirm p {
@@ -184,20 +184,20 @@
 	}
 
 	.text :global([data-scope='dialog'][data-part='title']) {
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 		line-height: 1.4;
 		overflow-wrap: anywhere;
 	}
 
 	.text :global([data-scope='dialog'][data-part='description']) {
 		margin-top: var(--nudge-2);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.5;
 	}
 
 	.body {
 		margin-top: var(--space-3);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.actions {

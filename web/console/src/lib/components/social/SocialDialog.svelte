@@ -349,7 +349,7 @@
 <style>
 	.note {
 		margin: 0;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.note a {

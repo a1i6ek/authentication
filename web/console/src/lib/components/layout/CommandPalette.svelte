@@ -147,7 +147,7 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<IconButton icon="ri-search-line" label="Search (press /)" size="sm" onclick={show} />
+<IconButton icon="ri-search-line" label="Search (press /)" onclick={show} />
 
 <Dialog.Root bind:open lazyMount unmountOnExit>
 	<Portal>
@@ -261,7 +261,7 @@
 		background: none;
 		color: var(--color-text);
 		font: inherit;
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	.field input:focus {
@@ -279,8 +279,8 @@
 		margin: 0;
 		padding: var(--space-2) var(--space-2) var(--space-1);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 	}
@@ -296,7 +296,7 @@
 		background: none;
 		color: var(--color-text);
 		font: inherit;
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -320,7 +320,7 @@
 		margin: 0;
 		padding: var(--space-5) var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 		text-align: center;
 	}
 
@@ -332,7 +332,7 @@
 		border-top: 1px solid var(--color-border);
 		background: var(--color-surface-alt);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	footer span {

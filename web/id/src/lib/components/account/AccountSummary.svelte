@@ -152,12 +152,12 @@
 	}
 
 	.title {
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.line {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		overflow-wrap: anywhere;
 	}
 

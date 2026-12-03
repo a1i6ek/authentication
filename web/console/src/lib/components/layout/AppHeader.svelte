@@ -25,7 +25,6 @@
 		<IconButton
 			icon={shell.menuOpen ? 'ri-close-line' : 'ri-menu-line'}
 			label={shell.menuOpen ? 'Close the menu' : 'Open the menu'}
-			size="sm"
 			placement="right"
 			onclick={() => shell.setMenu(!shell.menuOpen)}
 		/>
@@ -46,14 +45,13 @@
 		<IconButton
 			icon={shell.collapsed ? 'ri-sidebar-unfold-line' : 'ri-sidebar-fold-line'}
 			label={shell.collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'}
-			size="sm"
 			onclick={shell.toggle}
 		/>
 	</div>
 
 	<div class="end">
 		<CommandPalette />
-		<ThemeToggle size="sm" variant="ghost" />
+		<ThemeToggle variant="ghost" />
 		<span class="rule" aria-hidden="true"></span>
 		<AccountMenu {admin} />
 	</div>
@@ -119,8 +117,8 @@
 	.divider,
 	.product {
 		flex-shrink: 0;
-		font-size: var(--text-2xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}

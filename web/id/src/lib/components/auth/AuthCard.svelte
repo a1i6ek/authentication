@@ -74,15 +74,15 @@
 
 	h1 {
 		margin-top: var(--space-3);
-		font-size: var(--text-2xl);
-		font-weight: 700;
+		font-size: var(--font-size-2xl);
+		font-weight: var(--font-weight-semibold);
 		line-height: 1.25;
 		letter-spacing: -0.01em;
 	}
 
 	.subtitle {
 		color: var(--color-text-hint);
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 		line-height: 1.45;
 		overflow-wrap: anywhere;
 	}
@@ -99,7 +99,7 @@
 	}
 
 	.below :global(a) {
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.legal {
@@ -107,7 +107,7 @@
 		flex-wrap: wrap;
 		gap: var(--space-1) var(--space-4);
 		margin-top: var(--space-4);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.legal a {

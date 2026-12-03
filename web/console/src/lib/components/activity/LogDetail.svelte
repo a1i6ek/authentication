@@ -127,13 +127,13 @@
 	.sentence b,
 	.name {
 		color: var(--color-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.detail {
 		margin: var(--space-2) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.detail.danger {
@@ -145,7 +145,7 @@
 		grid-template-columns: 6.5rem minmax(0, 1fr);
 		gap: var(--space-3) var(--space-3);
 		margin: var(--space-5) 0;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	dt {
@@ -182,13 +182,13 @@
 	code {
 		min-width: 0;
 		overflow: hidden;
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
 	small {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 </style>

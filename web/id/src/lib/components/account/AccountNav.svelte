@@ -56,8 +56,8 @@
 		gap: var(--space-1);
 		min-width: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
-		font-weight: 500;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-medium);
 		-webkit-tap-highlight-color: transparent;
 	}
 
@@ -69,7 +69,7 @@
 	}
 
 	a i {
-		font-size: var(--text-2xl);
+		font-size: var(--font-size-2xl);
 		line-height: 1;
 	}
 
@@ -80,7 +80,7 @@
 
 	a[aria-current='page'] {
 		color: var(--color-primary);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	@media (min-width: 56rem) {
@@ -104,7 +104,7 @@
 			height: var(--control-height-lg);
 			padding: 0 var(--space-3);
 			border-radius: var(--radius-control);
-			font-size: var(--text-base);
+			font-size: var(--font-size-md);
 			transition:
 				background-color var(--speed-fast),
 				color var(--speed-fast);

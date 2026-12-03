@@ -65,7 +65,7 @@
 <style>
 	.asks {
 		margin: 0;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	p {
@@ -77,6 +77,6 @@
 		align-items: flex-start;
 		gap: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

@@ -62,7 +62,7 @@
 	header > i {
 		margin-top: var(--nudge-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	.heading {
@@ -73,8 +73,8 @@
 	h2 {
 		margin: 0;
 		overflow: hidden;
-		font-size: var(--text-lg);
-		font-weight: 700;
+		font-size: var(--font-size-lg);
+		font-weight: var(--font-weight-semibold);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

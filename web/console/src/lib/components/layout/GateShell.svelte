@@ -95,7 +95,7 @@
 	}
 
 	h1 {
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	header p {

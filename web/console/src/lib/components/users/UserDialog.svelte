@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { resolve } from '$app/paths';
 	import {
 		type Admin,
 		type Application,
@@ -16,7 +15,6 @@
 		FormSection,
 		FullscreenDialog,
 		Input,
-		LinkButton,
 		PasswordInput,
 		SwitchField,
 		Tabs,
@@ -31,6 +29,7 @@
 	import UserBlock from './UserBlock.svelte';
 	import UserExtraFields from './UserExtraFields.svelte';
 	import UserProviders from './UserProviders.svelte';
+	import UserSessions from './UserSessions.svelte';
 	import UserTwoStep from './UserTwoStep.svelte';
 
 	type Props = {
@@ -92,7 +91,8 @@
 			icon: 'ri-shield-user-line',
 			count: mappings.data?.filter((it) => it.assigned).length,
 			disabled: !editing
-		}
+		},
+		{ value: 'sessions', label: 'Sessions', icon: 'ri-computer-line', disabled: !editing }
 	]);
 
 	$effect(() => {
@@ -212,7 +212,7 @@
 						{/if}
 
 						<SwitchField
-							label="Is Temporary"
+							label="Temporary password"
 							description="The user has to choose a new password the next time they sign in."
 							bind:checked={form.isPasswordTemporary}
 							disabled={!hasPassword}
@@ -249,12 +249,12 @@
 					>
 						<div class="switches">
 							<SwitchField
-								label="Is Active"
+								label="Active"
 								description="An inactive user cannot sign in to any application."
 								bind:checked={form.isActive}
 							/>
 							<SwitchField
-								label="Is Email Verified"
+								label="Email verified"
 								description="Whether the user has confirmed they own this address."
 								bind:checked={form.isEmailVerified}
 							/>
@@ -265,29 +265,21 @@
 						<UserExtraFields {extras} bind:values={form.values} />
 					{/if}
 				</fieldset>
-			{:else if current}
+			{:else if current && value === 'roles'}
 				<RoleMappings userId={current.id} {roles} {applications} {admin} />
+			{:else if current && value === 'sessions'}
+				<UserSessions user={current} {editable} />
 			{/if}
 		{/snippet}
 	</Tabs>
 
 	{#snippet actions()}
-		{#if current}
-			<LinkButton
-				variant="ghost"
-				href={`${resolve('/(panel)/sessions')}?${new URLSearchParams({ user: current.id, email: current.email })}`}
-			>
-				<i class="ri-computer-line" aria-hidden="true"></i>
-				Sessions
-			</LinkButton>
-		{/if}
-
 		{#if editable && tab === 'user'}
 			{#if !created}
 				<Button variant="subtle" onclick={() => (open = false)} disabled={saving}>Cancel</Button>
 			{/if}
 			<Button type="submit" loading={saving} disabled={!canSubmit}>
-				{saving ? 'Saving…' : editing ? 'Save changes' : 'Create user'}
+				{editing ? 'Save changes' : 'Create user'}
 			</Button>
 		{/if}
 	{/snippet}
@@ -308,7 +300,7 @@
 	.mismatch {
 		margin: calc(var(--space-2) * -1) 0 0;
 		color: var(--color-danger);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.switches {

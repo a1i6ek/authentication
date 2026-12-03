@@ -26,8 +26,8 @@
 
 <style>
 	.code :global(input) {
-		font-family: var(--font-mono);
-		font-size: var(--text-2xl);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-2xl);
 		letter-spacing: 0.15em;
 		text-align: center;
 	}

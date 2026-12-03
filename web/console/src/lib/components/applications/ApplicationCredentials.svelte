@@ -243,13 +243,12 @@
 
 				{#if editable}
 					<div class="row">
-						<Button size="sm" onclick={() => (confirmRotate = true)} disabled={busy}>
+						<Button onclick={() => (confirmRotate = true)} disabled={busy}>
 							<i class="ri-refresh-line" aria-hidden="true"></i>
 							Rotate secret
 						</Button>
 						{#if application.previous_secret_until}
 							<Button
-								size="sm"
 								variant="subtle"
 								colorPalette="danger"
 								onclick={() => (confirmEnd = true)}
@@ -287,7 +286,7 @@
 
 				{#if editable}
 					<div class="row">
-						<Button size="sm" onclick={() => (confirmKey = true)} disabled={busy}>
+						<Button onclick={() => (confirmKey = true)} disabled={busy}>
 							<i class="ri-key-2-line" aria-hidden="true"></i>
 							Generate a new key
 						</Button>
@@ -303,7 +302,6 @@
 					/>
 					<div class="row">
 						<Button
-							size="sm"
 							variant="subtle"
 							onclick={register}
 							disabled={busy || (reading.kind !== 'jwks' && reading.kind !== 'jwks_uri')}
@@ -325,7 +323,6 @@
 				<Select label="Method" bind:value={method} options={methods} />
 				<div class="row">
 					<Button
-						size="sm"
 						variant="subtle"
 						onclick={() => (confirmMethod = true)}
 						disabled={busy || method === application.token_auth_method}
@@ -414,11 +411,11 @@
 		margin: 0;
 		overflow-wrap: anywhere;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.facts span:first-child {
 		color: var(--color-text);
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 	}
 </style>

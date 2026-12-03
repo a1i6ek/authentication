@@ -74,7 +74,7 @@
 		</Note>
 	{:else if !readOnly}
 		<div>
-			<Button variant="subtle" size="sm" onclick={add}>
+			<Button variant="subtle" onclick={add}>
 				<i class="ri-add-line" aria-hidden="true"></i>
 				Add mapping
 			</Button>

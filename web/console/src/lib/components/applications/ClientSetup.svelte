@@ -217,17 +217,17 @@
 	h3,
 	h4 {
 		margin: 0;
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 	}
 
 	h4 {
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	header p {
 		margin: var(--nudge-2) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.once {
@@ -242,13 +242,13 @@
 	}
 
 	.once i {
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	.once p {
 		margin: var(--nudge-2) 0 0;
 		color: var(--color-text);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	dl {
@@ -276,7 +276,7 @@
 
 	dt {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	dd {
@@ -290,8 +290,8 @@
 	code {
 		flex: 1;
 		min-width: 0;
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		overflow-wrap: anywhere;
 	}
 
@@ -300,7 +300,7 @@
 		gap: var(--space-2);
 		margin: var(--space-2) 0 0;
 		padding-left: var(--space-5);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	@media (max-width: 40rem) {

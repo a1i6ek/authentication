@@ -35,7 +35,7 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-box);
 		color: var(--color-text);
-		font-weight: 400;
+		font-weight: var(--font-weight-regular);
 		text-decoration: none;
 	}
 

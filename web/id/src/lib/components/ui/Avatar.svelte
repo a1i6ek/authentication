@@ -19,18 +19,18 @@
 		border-radius: 50%;
 		background: var(--color-accent);
 		color: var(--color-accent-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.md {
 		width: 34px;
 		height: 34px;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.lg {
 		width: 64px;
 		height: 64px;
-		font-size: var(--text-xl);
+		font-size: var(--font-size-xl);
 	}
 </style>

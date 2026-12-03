@@ -89,8 +89,8 @@
 
 	text {
 		fill: var(--color-brand);
-		font-family: var(--font-sans);
-		font-weight: 700;
+		font-family: var(--font-family-sans);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.words {
@@ -98,12 +98,12 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		color: var(--color-text-hint);
-		line-height: var(--line-height);
+		line-height: var(--line-height-body);
 	}
 
 	h1 {
 		color: var(--color-text);
-		font-size: var(--text-2xl);
+		font-size: var(--font-size-2xl);
 		line-height: 1.25;
 	}
 

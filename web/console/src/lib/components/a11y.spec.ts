@@ -36,10 +36,13 @@ import Note from './ui/Note.svelte';
 import Skeleton from './ui/Skeleton.svelte';
 import Spinner from './ui/Spinner.svelte';
 import DataTable from './ui/DataTable.svelte';
+import SessionTable from './sessions/SessionTable.svelte';
 import EmptyState from './ui/EmptyState.svelte';
 import MultiSelect from './ui/MultiSelect.svelte';
 import DatePicker from './ui/DatePicker.svelte';
+import IconButton from './ui/IconButton.svelte';
 import Input from './ui/Input.svelte';
+import SearchInput from './ui/SearchInput.svelte';
 import PasswordInput from './ui/PasswordInput.svelte';
 import SegmentedControl from './ui/SegmentedControl.svelte';
 import Select from './ui/Select.svelte';
@@ -209,7 +212,32 @@ describe('the panel is usable without seeing it', () => {
 			empty: 'No flows yet.'
 		}));
 
+	it("one user's sessions, each with its own sign out", () =>
+		expectAccessible(SessionTable, {
+			sessions: [
+				{
+					id: 's1',
+					ip: '203.0.113.7',
+					user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) Chrome/130.0',
+					signed_in_at: '2026-12-01T09:00:00Z',
+					expires_at: '2026-12-31T09:00:00Z',
+					user: { id: 'u1', email: 'ada@example.com', name: 'Ada' }
+				}
+			],
+			empty: 'Not signed in anywhere.',
+			onEnd: () => {}
+		}));
+
 	it('a text input', () => expectAccessible(Input, { label: 'Name', value: '' }));
+
+	it('a text input looking something up', () =>
+		expectAccessible(Input, { label: 'Domain', value: 'example.com', loading: true }));
+
+	it('a search box waiting for its results', () =>
+		expectAccessible(SearchInput, { label: 'Search', value: 'ada', loading: true }));
+
+	it('an icon button that is waiting', () =>
+		expectAccessible(IconButton, { icon: 'ri-refresh-line', label: 'Refresh', loading: true }));
 
 	it("a connection's sign-in settings, trusting the provider's second factor", () =>
 		expectAccessible(SSOSignInTab, {

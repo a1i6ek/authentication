@@ -155,7 +155,7 @@
 			<Button variant="subtle" onclick={() => fill(api)} disabled={!dirty || saving}>Discard</Button
 			>
 			<Button type="submit" loading={saving} disabled={!dirty || saving || name.trim() === ''}>
-				{saving ? 'Saving…' : 'Save changes'}
+				Save changes
 			</Button>
 		</div>
 	{/if}

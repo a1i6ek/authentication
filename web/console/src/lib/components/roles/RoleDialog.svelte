@@ -144,7 +144,7 @@
 {#snippet actions()}
 	<Button variant="subtle" onclick={() => (open = false)} disabled={saving}>Cancel</Button>
 	<Button type="submit" loading={saving} disabled={saving || !ready}>
-		{saving ? 'Saving…' : editing ? 'Save changes' : 'Create role'}
+		{editing ? 'Save changes' : 'Create role'}
 	</Button>
 {/snippet}
 

@@ -233,15 +233,17 @@ every new case.
 - **The project's name** appears only in the brands (`internal/brand`,
   each app's `brand.ts`; `TestNothingElseSpellsTheName`).
 - **Styles:** plain CSS in each app's `src/lib/styles`; colours, spacing,
-  radii, sizes and shadows only from tokens (Stylelint). Each app has its
+  radii, type and shadows only from tokens (Stylelint). Each app has its
   own design system. The console's is the Atlassian Design System's:
   `ads.css` holds its `--ds-*` tokens (generated, never edited),
   `themes.css` maps the panel's names onto them (page #fff light, #0f0f0f
   dark), and buttons (`.control`), fields, checkboxes, toggles, tabs,
-  tables, tags and lozenges follow its components' specs. Text is Inter
-  (shipped); code is Consolas where installed, else the system's monospace
-  (Consolas is Microsoft's, so it is not shipped). Icons are Remix Icon
-  4.8.0 classes (`icons.spec.ts`).
+  tables, tags and lozenges follow its components' specs. Text is Fira
+  Sans and code Fira Mono, both shipped (`fonts.css`). Type comes from the
+  `--font-family-*`, `--font-size-*` (sm 12px labels, md 14px text, lg–2xl
+  16/20/24px titles), `--font-weight-*` (regular, medium, semibold) and
+  `--line-height-*` tokens; Stylelint refuses a raw size or weight. Icons
+  are Remix Icon 4.8.0 classes (`icons.spec.ts`).
 - **SvelteKit 3:** `#lib/...` imports naming the file, no `svelte.config.js`,
   `resolve()` route ids, `refreshAll()`, data fetched in `load`, no browser
   globals while rendering.

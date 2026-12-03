@@ -146,12 +146,12 @@
 						tabindex="-1"
 						aria-hidden="true"
 					/>
-					<Button size="sm" variant="subtle" onclick={() => fileInput?.click()}>
+					<Button variant="subtle" onclick={() => fileInput?.click()}>
 						<i class="ri-upload-2-line" aria-hidden="true"></i>
 						Import JSON
 					</Button>
 				{/if}
-				<Button size="sm" variant="subtle" onclick={exportFile}>
+				<Button variant="subtle" onclick={exportFile}>
 					<i class="ri-download-2-line" aria-hidden="true"></i>
 					Export JSON
 				</Button>
@@ -233,7 +233,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -294,8 +294,8 @@
 
 	code {
 		color: var(--color-text-hint);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-sm);
 		overflow-wrap: anywhere;
 	}
 
@@ -327,7 +327,7 @@
 		align-items: center;
 		gap: var(--space-1);
 		color: var(--color-warning);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	@media (max-width: 40rem) {

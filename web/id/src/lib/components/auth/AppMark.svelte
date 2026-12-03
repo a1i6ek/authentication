@@ -61,6 +61,6 @@
 		background: var(--color-accent);
 		color: var(--color-accent-text);
 		font-size: calc(var(--size) * 0.42);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 </style>

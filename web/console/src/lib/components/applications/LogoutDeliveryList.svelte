@@ -82,20 +82,20 @@
 	}
 
 	.when {
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	code {
 		overflow-wrap: anywhere;
 		color: var(--color-text-hint);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-sm);
 	}
 
 	.detail,
 	.error {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.error {

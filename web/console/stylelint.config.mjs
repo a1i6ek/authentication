@@ -1,7 +1,7 @@
 // Stylelint for this app (make lint). Colours,
-// spacing, radii, font sizes, line heights and shadows come from the theme's
-// tokens: a raw value of any of them is refused outside the files that
-// define the tokens. A fixed dimension (an icon box, a border's width) may
+// spacing, radii, font sizes and weights, line heights and shadows come from
+// the theme's tokens: a raw value of any of them is refused outside the files
+// that define the tokens. A fixed dimension (an icon box, a border's width) may
 // still be written as it is.
 const tokensOnly = {
 	'color-no-hex': true,
@@ -13,6 +13,9 @@ const tokensOnly = {
 		'font-size': ['px'],
 		'line-height': ['px'],
 		'box-shadow': ['px']
+	},
+	'declaration-property-value-allowed-list': {
+		'font-weight': ['/^var\\(--font-weight-[a-z]+\\)$/', 'inherit']
 	}
 };
 
@@ -41,8 +44,9 @@ export default {
 		{ files: ['**/*.svelte'], customSyntax: 'postcss-html' },
 		{
 			// Where the tokens are made: the theme's generated stylesheet,
-			// with font names as each platform spells them.
-			files: ['src/lib/styles/themes.css', 'src/lib/styles/ads.css'],
+			// with font names as each platform spells them, and the faces
+			// shipped, each declaring its own weight.
+			files: ['src/lib/styles/themes.css', 'src/lib/styles/ads.css', 'src/lib/styles/fonts.css'],
 			rules: {
 				...Object.fromEntries(Object.keys(tokensOnly).map((rule) => [rule, null])),
 				'value-keyword-case': null,

@@ -189,17 +189,17 @@
 		align-items: center;
 		gap: var(--nudge-6);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.stat strong {
-		font-size: var(--text-xl);
-		font-weight: 700;
+		font-size: var(--font-size-xl);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.stat small {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.columns {
@@ -218,7 +218,7 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.checks li {
@@ -234,7 +234,7 @@
 	}
 
 	code {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 		font-size: 0.92em;
 	}
 
@@ -243,7 +243,7 @@
 		padding: var(--space-2) var(--space-3);
 		border-radius: var(--radius-box);
 		background: var(--surface-info);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.5;
 	}
 

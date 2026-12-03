@@ -20,7 +20,7 @@ type Options<T> = {
  * client call's answer, rather than reloading everything.
  */
 export function submit<T>(options: Options<T>): SubmitFunction {
-	return ({ formData, cancel }) => {
+	return ({ formElement, formData, cancel }) => {
 		if (options.when && !options.when()) {
 			cancel();
 			return;
@@ -28,8 +28,10 @@ export function submit<T>(options: Options<T>): SubmitFunction {
 
 		formData.set('input', JSON.stringify(options.input()));
 		options.pending?.(true);
+		const release = holdFields(formElement);
 
 		return async ({ result }) => {
+			release();
 			options.pending?.(false);
 
 			switch (result.type) {
@@ -52,5 +54,31 @@ export function submit<T>(options: Options<T>): SubmitFunction {
 					);
 			}
 		};
+	};
+}
+
+/**
+ * While a form is on its way, its fields take no more changes: what was sent is what the page will
+ * show when the answer comes. The form says it is busy (styled in components.css) and its text
+ * fields turn read-only, which keeps focus where it was, unlike disabling them; only those this
+ * made read-only are given back.
+ */
+function holdFields(form: HTMLFormElement): () => void {
+	const fields = [
+		...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+	].filter((field) => !field.readOnly);
+
+	form.setAttribute('aria-busy', 'true');
+	for (const field of fields) {
+		field.readOnly = true;
+		field.dataset.held = '';
+	}
+
+	return () => {
+		form.removeAttribute('aria-busy');
+		for (const field of fields) {
+			field.readOnly = false;
+			delete field.dataset.held;
+		}
 	};
 }

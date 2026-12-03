@@ -44,7 +44,7 @@
 <style>
 	code {
 		margin-right: var(--space-1);
-		font-family: var(--font-mono);
-		font-weight: 700;
+		font-family: var(--font-family-mono);
+		font-weight: var(--font-weight-semibold);
 	}
 </style>

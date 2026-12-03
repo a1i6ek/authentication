@@ -255,9 +255,7 @@
 		<div class="row">
 			<Panel title="Recent activity" icon="ri-history-line" flush>
 				{#snippet meta()}
-					<LinkButton href={resolve('/(panel)/logs')} variant="ghost" size="sm">
-						View all
-					</LinkButton>
+					<LinkButton href={resolve('/(panel)/logs')} variant="ghost">View all</LinkButton>
 				{/snippet}
 				<ActivityFeed events={overview.activity} />
 			</Panel>

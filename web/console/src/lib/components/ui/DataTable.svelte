@@ -86,7 +86,7 @@
 	   which the narrow layout shows beside the value, and every part keeps its
 	   table role, which a layout that is not a grid would otherwise drop. */
 	$effect(() => {
-		const labels = columns.map((column) => column.label ?? '');
+		const labels = columns.map((column) => (column.hideLabel ? '' : (column.label ?? '')));
 		void rows.length;
 		if (!table) return;
 
@@ -138,7 +138,11 @@
 								class:end={column.align === 'end'}
 								class:grow={column.grow}
 							>
-								{column.label}
+								{#if column.hideLabel}
+									<span class="sr-only">{column.label}</span>
+								{:else}
+									{column.label}
+								{/if}
 							</th>
 						{/each}
 						{#if onOpen}
@@ -248,7 +252,7 @@
 		width: 100%;
 		border-collapse: separate;
 		border-spacing: 0;
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 	}
 
 	/* The cells of a row come from the caller's snippet and carry its scope,
@@ -277,9 +281,9 @@
 		border-bottom: var(--ds-border-width) solid var(--ds-border);
 		background: var(--ds-surface-sunken);
 		color: var(--ds-text-subtle);
-		font-size: var(--text-xs);
-		font-weight: 700;
-		line-height: var(--leading-xs);
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
+		line-height: var(--line-height-sm);
 	}
 
 	th.grow {
@@ -402,14 +406,14 @@
 		padding: var(--space-6) var(--space-4);
 		border-top: var(--ds-border-width) solid var(--ds-border);
 		color: var(--ds-text-subtle);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-align: center;
 	}
 
 	.empty strong {
 		color: var(--ds-text);
-		font-size: var(--text-base);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.empty-hint {
@@ -465,14 +469,14 @@
 			padding: 0 var(--space-4);
 			border: none;
 			box-shadow: none;
-			line-height: var(--leading-md);
+			line-height: var(--line-height-md);
 		}
 
 		th.tick :global([data-part='label']) {
 			display: inline;
 			color: var(--ds-text-subtle);
-			font-size: var(--text-xs);
-			font-weight: 700;
+			font-size: var(--font-size-sm);
+			font-weight: var(--font-weight-semibold);
 		}
 
 		.table-card:not(.selectable) thead {
@@ -525,8 +529,8 @@
 			flex: none;
 			max-width: 45%;
 			color: var(--ds-text-subtle);
-			font-size: var(--text-xs);
-			font-weight: 700;
+			font-size: var(--font-size-sm);
+			font-weight: var(--font-weight-semibold);
 			text-align: left;
 			content: attr(data-label);
 		}

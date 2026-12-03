@@ -192,7 +192,7 @@
 		<Button variant="subtle" onclick={() => (open = false)} disabled={saving}>Cancel</Button>
 
 		<Button type="submit" loading={saving} disabled={!canSubmit}>
-			{saving ? 'Saving…' : editing ? 'Save changes' : 'Create administrator'}
+			{editing ? 'Save changes' : 'Create administrator'}
 		</Button>
 	{/snippet}
 </FullscreenDialog>
@@ -201,6 +201,6 @@
 	.problem {
 		margin: calc(var(--space-2) * -1) 0 0;
 		color: var(--color-danger);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

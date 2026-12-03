@@ -90,7 +90,7 @@
 			<Button variant="subtle" onclick={() => fill(api)} disabled={!dirty || saving}>Discard</Button
 			>
 			<Button type="submit" loading={saving} disabled={!dirty || !valid || saving}>
-				{saving ? 'Saving…' : 'Save scopes'}
+				Save scopes
 			</Button>
 		</div>
 	{/if}
@@ -104,14 +104,14 @@
 	.lead {
 		margin: 0 0 var(--space-4);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.5;
 	}
 
 	.warning {
 		margin: var(--space-3) 0 0;
 		color: var(--color-danger);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.actions {

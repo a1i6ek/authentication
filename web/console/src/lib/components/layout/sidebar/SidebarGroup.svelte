@@ -84,8 +84,8 @@
 		background: transparent;
 		color: var(--color-text-hint);
 		font: inherit;
-		font-size: var(--text-2xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		text-align: left;

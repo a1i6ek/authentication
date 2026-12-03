@@ -96,12 +96,12 @@
 
 	.hint {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	strong {
-		font-size: 1.714rem;
-		font-weight: 700;
+		font-size: var(--font-size-2xl);
+		font-weight: var(--font-weight-semibold);
 		line-height: 1.3;
 		font-variant-numeric: tabular-nums;
 	}
@@ -134,11 +134,11 @@
 	}
 
 	.name {
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.alert {
 		margin-top: var(--space-3);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

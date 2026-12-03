@@ -47,7 +47,7 @@
 
 	.name {
 		overflow: hidden;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

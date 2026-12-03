@@ -84,9 +84,7 @@
 			<i class="ri-arrow-left-line" aria-hidden="true"></i>
 			Back
 		</Button>
-		<Button type="submit" loading={saving} disabled={saving || !ready}>
-			{saving ? 'Creating…' : 'Create application'}
-		</Button>
+		<Button type="submit" loading={saving} disabled={saving || !ready}>Create application</Button>
 	{:else}
 		<Button variant="subtle" onclick={() => (open = false)}>Done</Button>
 		<Button onclick={openConnect}>
@@ -164,12 +162,12 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.note {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

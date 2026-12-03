@@ -113,8 +113,8 @@
 	.slug,
 	.host {
 		color: var(--color-text-hint);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	.status {

@@ -101,9 +101,9 @@
 <style>
 	h3 {
 		margin: 0 0 var(--space-2);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		color: var(--color-text-hint);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	ul {
@@ -127,7 +127,7 @@
 
 	.meta {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.meta a {
@@ -139,6 +139,6 @@
 	.confirm {
 		margin-right: auto;
 		align-self: center;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 </style>

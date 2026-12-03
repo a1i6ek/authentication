@@ -208,7 +208,7 @@
 	details summary {
 		color: var(--color-text-hint);
 		cursor: pointer;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.secret {
@@ -219,8 +219,8 @@
 	}
 
 	.secret code {
-		font-family: var(--font-mono);
-		font-size: var(--text-base);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		overflow-wrap: anywhere;
 	}
 

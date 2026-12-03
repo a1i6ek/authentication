@@ -88,15 +88,15 @@
 
 	header h4 {
 		margin: 0;
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 	}
 
 	header p,
 	.summary {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
-		line-height: var(--leading-md);
+		font-size: var(--font-size-md);
+		line-height: var(--line-height-md);
 	}
 
 	.notes {
@@ -106,7 +106,7 @@
 		margin: 0;
 		padding-left: var(--space-4);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
-		line-height: var(--leading-md);
+		font-size: var(--font-size-md);
+		line-height: var(--line-height-md);
 	}
 </style>

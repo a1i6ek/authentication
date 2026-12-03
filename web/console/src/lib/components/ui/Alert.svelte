@@ -37,15 +37,15 @@
 		border-radius: var(--ds-radius-medium);
 		background: var(--tone-surface);
 		color: var(--ds-text);
-		font-size: var(--text-base);
-		line-height: var(--leading-md);
+		font-size: var(--font-size-md);
+		line-height: var(--line-height-md);
 	}
 
 	.alert > i {
 		flex-shrink: 0;
 		color: var(--tone);
 		font-size: var(--icon-lg);
-		line-height: var(--leading-md);
+		line-height: var(--line-height-md);
 	}
 
 	.body {

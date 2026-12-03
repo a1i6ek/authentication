@@ -123,7 +123,7 @@
 		emptyHint="Try other words, or clear the search."
 	>
 		{#snippet emptyAction()}
-			<Button variant="subtle" size="sm" onclick={() => (search = '')}>Clear search</Button>
+			<Button variant="subtle" onclick={() => (search = '')}>Clear search</Button>
 		{/snippet}
 	</SSOTable>
 
