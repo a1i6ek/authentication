@@ -56,7 +56,7 @@
 
 	h1 {
 		margin: 0;
-		font-size: var(--text-2xl);
+		font-size: var(--font-size-2xl);
 		line-height: 1.2;
 		overflow-wrap: anywhere;
 	}

@@ -17,8 +17,8 @@
 	{@render children()}
 
 	<div class="foot">
-		<Button size="sm" variant="subtle" onclick={oncancel}>Cancel</Button>
-		<Button size="sm" onclick={onadd} disabled={count === 0}>
+		<Button variant="subtle" onclick={oncancel}>Cancel</Button>
+		<Button onclick={onadd} disabled={count === 0}>
 			Add{count > 0 ? ` ${count}` : ''}
 		</Button>
 	</div>

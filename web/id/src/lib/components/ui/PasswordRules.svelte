@@ -53,7 +53,7 @@
 		margin: 0;
 		padding: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		list-style: none;
 	}
 
@@ -64,7 +64,7 @@
 	}
 
 	li i {
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	.met {

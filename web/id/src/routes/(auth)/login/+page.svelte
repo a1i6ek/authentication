@@ -401,7 +401,7 @@
 	.aside {
 		display: block;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.identity {
@@ -420,7 +420,7 @@
 		white-space: nowrap;
 		flex: 1;
 		min-width: 0;
-		font-weight: 400;
+		font-weight: var(--font-weight-regular);
 	}
 
 	.username {

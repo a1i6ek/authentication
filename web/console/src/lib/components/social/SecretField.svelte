@@ -88,7 +88,7 @@
 
 		{#if stored}
 			<div class="actions">
-				<Button size="sm" variant="subtle" onclick={keep}>Keep the stored one</Button>
+				<Button variant="subtle" onclick={keep}>Keep the stored one</Button>
 			</div>
 		{/if}
 	{:else}
@@ -104,18 +104,18 @@
 		<div class="actions">
 			{#if showing === 'revealed'}
 				<span class="copy"><CopyButton value={secret} {label} /></span>
-				<Button size="sm" variant="subtle" onclick={hide}>
+				<Button variant="subtle" onclick={hide}>
 					<i class="ri-eye-off-line" aria-hidden="true"></i>
 					Hide
 				</Button>
 			{:else}
-				<Button size="sm" variant="subtle" {loading} disabled={loading} onclick={reveal}>
+				<Button variant="subtle" {loading} disabled={loading} onclick={reveal}>
 					<i class="ri-eye-line" aria-hidden="true"></i>
 					Reveal
 				</Button>
 			{/if}
 
-			<Button size="sm" variant="subtle" onclick={replace}>
+			<Button variant="subtle" onclick={replace}>
 				<i class="ri-pencil-line" aria-hidden="true"></i>
 				Replace
 			</Button>
@@ -147,6 +147,6 @@
 	.error {
 		margin: 0;
 		color: var(--color-danger);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

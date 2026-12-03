@@ -41,13 +41,13 @@
 	.title {
 		overflow: hidden;
 		color: var(--color-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 		text-overflow: ellipsis;
 	}
 
 	.mono {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	/* A description takes the width the column already has, and is cut there,
@@ -57,7 +57,7 @@
 		min-width: 100%;
 		overflow: hidden;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-overflow: ellipsis;
 	}
 </style>

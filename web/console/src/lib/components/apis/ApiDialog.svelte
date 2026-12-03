@@ -163,8 +163,6 @@
 
 	{#snippet actions()}
 		<Button variant="subtle" onclick={() => (open = false)} disabled={saving}>Cancel</Button>
-		<Button type="submit" loading={saving} disabled={saving || !ready}>
-			{saving ? 'Creating…' : 'Create API'}
-		</Button>
+		<Button type="submit" loading={saving} disabled={saving || !ready}>Create API</Button>
 	{/snippet}
 </FullscreenDialog>

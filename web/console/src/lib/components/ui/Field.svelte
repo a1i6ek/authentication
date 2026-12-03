@@ -36,7 +36,9 @@
 	</div>
 
 	{#if error}
-		<Field.ErrorText>{error}</Field.ErrorText>
+		<Field.ErrorText
+			><i class="ri-error-warning-fill" aria-hidden="true"></i><span>{error}</span></Field.ErrorText
+		>
 	{:else if hint}
 		<Field.HelperText>{hint}</Field.HelperText>
 	{/if}

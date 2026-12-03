@@ -49,7 +49,6 @@
 						<Tag tone="info" strong>This device</Tag>
 					{:else if session.active && onEnd}
 						<Button
-							size="sm"
 							variant="subtle"
 							colorPalette="danger"
 							loading={ending === session.id}
@@ -81,10 +80,10 @@
 		flex-wrap: wrap;
 		gap: 0 var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.ip {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 	}
 </style>

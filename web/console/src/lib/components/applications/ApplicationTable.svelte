@@ -127,15 +127,15 @@
 		display: inline-block;
 		max-width: 16rem;
 		overflow: hidden;
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
 	.more {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.empty {
@@ -144,8 +144,8 @@
 
 	.count {
 		color: var(--color-text);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		text-decoration: underline;
 		text-decoration-color: var(--color-border);
 		text-underline-offset: 3px;

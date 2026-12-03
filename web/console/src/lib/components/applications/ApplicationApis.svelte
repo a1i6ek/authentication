@@ -182,20 +182,20 @@
 	.lead {
 		margin: 0 0 var(--space-4);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.45;
 	}
 
 	.muted {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.summary {
 		margin: 0 0 var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.summary strong {
@@ -239,8 +239,8 @@
 	}
 
 	code {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		overflow-wrap: anywhere;
 	}
 
@@ -253,7 +253,7 @@
 		align-items: center;
 		gap: var(--nudge-4);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.scopes {
@@ -267,7 +267,7 @@
 		justify-content: space-between;
 		margin-bottom: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.scopes-head button {
@@ -276,7 +276,7 @@
 		background: none;
 		color: var(--color-text);
 		font: inherit;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 		cursor: pointer;
 	}
 
@@ -310,7 +310,7 @@
 		margin: 0;
 		padding: 0 var(--space-3) var(--space-3);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.empty {
@@ -329,7 +329,7 @@
 
 	.empty p {
 		margin: var(--nudge-2) 0 0;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.empty a {

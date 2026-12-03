@@ -287,7 +287,7 @@
 >
 	{#snippet emptyAction()}
 		{#if filtered}
-			<Button variant="subtle" size="sm" onclick={clear}>Clear search and filters</Button>
+			<Button variant="subtle" onclick={clear}>Clear search and filters</Button>
 		{/if}
 	{/snippet}
 </ActivityTable>
@@ -305,7 +305,6 @@
 		{#if entry.actor && entry.actor !== 'A user'}
 			<Button
 				variant="subtle"
-				size="sm"
 				icon="ri-user-search-line"
 				onclick={() => narrow({ actor: entry.actor })}
 			>
@@ -313,12 +312,7 @@
 			</Button>
 		{/if}
 		{#if entry.ip}
-			<Button
-				variant="subtle"
-				size="sm"
-				icon="ri-map-pin-line"
-				onclick={() => narrow({ ip: entry.ip })}
-			>
+			<Button variant="subtle" icon="ri-map-pin-line" onclick={() => narrow({ ip: entry.ip })}>
 				Everything from this address
 			</Button>
 		{/if}
@@ -348,13 +342,13 @@
 	}
 
 	.chips code {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 	}
 
 	.total {
 		margin: 0 0 var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		font-variant-numeric: tabular-nums;
 	}
 

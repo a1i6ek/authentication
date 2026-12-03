@@ -108,9 +108,7 @@
 			<Button variant="subtle" onclick={() => form.fill(application)} disabled={saving}>
 				Discard
 			</Button>
-			<Button type="submit" loading={saving} disabled={saving || !form.ready}>
-				{saving ? 'Saving…' : 'Save changes'}
-			</Button>
+			<Button type="submit" loading={saving} disabled={saving || !form.ready}>Save changes</Button>
 		</div>
 
 		{#if application.client_id !== ADMIN_CLI}

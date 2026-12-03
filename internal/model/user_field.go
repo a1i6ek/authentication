@@ -244,7 +244,7 @@ func BuiltinFields() []UserField {
 		},
 		{
 			Name:      FieldIsEmailVerifiedName,
-			Label:     "Is Email Verified",
+			Label:     "Email verified",
 			Type:      FieldBool,
 			IsBuiltin: true,
 			Position:  2,
@@ -267,14 +267,14 @@ func BuiltinFields() []UserField {
 		},
 		{
 			Name:      FieldIsActiveName,
-			Label:     "Is Active",
+			Label:     "Active",
 			Type:      FieldBool,
 			IsBuiltin: true,
 			Position:  5,
 		},
 		{
 			Name:      FieldIsPasswordTemporaryName,
-			Label:     "Is Temporary",
+			Label:     "Temporary password",
 			Type:      FieldBool,
 			IsBuiltin: true,
 			Position:  6,

@@ -141,11 +141,7 @@
 >
 	{#snippet emptyAction()}
 		{#if narrowed}
-			<Button
-				variant="subtle"
-				size="sm"
-				onclick={() => setSearchParams({ search: '', user: '', email: '' })}
-			>
+			<Button variant="subtle" onclick={() => setSearchParams({ search: '', user: '', email: '' })}>
 				Clear search and filters
 			</Button>
 		{/if}

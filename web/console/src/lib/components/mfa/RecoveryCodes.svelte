@@ -66,8 +66,8 @@
 	}
 
 	.codes code {
-		font-family: var(--font-mono);
-		font-size: var(--text-lg);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-lg);
 		letter-spacing: 0.04em;
 	}
 

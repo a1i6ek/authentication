@@ -64,8 +64,8 @@
 	}
 
 	.label {
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.chips {
@@ -84,8 +84,8 @@
 		border-radius: var(--radius-lg);
 		background: transparent;
 		color: var(--color-text-hint);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		cursor: pointer;
 	}
 
@@ -102,8 +102,8 @@
 		border-radius: var(--radius-control-sm);
 		background: var(--color-field);
 		color: var(--color-text);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	.extra:hover:not(:focus) {
@@ -119,7 +119,7 @@
 	.param {
 		overflow-wrap: anywhere;
 		color: var(--color-text-hint);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-sm);
 	}
 </style>

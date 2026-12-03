@@ -128,7 +128,7 @@
 
 	.text span {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	@media (min-width: 40rem) {

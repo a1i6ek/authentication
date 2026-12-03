@@ -53,7 +53,7 @@
 
 	.chevron {
 		color: var(--color-text-hint);
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 		line-height: 1.2;
 		transition: transform 120ms ease;
 	}
@@ -70,7 +70,7 @@
 
 	.description {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.body {

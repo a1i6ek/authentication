@@ -117,7 +117,7 @@
 
 	.sentence {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.actor {
@@ -133,14 +133,14 @@
 	.sentence b,
 	.name {
 		color: var(--color-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.detail {
 		display: block;
 		margin-top: var(--nudge-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.detail.danger {
@@ -153,18 +153,18 @@
 	}
 
 	code {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	small {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	time {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}

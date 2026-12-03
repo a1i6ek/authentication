@@ -24,7 +24,7 @@
 		{#if children}
 			{@render children()}
 		{:else}
-			<Button colorPalette="danger" variant="subtle" size="sm" {onclick}>
+			<Button colorPalette="danger" variant="subtle" {onclick}>
 				<i class="ri-delete-bin-line" aria-hidden="true"></i>
 				{label}
 			</Button>

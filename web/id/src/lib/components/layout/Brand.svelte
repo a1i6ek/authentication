@@ -16,8 +16,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
-		font-weight: 700;
-		font-size: var(--text-lg);
+		font-weight: var(--font-weight-semibold);
+		font-size: var(--font-size-lg);
 		color: var(--color-text);
 	}
 

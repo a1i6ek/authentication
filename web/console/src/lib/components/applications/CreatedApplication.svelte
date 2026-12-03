@@ -67,19 +67,19 @@
 
 	.mark {
 		color: var(--color-success);
-		font-size: var(--text-2xl);
+		font-size: var(--font-size-2xl);
 		line-height: 1;
 	}
 
 	h3 {
 		margin: 0;
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	header p,
 	.next {
 		margin: var(--nudge-2) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

@@ -37,8 +37,8 @@
 		border-radius: var(--radius-control);
 		background: var(--color-field);
 		color: var(--color-text);
-		font-size: var(--text-base);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 		text-decoration: none;
 		transition: background-color var(--speed);
 	}

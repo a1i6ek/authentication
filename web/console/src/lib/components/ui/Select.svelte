@@ -150,7 +150,9 @@
 	<ArkSelect.HiddenSelect />
 
 	{#if error}
-		<span id="{uid}-error" data-part="error-text">{error}</span>
+		<span id="{uid}-error" data-part="error-text"
+			><i class="ri-error-warning-fill" aria-hidden="true"></i><span>{error}</span></span
+		>
 	{:else if hint}
 		<span id="{uid}-hint" data-part="helper-text">{hint}</span>
 	{/if}

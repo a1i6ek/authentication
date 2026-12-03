@@ -156,15 +156,15 @@
 	.identifier code {
 		overflow-wrap: anywhere;
 		color: var(--color-text-hint);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	.description {
 		margin: var(--space-1) 0 0;
 		max-width: 75ch;
 		color: var(--color-text-hint);
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 	}
 
 	.panel {

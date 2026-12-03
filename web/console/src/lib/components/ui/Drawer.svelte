@@ -37,7 +37,7 @@
 						<Dialog.Title>{title}</Dialog.Title>
 						{#if subtitle}<Dialog.Description>{subtitle}</Dialog.Description>{/if}
 					</div>
-					<IconButton icon="ri-close-line" label="Close" size="sm" onclick={() => (open = false)} />
+					<IconButton icon="ri-close-line" label="Close" onclick={() => (open = false)} />
 				</header>
 
 				<div class="body">{@render children()}</div>
@@ -64,14 +64,14 @@
 
 	.heading :global([data-scope='dialog'][data-part='title']) {
 		margin: 0;
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 		overflow-wrap: anywhere;
 	}
 
 	.heading :global([data-scope='dialog'][data-part='description']) {
 		margin: var(--nudge-2) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.body {

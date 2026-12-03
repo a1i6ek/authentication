@@ -62,14 +62,14 @@
 
 	h2 {
 		margin: 0;
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	.lead {
 		margin: 0 0 var(--space-2);
 		max-width: 75ch;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.5;
 	}
 </style>

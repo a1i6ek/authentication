@@ -222,7 +222,7 @@
 
 	.axis {
 		fill: var(--color-text-hint);
-		font-size: var(--text-2xs);
+		font-size: var(--font-size-sm);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -258,7 +258,7 @@
 		background: var(--tooltip-surface);
 		box-shadow: var(--shadow-panel);
 		color: var(--tooltip-text);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1;
 		text-align: center;
 		white-space: nowrap;
@@ -267,7 +267,7 @@
 	}
 
 	.primary {
-		font-weight: bold;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.secondary {

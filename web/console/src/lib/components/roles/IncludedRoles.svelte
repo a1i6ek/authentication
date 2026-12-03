@@ -74,12 +74,7 @@
 >
 	{#snippet action()}
 		{#if editable && !adding}
-			<Button
-				size="sm"
-				variant="subtle"
-				onclick={() => (adding = true)}
-				disabled={scope === undefined}
-			>
+			<Button variant="subtle" onclick={() => (adding = true)} disabled={scope === undefined}>
 				<i class="ri-add-line" aria-hidden="true"></i>
 				Add roles
 			</Button>
@@ -166,15 +161,15 @@
 
 	.name {
 		color: var(--color-text);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 		white-space: nowrap;
 	}
 
 	.description {
 		overflow: hidden;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -185,7 +180,7 @@
 		border: 1px dashed var(--color-border);
 		border-radius: var(--radius-box);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-align: center;
 	}
 
@@ -194,7 +189,7 @@
 		flex-direction: column;
 		gap: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.badges {

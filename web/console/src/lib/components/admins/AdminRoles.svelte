@@ -128,7 +128,6 @@
 
 	<div>
 		<Button
-			size="sm"
 			variant="subtle"
 			onclick={() => (rows = [...rows, { key: nextKey(), role: '', scope: PANEL }])}
 		>
@@ -164,7 +163,7 @@
 	.hint {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.4;
 	}
 
@@ -185,7 +184,7 @@
 		grid-column: 1 / -1;
 		margin: calc(var(--space-2) * -1) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		font-style: italic;
 	}
 
@@ -198,8 +197,8 @@
 
 	.label {
 		padding-top: var(--nudge-4);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.badges {

@@ -93,8 +93,8 @@
 
 	.names strong {
 		overflow: hidden;
-		font-size: var(--text-xl);
-		font-weight: 700;
+		font-size: var(--font-size-xl);
+		font-weight: var(--font-weight-semibold);
 		line-height: 1.25;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -106,7 +106,7 @@
 		gap: var(--space-1);
 		min-width: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		white-space: nowrap;
 	}
 
@@ -122,12 +122,12 @@
 		display: flex;
 		justify-content: space-between;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.count strong {
 		color: var(--color-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.meter {
@@ -154,7 +154,7 @@
 
 	.progress small {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

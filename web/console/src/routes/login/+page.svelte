@@ -130,9 +130,7 @@
 				/>
 			{/key}
 
-			<Button type="submit" size="lg" loading={submitting} disabled={!canVerify}>
-				{submitting ? 'Verifying…' : 'Verify'}
-			</Button>
+			<Button type="submit" size="lg" loading={submitting} disabled={!canVerify}>Verify</Button>
 
 			{#if passkeys}
 				<Button variant="subtle" size="lg" disabled={submitting} onclick={verifyWithPasskey}>
@@ -167,9 +165,7 @@
 
 			<PasswordInput label="Password" bind:value={password} disabled={submitting} required />
 
-			<Button type="submit" size="lg" loading={submitting} disabled={!canSubmit}>
-				{submitting ? 'Signing in…' : 'Sign in'}
-			</Button>
+			<Button type="submit" size="lg" loading={submitting} disabled={!canSubmit}>Sign in</Button>
 		</form>
 	</GateShell>
 {/if}

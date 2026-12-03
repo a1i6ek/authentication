@@ -59,14 +59,14 @@
 
 	legend {
 		padding: 0;
-		font-size: var(--text-lg);
-		font-weight: 700;
+		font-size: var(--font-size-lg);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.lead {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.options {
@@ -120,7 +120,7 @@
 		height: 36px;
 		border-radius: var(--radius-lg);
 		background: var(--color-secondary);
-		font-size: var(--text-lg);
+		font-size: var(--font-size-lg);
 	}
 
 	.chosen .mark {
@@ -132,11 +132,11 @@
 		display: grid;
 		gap: var(--nudge-2);
 		min-width: 0;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.text strong {
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 	}
 
 	.detail {
@@ -155,7 +155,7 @@
 		gap: var(--nudge-2);
 		margin-top: var(--space-1);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.facts i {

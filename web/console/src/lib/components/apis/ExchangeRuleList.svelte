@@ -187,7 +187,7 @@
 	legend {
 		margin-bottom: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.choices {

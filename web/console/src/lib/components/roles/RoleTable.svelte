@@ -123,9 +123,9 @@
 
 	.name {
 		margin-right: var(--space-1);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.text {
@@ -146,7 +146,7 @@
 	.empty,
 	.more {
 		color: var(--color-text-disabled);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.more {
@@ -155,8 +155,8 @@
 
 	.count {
 		color: var(--color-text);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		text-decoration: underline;
 		text-decoration-color: var(--color-border);
 		text-underline-offset: 3px;

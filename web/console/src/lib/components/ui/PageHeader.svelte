@@ -71,7 +71,7 @@
 		align-items: center;
 		gap: var(--nudge-6);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.separator {
@@ -108,8 +108,8 @@
 		overflow: hidden;
 		margin: 0;
 		color: var(--color-text);
-		font-size: var(--text-2xl);
-		font-weight: 700;
+		font-size: var(--font-size-2xl);
+		font-weight: var(--font-weight-semibold);
 		letter-spacing: -0.01em;
 		line-height: 1.2;
 		text-overflow: ellipsis;
@@ -121,9 +121,9 @@
 		border-radius: var(--radius-round);
 		background: var(--color-secondary);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 		font-variant-numeric: tabular-nums;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 		line-height: 1.5;
 	}
 
@@ -149,7 +149,7 @@
 
 	.secondary :global(.total) {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		white-space: nowrap;
 	}
 
@@ -157,13 +157,13 @@
 		max-width: 75ch;
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 		line-height: 1.55;
 	}
 
 	@media (max-width: 34rem) {
 		h1 {
-			font-size: var(--text-xl);
+			font-size: var(--font-size-xl);
 		}
 
 		.title-row {

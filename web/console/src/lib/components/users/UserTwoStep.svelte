@@ -58,12 +58,7 @@
 
 			{#snippet end()}
 				{#if editable}
-					<Button
-						size="sm"
-						variant="subtle"
-						colorPalette="danger"
-						onclick={() => (confirming = true)}
-					>
+					<Button variant="subtle" colorPalette="danger" onclick={() => (confirming = true)}>
 						Reset
 					</Button>
 				{/if}

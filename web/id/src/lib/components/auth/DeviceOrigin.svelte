@@ -39,7 +39,7 @@
 
 	h2 {
 		margin: 0;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	dl {
@@ -47,7 +47,7 @@
 		grid-template-columns: max-content 1fr;
 		gap: var(--nudge-4) var(--space-3);
 		margin: 0;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	dt {
@@ -62,6 +62,6 @@
 	p {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

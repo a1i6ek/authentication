@@ -54,14 +54,14 @@
 
 		<ol class="steps">
 			<li>
-				<Button size="sm" variant="subtle" onclick={() => onTab('connect')}>
+				<Button variant="subtle" onclick={() => onTab('connect')}>
 					<i class="ri-plug-line" aria-hidden="true"></i>
 					Follow the setup guide
 				</Button>
 				<span>Working code for your framework, made from these values.</span>
 			</li>
 			<li>
-				<Button size="sm" variant="subtle" onclick={() => onTab('apis')}>
+				<Button variant="subtle" onclick={() => onTab('apis')}>
 					<i class="ri-code-box-line" aria-hidden="true"></i>
 					Give it an API
 				</Button>
@@ -94,8 +94,8 @@
 
 	dt {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	dd {
@@ -117,6 +117,6 @@
 		align-items: center;
 		gap: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

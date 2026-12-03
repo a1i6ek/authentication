@@ -37,7 +37,10 @@
 			notify.success(next ? 'User blocked' : 'User unblocked');
 			confirming = false;
 			onchanged(next);
-			await queryClient.invalidateQueries({ queryKey: keys.users.all });
+			await Promise.all([
+				queryClient.invalidateQueries({ queryKey: keys.users.all }),
+				queryClient.invalidateQueries({ queryKey: keys.sessions.all })
+			]);
 		} catch (err) {
 			notify.error(err, next ? 'Could not block this user' : 'Could not unblock this user');
 		} finally {
@@ -64,7 +67,6 @@
 			{#snippet end()}
 				{#if editable}
 					<Button
-						size="sm"
 						variant="subtle"
 						colorPalette={blocked ? 'neutral' : 'danger'}
 						onclick={() => (confirming = true)}

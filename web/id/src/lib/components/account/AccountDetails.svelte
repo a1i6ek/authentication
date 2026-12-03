@@ -44,18 +44,18 @@
 
 	dt {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	dd {
 		margin: var(--space-1) 0 0;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 		overflow-wrap: anywhere;
 	}
 
 	code {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		font-weight: 400;
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-regular);
 	}
 </style>

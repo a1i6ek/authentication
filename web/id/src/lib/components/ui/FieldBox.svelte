@@ -75,7 +75,7 @@
 	.under > p {
 		margin: 0;
 		padding: 0 var(--nudge-12);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 		line-height: 1.45;
 	}
 
@@ -90,7 +90,7 @@
 	.under > :global(a) {
 		margin-left: auto;
 		padding-right: var(--nudge-12);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		white-space: nowrap;
 	}
 </style>

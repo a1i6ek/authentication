@@ -122,12 +122,12 @@
 	}
 
 	.mono {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	.empty {
 		color: var(--color-text-disabled);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

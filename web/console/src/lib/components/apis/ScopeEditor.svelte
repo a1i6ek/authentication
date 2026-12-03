@@ -68,7 +68,6 @@
 							<IconButton
 								icon="ri-delete-bin-line"
 								label="Remove {row.name || 'this scope'}"
-								size="sm"
 								colorPalette="danger"
 								placement="left"
 								onclick={() => (rows = rows.filter((it) => it.key !== row.key))}
@@ -87,7 +86,7 @@
 
 	{#if editable}
 		<div>
-			<Button size="sm" variant="subtle" onclick={add}>
+			<Button variant="subtle" onclick={add}>
 				<i class="ri-add-line" aria-hidden="true"></i>
 				Add scope
 			</Button>
@@ -122,8 +121,8 @@
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-secondary-alt);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.row + .row {
@@ -149,7 +148,7 @@
 		background: var(--color-field);
 		color: var(--color-text);
 		font: inherit;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	input:hover:not(:focus) {
@@ -167,14 +166,14 @@
 	}
 
 	.name {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 	}
 
 	.issue {
 		grid-column: 1 / -1;
 		padding: 0 var(--nudge-2) var(--nudge-2);
 		color: var(--color-danger);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.none {
@@ -183,12 +182,12 @@
 		border: 1px dashed var(--color-border);
 		border-radius: var(--radius-box);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-align: center;
 	}
 
 	code {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-mono);
 	}
 
 	@media (max-width: 34rem) {

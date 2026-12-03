@@ -68,7 +68,6 @@
 
 					{#if editable}
 						<Button
-							size="sm"
 							variant="subtle"
 							colorPalette="danger"
 							loading={disconnecting === account.id}

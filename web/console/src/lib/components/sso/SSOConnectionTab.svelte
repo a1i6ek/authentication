@@ -74,7 +74,7 @@
 </script>
 
 {#snippet testButton()}
-	<Button variant="subtle" size="sm" onclick={test} loading={testing} disabled={testing}>
+	<Button variant="subtle" onclick={test} loading={testing} disabled={testing}>
 		<i class="ri-flask-line" aria-hidden="true"></i>
 		Test connection
 	</Button>

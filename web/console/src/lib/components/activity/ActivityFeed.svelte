@@ -78,7 +78,7 @@
 		border-bottom: 1px solid var(--color-secondary-alt);
 		background: var(--color-surface-alt);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.day:not(:first-child) {
@@ -130,7 +130,7 @@
 	.primary b,
 	.name {
 		color: var(--color-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.secondary {
@@ -148,7 +148,7 @@
 		flex-shrink: 0;
 		padding-top: var(--nudge-3);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		white-space: nowrap;
 	}
 

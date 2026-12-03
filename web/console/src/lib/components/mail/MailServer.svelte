@@ -263,7 +263,7 @@
 				loading={test.isPending}
 				disabled={test.isPending || testTo.trim() === '' || !complete}
 			>
-				{test.isPending ? 'Sending…' : 'Send'}
+				Send
 			</Button>
 		</div>
 	</FormSection>

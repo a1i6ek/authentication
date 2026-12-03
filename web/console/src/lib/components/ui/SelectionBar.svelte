@@ -21,7 +21,7 @@
 			{count === 1 ? noun : `${noun}s`}
 		</span>
 
-		<Button size="sm" variant="subtle" onclick={onReset}>Reset</Button>
+		<Button variant="subtle" onclick={onReset}>Reset</Button>
 
 		<span class="actions">
 			{@render children()}

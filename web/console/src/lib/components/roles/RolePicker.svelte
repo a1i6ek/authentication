@@ -129,8 +129,8 @@
 		padding: var(--nudge-6) var(--space-2);
 		background: var(--color-surface);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
@@ -139,7 +139,7 @@
 		margin: 0;
 		padding: var(--space-4) var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-align: center;
 	}
 </style>

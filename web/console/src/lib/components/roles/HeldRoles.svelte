@@ -112,8 +112,8 @@
 		min-width: 0;
 		height: 28px;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.scope span {
@@ -141,9 +141,9 @@
 		border-radius: var(--radius-lg);
 		background: var(--color-secondary-alt);
 		color: var(--color-text);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		font-weight: 400;
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-regular);
 		white-space: nowrap;
 		cursor: default;
 		transition: opacity var(--speed-fast);
@@ -192,7 +192,7 @@
 		margin: 0;
 		padding: var(--space-3);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.legend {
@@ -201,7 +201,7 @@
 		gap: var(--space-1) var(--space-4);
 		margin-top: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.legend > span {

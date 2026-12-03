@@ -54,14 +54,14 @@
 		border-radius: var(--radius-lg);
 		background: var(--color-surface-alt);
 		color: var(--color-text-hint);
-		font-size: var(--text-2xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 		letter-spacing: 0.02em;
 	}
 
 	.xs {
 		width: 28px;
-		font-size: var(--text-3xs);
+		font-size: var(--font-size-xs);
 	}
 
 	.sm {
@@ -70,7 +70,7 @@
 
 	.md {
 		width: var(--control-height);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.circle {
@@ -81,7 +81,7 @@
 		border-color: transparent;
 		background: var(--color-accent);
 		color: var(--color-accent-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.picture {

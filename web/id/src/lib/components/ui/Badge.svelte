@@ -28,7 +28,7 @@
 		justify-self: start;
 		gap: var(--nudge-2);
 		border-radius: var(--radius-sm);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 		font-variant-numeric: tabular-nums;
 		text-transform: uppercase;
 		white-space: nowrap;
@@ -45,13 +45,13 @@
 	.sm {
 		height: 16px;
 		padding: 0 var(--nudge-4);
-		font-size: var(--text-2xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.md {
 		height: 20px;
 		padding: 0 var(--nudge-4);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.neutral {

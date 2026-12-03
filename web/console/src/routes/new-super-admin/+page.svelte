@@ -80,7 +80,7 @@
 		/>
 
 		<Button type="submit" size="lg" loading={creating} disabled={!canSubmit}>
-			{creating ? 'Creating…' : 'Create the super admin'}
+			Create the super admin
 		</Button>
 	</form>
 </GateShell>

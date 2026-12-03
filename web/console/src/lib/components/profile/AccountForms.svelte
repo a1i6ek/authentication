@@ -133,7 +133,6 @@
 			<div class="actions">
 				<Button
 					type="submit"
-					size="sm"
 					loading={savingProfile}
 					disabled={savingProfile ||
 						!profileChanged ||
@@ -175,7 +174,6 @@
 			<div class="actions">
 				<Button
 					type="submit"
-					size="sm"
 					loading={changingPassword}
 					disabled={changingPassword ||
 						currentPassword === '' ||
@@ -205,7 +203,7 @@
 	.quiet {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.avatar {

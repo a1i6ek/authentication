@@ -3,6 +3,7 @@
 	import { Portal } from '@ark-ui/svelte/portal';
 	import { Tooltip } from '@ark-ui/svelte/tooltip';
 	import type { ControlProps, Size } from './control';
+	import Spinner from './Spinner.svelte';
 
 	type Props = Omit<ControlProps, 'icon'> & {
 		icon: IconName;
@@ -41,12 +42,13 @@
 		data-variant={variant}
 		data-palette={colorPalette}
 		data-loading={loading || undefined}
+		aria-busy={loading || undefined}
 		aria-label={label}
 		disabled={disabled || loading}
 		{onclick}
 	>
 		{#if loading}
-			<span class="spinner" aria-hidden="true"></span>
+			<Spinner size={size === 'lg' ? 'md' : 'sm'} />
 		{:else}
 			<i class={icon} style:font-size="{glyph[size]}px" aria-hidden="true"></i>
 		{/if}

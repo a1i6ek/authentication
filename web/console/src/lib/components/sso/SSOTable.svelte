@@ -118,7 +118,7 @@
 
 	.protocol {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.domains,
@@ -132,6 +132,6 @@
 	.more,
 	.none {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

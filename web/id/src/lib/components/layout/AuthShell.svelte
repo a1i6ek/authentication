@@ -91,7 +91,7 @@
 		padding: var(--space-4);
 		border-top: 1px solid var(--color-border);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.help {
@@ -103,7 +103,7 @@
 
 	.help a {
 		color: var(--color-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	@media (min-width: 40rem) {

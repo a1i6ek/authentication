@@ -181,7 +181,7 @@
 	.lead {
 		margin: 0 0 var(--space-4);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.5;
 	}
 
@@ -197,7 +197,7 @@
 	.summary {
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.summary strong {
@@ -257,14 +257,14 @@
 	}
 
 	code {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		overflow-wrap: anywhere;
 	}
 
 	.identity code {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.scopes {
@@ -277,7 +277,7 @@
 
 	.count {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	ul {

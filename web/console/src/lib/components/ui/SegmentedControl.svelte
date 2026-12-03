@@ -146,8 +146,8 @@
 		background: transparent;
 		color: var(--ds-text-subtle);
 		font: inherit;
-		font-size: var(--text-sm);
-		font-weight: 500;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-medium);
 		white-space: nowrap;
 		cursor: pointer;
 		transition: color var(--speed-fast);
@@ -159,7 +159,7 @@
 		content: attr(data-label);
 		height: 0;
 		overflow: hidden;
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 		visibility: hidden;
 		pointer-events: none;
 	}
@@ -170,7 +170,7 @@
 
 	button[aria-checked='true'] {
 		color: var(--ds-text-selected);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	/* Before the pill is measured (the page as the server rendered it), the

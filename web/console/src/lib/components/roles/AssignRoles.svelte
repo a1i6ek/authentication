@@ -23,7 +23,6 @@
 	<IconButton
 		icon="ri-arrow-left-line"
 		label="Back to the user's roles"
-		size="sm"
 		onclick={oncancel}
 		disabled={busy}
 	/>
@@ -48,13 +47,8 @@
 			? 'Nothing selected'
 			: `${picked.length} ${picked.length === 1 ? 'role' : 'roles'} selected`}
 	</span>
-	<Button variant="subtle" size="sm" onclick={oncancel} disabled={busy}>Cancel</Button>
-	<Button
-		size="sm"
-		onclick={() => onassign(picked)}
-		disabled={busy || picked.length === 0}
-		loading={busy}
-	>
+	<Button variant="subtle" onclick={oncancel} disabled={busy}>Cancel</Button>
+	<Button onclick={() => onassign(picked)} disabled={busy || picked.length === 0} loading={busy}>
 		Assign{picked.length > 0 ? ` ${picked.length}` : ''}
 	</Button>
 </div>
@@ -70,7 +64,7 @@
 	.head p {
 		margin: var(--nudge-2) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.foot {
@@ -86,6 +80,6 @@
 	.hint {
 		flex: 1;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

@@ -62,7 +62,7 @@
 >
 	{#snippet action()}
 		{#if editable && !adding}
-			<Button size="sm" variant="subtle" onclick={() => (adding = true)}>
+			<Button variant="subtle" onclick={() => (adding = true)}>
 				<i class="ri-add-line" aria-hidden="true"></i>
 				Add scopes
 			</Button>
@@ -142,7 +142,7 @@
 		border: 1px dashed var(--color-border);
 		border-radius: var(--radius-box);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-align: center;
 	}
 
@@ -166,15 +166,15 @@
 		align-items: baseline;
 		gap: var(--space-2);
 		padding: 0 var(--space-2);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.api code {
 		color: var(--color-text-hint);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		font-weight: 400;
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-regular);
 	}
 
 	.grants {
@@ -197,10 +197,10 @@
 
 	.row-api {
 		overflow: hidden;
-		line-height: var(--leading-xl);
+		line-height: var(--line-height-xl);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -223,8 +223,8 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-round);
 		background: var(--color-secondary-alt);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	.chip button {

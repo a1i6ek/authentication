@@ -50,8 +50,8 @@
 		align-items: center;
 		gap: var(--nudge-4);
 		color: var(--color-text);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 		text-decoration: none;
 		white-space: nowrap;
 	}

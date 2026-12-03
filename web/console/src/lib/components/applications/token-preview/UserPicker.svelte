@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import type { UserRecord } from '#lib/api/index.js';
-	import { IconButton, Note } from '#lib/components/ui/index.js';
+	import { IconButton, Note, SearchInput } from '#lib/components/ui/index.js';
 	import { userSearchOptions } from '#lib/query/index.js';
 
 	type Props = {
@@ -37,18 +37,17 @@
 		</div>
 	{:else}
 		<div class="user-search">
-			<label class="search">
-				<i class="ri-search-line" aria-hidden="true"></i>
-				<input
+			<div class="search">
+				<SearchInput
 					id="token-preview-user-search"
 					name="token-preview-user-search"
-					type="search"
+					label="Search users"
 					placeholder="Search users by email or any field…"
 					bind:value={search}
+					loading={users.isFetching}
 					onkeydown={(event) => event.key === 'Enter' && event.preventDefault()}
-					aria-label="Search users"
 				/>
-			</label>
+			</div>
 			<ul class="results">
 				{#each users.data ?? [] as found (found.id)}
 					<li>
@@ -73,15 +72,15 @@
 	}
 
 	.label {
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.muted {
 		margin: 0;
 		padding: var(--space-2);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.picked {
@@ -92,7 +91,7 @@
 		padding: var(--nudge-2) var(--nudge-2) var(--nudge-2) var(--space-3);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.user-search {
@@ -103,26 +102,8 @@
 
 	.search {
 		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		height: 40px;
-		padding: 0 var(--nudge-12);
+		padding: var(--space-2);
 		border-bottom: 1px solid var(--color-border);
-		background: var(--color-input);
-		color: var(--color-text-hint);
-	}
-
-	.search input {
-		flex: 1;
-		min-width: 0;
-		border: none;
-		background: transparent;
-		color: var(--color-text);
-		font: inherit;
-	}
-
-	.search input:focus {
-		outline: none;
 	}
 
 	.results {
@@ -142,7 +123,7 @@
 		background: transparent;
 		color: var(--color-text);
 		font: inherit;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-align: left;
 		cursor: pointer;
 	}

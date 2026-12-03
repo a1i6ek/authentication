@@ -91,7 +91,6 @@
 					onchange={upload}
 				/>
 				<Button
-					size="sm"
 					variant="subtle"
 					loading={busy === 'upload'}
 					disabled={busy !== null}
@@ -102,7 +101,6 @@
 				</Button>
 				{#if version}
 					<Button
-						size="sm"
 						variant="ghost"
 						colorPalette="danger"
 						loading={busy === 'remove'}
@@ -166,21 +164,21 @@
 		align-items: center;
 		gap: var(--space-1);
 		color: var(--color-text);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.default {
 		color: var(--color-text-hint);
-		font-size: var(--text-3xs);
-		font-weight: 700;
+		font-size: var(--font-size-xs);
+		font-weight: var(--font-weight-semibold);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
 	.hint {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	.actions {

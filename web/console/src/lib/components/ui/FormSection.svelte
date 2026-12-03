@@ -104,14 +104,14 @@
 	h3 {
 		margin: 0;
 		color: var(--color-text);
-		font-size: var(--text-base);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	p {
 		margin: var(--nudge-2) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.45;
 	}
 

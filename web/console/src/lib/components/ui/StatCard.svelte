@@ -81,7 +81,7 @@
 
 	.label {
 		overflow: hidden;
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -105,8 +105,8 @@
 
 	strong {
 		flex: none;
-		font-size: var(--text-xl);
-		font-weight: 700;
+		font-size: var(--font-size-xl);
+		font-weight: var(--font-weight-semibold);
 		line-height: 1.25;
 		font-variant-numeric: tabular-nums;
 	}
@@ -117,8 +117,8 @@
 		align-items: center;
 		gap: var(--nudge-1);
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
-		font-weight: 700;
+		font-size: var(--font-size-sm);
+		font-weight: var(--font-weight-semibold);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -134,7 +134,7 @@
 		min-width: 0;
 		overflow: hidden;
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

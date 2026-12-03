@@ -44,9 +44,7 @@
 	<div class="mfa">
 		<Badge>{admin.mfa_enabled ? 'On' : 'Off'}</Badge>
 		{#if admin.mfa_enabled}
-			<Button size="sm" variant="subtle" onclick={() => (confirming = true)}>
-				Reset two-factor
-			</Button>
+			<Button variant="subtle" onclick={() => (confirming = true)}>Reset two-factor</Button>
 		{/if}
 	</div>
 	<p class="hint">
@@ -77,7 +75,7 @@
 	.hint {
 		margin: calc(var(--space-2) * -1) 0 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		line-height: 1.4;
 	}
 </style>

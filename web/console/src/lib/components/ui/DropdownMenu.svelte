@@ -38,7 +38,7 @@
 							type="button"
 							class="control dropdown-trigger"
 							data-icon={shape === 'labelled' ? undefined : 'true'}
-							data-size="sm"
+							data-size="md"
 							data-variant="ghost"
 							data-palette="neutral"
 							data-shape={shape}
@@ -83,7 +83,7 @@
 		padding: 0 var(--space-2) 0 var(--nudge-3);
 		border-radius: var(--radius-control);
 		color: var(--color-text);
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	@media (max-width: 64rem) {

@@ -113,7 +113,7 @@
 		{/if}
 
 		{#if mayAssign}
-			<Button size="sm" onclick={() => (mode = 'assign')} disabled={busy}>
+			<Button onclick={() => (mode = 'assign')} disabled={busy}>
 				<i class="ri-add-line" aria-hidden="true"></i>
 				Assign roles
 			</Button>
@@ -170,7 +170,7 @@
 		flex: 1;
 		margin: 0;
 		color: var(--color-text-hint);
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 		white-space: nowrap;
 	}
 

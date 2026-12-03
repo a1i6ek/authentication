@@ -330,7 +330,7 @@
 		gap: var(--space-2);
 		padding: var(--space-2);
 		border-radius: var(--radius-lg);
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 	}
 
 	.fields li:hover {
@@ -350,14 +350,14 @@
 	}
 
 	.name {
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.hint {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	.rules {

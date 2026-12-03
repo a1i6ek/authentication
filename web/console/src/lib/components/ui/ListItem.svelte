@@ -82,12 +82,12 @@
 	}
 
 	.title {
-		font-size: var(--text-base);
+		font-size: var(--font-size-md);
 	}
 
 	.description {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 
 	@media (max-width: 34rem) {

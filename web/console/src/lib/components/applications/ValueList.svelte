@@ -55,8 +55,8 @@
 
 	dt {
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
-		font-weight: 700;
+		font-size: var(--font-size-md);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	dd {
@@ -70,8 +70,8 @@
 
 	code {
 		overflow-wrap: anywhere;
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 	}
 
 	@media (max-width: 36rem) {

@@ -106,6 +106,6 @@
 
 	.who span {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 </style>

@@ -16,6 +16,6 @@
 		align-items: center;
 		gap: var(--space-1);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 	}
 </style>

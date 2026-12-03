@@ -23,8 +23,8 @@
 		border-radius: var(--radius-sm);
 		background: var(--color-secondary-alt);
 		color: var(--color-text);
-		font-family: var(--font-mono);
-		font-size: var(--text-sm);
+		font-family: var(--font-family-mono);
+		font-size: var(--font-size-md);
 		vertical-align: middle;
 		white-space: nowrap;
 	}
@@ -36,7 +36,7 @@
 	.truncate {
 		display: inline-block;
 		overflow: hidden;
-		line-height: var(--leading-lg);
+		line-height: var(--line-height-lg);
 		text-overflow: ellipsis;
 	}
 </style>

@@ -121,7 +121,7 @@
 		padding: 0 var(--space-2);
 		border-radius: var(--radius-control-sm);
 		color: var(--color-text-hint);
-		font-size: var(--text-sm);
+		font-size: var(--font-size-md);
 		list-style: none;
 		cursor: pointer;
 		user-select: none;
@@ -218,12 +218,12 @@
 	}
 
 	.native {
-		font-weight: 700;
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.english {
 		color: var(--color-text-hint);
-		font-size: var(--text-xs);
+		font-size: var(--font-size-sm);
 	}
 
 	@media (max-width: 30rem) {
