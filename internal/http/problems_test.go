@@ -99,6 +99,7 @@ func TestErrorParametersAreSent(t *testing.T) {
 		"sso_metadata_invalid":               {"reason"},
 		"sso_role_mapping_invalid":           {"group"},
 		"mail_test_failed":                   {"reason"},
+		"phone_test_failed":                  {"reason"},
 		"mail_content_key_unknown":           {"key"},
 		"cache_ttl_invalid":                  {"max"},
 		"api_scope_foreign":                  {"scope"},

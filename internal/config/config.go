@@ -79,10 +79,12 @@ type Config struct {
 	// checked against, "" for no check.
 	PwnedPasswordsURL string
 
-	// Organization and Mail seed the organisation's and the mail server's
-	// settings, until an administrator saves those in the console.
+	// Organization, Mail and Phone seed the organisation's, the mail
+	// server's and the phone channels' settings, until an administrator saves
+	// those in the console.
 	Organization Organization
 	Mail         Mail
+	Phone        Phone
 
 	DB DB
 
@@ -168,6 +170,28 @@ type Mail struct {
 	From     string
 }
 
+// Phone is how sign-in codes reach phone numbers: Telegram's verification
+// gateway, WhatsApp's Cloud API, or both. A channel with what it needs is
+// switched on.
+type Phone struct {
+	TelegramToken string
+
+	WhatsAppPhoneNumberID string
+	WhatsAppToken         string
+	WhatsAppTemplate      string
+	WhatsAppLanguage      string
+
+	// TelegramURL and WhatsAppURL replace the services' own addresses, for
+	// tests against stand-ins; "" is the real service.
+	TelegramURL string
+	WhatsAppURL string
+}
+
+// IsSet says a channel is configured.
+func (p Phone) IsSet() bool {
+	return p.TelegramToken != "" || p.WhatsAppPhoneNumberID != "" || p.WhatsAppToken != "" || p.WhatsAppTemplate != ""
+}
+
 type DB struct {
 	Driver string
 	DSN    string
@@ -242,6 +266,7 @@ func Load() (Config, error) {
 	v.SetDefault(env("ADMIN_URL"), "http://localhost:8081")
 	v.SetDefault(env("SMTP_PORT"), 587)
 	v.SetDefault(env("SMTP_FROM"), "no-reply@localhost")
+	v.SetDefault(env("WHATSAPP_TEMPLATE_LANGUAGE"), "en")
 	v.SetDefault(env("DB_DRIVER"), "postgres")
 	v.SetDefault(env("DB_TIMEZONE"), "UTC")
 	v.SetDefault(env("DB_LOG_QUERIES"), false)
@@ -293,6 +318,15 @@ func Load() (Config, error) {
 			Username: v.GetString(env("SMTP_USERNAME")),
 			Password: v.GetString(env("SMTP_PASSWORD")),
 			From:     v.GetString(env("SMTP_FROM")),
+		},
+		Phone: Phone{
+			TelegramToken:         strings.TrimSpace(v.GetString(env("TELEGRAM_GATEWAY_TOKEN"))),
+			TelegramURL:           strings.TrimRight(strings.TrimSpace(v.GetString(env("TELEGRAM_GATEWAY_URL"))), "/"),
+			WhatsAppPhoneNumberID: strings.TrimSpace(v.GetString(env("WHATSAPP_PHONE_NUMBER_ID"))),
+			WhatsAppToken:         strings.TrimSpace(v.GetString(env("WHATSAPP_ACCESS_TOKEN"))),
+			WhatsAppTemplate:      strings.TrimSpace(v.GetString(env("WHATSAPP_TEMPLATE"))),
+			WhatsAppLanguage:      strings.TrimSpace(v.GetString(env("WHATSAPP_TEMPLATE_LANGUAGE"))),
+			WhatsAppURL:           strings.TrimRight(strings.TrimSpace(v.GetString(env("WHATSAPP_API_URL"))), "/"),
 		},
 		DB: DB{
 			Driver:     v.GetString(env("DB_DRIVER")),
@@ -370,6 +404,24 @@ func Load() (Config, error) {
 
 	if err := cfg.checkPasskeyRPID(); err != nil {
 		return Config{}, err
+	}
+
+	// The stand-ins tests send codes to carry the channels' tokens, so plain
+	// http goes no further than this machine.
+	for _, setting := range []struct{ name, value string }{
+		{env("TELEGRAM_GATEWAY_URL"), cfg.Phone.TelegramURL},
+		{env("WHATSAPP_API_URL"), cfg.Phone.WhatsAppURL},
+	} {
+		if setting.value == "" {
+			continue
+		}
+		parsed, err := url.Parse(setting.value)
+		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+			return Config{}, fmt.Errorf("%s must be an http or https URL, got %q", setting.name, setting.value)
+		}
+		if parsed.Scheme == "http" && !loopback(parsed.Hostname()) && !allowInsecure {
+			return Config{}, fmt.Errorf("%s is %q: plain http is only for localhost", setting.name, setting.value)
+		}
 	}
 
 	// A key a person typed can be guessed against a database dump, which

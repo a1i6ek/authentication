@@ -10,6 +10,8 @@ export const ONE_YEAR = 60 * 60 * 24 * 365;
 export const LIMITS = {
 	name: 100,
 	email: 255,
+	/** As typed, spaces and brackets included; kept as at most 15 digits. */
+	phone: 32,
 	code: 16,
 	passwordMin: 12,
 	passwordMax: 128

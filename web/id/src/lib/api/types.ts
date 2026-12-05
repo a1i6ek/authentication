@@ -25,7 +25,7 @@ export type Organization = {
 };
 
 export type LoginStep =
-	'identifier' | 'password' | 'social' | 'email_code' | 'totp' | 'terms' | 'consent';
+	'identifier' | 'password' | 'social' | 'email_code' | 'phone_code' | 'totp' | 'terms' | 'consent';
 
 /**
  * What these pages may offer, from the application's login flow or the default. The server
@@ -37,7 +37,26 @@ export type LoginOptions = {
 	allow_registration: boolean;
 	allow_remember_me: boolean;
 	allow_sign_in: boolean;
+	/** How a code can be sent to a phone, in the order to offer them; empty without the phone step. */
+	phone_channels: PhoneChannel[];
 	steps: LoginStep[];
+};
+
+export type PhoneChannel = 'telegram' | 'whatsapp';
+
+/** A sign-in waiting for the code sent to a phone number. */
+export type PhoneChallenge = {
+	attempts_left: number;
+	/** How the code went. */
+	channel: PhoneChannel;
+	/** The ways another code may be asked for instead. */
+	channels: PhoneChannel[];
+	expires_at: string;
+	/** Names the sign-in; the code alone is no use without it. */
+	handle: string;
+	/** Masked: enough to recognise one's own number. */
+	phone: string;
+	resend_after: number;
 };
 
 export type PublicLanguage = {
@@ -150,6 +169,11 @@ export type User = {
 	id: string;
 	last_login_at: string | null;
 	last_name: string;
+	/** In international form, "" for none. An account has an email, a phone, or both. */
+	phone: string;
+	phone_verified: boolean;
+	/** A handle others see, never signed in with; "" for none. */
+	username: string;
 };
 
 export type Session = {
@@ -206,8 +230,6 @@ export type StepAnswer = {
 export type RegisterInput = {
 	accept_terms: boolean;
 	email: string;
-	first_name: string;
-	last_name: string;
 	password: string;
 	remember: boolean;
 	/**

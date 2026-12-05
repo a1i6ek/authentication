@@ -14,7 +14,14 @@ func (s *Service) LoginOptions(ctx context.Context, handle string) (model.Public
 		return model.PublicLoginOptions{}, err
 	}
 
-	return flow.PublicOptions(), nil
+	options := flow.PublicOptions()
+	if flow.Offers(model.StepPhoneCode) && s.phone != nil {
+		if options.PhoneChannels, err = s.phone.Channels(ctx); err != nil {
+			return model.PublicLoginOptions{}, err
+		}
+	}
+
+	return options, nil
 }
 
 func (s *Service) FlowFor(ctx context.Context, handle string) (*model.LoginFlow, error) {

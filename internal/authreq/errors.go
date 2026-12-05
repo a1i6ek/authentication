@@ -100,6 +100,15 @@ var (
 	ErrCodeAttemptsUsed = NewProblem("code_attempts_used")
 	ErrCodeTooSoon      = NewProblem("code_too_soon")
 
+	// Signing in with a code sent to a phone. None says whether a number
+	// has an account: a code is sent to any number either way.
+	ErrPhoneNotOffered         = NewProblem("phone_not_offered")
+	ErrPhoneInvalid            = NewProblem("phone_invalid")
+	ErrPhoneChannelUnavailable = NewProblem("phone_channel_unavailable")
+	ErrPhoneUndeliverable      = NewProblem("phone_undeliverable")
+	ErrPhoneSendFailed         = NewProblem("phone_send_failed")
+	ErrPhoneThrottled          = NewProblem("phone_throttled")
+
 	ErrSocialUnknown            = NewProblem("social_unknown")
 	ErrSocialExpired            = NewProblem("social_expired")
 	ErrSocialUpstream           = NewProblem("social_upstream")

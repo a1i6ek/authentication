@@ -199,7 +199,7 @@ func (s *Service) ssoAccountFor(
 		return nil, false, err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.registered", client, map[string]any{"provider": connection.Name})
+	s.authreq.Record(ctx, user, user.Identifier(), "user.registered", client, map[string]any{"provider": connection.Name})
 
 	return user, false, nil
 }
@@ -216,7 +216,7 @@ func (s *Service) holdSSOLink(ctx context.Context, user *model.User, flow *model
 }
 
 func (s *Service) ssoBlocked(ctx context.Context, user *model.User, connection *model.SSOConnection, client authreq.Client) error {
-	s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{
+	s.authreq.Record(ctx, user, user.Identifier(), "user.login_blocked", client, map[string]any{
 		"reason": user.Refusal(), "connection": connection.Name,
 	})
 	return authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
@@ -279,7 +279,7 @@ func (s *Service) syncFromSSO(ctx context.Context, connection *model.SSOConnecti
 	}
 
 	if len(add) > 0 || len(removed) > 0 {
-		s.authreq.Record(ctx, user, user.Email, "user.roles_synced", client, map[string]any{
+		s.authreq.Record(ctx, user, user.Identifier(), "user.roles_synced", client, map[string]any{
 			"connection": connection.Name, "added": len(add), "removed": len(removed),
 		})
 	}

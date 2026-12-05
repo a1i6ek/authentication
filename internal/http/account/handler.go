@@ -328,6 +328,81 @@ func (h *Handler) ResendCode(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"code": challenge})
 }
 
+// StartPhone sends a code to the number by the channel picked. It answers
+// the same for a number with an account and one without.
+func (h *Handler) StartPhone(c *gin.Context) {
+	var req phoneRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		respond.Fail(c, respond.InvalidBody)
+		return
+	}
+	if err := req.validate(); err != nil {
+		respond.Failure(c, h.log, err, "validating a phone sign-in failed")
+		return
+	}
+
+	challenge, err := h.signin.StartPhoneSignIn(c.Request.Context(), signin.PhoneStart{
+		Request:  req.Request,
+		Phone:    req.Phone,
+		Channel:  model.PhoneChannel(req.Channel),
+		Remember: req.Remember,
+	}, signedin.Client(c))
+	if err != nil {
+		h.fail(c, err, "starting a phone sign-in failed")
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"phone": challenge})
+}
+
+// PhoneCode checks the code sent to a number, signing in to its account or
+// making one.
+func (h *Handler) PhoneCode(c *gin.Context) {
+	var req phoneCodeRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		respond.Fail(c, respond.InvalidBody)
+		return
+	}
+	if err := req.validate(); err != nil {
+		respond.Failure(c, h.log, err, "validating a phone code failed")
+		return
+	}
+
+	result, err := h.signin.SubmitPhoneCode(c.Request.Context(), signin.PhoneCompletion{
+		Handle:        req.Handle,
+		Code:          req.Code,
+		AcceptedTerms: req.AcceptTerms,
+	}, signedin.Client(c))
+	if err != nil {
+		h.fail(c, err, "checking a phone code failed")
+		return
+	}
+
+	h.signedIn(c, result.Request, result)
+}
+
+// ResendPhoneCode sends another code to a number that is waiting, by the
+// channel picked now.
+func (h *Handler) ResendPhoneCode(c *gin.Context) {
+	var req phoneResendRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		respond.Fail(c, respond.InvalidBody)
+		return
+	}
+	if err := req.validate(); err != nil {
+		respond.Failure(c, h.log, err, "validating a phone resend failed")
+		return
+	}
+
+	challenge, err := h.signin.ResendPhoneCode(c.Request.Context(), req.Handle, model.PhoneChannel(req.Channel), signedin.Client(c))
+	if err != nil {
+		h.fail(c, err, "sending another phone code failed")
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"phone": challenge})
+}
+
 // ForgotPassword sends a reset link. It answers the same whether or not the
 // address has an account.
 func (h *Handler) ForgotPassword(c *gin.Context) {

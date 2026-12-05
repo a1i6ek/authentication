@@ -145,6 +145,12 @@ export const groups: SidebarGroup[] = [
 				label: 'Mail',
 				icon: 'ri-mail-line',
 				allowed: (admin) => admin.is_super_admin
+			},
+			{
+				route: '/(panel)/phone',
+				label: 'Phone',
+				icon: 'ri-smartphone-line',
+				allowed: (admin) => admin.is_super_admin
 			}
 		]
 	}

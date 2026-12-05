@@ -121,7 +121,7 @@ func (h *Handler) ResetTwoStep(c *gin.Context) {
 	}
 
 	h.audit.RecordWith(c, "user.two_step_reset", targetType, user.ID.String(), map[string]any{
-		"email": user.Email, "factors": removed,
+		"email": user.Identifier(), "factors": removed,
 	})
 
 	c.Status(http.StatusNoContent)
@@ -202,7 +202,7 @@ func (h *Handler) Disconnect(c *gin.Context) {
 	}
 
 	h.audit.RecordWith(c, "user.identity_disconnected", targetType, user.ID.String(), map[string]any{
-		"email": user.Email,
+		"email": user.Identifier(),
 	})
 
 	c.Status(http.StatusNoContent)
@@ -321,7 +321,7 @@ func (h *Handler) setBlocked(c *gin.Context, blocked bool, action string) {
 
 	if change.Changed {
 		h.audit.RecordWith(c, action, targetType, user.ID.String(), map[string]any{
-			"email": user.Email, "sessions": change.Sessions, "tokens": change.Tokens,
+			"email": user.Identifier(), "sessions": change.Sessions, "tokens": change.Tokens,
 		})
 	}
 
@@ -535,8 +535,45 @@ func (h *Handler) build(c *gin.Context, req *userRequest, into *model.User) (*mo
 
 	user.Email = req.Email
 	user.IsEmailVerified = validate.Flag(req.IsEmailVerified, user.IsEmailVerified)
-	if changedEmail {
+	if changedEmail || user.Email == "" {
 		user.IsEmailVerified = false
+	}
+
+	// Likewise a number: the next code sent to it proves it.
+	changedPhone := into != nil && req.Phone != user.Phone
+	if req.Phone != "" {
+		owner, err := h.store.UserByPhone(ctx, req.Phone)
+		switch {
+		case err == nil && owner.ID != self:
+			return nil, phoneTaken.With()
+		case err != nil && !errors.Is(err, store.ErrNotFound):
+			return nil, err
+		}
+	}
+	if req.Username != "" {
+		owner, err := h.store.UserByUsername(ctx, req.Username)
+		switch {
+		case err == nil && owner.ID != self:
+			return nil, usernameTaken.With()
+		case err != nil && !errors.Is(err, store.ErrNotFound):
+			return nil, err
+		}
+	}
+	// Left out, a new user's is made from the address, and a user keeps theirs.
+	if req.Username != "" {
+		user.Username = req.Username
+	}
+	user.Phone = req.Phone
+	user.IsPhoneVerified = validate.Flag(req.IsPhoneVerified, user.IsPhoneVerified)
+	if changedPhone || user.Phone == "" {
+		user.IsPhoneVerified = false
+	}
+
+	// An address taken away leaves no password to type it with.
+	if user.Email == "" && user.HasPassword {
+		user.PasswordHash = ""
+		user.HasPassword = false
+		user.IsPasswordTemporary = false
 	}
 	user.FirstName = req.FirstName
 	user.LastName = req.LastName

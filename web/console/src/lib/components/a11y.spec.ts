@@ -3,7 +3,12 @@ import { createRawSnippet } from 'svelte';
 import { describe, it } from 'vitest';
 import type { Admin, Application } from '#lib/api/index.js';
 import { ADMIN_API_IDENTIFIER } from '#lib/brand.js';
-import { expectAccessible, expectDescribed } from '#lib/testing/a11y.js';
+import {
+	expectAccessible,
+	expectAccessibleWithQueries,
+	expectDescribed
+} from '#lib/testing/a11y.js';
+import PhoneChannels from './phone/PhoneChannels.svelte';
 import ActivityTable from './activity/ActivityTable.svelte';
 import IntrospectorList from './apis/IntrospectorList.svelte';
 import ExchangeRuleList from './apis/ExchangeRuleList.svelte';
@@ -386,6 +391,22 @@ describe('the panel is usable without seeing it', () => {
 
 	it('a spinner that says what it waits for', () =>
 		expectAccessible(Spinner, { label: 'Loading', size: 'lg' }));
+
+	it('the phone channels, one stored and one not', () =>
+		expectAccessibleWithQueries(PhoneChannels, {
+			settings: {
+				phone: {
+					channels: ['telegram'],
+					has_telegram_token: true,
+					has_whatsapp_token: false,
+					telegram_enabled: true,
+					whatsapp_enabled: false,
+					whatsapp_language: 'en',
+					whatsapp_phone_number_id: '',
+					whatsapp_template: ''
+				}
+			}
+		}));
 
 	it('the shape of what is loading', () => expectAccessible(Skeleton, { lines: 3 }));
 

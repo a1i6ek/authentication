@@ -1,0 +1,193 @@
+package model
+
+import (
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+)
+
+// A phone number is kept in E.164 form: "+", the country code, then the
+// number, with nothing between. What people type is brought to it by
+// NormalizePhone; the column's check holds the rest to it.
+var e164 = regexp.MustCompile(`^\+[1-9][0-9]{6,14}$`)
+
+// ErrPhoneInvalid is a number that is not an international one.
+var ErrPhoneInvalid = errors.New("a phone number must start with + and the country code, such as +996 555 123 456")
+
+// NormalizePhone brings a typed number to E.164: spaces, dashes, dots and
+// brackets go, and a leading 00 is the international prefix. A number
+// without its country code is refused rather than guessed at.
+func NormalizePhone(typed string) (string, error) {
+	var b strings.Builder
+	for i, r := range strings.TrimSpace(typed) {
+		switch {
+		case r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r == '+' && i == 0:
+			b.WriteRune(r)
+		case r == ' ' || r == '-' || r == '.' || r == '(' || r == ')' || r == ' ':
+		default:
+			return "", ErrPhoneInvalid
+		}
+	}
+
+	phone := b.String()
+	if strings.HasPrefix(phone, "00") {
+		phone = "+" + phone[2:]
+	}
+	if !e164.MatchString(phone) {
+		return "", ErrPhoneInvalid
+	}
+
+	return phone, nil
+}
+
+// MaskPhone shows enough of a number to recognise one's own: the country
+// code's first digits and the last two.
+func MaskPhone(phone string) string {
+	if len(phone) < 6 {
+		return phone
+	}
+	return phone[:3] + strings.Repeat("•", len(phone)-5) + phone[len(phone)-2:]
+}
+
+// PhoneChannel is how a code reaches a phone.
+type PhoneChannel string
+
+const (
+	PhoneTelegram PhoneChannel = "telegram"
+	PhoneWhatsApp PhoneChannel = "whatsapp"
+)
+
+var PhoneChannels = []PhoneChannel{PhoneTelegram, PhoneWhatsApp}
+
+func IsPhoneChannel(value PhoneChannel) bool {
+	return slices.Contains(PhoneChannels, value)
+}
+
+// MaxPhoneCodeLength is the longest code Telegram's gateway takes: a code
+// sent to a phone is the OTP settings' length, at most this.
+const MaxPhoneCodeLength = 8
+
+// PhoneCode is a sign-in, or a sign-up, waiting for the code sent to a
+// number. Like a LoginCode, the page holds the handle and the code alone is
+// useless without it. It names a number, not a user: the code proves the
+// number, and whose account that is is looked up only then, so the answer
+// is the same for a number that has an account and one that does not.
+type PhoneCode struct {
+	Base
+
+	HandleHash string `gorm:"size:64;uniqueIndex;not null"`
+
+	CodeHash string `gorm:"size:64;not null"`
+
+	Phone string `gorm:"size:20;not null"`
+
+	Channel PhoneChannel `gorm:"type:varchar(16);not null;check:chk_phone_codes_channel,channel IN ('telegram','whatsapp')"`
+
+	Request string `gorm:"size:64;not null;default:''"`
+
+	RememberMe bool `gorm:"not null"`
+
+	// Attempts is how many codes have been typed, each counted before it is
+	// compared.
+	Attempts int `gorm:"not null"`
+
+	SentAt time.Time `gorm:"not null"`
+
+	ExpiresAt time.Time `gorm:"not null;index"`
+	UsedAt    *time.Time
+}
+
+func (PhoneCode) TableName() string {
+	return "phone_codes"
+}
+
+func (c PhoneCode) Usable(now time.Time, maxAttempts int) bool {
+	return c.UsedAt == nil && now.Before(c.ExpiresAt) && c.Attempts < maxAttempts
+}
+
+// MatchesOTP reports whether a typed code is the one sent, in constant time.
+func (c PhoneCode) MatchesOTP(typed string) bool {
+	return LoginCode{CodeHash: c.CodeHash}.MatchesOTP(typed)
+}
+
+// PhoneSettings is how codes reach phones: Telegram's verification gateway,
+// WhatsApp's Cloud API, or both. Each is offered on the sign-in page only
+// while it is switched on and has what it needs to send.
+type PhoneSettings struct {
+	Base
+
+	TelegramEnabled bool `gorm:"not null" json:"telegram_enabled"`
+	// TelegramToken is the gateway's API token, sealed.
+	TelegramToken []byte `gorm:"type:bytea" json:"-"`
+
+	WhatsAppEnabled bool `gorm:"column:whatsapp_enabled;not null" json:"whatsapp_enabled"`
+	// WhatsAppPhoneNumberID is the sending number's id in Meta's WhatsApp
+	// Manager, not the number itself.
+	WhatsAppPhoneNumberID string `gorm:"column:whatsapp_phone_number_id;size:64;not null;default:''" json:"whatsapp_phone_number_id"`
+	// WhatsAppToken is the Cloud API access token, sealed.
+	WhatsAppToken []byte `gorm:"column:whatsapp_token;type:bytea" json:"-"`
+	// WhatsAppTemplate is an approved authentication template with a copy-code
+	// button, and WhatsAppLanguage the language it was approved in.
+	WhatsAppTemplate string `gorm:"column:whatsapp_template;size:512;not null;default:''" json:"whatsapp_template"`
+	WhatsAppLanguage string `gorm:"column:whatsapp_language;size:16;not null;default:''" json:"whatsapp_language"`
+}
+
+func (PhoneSettings) TableName() string {
+	return "phone_settings"
+}
+
+// DefaultPhoneSettings sends nothing: phone sign-in waits for a channel.
+func DefaultPhoneSettings() PhoneSettings {
+	return PhoneSettings{WhatsAppLanguage: "en"}
+}
+
+var (
+	whatsAppNumberID = regexp.MustCompile(`^[0-9]{1,64}$`)
+	whatsAppTemplate = regexp.MustCompile(`^[a-z0-9_]{1,512}$`)
+	whatsAppLanguage = regexp.MustCompile(`^[a-z]{2,3}(_[A-Z]{2})?$`)
+)
+
+func (p PhoneSettings) Validate() error {
+	if p.WhatsAppPhoneNumberID != "" && !whatsAppNumberID.MatchString(p.WhatsAppPhoneNumberID) {
+		return fmt.Errorf("whatsapp_phone_number_id must be the number's id from WhatsApp Manager: digits only")
+	}
+	if p.WhatsAppTemplate != "" && !whatsAppTemplate.MatchString(p.WhatsAppTemplate) {
+		return fmt.Errorf("whatsapp_template must be a template's name: lower case letters, digits and underscores")
+	}
+	if !whatsAppLanguage.MatchString(p.WhatsAppLanguage) {
+		return fmt.Errorf("whatsapp_language must be a language code WhatsApp knows, such as en or en_US")
+	}
+
+	if p.TelegramEnabled && len(p.TelegramToken) == 0 {
+		return fmt.Errorf("telegram_token is required to send codes by Telegram")
+	}
+	if p.WhatsAppEnabled {
+		switch {
+		case p.WhatsAppPhoneNumberID == "":
+			return fmt.Errorf("whatsapp_phone_number_id is required to send codes by WhatsApp")
+		case len(p.WhatsAppToken) == 0:
+			return fmt.Errorf("whatsapp_token is required to send codes by WhatsApp")
+		case p.WhatsAppTemplate == "":
+			return fmt.Errorf("whatsapp_template is required to send codes by WhatsApp")
+		}
+	}
+
+	return nil
+}
+
+// Channels are the ways a code can be sent now, in the order offered.
+func (p PhoneSettings) Channels() []PhoneChannel {
+	channels := []PhoneChannel{}
+	if p.TelegramEnabled && len(p.TelegramToken) > 0 {
+		channels = append(channels, PhoneTelegram)
+	}
+	if p.WhatsAppEnabled && p.WhatsAppPhoneNumberID != "" && len(p.WhatsAppToken) > 0 && p.WhatsAppTemplate != "" {
+		channels = append(channels, PhoneWhatsApp)
+	}
+	return channels
+}

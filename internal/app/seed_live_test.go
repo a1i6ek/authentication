@@ -8,10 +8,13 @@ import (
 	"strings"
 	"testing"
 
+	"gorm.io/gorm"
+
 	"github.com/a1i6ek/authentication/internal/config"
 	"github.com/a1i6ek/authentication/internal/crypto/jose"
 	"github.com/a1i6ek/authentication/internal/database/databasetest"
 	"github.com/a1i6ek/authentication/internal/mail"
+	"github.com/a1i6ek/authentication/internal/model"
 	"github.com/a1i6ek/authentication/internal/store"
 )
 
@@ -104,4 +107,91 @@ func mailPassword(t *testing.T, st *store.Store) []byte {
 		t.Fatal(err)
 	}
 	return settings.Password
+}
+
+// The phone channels come from configuration until the console saves them:
+// a channel with everything it needs is switched on, its token sealed to its
+// own column, and a start with the same token leaves the row alone.
+func TestLiveThePhoneChannelsComeFromConfiguration(t *testing.T) {
+	t.Parallel()
+
+	db, _ := databasetest.Open(t)
+	st := store.New(db)
+	ctx := context.Background()
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+
+	sealer, err := jose.NewSealer("the-secret-key-for-seeding-0123456789abcdefghij")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	configured := config.Phone{
+		TelegramToken:         "AAH-telegram-token",
+		WhatsAppPhoneNumberID: "106540352242922",
+		WhatsAppToken:         "EAAG-whatsapp-token",
+		WhatsAppTemplate:      "sign_in_code",
+		WhatsAppLanguage:      "ru",
+	}
+	if err := seed(ctx, log, config.Config{Phone: configured}, st, sealer); err != nil {
+		t.Fatal(err)
+	}
+
+	settings, err := st.PhoneSettings(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := settings.Channels(); len(got) != 2 {
+		t.Fatalf("channels = %v, want Telegram and WhatsApp", got)
+	}
+	if settings.WhatsAppPhoneNumberID != configured.WhatsAppPhoneNumberID || settings.WhatsAppTemplate != configured.WhatsAppTemplate || settings.WhatsAppLanguage != "ru" {
+		t.Errorf("WhatsApp = %+v, want what was configured", settings)
+	}
+	for _, token := range []struct {
+		name   string
+		where  jose.Context
+		sealed []byte
+		want   string
+	}{
+		{"Telegram", settings.TelegramTokenWhere(), settings.TelegramToken, configured.TelegramToken},
+		{"WhatsApp", settings.WhatsAppTokenWhere(), settings.WhatsAppToken, configured.WhatsAppToken},
+	} {
+		if bytes.Contains(token.sealed, []byte(token.want)) {
+			t.Errorf("the %s token is stored as it was typed", token.name)
+		}
+		plain, err := sealer.OpenFor(token.where, token.sealed)
+		if err != nil || string(plain) != token.want {
+			t.Errorf("the %s token opens to %q, %v; want %q", token.name, plain, err, token.want)
+		}
+	}
+
+	sealed := settings.TelegramToken
+	if err := seed(ctx, log, config.Config{Phone: configured}, st, sealer); err != nil {
+		t.Fatal(err)
+	}
+	again, err := st.PhoneSettings(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(again.TelegramToken, sealed) {
+		t.Error("starting again with the same token sealed it anew")
+	}
+
+	// WhatsApp without its template is left off; a template name WhatsApp
+	// would refuse stops the start.
+	partial := configured
+	partial.WhatsAppTemplate = ""
+	fresh := store.New(func() *gorm.DB { db, _ := databasetest.Open(t); return db }())
+	if err := seed(ctx, log, config.Config{Phone: partial}, fresh, sealer); err != nil {
+		t.Fatalf("seed() = %v", err)
+	}
+	if got, _ := fresh.PhoneSettings(ctx); got.WhatsAppEnabled || got.Channels()[0] != model.PhoneTelegram || len(got.Channels()) != 1 {
+		t.Errorf("channels = %v, want Telegram alone", got.Channels())
+	}
+
+	wrong := configured
+	wrong.WhatsAppTemplate = "Sign In Code"
+	other := store.New(func() *gorm.DB { db, _ := databasetest.Open(t); return db }())
+	if err := seed(ctx, log, config.Config{Phone: wrong}, other, sealer); err == nil || !strings.Contains(err.Error(), "whatsapp_template") {
+		t.Errorf("seed() with a template WhatsApp refuses = %v, want it named", err)
+	}
 }

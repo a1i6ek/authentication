@@ -133,11 +133,19 @@ func (s *Service) afterLogout(p LogoutParams, app *model.Application) string {
 	return authreq.WithQuery(s.accountURL+authreq.PageLoggedOut, values)
 }
 
-// hintNames says whether a logout_hint names the user: their subject, or
-// their email address in any case.
+// hintNames says whether a logout_hint names the user: their subject, their
+// email address in any case, or their phone number. No hint names nobody, an
+// account without an address included.
 func hintNames(hint string, user *model.User) bool {
 	hint = strings.TrimSpace(hint)
-	return hint == user.ID.String() || strings.EqualFold(hint, user.Email)
+	if hint == "" {
+		return false
+	}
+	if hint == user.ID.String() || (user.Email != "" && strings.EqualFold(hint, user.Email)) {
+		return true
+	}
+	phone, err := model.NormalizePhone(hint)
+	return err == nil && user.Phone != "" && phone == user.Phone
 }
 
 func (s *Service) endSession(ctx context.Context, sessionToken, subject string, client authreq.Client) (bool, error) {

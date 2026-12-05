@@ -101,6 +101,23 @@ Sign a fresh one for each request. A key with a `kid` in its header is
 looked up by it; a new key published at `jwks_uri` is picked up the first
 time a token names it (at most one refetch a minute).
 
+## Who signed in: `profile`, `email`, `phone`
+
+The ID token and userinfo say who the user is, as far as the scopes asked
+for allow:
+
+| Scope     | Claims                                                    |
+| --------- | --------------------------------------------------------- |
+| `profile` | `name`, `given_name`, `family_name`, `preferred_username` |
+| `email`   | `email`, `email_verified`                                 |
+| `phone`   | `phone_number` (E.164), `phone_number_verified`           |
+
+A user may have an address, a number, or both: one who signed up with a
+phone number has no `email` claim at all, rather than an empty one. Key
+users on `sub`, never on an address or number. `preferred_username` is the
+handle a user chose at sign-up (lower case; absent for accounts made by a
+social or SSO provider): show it, but never key on it.
+
 ## Web application (BFF): `web`
 
 A server-side application that keeps its tokens on the server and gives the

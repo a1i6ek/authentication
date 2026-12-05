@@ -241,6 +241,8 @@ func TestLiveRegisteringATakenAddressSaysNothingOfIt(t *testing.T) {
 	_, challenge := pkce(t)
 	handle := f.s.browser().visit(f.authorizeURL(challenge, nil)).Query().Get("request")
 
+	// Each try names a username nobody has: a taken one is refused as
+	// taken, whoever has the address, so it says nothing of the address.
 	register := func(email string) (int, string, time.Duration) {
 		t.Helper()
 		var body map[string]any

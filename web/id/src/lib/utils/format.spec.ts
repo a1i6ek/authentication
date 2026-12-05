@@ -63,6 +63,7 @@ describe('initials', () => {
 	it('uses the name, or the email', () => {
 		expect(initials({ first_name: 'Ada', last_name: 'Lovelace', email: 'a@x' })).toBe('AL');
 		expect(initials({ first_name: '', last_name: '', email: 'grace@x' })).toBe('G');
+		expect(initials({ first_name: '', last_name: '', email: '', username: 'lin' })).toBe('L');
 	});
 });
 
@@ -74,6 +75,11 @@ describe('displayName', () => {
 			'Ada Lovelace'
 		],
 		['a first name alone', { first_name: 'Ada', last_name: '', email: 'ada@example.test' }, 'Ada'],
+		[
+			'a username and no name',
+			{ first_name: '', last_name: '', email: '', phone: '+996555123456', username: 'ada' },
+			'@ada'
+		],
 		[
 			'no name at all',
 			{ first_name: '', last_name: '', email: 'ada@example.test' },

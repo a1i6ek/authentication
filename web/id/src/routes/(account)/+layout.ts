@@ -1,4 +1,4 @@
-import { signIn, type LoginOptions } from '#lib/api/index.js';
+import { signIn, type LoginOptions, type Organization } from '#lib/api/index.js';
 import { requireUser } from '#lib/session.js';
 import type { LayoutLoad } from './$types';
 
@@ -7,16 +7,16 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
 
 	// A page that hides a control because one request failed is worse than one
 	// that offers it and is refused, so this answers null rather than throwing.
-	const [login, timezone] = await Promise.all([
+	const [login, organization] = await Promise.all([
 		signIn
 			.loginOptions('', fetch)
 			.then((body): LoginOptions | null => body.login)
 			.catch(() => null),
 		signIn
 			.organization(fetch)
-			.then((body) => body.organization.timezone)
-			.catch(() => 'UTC')
+			.then((body): Organization | null => body.organization)
+			.catch(() => null)
 	]);
 
-	return { user, login, timezone };
+	return { user, login, organization, timezone: organization?.timezone || 'UTC' };
 };

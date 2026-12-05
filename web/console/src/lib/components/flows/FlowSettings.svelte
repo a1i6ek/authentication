@@ -233,6 +233,12 @@
 				onChange={(on) => toggle('email_code', on)}
 			/>
 			<SwitchField
+				label="Phone number"
+				description="Sign in, or sign up, with a code sent to the number by Telegram or WhatsApp; set on the Phone page. No password."
+				checked={has('phone_code')}
+				onChange={(on) => toggle('phone_code', on)}
+			/>
+			<SwitchField
 				label="Other accounts"
 				description="Offer the providers on the Social sign-in page, such as Google."
 				checked={has('social')}
@@ -248,11 +254,11 @@
 		<Panel title="New accounts" icon="ri-user-add-line">
 			<SwitchField
 				label="Allow sign-ups"
-				description={has('password')
-					? 'People can make an account themselves.'
-					: 'Needs passwords: a new account is made with one.'}
+				description={has('password') || has('phone_code')
+					? 'People can make an account themselves, with a password or a phone number.'
+					: 'Needs passwords or phone numbers: a new account is made with one.'}
 				bind:checked={draft.allow_registration}
-				disabled={!has('password')}
+				disabled={!has('password') && !has('phone_code')}
 			/>
 			<SwitchField
 				label="Send a verification email on sign-up"

@@ -3,7 +3,9 @@
     "trouble": "Trouble signing in?",
     "language": "Language",
     "theme": "Switch theme",
-    "logo": "{name} logo"
+    "logo": "{name} logo",
+    "headline": "One account for every app here.",
+    "lede": "Sign in once, and every application you use here knows it is you. Your details stay in one place, under your control."
   },
   "legal": {
     "terms": "Terms of service",
@@ -19,6 +21,7 @@
     "current_password": "Current password",
     "first_name": "First name",
     "last_name": "Last name",
+    "phone": "Phone number",
     "show_password": "Show password",
     "hide_password": "Hide password"
   },

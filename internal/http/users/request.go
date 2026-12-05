@@ -27,10 +27,19 @@ type assignRequest struct {
 // built-in columns; Data holds additional fields, checked against user_fields
 // in validation.go.
 type userRequest struct {
-	Email string `json:"email" validate:"required,email,max=255"`
-	// IsEmailVerified and IsActive may be left out: a new user is then
-	// unverified and active, and an existing one keeps what they had.
+	// Email and Phone are the account's ways in: one of them at least.
+	Email string `json:"email" validate:"omitempty,email,max=255"`
+	// IsEmailVerified, IsPhoneVerified and IsActive may be left out: a new
+	// user is then unverified and active, and an existing one keeps what
+	// they had.
 	IsEmailVerified *bool `json:"is_email_verified"`
+
+	// Phone is typed as people write it, with its country code, and kept in
+	// E.164 form.
+	Phone string `json:"phone" validate:"max=32"`
+	// Username is optional here: an administrator may leave one out.
+	Username        string `json:"username" validate:"max=64"`
+	IsPhoneVerified *bool  `json:"is_phone_verified"`
 
 	FirstName string `json:"first_name" validate:"max=100"`
 	LastName  string `json:"last_name" validate:"max=100"`
@@ -50,6 +59,8 @@ type userRequest struct {
 
 func (r *userRequest) clean() {
 	r.Email = trimmedLower(r.Email)
+	r.Phone = strings.TrimSpace(r.Phone)
+	r.Username = strings.TrimSpace(r.Username)
 	r.FirstName = strings.TrimSpace(r.FirstName)
 	r.LastName = strings.TrimSpace(r.LastName)
 }

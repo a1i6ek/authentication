@@ -41,8 +41,9 @@ git clone git@github.com:a1i6ek/authentication.git && cd authentication
 # compose.env, with new secrets — back it up: AUTH_SECRET_KEY unlocks the
 # signing keys, and without it every token and session is lost.
 make docker-env public=https://id.example.com admin=https://admin.example.com
-$EDITOR compose.env          # your company (AUTH_ORGANIZATION_*) and mail server
-                             # (AUTH_SMTP_*); the console takes over each once saved there
+$EDITOR compose.env          # your company (AUTH_ORGANIZATION_*), mail server
+                             # (AUTH_SMTP_*) and phone channels (AUTH_TELEGRAM_*,
+                             # AUTH_WHATSAPP_*); the console takes over each once saved there
 
 make docker-up               # build and start; waits until everything is healthy
 ```

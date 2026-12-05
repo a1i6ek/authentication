@@ -59,14 +59,29 @@ export function describeDevice(userAgent: string, t: Translate): string {
 	return t('device.on', { browser: String(browser), system: String(system) });
 }
 
-type Person = { first_name: string; last_name: string; email: string };
+type Person = {
+	first_name: string;
+	last_name: string;
+	email: string;
+	phone?: string;
+	username?: string;
+};
 
-/** A person's name, or their address when they have not given one. */
+/** What an account signs in with: its address, or its number where it has none. */
+export function identifierOf(user: Person): string {
+	return user.email || user.phone || '';
+}
+
+/** A person's name, else their @username, else what they sign in with. */
 export function displayName(user: Person): string {
-	return `${user.first_name} ${user.last_name}`.trim() || user.email;
+	return (
+		`${user.first_name} ${user.last_name}`.trim() ||
+		(user.username ? `@${user.username}` : '') ||
+		identifierOf(user)
+	);
 }
 
 export function initials(user: Person): string {
 	const letters = `${user.first_name.charAt(0)}${user.last_name.charAt(0)}`.trim();
-	return (letters || user.email.charAt(0)).toUpperCase();
+	return (letters || user.username?.charAt(0) || user.email.charAt(0) || '#').toUpperCase();
 }

@@ -47,6 +47,10 @@ import type {
 	MailLanguageContent,
 	MailResponse,
 	MailSettingsInput,
+	PhoneResponse,
+	PhoneSettingsInput,
+	PhoneTestInput,
+	PhoneTestResult,
 	MailTestInput,
 	MfaEnrolment,
 	MfaStatus,
@@ -253,6 +257,14 @@ export const mailApi = {
 
 	saveContent: (code: string, messages: Record<string, string>) =>
 		api.put<{ language: MailLanguageContent }>(`/admin/mail/content/${code}`, { messages })
+};
+
+export const phoneApi = {
+	get: (fetcher?: Fetch) => api.get<PhoneResponse>('/admin/phone', fetcher),
+
+	update: (input: PhoneSettingsInput) => api.patch<PhoneResponse>('/admin/phone', input),
+
+	test: (input: PhoneTestInput) => api.post<PhoneTestResult>('/admin/phone/test', input)
 };
 
 export const otpApi = {

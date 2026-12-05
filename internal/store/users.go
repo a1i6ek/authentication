@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -25,7 +26,7 @@ type UserQuery struct {
 // userSearch is the record as one lower-cased text, searched by one box. It
 // must match idx_users_search exactly, because Postgres uses a trigram index
 // only for the expression it was built on.
-const userSearch = `LOWER(email || ' ' || COALESCE(first_name, '') || ' ' || COALESCE(last_name, '') || ' ' || COALESCE(data::text, ''))`
+const userSearch = `LOWER(email || ' ' || phone || ' ' || username || ' ' || COALESCE(first_name, '') || ' ' || COALESCE(last_name, '') || ' ' || COALESCE(data::text, ''))`
 
 func (s *Store) Users(ctx context.Context, q UserQuery) ([]model.User, int64, error) {
 	query := s.db.WithContext(ctx).Model(&model.User{})
@@ -69,11 +70,61 @@ func (s *Store) User(ctx context.Context, id uuid.UUID) (*model.User, error) {
 	return &user, nil
 }
 
+// usernameAttempts is how many usernames CreateUser tries before giving up.
+const usernameAttempts = 12
+
+// ErrNoFreeUsername is an account no free username could be found for.
+var ErrNoFreeUsername = errors.New("no free username")
+
+// CreateUser makes a user with its roles. One given no username gets one:
+// the address's (model.UsernameBase), or that with random digits after it
+// where it is taken, short, or the fallback.
 func (s *Store) CreateUser(ctx context.Context, user *model.User) error {
+	if user.Username != "" {
+		return s.insertUser(ctx, user)
+	}
+
+	base := model.UsernameBase(user.Email)
+	for attempt := range usernameAttempts {
+		name := model.UsernameWithDigits(base, attempt)
+		if attempt == 0 && model.UsernameStandsAlone(base) {
+			name = base
+		}
+		taken, err := s.usernameTaken(ctx, name)
+		if err != nil {
+			return err
+		}
+		if taken {
+			continue
+		}
+
+		user.Username = name
+		err = s.insertUser(ctx, user)
+		// A duplicate is the address or number, unless the username was
+		// taken meanwhile.
+		if errors.Is(err, ErrDuplicate) {
+			if raced, _ := s.usernameTaken(ctx, name); raced {
+				continue
+			}
+		}
+		return err
+	}
+
+	user.Username = ""
+	return ErrNoFreeUsername
+}
+
+func (s *Store) insertUser(ctx context.Context, user *model.User) error {
 	// The user and the rows giving its roles go together.
 	return translate(s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		return tx.Omit("Roles.*").Create(user).Error
 	}))
+}
+
+func (s *Store) usernameTaken(ctx context.Context, name string) (bool, error) {
+	var taken bool
+	err := s.db.WithContext(ctx).Raw(`SELECT EXISTS (SELECT 1 FROM users WHERE username = ?)`, name).Scan(&taken).Error
+	return taken, err
 }
 
 // SaveUser writes everything but whether the user is blocked: a copy read
@@ -144,6 +195,11 @@ func (s *Store) FieldValueTaken(ctx context.Context, field string, value any, ex
 }
 
 func (s *Store) UserByEmail(ctx context.Context, email string) (*model.User, error) {
+	// An account without an address has "" for one: no address finds nobody.
+	if model.NormalizeEmail(email) == "" {
+		return nil, ErrNotFound
+	}
+
 	var user model.User
 	err := s.db.WithContext(ctx).Preload("Roles", byName).First(&user, "email = ?", model.NormalizeEmail(email)).Error
 	if err != nil {

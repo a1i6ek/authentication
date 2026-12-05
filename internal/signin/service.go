@@ -17,12 +17,14 @@ import (
 	"github.com/a1i6ek/authentication/internal/mail"
 	"github.com/a1i6ek/authentication/internal/outbound"
 	"github.com/a1i6ek/authentication/internal/passkey"
+	"github.com/a1i6ek/authentication/internal/phone"
 	"github.com/a1i6ek/authentication/internal/store"
 )
 
 type Service struct {
 	store      *store.Store
 	mail       mail.Sender
+	phone      phone.Sender
 	log        *slog.Logger
 	accountURL string
 
@@ -48,6 +50,7 @@ func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, mailer mail.Se
 	return &Service{
 		store:        st,
 		mail:         mailer,
+		phone:        phone.NewGateway(st, sealer, cfg.Phone.TelegramURL, cfg.Phone.WhatsAppURL),
 		log:          log,
 		accountURL:   cfg.AccountURL,
 		sealer:       sealer,

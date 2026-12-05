@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { TwoStep, User } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
+	import { identifierOf } from '#lib/utils/format.js';
 	import { Avatar, Badge } from '../ui/index.js';
 
 	type Props = {
@@ -22,9 +23,12 @@
 	<Avatar {user} size="lg" />
 	<div class="who">
 		<h1>{name || t('account.your_account')}</h1>
-		<p class="email">{user.email}</p>
+		<p class="email">
+			{#if user.username}<span class="handle">@{user.username}</span>{/if}
+			{identifierOf(user)}
+		</p>
 		<div class="badges">
-			{#if user.email_verified}
+			{#if user.email ? user.email_verified : user.phone_verified}
 				<Badge size="sm" tone="success" icon="ri-check-line">{t('profile.verified')}</Badge>
 			{:else}
 				<Badge size="sm" tone="warning">{t('profile.not_verified')}</Badge>
@@ -41,6 +45,12 @@
 </header>
 
 <style>
+	.handle {
+		margin-inline-end: var(--space-2);
+		color: var(--color-text);
+		font-weight: var(--font-weight-medium);
+	}
+
 	.intro {
 		display: flex;
 		align-items: center;

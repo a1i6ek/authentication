@@ -149,13 +149,13 @@ func (s *Service) SignIn(ctx context.Context, email, password, request string, r
 			model.CompareDummyPassword(password)
 		}
 
-		s.authreq.Record(ctx, user, user.Email, "user.login_failed", client, map[string]any{"reason": "wrong password"})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_failed", client, map[string]any{"reason": "wrong password"})
 
 		return nil, authreq.ErrInvalidCredentials
 	}
 
 	if !user.CanSignIn() {
-		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": user.Refusal()})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_blocked", client, map[string]any{"reason": user.Refusal()})
 
 		return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 	}
@@ -210,7 +210,7 @@ func (s *Service) finishSignIn(
 		return s.StartSession(ctx, user, flow, request, remember, methods, client, action)
 	}
 
-	if flow.RequireVerifiedEmail && !user.IsEmailVerified {
+	if flow.RequireVerifiedEmail && !user.ContactProved() {
 		return s.StartSession(ctx, user, flow, request, remember, methods, client, action)
 	}
 
@@ -291,7 +291,7 @@ func (s *Service) StartFederatedSession(
 func (s *Service) ssoSecondFactorFellBack(ctx context.Context, user *model.User, connection *model.SSOConnection, person *SSOPerson, client authreq.Client) {
 	s.log.Info("an identity provider's answer showed no second factor; the account's own is asked for",
 		"connection", connection.Slug, "user", user.ID, "proved", person.Proved)
-	s.authreq.Record(ctx, user, user.Email, "user.sso_second_factor_fallback", client, map[string]any{
+	s.authreq.Record(ctx, user, user.Identifier(), "user.sso_second_factor_fallback", client, map[string]any{
 		"connection": connection.Name, "proved": person.Proved,
 	})
 }
@@ -300,16 +300,20 @@ func (s *Service) ssoSecondFactorFellBack(ctx context.Context, user *model.User,
 // ends here.
 func (s *Service) Admit(ctx context.Context, user *model.User, flow *model.LoginFlow, request string, client authreq.Client) error {
 	if !flow.AllowSignIn {
-		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": "sign-in is closed"})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_blocked", client, map[string]any{"reason": "sign-in is closed"})
 
 		return authreq.ErrSignInClosed
 	}
 
-	if flow.RequireVerifiedEmail && !user.IsEmailVerified {
-		if err := s.SendVerification(ctx, user, request, client); err != nil {
-			return err
+	// The account's way in proved: its address, or its number when it has
+	// no address (model.User.ContactProved).
+	if flow.RequireVerifiedEmail && !user.ContactProved() {
+		if user.Email != "" {
+			if err := s.SendVerification(ctx, user, request, client); err != nil {
+				return err
+			}
 		}
-		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": "email not verified"})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_blocked", client, map[string]any{"reason": "email not verified"})
 
 		return authreq.ErrEmailNotVerified
 	}
@@ -355,9 +359,10 @@ func (s *Service) openSession(
 		return nil, err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, action, client, nil)
+	s.authreq.Record(ctx, user, user.Identifier(), action, client, nil)
 
-	known, err := model.NewKnownBrowser(s.sealer, knownBrowserPurpose, model.NormalizeEmail(user.Email), now)
+	// Known to the address it signs in with, or the number when it has none.
+	known, err := model.NewKnownBrowser(s.sealer, knownBrowserPurpose, model.NormalizeEmail(user.Identifier()), now)
 	if err != nil {
 		return nil, err
 	}
@@ -381,7 +386,7 @@ func (s *Service) SignOut(ctx context.Context, token string, client authreq.Clie
 		return err
 	}
 
-	s.authreq.Record(ctx, session.User, session.User.Email, "user.logout", client, nil)
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.logout", client, nil)
 
 	return nil
 }

@@ -8,6 +8,7 @@ export {
 	languagesApi,
 	mailApi,
 	otpApi,
+	phoneApi,
 	sessionsApi,
 	organizationApi,
 	socialApi,

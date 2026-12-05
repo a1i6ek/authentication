@@ -23,6 +23,11 @@ func (s *Service) mailVerification(
 	newEmail, request string,
 	client authreq.Client,
 ) error {
+	// An account without an address has none to prove.
+	if user.Email == "" && newEmail == "" {
+		return nil
+	}
+
 	token, hash, err := model.NewSecret()
 	if err != nil {
 		return err
@@ -145,7 +150,7 @@ func (s *Service) VerifyEmail(ctx context.Context, token, password string, sessi
 	if verification.IsChange() {
 		action = "user.email_changed"
 	}
-	s.authreq.Record(ctx, user, user.Email, action, client, nil)
+	s.authreq.Record(ctx, user, user.Identifier(), action, client, nil)
 
 	return nil
 }

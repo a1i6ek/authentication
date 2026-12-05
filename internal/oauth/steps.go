@@ -158,7 +158,7 @@ func (s *Service) AnswerConsent(ctx context.Context, handle string, session *sig
 	details := map[string]any{"application": req.Application.Name, "scope": req.Scope}
 
 	if !allow {
-		s.authreq.Record(ctx, session.User, session.User.Email, "user.consent_denied", client, details)
+		s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.consent_denied", client, details)
 		return s.refuse(ctx, req, "the user did not allow the application")
 	}
 
@@ -171,7 +171,7 @@ func (s *Service) AnswerConsent(ctx context.Context, handle string, session *sig
 		}
 	}
 
-	s.authreq.Record(ctx, session.User, session.User.Email, "user.consent_given", client, details)
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.consent_given", client, details)
 
 	return s.finish(ctx, req, handle, session.User, &session.Record)
 }
@@ -189,7 +189,7 @@ func (s *Service) AnswerAgreements(ctx context.Context, handle string, session *
 	}
 
 	if !accept {
-		s.authreq.Record(ctx, session.User, session.User.Email, "user.agreements_declined", client, nil)
+		s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.agreements_declined", client, nil)
 		return s.refuse(ctx, req, "the user did not accept the terms")
 	}
 
@@ -197,7 +197,7 @@ func (s *Service) AnswerAgreements(ctx context.Context, handle string, session *
 		return "", err
 	}
 
-	s.authreq.Record(ctx, session.User, session.User.Email, "user.agreements_accepted", client, nil)
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.agreements_accepted", client, nil)
 
 	return s.finish(ctx, req, handle, session.User, &session.Record)
 }

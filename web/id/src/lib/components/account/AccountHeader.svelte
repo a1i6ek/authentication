@@ -1,19 +1,20 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { signIn, type PublicLanguage, type User } from '#lib/api/index.js';
+	import { signIn, type Organization, type PublicLanguage, type User } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
-	import { displayName } from '#lib/utils/format.js';
+	import { displayName, identifierOf } from '#lib/utils/format.js';
 	import { Brand, LanguagePicker, ThemeToggle } from '../layout/index.js';
 	import { Avatar, Button } from '../ui/index.js';
 
 	type Props = {
 		user: User;
+		organization?: Organization | null;
 		languages: PublicLanguage[];
 		language: string;
 	};
 
-	let { user, languages, language }: Props = $props();
+	let { user, organization = null, languages, language }: Props = $props();
 
 	const t = useTranslator();
 
@@ -33,7 +34,9 @@
 
 <header>
 	<div class="bar">
-		<a class="home" href={resolve('')} aria-label={t('account.your_account')}><Brand /></a>
+		<a class="home" href={resolve('')} aria-label={t('account.your_account')}
+			><Brand {organization} /></a
+		>
 
 		<div class="end">
 			<LanguagePicker {languages} current={language} />
@@ -42,7 +45,7 @@
 				<Avatar {user} />
 				<span class="text">
 					<strong>{displayName(user)}</strong>
-					<span>{user.email}</span>
+					{#if displayName(user) !== identifierOf(user)}<span>{identifierOf(user)}</span>{/if}
 				</span>
 			</div>
 			<Button

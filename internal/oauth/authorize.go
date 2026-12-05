@@ -331,7 +331,7 @@ func sessionMeets(flow *model.LoginFlow, session *signin.Session, now time.Time)
 	switch {
 	case !flow.AllowSignIn:
 		return sessionSignInAgain
-	case flow.RequireVerifiedEmail && !session.User.IsEmailVerified:
+	case flow.RequireVerifiedEmail && !session.User.ContactProved():
 		return sessionSignInAgain
 	case now.Sub(session.Record.CreatedAt) > time.Duration(flow.SessionLifetimeHours)*time.Hour:
 		return sessionSignInAgain

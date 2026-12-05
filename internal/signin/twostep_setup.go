@@ -172,7 +172,7 @@ func (s *Service) startAuthenticator(ctx context.Context, owner factorOwner, fac
 		organization = found.Name
 	}
 
-	return &AuthenticatorSetup{Secret: seed, URI: totp.URI(organization, owner.user.Email, seed)}, nil
+	return &AuthenticatorSetup{Secret: seed, URI: totp.URI(organization, owner.user.Identifier(), seed)}, nil
 }
 
 // checkAuthenticator is the owner's unconfirmed authenticator, once a code
@@ -316,7 +316,7 @@ func (s *Service) RemoveFactor(ctx context.Context, session *Session, id, passwo
 		return ErrNotYours
 	}
 
-	s.authreq.Record(ctx, session.User, session.User.Email, "user.two_step_removed", client, nil)
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.two_step_removed", client, nil)
 
 	return nil
 }
@@ -341,7 +341,7 @@ func (s *Service) NewRecoveryCodes(ctx context.Context, session *Session, passwo
 		return nil, err
 	}
 
-	s.authreq.Record(ctx, session.User, session.User.Email, "user.recovery_codes_regenerated", client, nil)
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.recovery_codes_regenerated", client, nil)
 
 	return codes, nil
 }
@@ -371,7 +371,7 @@ func (s *Service) confirmFactor(ctx context.Context, owner factorOwner, factor *
 	if factor.Method == model.MFAMethodWebAuthn {
 		method = MethodPasskey
 	}
-	s.authreq.Record(ctx, user, user.Email, "user.two_step_enabled", client, map[string]any{"method": method, "during": owner.during()})
+	s.authreq.Record(ctx, user, user.Identifier(), "user.two_step_enabled", client, map[string]any{"method": method, "during": owner.during()})
 	s.mailFactorAdded(ctx, user, method, client)
 
 	if had {
@@ -456,6 +456,12 @@ func (s *Service) twoStepOffered(ctx context.Context) (bool, error) {
 // sign-in after, so its owner hears of one they did not add. The factor is
 // already kept, so a failure to send is only logged.
 func (s *Service) mailFactorAdded(ctx context.Context, user *model.User, method string, client authreq.Client) {
+	// An account without an address has nowhere to be told; its activity
+	// log still says so.
+	if user.Email == "" {
+		return
+	}
+
 	text := s.textIn(ctx, client.Language)
 
 	params := map[string]any{

@@ -308,7 +308,7 @@ func (s *Service) AnswerDevice(ctx context.Context, userCode string, session *si
 	if allow {
 		action = "user.device_allowed"
 	}
-	s.authreq.Record(ctx, session.User, session.User.Email, action, client, map[string]any{"application": device.Application.Name})
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), action, client, map[string]any{"application": device.Application.Name})
 
 	if refused {
 		return ErrDeviceRefused
@@ -336,7 +336,7 @@ func (s *Service) deviceAgreements(ctx context.Context, app *model.Application, 
 	if err := s.store.AcceptAgreements(ctx, session.User, s.now()); err != nil {
 		return err
 	}
-	s.authreq.Record(ctx, session.User, session.User.Email, "user.agreements_accepted", client, map[string]any{"application": app.Name})
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.agreements_accepted", client, map[string]any{"application": app.Name})
 
 	return nil
 }
@@ -412,7 +412,7 @@ func (s *Service) StepUpForDevice(ctx context.Context, userCode string, session 
 	if err != nil {
 		return "", err
 	}
-	if !has && !session.User.IsEmailVerified {
+	if !has && !session.User.ContactProved() {
 		if err := s.signin.SendVerification(ctx, session.User, "", client); err != nil {
 			return "", err
 		}

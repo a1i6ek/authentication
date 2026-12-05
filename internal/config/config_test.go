@@ -191,6 +191,72 @@ AUTH_SMTP_FROM=Acme <no-reply@acme.example>
 	}
 }
 
+// The phone channels come from AUTH_TELEGRAM_* and AUTH_WHATSAPP_*, trimmed;
+// a stand-in's address is refused where it would carry a token in the clear.
+func TestLoadReadsThePhoneChannels(t *testing.T) {
+	const base = "AUTH_DB_DSN=postgres://u:p@localhost:5432/db\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
+
+	tests := []struct {
+		name  string
+		env   string
+		phone Phone
+		err   string
+	}{
+		{name: "nothing set", env: base, phone: Phone{WhatsAppLanguage: "en"}},
+		{
+			name: "both channels",
+			env: base + `AUTH_TELEGRAM_GATEWAY_TOKEN= AAEAAAAA-gateway
+AUTH_WHATSAPP_PHONE_NUMBER_ID=106540352242922
+AUTH_WHATSAPP_ACCESS_TOKEN=EAAG-cloud
+AUTH_WHATSAPP_TEMPLATE=sign_in_code
+AUTH_WHATSAPP_TEMPLATE_LANGUAGE=ru
+`,
+			phone: Phone{
+				TelegramToken: "AAEAAAAA-gateway", WhatsAppPhoneNumberID: "106540352242922", WhatsAppToken: "EAAG-cloud",
+				WhatsAppTemplate: "sign_in_code", WhatsAppLanguage: "ru",
+			},
+		},
+		{
+			name:  "stand-ins on this machine",
+			env:   base + "AUTH_TELEGRAM_GATEWAY_URL=http://127.0.0.1:9911/\nAUTH_WHATSAPP_API_URL=http://localhost:9912\n",
+			phone: Phone{WhatsAppLanguage: "en", TelegramURL: "http://127.0.0.1:9911", WhatsAppURL: "http://localhost:9912"},
+		},
+		{
+			name: "a stand-in elsewhere over plain http",
+			env:  base + "AUTH_TELEGRAM_GATEWAY_URL=http://gateway.example.com\n",
+			err:  "AUTH_TELEGRAM_GATEWAY_URL",
+		},
+		{
+			name: "a stand-in that is no URL",
+			env:  base + "AUTH_WHATSAPP_API_URL=graph.facebook.com\n",
+			err:  "AUTH_WHATSAPP_API_URL",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			writeEnv(t, tt.env)
+
+			cfg, err := Load()
+			if tt.err != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.err) {
+					t.Fatalf("Load() = %v, want it refused naming %s", err, tt.err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Phone != tt.phone {
+				t.Errorf("Phone = %+v, want %+v", cfg.Phone, tt.phone)
+			}
+			if cfg.Phone.IsSet() != (tt.phone.TelegramToken != "") {
+				t.Errorf("Phone.IsSet() = %v", cfg.Phone.IsSet())
+			}
+		})
+	}
+}
+
 // What would leave the server unable to reach its database, or sweeping the
 // activity log backwards, stops it at startup.
 func TestLoadRefusesLimitsThatCannotWork(t *testing.T) {

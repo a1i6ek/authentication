@@ -38,6 +38,7 @@ import (
 	"github.com/a1i6ek/authentication/internal/http/oauth"
 	"github.com/a1i6ek/authentication/internal/http/organization"
 	"github.com/a1i6ek/authentication/internal/http/otp"
+	"github.com/a1i6ek/authentication/internal/http/phonesettings"
 	"github.com/a1i6ek/authentication/internal/http/profile"
 	"github.com/a1i6ek/authentication/internal/http/ratelimit"
 	"github.com/a1i6ek/authentication/internal/http/respond"
@@ -54,6 +55,7 @@ import (
 	"github.com/a1i6ek/authentication/internal/model"
 	"github.com/a1i6ek/authentication/internal/oidc"
 	"github.com/a1i6ek/authentication/internal/passkey"
+	"github.com/a1i6ek/authentication/internal/phone"
 	"github.com/a1i6ek/authentication/internal/store"
 )
 
@@ -151,6 +153,7 @@ func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog
 		flows:        flows.New(flows.Deps{Store: st, Audit: recorder, Log: log}),
 		languages:    languages.New(languages.Deps{Store: st, Audit: recorder, Log: log}),
 		mail:         mailsettings.New(mailsettings.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log}),
+		phone:        phonesettings.New(phonesettings.Deps{Store: st, Sealer: sealer, Gateway: phone.NewGateway(st, sealer, cfg.Phone.TelegramURL, cfg.Phone.WhatsAppURL), Audit: recorder, Log: log}),
 		otp:          otp.New(otp.Deps{Store: st, Audit: recorder, Log: log}),
 		apis:         apis.New(apis.Deps{Store: st, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
 		activity:     activity.New(activity.Deps{Store: st, Log: log}),
@@ -218,6 +221,7 @@ type adminHandlers struct {
 	flows        *flows.Handler
 	languages    *languages.Handler
 	mail         *mailsettings.Handler
+	phone        *phonesettings.Handler
 	otp          *otp.Handler
 	activity     *activity.Handler
 	keys         *keys.Handler
@@ -287,6 +291,9 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 		accounts.POST("/login", h.limit, h.account.Login)
 		accounts.POST("/login/code", h.limit, h.account.Code)
 		accounts.POST("/login/code/resend", h.limit, h.account.ResendCode)
+		accounts.POST("/login/phone", h.limit, h.account.StartPhone)
+		accounts.POST("/login/phone/code", h.limit, h.account.PhoneCode)
+		accounts.POST("/login/phone/resend", h.limit, h.account.ResendPhoneCode)
 		accounts.GET("/login/second-factor", h.account.SecondFactor)
 		accounts.POST("/login/second-factor", h.limit, h.account.SubmitSecondFactor)
 		accounts.POST("/login/second-factor/authenticator", h.limit, h.account.BeginEnrolAuthenticator)
@@ -524,6 +531,10 @@ func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *service
 		super.POST("/mail/test", h.limit, h.mail.Test)
 		super.GET("/mail/content", h.mail.Content)
 		super.PUT("/mail/content/:code", h.mail.SaveContent)
+
+		super.GET("/phone", h.phone.Get)
+		super.PATCH("/phone", h.phone.Update)
+		super.POST("/phone/test", h.limit, h.phone.Test)
 
 		super.GET("/otp", h.otp.Get)
 		super.PATCH("/otp", h.otp.Update)

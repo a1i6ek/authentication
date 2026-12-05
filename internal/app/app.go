@@ -150,6 +150,9 @@ func seed(ctx context.Context, log *slog.Logger, cfg config.Config, st *store.St
 	if err := seedMailSettings(ctx, log, st, sealer, cfg.Mail); err != nil {
 		return err
 	}
+	if err := seedPhoneSettings(ctx, log, st, sealer, cfg.Phone); err != nil {
+		return err
+	}
 	if err := st.EnsureOTPSettings(ctx); err != nil {
 		return err
 	}
@@ -234,6 +237,71 @@ func seedMailSettings(ctx context.Context, log *slog.Logger, st *store.Store, se
 		log.Info("the mail settings were saved in the console, so they stand over " + brand.EnvPrefix + "SMTP_*")
 	}
 	return nil
+}
+
+// seedPhoneSettings makes the phone channels what configuration says while
+// no administrator has saved them: each one configured with everything it
+// needs is switched on, and each token is sealed to the row.
+func seedPhoneSettings(ctx context.Context, log *slog.Logger, st *store.Store, sealer *jose.Sealer, cfg config.Phone) error {
+	decides, err := st.SeedPhoneSettings(ctx, func(settings *model.PhoneSettings) error {
+		configured := model.DefaultPhoneSettings()
+
+		configured.Base = settings.Base
+		if configured.ID == uuid.Nil {
+			id, err := uuid.NewV7()
+			if err != nil {
+				return err
+			}
+			configured.ID = id
+		}
+
+		var err error
+		if configured.TelegramToken, err = sealedKeeping(sealer, configured.TelegramTokenWhere(), settings.TelegramToken, cfg.TelegramToken); err != nil {
+			return err
+		}
+		configured.TelegramEnabled = cfg.TelegramToken != ""
+
+		configured.WhatsAppPhoneNumberID = cfg.WhatsAppPhoneNumberID
+		configured.WhatsAppTemplate = cfg.WhatsAppTemplate
+		if cfg.WhatsAppLanguage != "" {
+			configured.WhatsAppLanguage = cfg.WhatsAppLanguage
+		}
+		if configured.WhatsAppToken, err = sealedKeeping(sealer, configured.WhatsAppTokenWhere(), settings.WhatsAppToken, cfg.WhatsAppToken); err != nil {
+			return err
+		}
+		configured.WhatsAppEnabled = cfg.WhatsAppPhoneNumberID != "" && cfg.WhatsAppToken != "" && cfg.WhatsAppTemplate != ""
+
+		if err := configured.Validate(); err != nil {
+			return fmt.Errorf("%sTELEGRAM_* and %sWHATSAPP_*: %w", brand.EnvPrefix, brand.EnvPrefix, err)
+		}
+		if cfg.WhatsAppPhoneNumberID != "" && !configured.WhatsAppEnabled {
+			log.Warn("WhatsApp is not switched on: " + brand.EnvPrefix + "WHATSAPP_PHONE_NUMBER_ID, _ACCESS_TOKEN and _TEMPLATE are all needed")
+		}
+
+		*settings = configured
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+
+	if !decides && cfg.IsSet() {
+		log.Info("the phone settings were saved in the console, so they stand over " + brand.EnvPrefix + "TELEGRAM_* and " + brand.EnvPrefix + "WHATSAPP_*")
+	}
+	return nil
+}
+
+// sealedKeeping seals a configured secret to its place, keeping what is
+// stored while it is the same secret: sealing is never the same twice, and
+// an unchanged row is left as it was. No secret is none stored.
+func sealedKeeping(sealer *jose.Sealer, where jose.Context, stored []byte, plain string) ([]byte, error) {
+	if plain == "" {
+		return nil, nil
+	}
+	if opened, err := sealer.OpenFor(where, stored); err == nil && string(opened) == plain {
+		return stored, nil
+	}
+	return sealer.SealFor(where, []byte(plain))
 }
 
 // Run serves requests and runs the background workers until ctx ends or the

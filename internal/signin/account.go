@@ -38,7 +38,7 @@ func (s *Service) UpdateProfile(ctx context.Context, session *Session, p Profile
 		return nil, err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.profile_updated", client, nil)
+	s.authreq.Record(ctx, user, user.Identifier(), "user.profile_updated", client, nil)
 
 	return user, nil
 }
@@ -69,7 +69,7 @@ func (s *Service) ChangePassword(ctx context.Context, session *Session, current,
 		return err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.password_changed_self", client, nil)
+	s.authreq.Record(ctx, user, user.Identifier(), "user.password_changed_self", client, nil)
 
 	return nil
 }
@@ -86,7 +86,7 @@ func (s *Service) DeleteAccount(ctx context.Context, session *Session, password 
 		return err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.deleted_self", client, nil)
+	s.authreq.Record(ctx, user, user.Identifier(), "user.deleted_self", client, nil)
 
 	return s.store.DeleteUser(ctx, user)
 }
@@ -96,19 +96,19 @@ func (s *Service) DeleteAccount(ctx context.Context, session *Session, password 
 // counted before comparing, like a sign-in, so a session cannot be used to
 // find the password past the throttle.
 func (s *Service) checkCurrentPassword(ctx context.Context, user *model.User, password string, client authreq.Client) error {
-	keys := s.keysFor(user.Email, client)
+	keys := s.keysFor(user.Identifier(), client)
 
 	allowed, err := s.reserve(ctx, keys)
 	if err != nil {
 		return err
 	}
 	if !allowed {
-		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": "throttled"})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_blocked", client, map[string]any{"reason": "throttled"})
 		return ErrWrongPassword
 	}
 
 	if ok, _ := model.VerifyPassword(user.PasswordHash, password); !ok {
-		s.authreq.Record(ctx, user, user.Email, "user.login_failed", client, map[string]any{"reason": "wrong current password"})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_failed", client, map[string]any{"reason": "wrong current password"})
 		return ErrWrongPassword
 	}
 
@@ -165,7 +165,7 @@ func (s *Service) EndSession(ctx context.Context, session *Session, id uuid.UUID
 		return err
 	}
 
-	s.authreq.Record(ctx, session.User, session.User.Email, "user.session_revoked", client, nil)
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.session_revoked", client, nil)
 
 	return nil
 }
@@ -271,7 +271,7 @@ func (s *Service) DisconnectApplication(ctx context.Context, session *Session, c
 		return ErrNotYours
 	}
 
-	s.authreq.Record(ctx, session.User, session.User.Email, "user.application_disconnected", client, map[string]any{"application": app.Name})
+	s.authreq.Record(ctx, session.User, session.User.Identifier(), "user.application_disconnected", client, map[string]any{"application": app.Name})
 
 	return nil
 }

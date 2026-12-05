@@ -520,13 +520,18 @@ export type UserRecord = {
 	is_blocked: boolean;
 	is_email_verified: boolean;
 	is_password_temporary: boolean;
+	is_phone_verified: boolean;
 	last_login_at: string | null;
 	last_name: string;
+	/** In international form (+996555123456), "" for none. A user has an email, a phone, or both. */
+	phone: string;
 	roles: UserRoleRef[];
 	social_accounts: SocialAccount[];
 	/** Whether they turned on two-step verification. */
 	two_step_enabled: boolean;
 	updated_at: string;
+	/** A handle the user chose, shown and never signed in with; "" for none. */
+	username: string;
 };
 
 export type UserInput = {
@@ -539,8 +544,11 @@ export type UserInput = {
 	is_active: boolean;
 	is_email_verified: boolean;
 	is_password_temporary: boolean;
+	is_phone_verified: boolean;
 	last_name: string;
 	password?: string;
+	phone: string;
+	username: string;
 };
 
 export type UserPage = {
@@ -870,7 +878,7 @@ export type AdminSecurity = {
  * internal/model/login_flow.go; change them together.
  */
 export type LoginStep =
-	'identifier' | 'password' | 'social' | 'email_code' | 'totp' | 'terms' | 'consent';
+	'identifier' | 'password' | 'social' | 'email_code' | 'phone_code' | 'totp' | 'terms' | 'consent';
 
 export type LoginStepSpec = {
 	description: string;
@@ -1174,6 +1182,51 @@ export type MailSettings = {
 export type MailResponse = {
 	encryptions: MailEncryption[];
 	mail: MailSettings;
+};
+
+export type PhoneChannel = 'telegram' | 'whatsapp';
+
+/** How sign-in codes reach phones. Tokens are never sent back; only whether one is stored. */
+export type PhoneSettings = {
+	/** The ways a code can be sent now: switched on and complete. */
+	channels: PhoneChannel[];
+	has_telegram_token: boolean;
+	has_whatsapp_token: boolean;
+	telegram_enabled: boolean;
+	whatsapp_enabled: boolean;
+	/** An approved authentication template's language, such as en or en_US. */
+	whatsapp_language: string;
+	/** The sending number's id in WhatsApp Manager, not the number itself. */
+	whatsapp_phone_number_id: string;
+	/** An approved authentication template with a copy-code button. */
+	whatsapp_template: string;
+};
+
+export type PhoneResponse = {
+	phone: PhoneSettings;
+};
+
+/** Omitted fields stay. A token left out is kept; "" clears it. */
+export type PhoneSettingsInput = {
+	telegram_enabled?: boolean;
+	telegram_token?: string;
+	whatsapp_enabled?: boolean;
+	whatsapp_language?: string;
+	whatsapp_phone_number_id?: string;
+	whatsapp_template?: string;
+	whatsapp_token?: string;
+};
+
+export type PhoneTestInput = PhoneSettingsInput & {
+	channel: PhoneChannel;
+	phone: string;
+};
+
+export type PhoneTestResult = {
+	channel: PhoneChannel;
+	sent: boolean;
+	/** Masked. */
+	to: string;
 };
 
 export type MailSettingsInput = {

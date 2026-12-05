@@ -23,6 +23,9 @@ const ada = {
 	id: '1',
 	email: 'ada@example.com',
 	is_email_verified: true,
+	phone: '+996555123456',
+	is_phone_verified: true,
+	username: 'ada',
 	first_name: 'Ada',
 	last_name: 'Lovelace',
 	is_active: true,
@@ -75,6 +78,30 @@ describe('UserForm', () => {
 		form.fill(null, []);
 
 		expect(form.toInput([], false).is_password_temporary).toBe(false);
+	});
+
+	it('fills and sends the phone number', () => {
+		const form = new UserForm();
+		form.fill(ada, []);
+		form.phone = ' +996 555 123 456 ';
+
+		expect(form.toInput([], true)).toMatchObject({
+			phone: '+996 555 123 456',
+			is_phone_verified: true
+		});
+	});
+
+	it('sends no password for a user with only a phone number', () => {
+		const form = new UserForm();
+		form.fill(null, []);
+		form.phone = '+996555123456';
+		form.password = 'one-password-long';
+		form.confirmPassword = 'one-password-long';
+
+		const input = form.toInput([], true);
+		expect(form.usesPassword).toBe(false);
+		expect(input).not.toHaveProperty('password');
+		expect(input.is_password_temporary).toBe(false);
 	});
 
 	it('notices two passwords that differ', () => {

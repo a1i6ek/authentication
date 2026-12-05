@@ -260,7 +260,7 @@
 <ConfirmDialog
 	bind:open={confirmingDelete}
 	confirmText={typedConfirmation(
-		rows.filter((row) => chosen.includes(row.id)).map((row) => row.email),
+		rows.filter((row) => chosen.includes(row.id)).map((row) => row.email || row.phone),
 		'user'
 	)}
 	title={`Delete ${chosen.length} ${chosen.length === 1 ? 'user' : 'users'}?`}

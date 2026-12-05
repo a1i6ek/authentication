@@ -20,7 +20,7 @@ describe('a flow edited with switches', () => {
 		expect(problemsOf({ ...NEW_FLOW, name: 'Staff', slug: 'staff' })).toEqual([]);
 	});
 
-	it('nobody could sign in without a password or another account', () => {
+	it('nobody could sign in without a password, a phone number or another account', () => {
 		const draft = {
 			...NEW_FLOW,
 			name: 'x',
@@ -28,8 +28,19 @@ describe('a flow edited with switches', () => {
 			steps: withStep(['identifier'], 'email_code', true)
 		};
 		expect(problemsOf(draft)).toContain(
-			'Turn on passwords or other accounts: without one, nobody can sign in.'
+			'Turn on passwords, phone numbers or other accounts: without one, nobody can sign in.'
 		);
+	});
+
+	it('a flow of phone numbers alone signs people in', () => {
+		const draft = {
+			...NEW_FLOW,
+			name: 'x',
+			slug: 'x',
+			steps: withStep(['identifier'], 'phone_code', true)
+		};
+		expect(problemsOf(draft)).toEqual([]);
+		expect(methodsOf(draft.steps)).toEqual(['Phone number']);
 	});
 
 	it('two-step is required only once it is offered', () => {

@@ -84,3 +84,16 @@ export async function expectDescribed<Props extends Record<string, unknown>>(
 		target.remove();
 	}
 }
+
+/** expectAccessible for a component that reads the query client, given one as the panel's
+    layout gives it. */
+export async function expectAccessibleWithQueries<Props extends Record<string, unknown>>(
+	component: Component<Props>,
+	props: Props
+): Promise<void> {
+	const { default: WithQueryClient } = await import('./WithQueryClient.svelte');
+	return expectAccessible(WithQueryClient, {
+		component: component as unknown as Component<Record<string, unknown>>,
+		props
+	});
+}

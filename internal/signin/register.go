@@ -106,7 +106,7 @@ func (s *Service) Register(ctx context.Context, r Registration, client authreq.C
 		return nil, err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.registered", client, map[string]any{"application": s.placeName(ctx, app)})
+	s.authreq.Record(ctx, user, user.Identifier(), "user.registered", client, map[string]any{"application": s.placeName(ctx, app)})
 
 	// A flow that requires a verified address answers every registration
 	// "check your email", a taken address's too (registeredAgain); the mail
@@ -115,7 +115,7 @@ func (s *Service) Register(ctx context.Context, r Registration, client authreq.C
 		if !flow.AllowSignIn {
 			return nil, authreq.ErrSignInClosed
 		}
-		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": "email not verified"})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_blocked", client, map[string]any{"reason": "email not verified"})
 		s.afterAnswer(func(ctx context.Context) {
 			if err := s.SendVerification(ctx, user, r.Request, client); err != nil {
 				s.log.Error("sending a verification email failed", "error", err, "user", user.ID)
@@ -157,7 +157,7 @@ func (s *Service) registeredAgain(ctx context.Context, email string, app *model.
 	case err != nil:
 		return err
 	}
-	s.authreq.Record(ctx, owner, owner.Email, "user.registration_repeated", client, map[string]any{"application": s.placeName(ctx, app)})
+	s.authreq.Record(ctx, owner, owner.Identifier(), "user.registration_repeated", client, map[string]any{"application": s.placeName(ctx, app)})
 
 	s.afterAnswer(func(ctx context.Context) {
 		due, err := s.store.ClaimOnceEvery(ctx, "notice:"+s.accountKey(email), s.now(), model.RegisteredAgainNoticeEvery)

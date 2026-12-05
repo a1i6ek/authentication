@@ -28,13 +28,13 @@ type passkeyUser struct {
 
 func (p passkeyUser) WebAuthnID() []byte { return p.user.ID[:] }
 
-func (p passkeyUser) WebAuthnName() string { return p.user.Email }
+func (p passkeyUser) WebAuthnName() string { return p.user.Identifier() }
 
 func (p passkeyUser) WebAuthnDisplayName() string {
 	if name := p.user.FullName(); name != "" {
 		return name
 	}
-	return p.user.Email
+	return p.user.Identifier()
 }
 
 func (p passkeyUser) WebAuthnCredentials() []webauthn.Credential { return p.credentials }

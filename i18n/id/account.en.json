@@ -20,6 +20,7 @@
     "personal_description": "Your name, as applications you sign in to see it.",
     "saved": "Your profile has been saved.",
     "email_hint": "Your email is your sign-in. To change it, contact the administrator of your organization.",
+    "phone_hint": "You sign in with a code sent to this number. To change it, contact the administrator of your organization.",
     "details_title": "Account details",
     "member_since": "Member since",
     "last_sign_in": "Last sign-in",

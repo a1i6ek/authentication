@@ -13,6 +13,12 @@ func TestLoginFlowValidate(t *testing.T) {
 	}{
 		{name: "the flow a new installation starts with", change: func(*LoginFlow) {}},
 		{
+			name: "a flow that signs in by phone alone",
+			change: func(f *LoginFlow) {
+				f.Steps = StepList{StepIdentifier, StepPhoneCode}
+			},
+		},
+		{
 			name: "a flow that only offers other accounts",
 			change: func(f *LoginFlow) {
 				f.Steps = StepList{StepIdentifier, StepSocial}
@@ -45,7 +51,7 @@ func TestLoginFlowValidate(t *testing.T) {
 		{
 			name:   "a step nobody offers",
 			change: func(f *LoginFlow) { f.Steps = StepList{StepIdentifier, "fingerprint"} },
-			want:   "step must be one of: identifier, password, social, email_code, totp, terms, consent",
+			want:   "step must be one of: identifier, password, social, email_code, phone_code, totp, terms, consent",
 		},
 		{
 			name: "the same step twice",
@@ -57,7 +63,7 @@ func TestLoginFlowValidate(t *testing.T) {
 		{
 			name:   "a flow that asks for an address and nothing else",
 			change: func(f *LoginFlow) { f.Steps = StepList{StepIdentifier, StepTerms} },
-			want:   "a flow must ask for at least one of: password, social",
+			want:   "a flow must ask for at least one of: password, social, phone_code",
 		},
 		{
 			name:   "a session that never ends",
@@ -120,7 +126,7 @@ func TestLoginFlowValidate(t *testing.T) {
 // step picker from, or it is a step nobody can add and nobody can explain.
 func TestLoginStepSpecsCoverEveryStep(t *testing.T) {
 	steps := []LoginStep{
-		StepIdentifier, StepPassword, StepSocial, StepEmailCode, StepTOTP, StepTerms, StepConsent,
+		StepIdentifier, StepPassword, StepSocial, StepEmailCode, StepPhoneCode, StepTOTP, StepTerms, StepConsent,
 	}
 
 	if got, want := len(LoginStepSpecs), len(steps); got != want {

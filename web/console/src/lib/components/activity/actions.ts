@@ -777,6 +777,26 @@ const actions: Record<string, Action> = {
 		tone: 'warning',
 		icon: 'ri-mail-send-line'
 	},
+	'phone.settings_updated': {
+		label: 'Phone settings changed',
+		verb: 'changed',
+		category: 'other',
+		icon: 'ri-smartphone-line'
+	},
+	'phone.test_sent': {
+		label: 'Test code sent',
+		verb: 'sent a test code through',
+		category: 'other',
+		tone: 'success',
+		icon: 'ri-smartphone-line'
+	},
+	'phone.test_failed': {
+		label: 'Test code failed',
+		verb: 'could not send a test code through',
+		category: 'other',
+		tone: 'warning',
+		icon: 'ri-smartphone-line'
+	},
 	'otp.settings_updated': {
 		label: 'One-time codes changed',
 		verb: 'changed',
@@ -795,6 +815,33 @@ const actions: Record<string, Action> = {
 		category: 'access',
 		tone: 'warning',
 		icon: 'ri-key-2-line'
+	},
+	'user.phone_code_sent': {
+		label: 'Code sent to a phone',
+		verb: 'was sent a one-time code by Telegram or WhatsApp',
+		category: 'access',
+		icon: 'ri-smartphone-line'
+	},
+	'user.phone_code_failed': {
+		label: 'Wrong phone code',
+		verb: 'typed a code that was not the one sent to the phone',
+		category: 'access',
+		tone: 'warning',
+		icon: 'ri-smartphone-line'
+	},
+	'user.phone_code_undeliverable': {
+		label: 'Phone not reached',
+		verb: 'could not be sent a code the way they picked',
+		category: 'access',
+		tone: 'warning',
+		icon: 'ri-smartphone-line'
+	},
+	'user.phone_code_blocked': {
+		label: 'Phone codes held back',
+		verb: 'asked for too many codes, and was made to wait',
+		category: 'access',
+		tone: 'danger',
+		icon: 'ri-smartphone-line'
 	}
 };
 
@@ -813,6 +860,7 @@ const unnamed: Record<string, string> = {
 	organization: 'the organisation settings',
 	mail: 'the mail settings',
 	mail_content: 'the email content',
+	phone: 'the phone settings',
 	otp: 'the one-time code settings'
 };
 
@@ -876,7 +924,11 @@ const selfTargeted = new Set([
 	'user.agreements_accepted',
 	'user.agreements_declined',
 	'user.login_code_sent',
-	'user.login_code_failed'
+	'user.login_code_failed',
+	'user.phone_code_sent',
+	'user.phone_code_failed',
+	'user.phone_code_undeliverable',
+	'user.phone_code_blocked'
 ]);
 
 export function describe(event: ActivityEvent): Described {

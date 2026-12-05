@@ -26,8 +26,10 @@ hosted sign-in pages and an admin panel.
   Go, Python, JavaScript, SvelteKit, React Native, Expo, as its kind fits);
   each API's Token validation tab shows how to check its tokens.
 - **Signing in:** login flows of on/off switches, passwords, emailed codes,
-  passkeys, social providers (Google, Apple, Yandex, VK, any OIDC) and
-  enterprise SSO (OIDC, SAML 2.0).
+  phone numbers (a code by Telegram or WhatsApp, the person's pick; accounts
+  may have a number and no address), a username chosen at sign-up (shown,
+  never signed in with), passkeys, social providers (Google,
+  Apple, Yandex, VK, any OIDC) and enterprise SSO (OIDC, SAML 2.0).
 - **Two-step verification:** authenticator apps and passkeys, optional or
   required per flow.
 - **Administration:** applications, APIs and scopes, users and roles, an
@@ -160,11 +162,13 @@ documents each. The essentials:
 | `AUTH_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |
 | `AUTH_ORGANIZATION_*`  | Your company: name, support contacts, terms, privacy, time zone  |
 | `AUTH_SMTP_*`          | The mail server, and the sender address                          |
+| `AUTH_TELEGRAM_*`      | Telegram Gateway, for sign-in codes sent to phones               |
+| `AUTH_WHATSAPP_*`      | The WhatsApp Cloud API, likewise                                 |
 
-Your company's details and mail server are applied at every start until an
-administrator saves them in the console (Settings, Mail); from then on the
-console's values stand. People only ever see your company's name: the
-project has none of its own to show.
+Your company's details, mail server and phone channels are applied at every
+start until an administrator saves them in the console (Settings, Mail,
+Phone); from then on the console's values stand. People only ever see your
+company's name: the project has none of its own to show.
 
 ## Development
 

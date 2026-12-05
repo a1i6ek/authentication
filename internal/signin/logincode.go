@@ -81,7 +81,7 @@ func (s *Service) sendLoginCode(
 		return nil, err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.login_code_sent", client, nil)
+	s.authreq.Record(ctx, user, user.Identifier(), "user.login_code_sent", client, nil)
 
 	s.mailCode(ctx, user, code, request, client, *settings)
 
@@ -112,7 +112,7 @@ func (s *Service) SubmitLoginCode(ctx context.Context, handle, typed string, cli
 	}
 
 	if !waiting.code.MatchesOTP(typed) {
-		s.authreq.Record(ctx, user, user.Email, "user.login_code_failed", client, map[string]any{
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_code_failed", client, map[string]any{
 			"attempts": attempts, "of": waiting.settings.MaxAttempts,
 		})
 
@@ -168,7 +168,7 @@ func (s *Service) ResendLoginCode(ctx context.Context, handle string, client aut
 		return nil, err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.login_code_sent", client, map[string]any{"resent": true})
+	s.authreq.Record(ctx, user, user.Identifier(), "user.login_code_sent", client, map[string]any{"resent": true})
 
 	s.mailCode(ctx, user, code, waiting.code.Request, client, *waiting.settings)
 
