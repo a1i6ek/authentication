@@ -207,9 +207,13 @@
 	/>
 {/if}
 
-<SelectionBar count={chosen.length} onReset={reset}>
-	<Button colorPalette="danger" onclick={() => (confirmingDelete = true)} disabled={busy}>
-		<i class="ri-delete-bin-line" aria-hidden="true"></i>
+<SelectionBar count={chosen.length} noun="administrator" onReset={reset}>
+	<Button
+		colorPalette="danger"
+		icon="ri-delete-bin-line"
+		disabled={busy}
+		onclick={() => (confirmingDelete = true)}
+	>
 		Delete
 	</Button>
 </SelectionBar>

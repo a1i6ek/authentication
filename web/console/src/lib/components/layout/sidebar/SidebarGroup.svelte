@@ -73,6 +73,7 @@
 	}
 
 	.heading {
+		font: var(--font-heading-xs);
 		display: flex;
 		align-items: center;
 		gap: var(--nudge-6);
@@ -83,9 +84,6 @@
 		border-radius: var(--radius-control);
 		background: transparent;
 		color: var(--color-text-hint);
-		font: inherit;
-		font-size: var(--font-size-sm);
-		font-weight: var(--font-weight-semibold);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		text-align: left;

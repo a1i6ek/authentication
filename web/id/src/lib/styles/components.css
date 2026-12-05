@@ -356,11 +356,9 @@
 /* -------------------------------------------------------------- the label */
 
 .field-box > [data-part='label'] {
+	font: var(--font-heading-xs);
 	overflow: hidden;
 	color: var(--color-text-hint);
-	font-size: var(--font-size-sm);
-	font-weight: var(--font-weight-semibold);
-	line-height: var(--line-height-sm);
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
@@ -817,10 +815,9 @@
 }
 
 [data-scope='menu'][data-part='item-group-label'] {
+	font: var(--font-heading-xs);
 	padding: var(--nudge-8) var(--space-2) var(--nudge-4);
 	color: var(--color-text-hint);
-	font-size: var(--font-size-sm);
-	font-weight: var(--font-weight-semibold);
 	letter-spacing: 0.02em;
 }
 
@@ -836,6 +833,8 @@
 /* Tooltips, shown by IconButton and by a folded sidebar. */
 
 [data-scope='tooltip'][data-part='content'] {
+	font: var(--font-body-sm);
+
 	/* Named on the content, not the positioner: Zag writes the positioner's
 	   z-index inline, copied from the content's. Above everything else a
 	   tooltip can be opened from, a dialog and an open select included. */
@@ -845,9 +844,6 @@
 	background: var(--tooltip-surface);
 	color: var(--tooltip-text);
 	box-shadow: var(--shadow-md);
-	font-size: var(--font-size-md);
-	font-weight: var(--font-weight-regular);
-	line-height: 1.3;
 	white-space: nowrap;
 }
 
@@ -1154,9 +1150,8 @@
 }
 
 [data-scope='dialog'][data-part='title'] {
+	font: var(--font-heading-lg);
 	margin: 0;
-	font-size: var(--font-size-xl);
-	font-weight: var(--font-weight-semibold);
 }
 
 [data-scope='dialog'][data-part='description'] {
@@ -1535,9 +1530,7 @@
 }
 
 .toast-title {
-	font-size: var(--font-size-md);
-	font-weight: var(--font-weight-semibold);
-	line-height: 1.4;
+	font: var(--font-heading-sm);
 }
 
 .toast-description {

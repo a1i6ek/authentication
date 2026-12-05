@@ -43,6 +43,7 @@ import DatePicker from './ui/DatePicker.svelte';
 import IconButton from './ui/IconButton.svelte';
 import Input from './ui/Input.svelte';
 import SearchInput from './ui/SearchInput.svelte';
+import SelectionBar from './ui/SelectionBar.svelte';
 import PasswordInput from './ui/PasswordInput.svelte';
 import SegmentedControl from './ui/SegmentedControl.svelte';
 import Select from './ui/Select.svelte';
@@ -238,6 +239,14 @@ describe('the panel is usable without seeing it', () => {
 
 	it('an icon button that is waiting', () =>
 		expectAccessible(IconButton, { icon: 'ri-refresh-line', label: 'Refresh', loading: true }));
+
+	it('the bar over a selection of rows', () =>
+		expectAccessible(SelectionBar, {
+			count: 3,
+			noun: 'user',
+			onReset: () => {},
+			children: createRawSnippet(() => ({ render: () => '<button type="button">Delete</button>' }))
+		}));
 
 	it("a connection's sign-in settings, trusting the provider's second factor", () =>
 		expectAccessible(SSOSignInTab, {

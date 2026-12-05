@@ -11,10 +11,10 @@
 	--font-family-system-mono:
 		ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'Liberation Mono', 'DejaVu Sans Mono', monospace;
 
-	/* Fira, shipped (fonts.css); the system's faces only stand in while it
-	   loads. */
+	/* Shipped (fonts.css): Fira Sans for text, Fira Code for code; the
+	   system's faces only stand in while they load. */
 	--font-family-sans: 'Fira Sans', var(--font-family-system-sans);
-	--font-family-mono: 'Fira Mono', var(--font-family-system-mono);
+	--font-family-mono: 'Fira Code', var(--font-family-system-mono);
 
 	/* A standard application scale: sm for labels and small print, md for
 	   text, lg to 2xl for titles; xs only for badges and key hints. */
@@ -34,7 +34,30 @@
 	--line-height-md: 20px;
 	--line-height-lg: 24px;
 	--line-height-xl: 28px;
-	--line-height-body: 1.5;
+	--line-height-2xl: 32px;
+
+	/* 20px on 14px text, in proportion on any other. */
+	--line-height-body: 1.43;
+
+	/* Typography roles, as design systems name them: each pairs a size with
+	   its line height and weight. Headings are semibold on a 4px grid of line
+	   heights; body text is regular. */
+	--font-heading-xl: var(--font-weight-semibold) var(--font-size-2xl) / var(--line-height-2xl)
+		var(--font-family-sans);
+	--font-heading-lg: var(--font-weight-semibold) var(--font-size-xl) / var(--line-height-xl)
+		var(--font-family-sans);
+	--font-heading-md: var(--font-weight-semibold) var(--font-size-lg) / var(--line-height-lg)
+		var(--font-family-sans);
+	--font-heading-sm: var(--font-weight-semibold) var(--font-size-md) / var(--line-height-md)
+		var(--font-family-sans);
+	--font-heading-xs: var(--font-weight-semibold) var(--font-size-sm) / var(--line-height-sm)
+		var(--font-family-sans);
+	--font-body-lg: var(--font-weight-regular) var(--font-size-lg) / var(--line-height-lg)
+		var(--font-family-sans);
+	--font-body: var(--font-weight-regular) var(--font-size-md) / var(--line-height-md)
+		var(--font-family-sans);
+	--font-body-sm: var(--font-weight-regular) var(--font-size-sm) / var(--line-height-sm)
+		var(--font-family-sans);
 	--radius-xs: var(--ds-radius-xsmall);
 	--radius-sm: var(--ds-radius-small);
 	--radius-md: var(--ds-radius-medium);

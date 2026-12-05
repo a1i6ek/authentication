@@ -154,10 +154,10 @@
 	}
 
 	.heading :global([data-scope='dialog'][data-part='title']) {
+		font: var(--font-heading-md);
 		flex-shrink: 0;
 		max-width: 100%;
 		overflow: hidden;
-		font-size: var(--font-size-lg);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

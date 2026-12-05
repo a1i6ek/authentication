@@ -276,14 +276,12 @@
 	}
 
 	th {
+		font: var(--font-heading-xs);
 		position: relative;
 		height: 40px;
 		border-bottom: var(--ds-border-width) solid var(--ds-border);
 		background: var(--ds-surface-sunken);
 		color: var(--ds-text-subtle);
-		font-size: var(--font-size-sm);
-		font-weight: var(--font-weight-semibold);
-		line-height: var(--line-height-sm);
 	}
 
 	th.grow {

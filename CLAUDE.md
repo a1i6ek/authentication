@@ -239,11 +239,12 @@ every new case.
   `themes.css` maps the panel's names onto them (page #fff light, #0f0f0f
   dark), and buttons (`.control`), fields, checkboxes, toggles, tabs,
   tables, tags and lozenges follow its components' specs. Text is Fira
-  Sans and code Fira Mono, both shipped (`fonts.css`). Type comes from the
-  `--font-family-*`, `--font-size-*` (sm 12px labels, md 14px text, lg–2xl
-  16/20/24px titles), `--font-weight-*` (regular, medium, semibold) and
-  `--line-height-*` tokens; Stylelint refuses a raw size or weight. Icons
-  are Remix Icon 4.8.0 classes (`icons.spec.ts`).
+  Sans and code Fira Code, both shipped (`fonts.css`, checked by
+  `fonts.spec.ts`). Type is set by role: `font: var(--font-heading-xl…xs)`
+  (semibold, 24/32 to 12/16) and `--font-body-lg`, `--font-body`,
+  `--font-body-sm` (regular), built from the `--font-size-*`,
+  `--font-weight-*` and `--line-height-*` tokens; Stylelint refuses a raw
+  size or weight. Icons are Remix Icon 4.8.0 classes (`icons.spec.ts`).
 - **SvelteKit 3:** `#lib/...` imports naming the file, no `svelte.config.js`,
   `resolve()` route ids, `refreshAll()`, data fetched in `load`, no browser
   globals while rendering.

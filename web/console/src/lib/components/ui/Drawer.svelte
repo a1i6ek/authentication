@@ -63,8 +63,8 @@
 	}
 
 	.heading :global([data-scope='dialog'][data-part='title']) {
+		font: var(--font-heading-md);
 		margin: 0;
-		font-size: var(--font-size-lg);
 		overflow-wrap: anywhere;
 	}
 

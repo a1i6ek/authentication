@@ -8,6 +8,7 @@
 	import { createQueryClient } from '#lib/query/index.js';
 	import 'remixicon/fonts/remixicon.css';
 	import '#lib/styles/fonts.css';
+	import textFont from '#lib/assets/fonts/fira-sans/fira-sans-latin-400-normal.woff2';
 	import '#lib/styles/app.css';
 	import type { LayoutProps } from './$types';
 
@@ -25,6 +26,9 @@
 
 <svelte:head>
 	<link rel="icon" href={BRAND.favicon} type="image/svg+xml" />
+	<!-- The text face's Latin file, fetched with the page instead of after its
+	     stylesheet; fonts are fetched anonymously, so the preload is too. -->
+	<link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
 
 <NavigationProgress />

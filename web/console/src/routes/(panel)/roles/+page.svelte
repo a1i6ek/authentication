@@ -270,14 +270,17 @@
 	/>
 {/if}
 
-<SelectionBar count={chosen.length} onReset={reset}>
-	<Button colorPalette="danger" onclick={() => (confirmingDelete = true)} disabled={busy}>
-		<i class="ri-delete-bin-line" aria-hidden="true"></i>
-		Delete
+<SelectionBar count={chosen.length} noun="role" onReset={reset}>
+	<Button variant="subtle" icon="ri-download-line" disabled={busy} onclick={download}>
+		Export JSON
 	</Button>
-	<Button onclick={download} disabled={busy}>
-		<i class="ri-download-line" aria-hidden="true"></i>
-		JSON
+	<Button
+		colorPalette="danger"
+		icon="ri-delete-bin-line"
+		disabled={busy}
+		onclick={() => (confirmingDelete = true)}
+	>
+		Delete
 	</Button>
 </SelectionBar>
 

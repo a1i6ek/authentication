@@ -73,10 +73,8 @@
 	}
 
 	h1 {
+		font: var(--font-heading-xl);
 		margin-top: var(--space-3);
-		font-size: var(--font-size-2xl);
-		font-weight: var(--font-weight-semibold);
-		line-height: 1.25;
 		letter-spacing: -0.01em;
 	}
 

@@ -105,13 +105,11 @@
 	}
 
 	h1 {
+		font: var(--font-heading-xl);
 		overflow: hidden;
 		margin: 0;
 		color: var(--color-text);
-		font-size: var(--font-size-2xl);
-		font-weight: var(--font-weight-semibold);
 		letter-spacing: -0.01em;
-		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

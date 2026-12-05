@@ -172,9 +172,13 @@
 	<ShowMore {shown} total={roles.data.length} onclick={() => (shown += LIST_PAGE_SIZE)} />
 {/if}
 
-<SelectionBar count={chosen.length} onReset={reset}>
-	<Button colorPalette="danger" onclick={() => (confirmingDelete = true)} disabled={busy}>
-		<i class="ri-delete-bin-line" aria-hidden="true"></i>
+<SelectionBar count={chosen.length} noun="role" onReset={reset}>
+	<Button
+		colorPalette="danger"
+		icon="ri-delete-bin-line"
+		disabled={busy}
+		onclick={() => (confirmingDelete = true)}
+	>
 		Delete
 	</Button>
 </SelectionBar>

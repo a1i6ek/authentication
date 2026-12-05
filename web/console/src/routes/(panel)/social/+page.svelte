@@ -234,17 +234,19 @@
 	<ShowMore {shown} total={providers.length} onclick={() => (shown += LIST_PAGE_SIZE)} />
 {/if}
 
-<SelectionBar count={chosen.length} onReset={reset}>
-	<Button variant="subtle" onclick={() => run('enable')} disabled={busy}>
-		<i class="ri-eye-line" aria-hidden="true"></i>
+<SelectionBar count={chosen.length} noun="provider" onReset={reset}>
+	<Button variant="subtle" icon="ri-eye-line" disabled={busy} onclick={() => run('enable')}>
 		Offer
 	</Button>
-	<Button variant="subtle" onclick={() => run('disable')} disabled={busy}>
-		<i class="ri-eye-off-line" aria-hidden="true"></i>
+	<Button variant="subtle" icon="ri-eye-off-line" disabled={busy} onclick={() => run('disable')}>
 		Turn off
 	</Button>
-	<Button colorPalette="danger" onclick={() => (confirmingRemove = true)} disabled={busy}>
-		<i class="ri-delete-bin-line" aria-hidden="true"></i>
+	<Button
+		colorPalette="danger"
+		icon="ri-delete-bin-line"
+		disabled={busy}
+		onclick={() => (confirmingRemove = true)}
+	>
 		Remove
 	</Button>
 </SelectionBar>
