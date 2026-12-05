@@ -10,11 +10,21 @@ import (
 type User struct {
 	Base
 
-	Email           string `gorm:"uniqueIndex;size:255;not null;check:chk_users_email_lower,email = lower(email)" json:"email"`
+	// Email and Phone are the ways the account signs in; it has one or both.
+	// Each is unique among the accounts that have one.
+	Email           string `gorm:"uniqueIndex:idx_users_email,where:email <> '';size:255;not null;default:'';check:chk_users_email_lower,email = lower(email)" json:"email"`
 	IsEmailVerified bool   `gorm:"not null;default:false" json:"is_email_verified"`
-	FirstName       string `gorm:"size:100;not null;default:''" json:"first_name"`
-	LastName        string `gorm:"size:100;not null;default:''" json:"last_name"`
-	IsActive        bool   `gorm:"not null" json:"is_active"`
+	// Phone is in E.164 form (NormalizePhone), "" for none. A code sent to
+	// it by Telegram or WhatsApp signs the account in.
+	Phone           string `gorm:"uniqueIndex:idx_users_phone,where:phone <> '';size:20;not null;default:'';check:chk_users_phone_e164,phone = '' OR phone ~ '^\\+[1-9][0-9]{6,14}$'" json:"phone"`
+	IsPhoneVerified bool   `gorm:"not null;default:false;check:chk_users_contact,email <> '' OR phone <> ''" json:"is_phone_verified"`
+	// Username is a unique handle, shown and never signed in with. Every
+	// account has one: store.CreateUser makes it from the address
+	// (UsernameBase) where none is given.
+	Username  string `gorm:"uniqueIndex:idx_users_username,where:username <> '';size:32;not null;default:'';check:chk_users_username,username ~ '^[a-z0-9][a-z0-9_.]{2,31}$'" json:"username"`
+	FirstName string `gorm:"size:100;not null;default:''" json:"first_name"`
+	LastName  string `gorm:"size:100;not null;default:''" json:"last_name"`
+	IsActive  bool   `gorm:"not null" json:"is_active"`
 	// IsBlocked freezes the account: an administrator blocked the user, who
 	// cannot sign in, act or change anything until they are unblocked. Only
 	// store.SetUserBlocked writes it.
@@ -66,6 +76,25 @@ func (u *User) BeforeSave(*gorm.DB) error {
 	return nil
 }
 
+// Identifier is what the account is known by in the activity log and on
+// the panel: its address, or its number when it has none.
+func (u User) Identifier() string {
+	if u.Email != "" {
+		return u.Email
+	}
+	return u.Phone
+}
+
+// ContactProved says the account's way in has been proved by its owner: its
+// address when it has one, otherwise its number. A login flow that requires a
+// verified address is met only then.
+func (u User) ContactProved() bool {
+	if u.Email != "" {
+		return u.IsEmailVerified
+	}
+	return u.Phone != "" && u.IsPhoneVerified
+}
+
 func (u *User) AfterFind(*gorm.DB) error {
 	u.HasPassword = u.PasswordHash != ""
 	return nil
@@ -111,6 +140,6 @@ func (u User) FullName() string {
 	case u.LastName != "":
 		return u.LastName
 	default:
-		return u.Email
+		return u.Identifier()
 	}
 }

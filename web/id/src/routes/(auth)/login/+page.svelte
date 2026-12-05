@@ -9,6 +9,7 @@
 		requiredSSO,
 		signIn,
 		type CodeChallenge,
+		type PhoneChallenge,
 		type SSOConnection,
 		type SignedIn
 	} from '#lib/api/index.js';
@@ -17,8 +18,11 @@
 		AuthCard,
 		CodeForm,
 		PasskeySignIn,
+		PhoneSignIn,
 		SocialButtons,
-		SSOButtons
+		SSOButtons,
+		MethodTabs,
+		type Method
 	} from '#lib/components/auth/index.js';
 	import {
 		Alert,
@@ -44,6 +48,10 @@
 	const flow = $derived(data.login);
 	const offerSocial = $derived(flow.steps.includes('social'));
 	const offerPassword = $derived(flow.steps.includes('password'));
+	/** A code sent to a phone number, where a channel to send it by is set up. */
+	const offerPhone = $derived(
+		flow.steps.includes('phone_code') && (flow.phone_channels ?? []).length > 0
+	);
 	/** Passkeys are added where two-step verification is offered, so that is where they sign in. */
 	const offerPasskey = $derived(flow.steps.includes('totp'));
 	const offerRegistration = $derived(
@@ -64,6 +72,10 @@
 	let submitting = $state(false);
 	let redirecting = $state('');
 	let challenge = $state<CodeChallenge | null>(null);
+	/** Email or phone, where both are offered; phone alone where it is all there is. */
+	let method = $state<Method>('email');
+	const usePhone = $derived(offerPhone && (method === 'phone' || !offerPassword));
+	let phoneWaiting = $state<PhoneChallenge | null>(null);
 
 	/** Identifier first: the address, then how that address signs in. Every
 	    address that is not at a single sign-on domain gets the same second
@@ -72,6 +84,8 @@
 	/** A connection that owns the address's domain without requiring itself,
 	    offered beside the password. */
 	let offeredSSO = $state<SSOConnection | null>(null);
+	/** Nothing else is offered while a code is on its way to a phone. */
+	const choosing = $derived(stage === 'identify' && phoneWaiting === null);
 
 	const canIdentify = $derived(email.trim() !== '' && !submitting);
 	const canSubmit = $derived(email.trim() !== '' && password !== '' && !submitting);
@@ -120,8 +134,14 @@
 	// An application that already knows who is signing in (login_hint)
 	// skips the first step.
 	onMount(() => {
-		if (data.signInRequest?.login_hint && offerPassword) void identify();
+		if (data.signInRequest?.login_hint && offerPassword && !usePhone) void identify();
 	});
+
+	function switchMethod(to: Method) {
+		method = to;
+		error = '';
+		notice = '';
+	}
 
 	async function arrive(result: SignedIn, next: string) {
 		if (result.password_change_required && result.reset_token) {
@@ -258,10 +278,38 @@
 	<AuthCard
 		organization={data.organization}
 		application={app}
-		title={t('login.title')}
-		subtitle={app ? t('login.subtitle_app', { app: app.name }) : t('login.subtitle_account')}
+		title={phoneWaiting
+			? t('login.phone_code_title', {
+					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
+				})
+			: t('login.title')}
+		subtitle={phoneWaiting
+			? t('login.phone_code_subtitle', {
+					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
+				})
+			: app
+				? t('login.subtitle_app', { app: app.name })
+				: t('login.subtitle_account')}
 	>
-		{#if offerPassword && stage === 'identify'}
+		{#if offerPhone && offerPassword && choosing}
+			<MethodTabs
+				value={usePhone ? 'phone' : 'email'}
+				onchange={switchMethod}
+				disabled={submitting}
+			/>
+		{/if}
+
+		{#if usePhone}
+			<PhoneSignIn
+				request={data.request ?? ''}
+				channels={flow.phone_channels}
+				{offerRemember}
+				application={app}
+				organization={data.organization}
+				onsignedin={(result) => arrive(result, data.next)}
+				onwaiting={(waiting) => (phoneWaiting = waiting)}
+			/>
+		{:else if offerPassword && stage === 'identify'}
 			<Form onsubmit={identify}>
 				{#if error}<Alert>{error}</Alert>{/if}
 				{#if notice}<Alert tone="info">{notice}</Alert>{/if}
@@ -352,9 +400,9 @@
 			</Form>
 		{/if}
 
-		{#if !offerPassword && error}<Alert>{error}</Alert>{/if}
+		{#if !offerPassword && !usePhone && error}<Alert>{error}</Alert>{/if}
 
-		{#if offerPasskey && stage === 'identify'}
+		{#if offerPasskey && choosing && !usePhone}
 			<PasskeySignIn
 				request={data.request}
 				{remember}
@@ -366,7 +414,7 @@
 		{/if}
 
 		<SocialButtons
-			providers={offerSocial && stage === 'identify' ? data.socialProviders : []}
+			providers={offerSocial && choosing ? data.socialProviders : []}
 			request={data.request}
 			next={data.next}
 			label={t('login.social')}
@@ -374,13 +422,13 @@
 		/>
 
 		<SSOButtons
-			connections={stage === 'identify' ? data.ssoConnections : []}
+			connections={choosing ? data.ssoConnections : []}
 			request={data.request}
 			next={data.next}
 			disabled={submitting}
 		/>
 
-		{#if data.ssoAvailable && stage === 'identify'}
+		{#if data.ssoAvailable && choosing}
 			<Note align="center" size="sm">
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a href={authHref('/sso', data.request)}>{t('login.sso')}</a>

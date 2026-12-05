@@ -222,6 +222,9 @@ func (f UserField) requiredError() error {
 const (
 	FieldEmailName               = "email"
 	FieldIsEmailVerifiedName     = "is_email_verified"
+	FieldPhoneName               = "phone"
+	FieldUsernameName            = "username"
+	FieldIsPhoneVerifiedName     = "is_phone_verified"
 	FieldFirstNameName           = "first_name"
 	FieldLastNameName            = "last_name"
 	FieldIsActiveName            = "is_active"
@@ -233,14 +236,13 @@ func BuiltinFields() []UserField {
 
 	return []UserField{
 		{
-			Name:       FieldEmailName,
-			Label:      "Email",
-			Type:       FieldEmail,
-			IsRequired: true,
-			IsUnique:   true,
-			Max:        max(255),
-			IsBuiltin:  true,
-			Position:   1,
+			Name:      FieldEmailName,
+			Label:     "Email",
+			Type:      FieldEmail,
+			IsUnique:  true,
+			Max:       max(255),
+			IsBuiltin: true,
+			Position:  1,
 		},
 		{
 			Name:      FieldIsEmailVerifiedName,
@@ -250,12 +252,37 @@ func BuiltinFields() []UserField {
 			Position:  2,
 		},
 		{
+			Name:      FieldUsernameName,
+			Label:     "Username",
+			Type:      FieldText,
+			IsUnique:  true,
+			Max:       max(MaxUsernameLength),
+			IsBuiltin: true,
+			Position:  3,
+		},
+		{
+			Name:      FieldPhoneName,
+			Label:     "Phone",
+			Type:      FieldText,
+			IsUnique:  true,
+			Max:       max(20),
+			IsBuiltin: true,
+			Position:  4,
+		},
+		{
+			Name:      FieldIsPhoneVerifiedName,
+			Label:     "Phone verified",
+			Type:      FieldBool,
+			IsBuiltin: true,
+			Position:  5,
+		},
+		{
 			Name:      FieldFirstNameName,
 			Label:     "First name",
 			Type:      FieldText,
 			Max:       max(100),
 			IsBuiltin: true,
-			Position:  3,
+			Position:  6,
 		},
 		{
 			Name:      FieldLastNameName,
@@ -263,21 +290,21 @@ func BuiltinFields() []UserField {
 			Type:      FieldText,
 			Max:       max(100),
 			IsBuiltin: true,
-			Position:  4,
+			Position:  7,
 		},
 		{
 			Name:      FieldIsActiveName,
 			Label:     "Active",
 			Type:      FieldBool,
 			IsBuiltin: true,
-			Position:  5,
+			Position:  8,
 		},
 		{
 			Name:      FieldIsPasswordTemporaryName,
 			Label:     "Temporary password",
 			Type:      FieldBool,
 			IsBuiltin: true,
-			Position:  6,
+			Position:  9,
 		},
 	}
 }

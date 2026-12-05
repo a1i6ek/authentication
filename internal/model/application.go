@@ -245,11 +245,12 @@ const (
 	ScopeOpenID        = "openid"
 	ScopeProfile       = "profile"
 	ScopeEmail         = "email"
+	ScopePhone         = "phone"
 	ScopeOfflineAccess = "offline_access"
 	ScopeRoles         = "roles"
 )
 
-var Scopes = []string{ScopeOpenID, ScopeProfile, ScopeEmail, ScopeOfflineAccess, ScopeRoles}
+var Scopes = []string{ScopeOpenID, ScopeProfile, ScopeEmail, ScopePhone, ScopeOfflineAccess, ScopeRoles}
 
 const (
 	// DefaultAccessTokenLifetime is short: an API checks an access token on

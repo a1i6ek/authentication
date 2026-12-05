@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -1140,8 +1141,23 @@ func TestLiveAccountRegisterAndResetPassword(t *testing.T) {
 
 	tokens := f.exchange(back.Query().Get("code"), verifier)
 	_, id := f.verifyJWT(tokens.str("id_token"))
-	if id["email"] != "grace@example.com" || id["email_verified"] != false {
+	if id["email"] != "grace@example.com" || id["email_verified"] != false || id["preferred_username"] != "grace" {
 		t.Errorf("registered user's id token = %v", id)
+	}
+
+	// Another grace gets a username of her own: grace with digits after it.
+	other := f.s.browser()
+	verifier, challenge = pkce(t)
+	status = other.account(http.MethodPost, "/register", map[string]any{
+		"request": other.visit(f.authorizeURL(challenge, nil)).Query().Get("request"), "email": "grace@elsewhere.example.com", "password": "other-password-1",
+	}, &out)
+	back, _ = url.Parse(out.RedirectTo)
+	if status != http.StatusOK || back.Query().Get("code") == "" {
+		t.Fatalf("registering a second grace = %d %+v", status, out)
+	}
+	_, id = f.verifyJWT(f.exchange(back.Query().Get("code"), verifier).str("id_token"))
+	if name, _ := id["preferred_username"].(string); !regexp.MustCompile(`^grace[0-9]{4,6}$`).MatchString(name) {
+		t.Errorf("the second grace's username = %q, want grace and digits", name)
 	}
 
 	// Terms have to be accepted once the application links them.

@@ -5,14 +5,21 @@
 		requiredSSO,
 		signIn,
 		type CodeChallenge,
+		type PhoneChallenge,
 		type SignedIn
 	} from '#lib/api/index.js';
-	import { AuthCard, CodeForm, SocialButtons } from '#lib/components/auth/index.js';
+	import {
+		AuthCard,
+		CodeForm,
+		MethodTabs,
+		PhoneSignIn,
+		SocialButtons,
+		type Method
+	} from '#lib/components/auth/index.js';
 	import {
 		Alert,
 		Button,
 		Checkbox,
-		FieldRow,
 		Form,
 		NewPasswordFields,
 		PageTitle,
@@ -32,19 +39,24 @@
 	const app = $derived(data.application);
 
 	// Within an application's sign-in, that application and its flow decide;
-	// on the account's own sign-in page, the default flow does. A new
-	// account is made with a password, so a flow without one takes none.
-	const open = $derived(
-		data.login.allow_registration &&
-			data.login.steps.includes('password') &&
-			(app === null || app.allow_registration)
+	// on the account's own sign-in page, the default flow does. An account
+	// is made with an address and a password, or with a number and a code.
+	const allowed = $derived(
+		data.login.allow_registration && (app === null || app.allow_registration)
 	);
+	const offerEmail = $derived(data.login.steps.includes('password'));
+	const offerPhone = $derived(
+		data.login.steps.includes('phone_code') && (data.login.phone_channels ?? []).length > 0
+	);
+	const open = $derived(allowed && (offerEmail || offerPhone));
+
+	let method = $state<Method>('email');
+	const usePhone = $derived(offerPhone && (method === 'phone' || !offerEmail));
+	let phoneWaiting = $state<PhoneChallenge | null>(null);
 
 	const agreements = $derived(legalLinks(app, data.organization));
 	const needsConsent = $derived(agreements.length > 0);
 
-	let firstName = $state('');
-	let lastName = $state('');
 	// svelte-ignore state_referenced_locally
 	let email = $state(data.signInRequest?.login_hint ?? '');
 	let password = $state('');
@@ -73,8 +85,6 @@
 				request: data.request ?? '',
 				email: email.trim(),
 				password,
-				first_name: firstName.trim(),
-				last_name: lastName.trim(),
 				accept_terms: accepted,
 				remember: data.login.allow_remember_me
 			});
@@ -172,62 +182,79 @@
 	<AuthCard
 		organization={data.organization}
 		application={app}
-		title={t('register.title')}
-		subtitle={app ? t('register.subtitle_app', { app: app.name }) : undefined}
+		title={phoneWaiting
+			? t('login.phone_code_title', {
+					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
+				})
+			: t('register.title')}
+		subtitle={phoneWaiting
+			? t('login.phone_code_subtitle', {
+					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
+				})
+			: app
+				? t('register.subtitle_app', { app: app.name })
+				: undefined}
 	>
-		<Form onsubmit={submit}>
-			{#if error}<Alert>{error}</Alert>{/if}
-
-			<FieldRow>
-				<TextField
-					label={t('field.first_name')}
-					bind:value={firstName}
-					autocomplete="given-name"
-					maxlength={LIMITS.name}
-					disabled={submitting}
-				/>
-				<TextField
-					label={t('field.last_name')}
-					bind:value={lastName}
-					autocomplete="family-name"
-					maxlength={LIMITS.name}
-					disabled={submitting}
-				/>
-			</FieldRow>
-
-			<TextField
-				label={t('field.email')}
-				bind:value={email}
-				type="email"
-				autocomplete="email"
-				autocapitalize="none"
-				spellcheck={false}
-				maxlength={LIMITS.email}
+		{#if offerEmail && offerPhone && !phoneWaiting}
+			<MethodTabs
+				value={usePhone ? 'phone' : 'email'}
+				onchange={(next) => {
+					method = next;
+					error = '';
+				}}
 				disabled={submitting}
 			/>
+		{/if}
 
-			<NewPasswordFields bind:password bind:confirm initial disabled={submitting} />
+		{#if usePhone}
+			<PhoneSignIn
+				request={data.request ?? ''}
+				channels={data.login.phone_channels}
+				offerRemember={data.login.allow_remember_me}
+				application={app}
+				organization={data.organization}
+				signUp
+				onsignedin={(result) => void arrive(result)}
+				onwaiting={(waiting) => (phoneWaiting = waiting)}
+			/>
+		{:else}
+			<Form onsubmit={submit}>
+				{#if error}<Alert>{error}</Alert>{/if}
 
-			{#if needsConsent}
-				<Checkbox bind:checked={accepted} disabled={submitting}>
-					{t('register.consent')}
-					{#each agreements as agreement, index (agreement.key)}
-						{#if index > 0}{` ${t('register.consent_and')} `}{/if}
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a href={agreement.href} target="_blank" rel="noopener noreferrer">
-							{t(agreement.key)}
-						</a>
-					{/each}
-				</Checkbox>
-			{/if}
+				<TextField
+					label={t('field.email')}
+					bind:value={email}
+					type="email"
+					autocomplete="email"
+					autocapitalize="none"
+					spellcheck={false}
+					maxlength={LIMITS.email}
+					disabled={submitting}
+				/>
 
-			<Button type="submit" block loading={submitting} disabled={!canSubmit}>
-				{submitting ? t('register.submitting') : t('register.submit')}
-			</Button>
-		</Form>
+				<NewPasswordFields bind:password bind:confirm initial disabled={submitting} />
+
+				{#if needsConsent}
+					<Checkbox bind:checked={accepted} disabled={submitting}>
+						{t('register.consent')}
+						{#each agreements as agreement, index (agreement.key)}
+							{#if index > 0}{` ${t('register.consent_and')} `}{/if}
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+							<a href={agreement.href} target="_blank" rel="noopener noreferrer">
+								{t(agreement.key)}
+							</a>
+						{/each}
+					</Checkbox>
+				{/if}
+
+				<Button type="submit" block loading={submitting} disabled={!canSubmit}>
+					{submitting ? t('register.submitting') : t('register.submit')}
+				</Button>
+			</Form>
+		{/if}
 
 		<SocialButtons
-			providers={data.socialProviders}
+			providers={phoneWaiting ? [] : data.socialProviders}
 			request={data.request}
 			label={t('register.social')}
 			disabled={submitting}

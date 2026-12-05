@@ -67,6 +67,9 @@ export const keys = {
 		content: ['mail', 'content'] as const
 	},
 
+	phone: {
+		settings: ['phone', 'settings'] as const
+	},
 	otp: {
 		settings: ['otp', 'settings'] as const
 	},

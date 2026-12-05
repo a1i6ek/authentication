@@ -60,6 +60,10 @@ const (
 
 	StepEmailCode LoginStep = "email_code"
 
+	// StepPhoneCode signs in, or up, with a code sent to a phone number by
+	// Telegram or WhatsApp: no address and no password.
+	StepPhoneCode LoginStep = "phone_code"
+
 	StepTOTP LoginStep = "totp"
 
 	StepTerms LoginStep = "terms"
@@ -87,7 +91,7 @@ var LoginStepSpecs = []LoginStepSpec{
 	{
 		Step:        StepIdentifier,
 		Label:       "Identify",
-		Description: "Ask for the email address the account is under.",
+		Description: "Ask who is signing in: the email address the account is under, or its phone number where the flow sends phone codes.",
 		Fixed:       true,
 		Implemented: true,
 	},
@@ -107,6 +111,12 @@ var LoginStepSpecs = []LoginStepSpec{
 		Step:        StepEmailCode,
 		Label:       "Emailed code",
 		Description: "Send a one-time code to the address and ask for it.",
+		Implemented: true,
+	},
+	{
+		Step:        StepPhoneCode,
+		Label:       "Phone number",
+		Description: "Sign in, or sign up, with a code sent to a phone number by Telegram or WhatsApp, as set up on the Phone page. The person picks which.",
 		Implemented: true,
 	},
 	{
@@ -139,7 +149,7 @@ func LoginStepSpecOf(step LoginStep) (LoginStepSpec, bool) {
 	return LoginStepSpec{}, false
 }
 
-var proofSteps = []LoginStep{StepPassword, StepSocial}
+var proofSteps = []LoginStep{StepPassword, StepSocial, StepPhoneCode}
 
 const maxSessionLifetimeHours = 24 * 90
 
@@ -270,6 +280,11 @@ type PublicLoginOptions struct {
 
 	// AllowEmailChange offers "change" beside the address on the account page.
 	AllowEmailChange bool `json:"allow_email_change"`
+
+	// PhoneChannels are how a code can be sent to a phone, in the order to
+	// offer them; empty when the flow has no phone step or nothing is set up
+	// to send.
+	PhoneChannels []PhoneChannel `json:"phone_channels"`
 }
 
 func (f LoginFlow) PublicOptions() PublicLoginOptions {
@@ -287,6 +302,7 @@ func (f LoginFlow) PublicOptions() PublicLoginOptions {
 		AllowPasswordReset: f.AllowPasswordReset,
 		AllowRememberMe:    f.AllowRememberMe,
 		AllowEmailChange:   f.AllowEmailChange,
+		PhoneChannels:      []PhoneChannel{},
 	}
 }
 

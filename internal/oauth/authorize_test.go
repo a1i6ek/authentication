@@ -18,8 +18,11 @@ func TestSessionMeetsTheApplicationsFlow(t *testing.T) {
 
 	type made struct {
 		verified bool
-		age      time.Duration // since the session began
-		methods  []string
+		// byPhone is an account with a number and no address, verified
+		// meaning the number is proved.
+		byPhone bool
+		age     time.Duration // since the session began
+		methods []string
 		// steppedUp is how long ago a second factor was passed in it, 0 for
 		// never: a step-up renews authenticated_at, never created_at.
 		steppedUp time.Duration
@@ -35,7 +38,12 @@ func TestSessionMeetsTheApplicationsFlow(t *testing.T) {
 				AuthenticatedAt: authenticated,
 				Methods:         m.methods,
 			},
-			User: &model.User{IsEmailVerified: m.verified},
+			User: func() *model.User {
+				if m.byPhone {
+					return &model.User{Phone: "+996555123456", IsPhoneVerified: m.verified}
+				}
+				return &model.User{Email: "ada@example.com", IsEmailVerified: m.verified}
+			}(),
 		}
 	}
 
@@ -52,6 +60,18 @@ func TestSessionMeetsTheApplicationsFlow(t *testing.T) {
 		session made
 		want    sessionVerdict
 	}{
+		{
+			name:    "an account without an address, its number proved by a code",
+			change:  func(*model.LoginFlow) {},
+			session: made{byPhone: true, verified: true, age: time.Hour, methods: []string{model.AMROneTimeCode}},
+			want:    sessionSatisfied,
+		},
+		{
+			name:    "an account without an address whose number nobody has answered for",
+			change:  func(*model.LoginFlow) {},
+			session: made{byPhone: true, age: time.Hour, methods: password},
+			want:    sessionSignInAgain,
+		},
 		{
 			name:    "a fresh session on the default flow",
 			change:  func(*model.LoginFlow) {},

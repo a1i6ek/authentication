@@ -133,7 +133,7 @@ func (s *Service) holdForEnrolment(ctx context.Context, user *model.User, reques
 		if err := s.SendVerification(ctx, user, request, client); err != nil {
 			return nil, err
 		}
-		s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{"reason": "email not verified"})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.login_blocked", client, map[string]any{"reason": "email not verified"})
 
 		return nil, authreq.ErrEmailNotVerified
 	}
@@ -204,7 +204,7 @@ func (s *Service) denyLeftDevice(ctx context.Context, pending *model.PendingSign
 		return err
 	}
 
-	s.authreq.Record(ctx, pending.User, pending.User.Email, "user.device_denied", client, map[string]any{"step_up": "left"})
+	s.authreq.Record(ctx, pending.User, pending.User.Identifier(), "user.device_denied", client, map[string]any{"step_up": "left"})
 
 	return nil
 }
@@ -275,7 +275,7 @@ func (s *Service) LeaveSignIn(ctx context.Context, handle string, current *Sessi
 		return "", err
 	}
 
-	s.authreq.Record(ctx, pending.User, pending.User.Email, "user.second_factor_declined", client,
+	s.authreq.Record(ctx, pending.User, pending.User.Identifier(), "user.second_factor_declined", client,
 		map[string]any{"application": req.Application.Name})
 
 	return s.authreq.RedirectError(req.RedirectURI, req.State, authreq.ErrAccessDenied, "the person did not continue with two-step verification"), nil
@@ -365,13 +365,13 @@ func (s *Service) SubmitSecondFactor(ctx context.Context, handle string, current
 		return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 	}
 
-	keys := s.keysFor(user.Email, client)
+	keys := s.keysFor(user.Identifier(), client)
 	allowed, err := s.reserve(ctx, keys)
 	if err != nil {
 		return nil, err
 	}
 	if !allowed {
-		s.authreq.Record(ctx, user, user.Email, "user.second_factor_failed", client, map[string]any{"reason": "throttled"})
+		s.authreq.Record(ctx, user, user.Identifier(), "user.second_factor_failed", client, map[string]any{"reason": "throttled"})
 		return nil, authreq.ErrInvalidCredentials
 	}
 
@@ -380,7 +380,7 @@ func (s *Service) SubmitSecondFactor(ctx context.Context, handle string, current
 		return nil, err
 	}
 	if method == "" {
-		s.authreq.Record(ctx, user, user.Email, "user.second_factor_failed", client, nil)
+		s.authreq.Record(ctx, user, user.Identifier(), "user.second_factor_failed", client, nil)
 		return nil, ErrSecondFactorInvalid
 	}
 
@@ -436,7 +436,7 @@ func (s *Service) stepUp(ctx context.Context, current *Session, request string, 
 		return nil, ErrSecondFactorExpired
 	}
 
-	s.authreq.Record(ctx, current.User, current.User.Email, "user.step_up", client, map[string]any{"method": method})
+	s.authreq.Record(ctx, current.User, current.User.Identifier(), "user.step_up", client, map[string]any{"method": method})
 
 	return &SignInResult{Session: &Session{Record: record, User: current.User}, Token: token, Request: request, Remember: record.RememberMe}, nil
 }

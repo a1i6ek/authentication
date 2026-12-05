@@ -30,6 +30,8 @@ var SealedColumns = []SealedColumn{
 	{Table: "social_providers", Column: "private_key", Key: "id"},
 	{Table: "sso_connections", Column: "client_secret", Key: "id"},
 	{Table: "sso_connections", Column: "sp_key", Key: "id"},
+	{Table: "phone_settings", Column: "telegram_token", Key: "id"},
+	{Table: "phone_settings", Column: "whatsapp_token", Key: "id"},
 	{Table: "mail_settings", Column: "password", Key: "id"},
 	{Table: "user_factors", Column: "secret", Key: "id", Encoding: base64.StdEncoding},
 	{Table: "admin_factors", Column: "secret", Key: "id", Encoding: base64.StdEncoding},

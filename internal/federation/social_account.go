@@ -50,7 +50,7 @@ func (s *Service) signInWithIdentity(
 			return nil, err
 		}
 		if !user.CanSignIn() {
-			s.authreq.Record(ctx, user, user.Email, "user.login_blocked", client, map[string]any{
+			s.authreq.Record(ctx, user, user.Identifier(), "user.login_blocked", client, map[string]any{
 				"reason": user.Refusal(), "provider": provider.Name,
 			})
 			return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
@@ -90,7 +90,7 @@ func (s *Service) signInWithIdentity(
 		if err := s.connectIdentity(ctx, user, provider, who, email, now); err != nil {
 			return nil, err
 		}
-		s.authreq.Record(ctx, user, user.Email, "user.identity_connected", client, map[string]any{
+		s.authreq.Record(ctx, user, user.Identifier(), "user.identity_connected", client, map[string]any{
 			"provider": provider.Name,
 		})
 
@@ -136,7 +136,7 @@ func (s *Service) signInWithIdentity(
 		return nil, err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.registered", client, map[string]any{"provider": provider.Name})
+	s.authreq.Record(ctx, user, user.Identifier(), "user.registered", client, map[string]any{"provider": provider.Name})
 
 	// As a password registration does. A flow that requires the address
 	// mails the link itself as it refuses the session (Admit), so it is

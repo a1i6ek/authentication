@@ -271,6 +271,9 @@ func TestBuiltinFieldsMatchTheColumns(t *testing.T) {
 	columns := map[string]bool{
 		FieldEmailName:           true,
 		FieldIsEmailVerifiedName: true,
+		FieldPhoneName:           true,
+		FieldUsernameName:        true,
+		FieldIsPhoneVerifiedName: true,
 		FieldFirstNameName:       true,
 		FieldLastNameName:        true,
 		FieldIsActiveName:        true,

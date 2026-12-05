@@ -73,9 +73,9 @@
 	const canSubmit = $derived(
 		!saving &&
 			editable &&
-			form.email.trim() !== '' &&
-			form.password === form.confirmPassword &&
-			(editing || form.password !== '')
+			(form.email.trim() !== '' || form.phone.trim() !== '') &&
+			(!form.usesPassword ||
+				(form.password === form.confirmPassword && (editing || form.password !== '')))
 	);
 
 	const mappings = createQuery(() => ({
@@ -136,9 +136,9 @@
 <FullscreenDialog
 	bind:open
 	title={current
-		? `${current.first_name} ${current.last_name}`.trim() || current.email
+		? `${current.first_name} ${current.last_name}`.trim() || current.email || current.phone
 		: 'New user'}
-	meta={current?.email}
+	meta={current?.email || current?.phone}
 	action={current ? '/actions/users?/update' : '/actions/users?/create'}
 	onsubmit={save}
 >
@@ -162,16 +162,34 @@
 				<fieldset disabled={!editable}>
 					<FormSection
 						title="Account"
-						description="Who the user is, and the address they sign in with."
+						description="Who the user is, and the email address or phone number they sign in with. A user with only a number signs in with a code sent to it."
 					>
+						<FieldGrid>
+							<Input
+								label="Email"
+								icon="ri-mail-line"
+								bind:value={form.email}
+								type="email"
+								autocomplete="off"
+								placeholder="user@example.com"
+							/>
+							<Input
+								label="Phone"
+								icon="ri-smartphone-line"
+								bind:value={form.phone}
+								type="tel"
+								autocomplete="off"
+								placeholder="+996 555 123 456"
+							/>
+						</FieldGrid>
+
 						<Input
-							label="Email"
-							icon="ri-mail-line"
-							bind:value={form.email}
-							type="email"
+							label="Username"
+							icon="ri-at-line"
+							bind:value={form.username}
 							autocomplete="off"
-							placeholder="user@example.com"
-							required
+							maxlength={32}
+							hint="Optional. 3 to 32 letters, digits, dots and underscores; shown to applications, never signed in with."
 						/>
 
 						<FieldGrid>
@@ -184,40 +202,42 @@
 						{/if}
 					</FormSection>
 
-					<FormSection
-						title="Password"
-						description={editing
-							? current?.has_password
-								? 'Leave both fields empty to keep the current password.'
-								: 'This user has no password yet.'
-							: `At least ${MIN_USER_PASSWORD} characters.`}
-					>
-						<FieldGrid>
-							<PasswordInput
-								label={editing ? 'New password' : 'Password'}
-								bind:value={form.password}
-								autocomplete="new-password"
-								required={!editing}
-							/>
-							<PasswordInput
-								label="Confirm password"
-								bind:value={form.confirmPassword}
-								autocomplete="new-password"
-								required={!editing || form.password !== ''}
-							/>
-						</FieldGrid>
+					{#if form.usesPassword}
+						<FormSection
+							title="Password"
+							description={editing
+								? current?.has_password
+									? 'Leave both fields empty to keep the current password.'
+									: 'This user has no password yet.'
+								: `At least ${MIN_USER_PASSWORD} characters.`}
+						>
+							<FieldGrid>
+								<PasswordInput
+									label={editing ? 'New password' : 'Password'}
+									bind:value={form.password}
+									autocomplete="new-password"
+									required={!editing}
+								/>
+								<PasswordInput
+									label="Confirm password"
+									bind:value={form.confirmPassword}
+									autocomplete="new-password"
+									required={!editing || form.password !== ''}
+								/>
+							</FieldGrid>
 
-						{#if form.mismatch}
-							<p class="mismatch">The passwords do not match.</p>
-						{/if}
+							{#if form.mismatch}
+								<p class="mismatch">The passwords do not match.</p>
+							{/if}
 
-						<SwitchField
-							label="Temporary password"
-							description="The user has to choose a new password the next time they sign in."
-							bind:checked={form.isPasswordTemporary}
-							disabled={!hasPassword}
-						/>
-					</FormSection>
+							<SwitchField
+								label="Temporary password"
+								description="The user has to choose a new password the next time they sign in."
+								bind:checked={form.isPasswordTemporary}
+								disabled={!hasPassword}
+							/>
+						</FormSection>
+					{/if}
 
 					{#if current && (current.social_accounts ?? []).length > 0}
 						<UserProviders
@@ -245,7 +265,7 @@
 
 					<FormSection
 						title="Status"
-						description="Whether they can sign in, and whether their address is confirmed."
+						description="Whether they can sign in, and whether their address and number are confirmed."
 					>
 						<div class="switches">
 							<SwitchField
@@ -257,6 +277,13 @@
 								label="Email verified"
 								description="Whether the user has confirmed they own this address."
 								bind:checked={form.isEmailVerified}
+								disabled={form.email.trim() === ''}
+							/>
+							<SwitchField
+								label="Phone verified"
+								description="Whether the user has typed back a code sent to this number."
+								bind:checked={form.isPhoneVerified}
+								disabled={form.phone.trim() === ''}
 							/>
 						</div>
 					</FormSection>

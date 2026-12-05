@@ -9,14 +9,15 @@ import (
 	"github.com/a1i6ek/authentication/internal/http/respond"
 )
 
-// TestUserRequestValidate covers the one column a user record has of its own.
-// It is what someone signs in with, so an address that is not one has no
-// business being stored.
+// TestUserRequestValidate covers the columns someone signs in with: an
+// address, a number, or both, and neither may be stored when it is not one.
 func TestUserRequestValidate(t *testing.T) {
 	tests := []struct {
 		name    string
 		request userRequest
 		want    string // the message, or "" when the record is fine
+		// phone is the number kept, in E.164 form.
+		phone string
 	}{
 		{
 			name:    "an address",
@@ -29,12 +30,32 @@ func TestUserRequestValidate(t *testing.T) {
 		{
 			name:    "nothing at all",
 			request: userRequest{},
-			want:    "email is required.",
+			want:    "Give the user an email address, a phone number, or both.",
 		},
 		{
 			name:    "spaces only",
 			request: userRequest{Email: "   "},
-			want:    "email is required.",
+			want:    "Give the user an email address, a phone number, or both.",
+		},
+		{
+			name:    "a number alone, as people write it",
+			request: userRequest{Phone: " +996 (555) 12-34-56 "},
+			phone:   "+996555123456",
+		},
+		{
+			name:    "an address and a number",
+			request: userRequest{Email: "Mira@Example.com", Phone: "+996555123456"},
+			phone:   "+996555123456",
+		},
+		{
+			name:    "a number without its country code",
+			request: userRequest{Phone: "0555 123 456"},
+			want:    "Enter the phone number with its country code, starting with +, such as +996 555 123 456.",
+		},
+		{
+			name:    "a password beside a number alone",
+			request: userRequest{Phone: "+996555123456", Password: "correct horse battery", ConfirmPassword: "correct horse battery"},
+			want:    "A password is used with an email address. A user with only a phone number signs in with a code sent to it.",
 		},
 		{
 			name:    "not an address",
@@ -57,8 +78,11 @@ func TestUserRequestValidate(t *testing.T) {
 				if err != nil {
 					t.Fatalf("validate() = %v, want nothing", err)
 				}
-				if request.Email != "mira@example.com" {
+				if request.Email != "mira@example.com" && request.Phone == "" {
 					t.Errorf("email = %q, want it trimmed and lowered", request.Email)
+				}
+				if request.Phone != tt.phone {
+					t.Errorf("phone = %q, want %q", request.Phone, tt.phone)
 				}
 				return
 			}

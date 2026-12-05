@@ -7,6 +7,9 @@ export type FieldValues = Record<string, string | boolean>;
 export class UserForm {
 	email = $state('');
 	isEmailVerified = $state(false);
+	phone = $state('');
+	username = $state('');
+	isPhoneVerified = $state(false);
 	firstName = $state('');
 	lastName = $state('');
 	isActive = $state(true);
@@ -16,10 +19,15 @@ export class UserForm {
 	values = $state<FieldValues>({});
 
 	mismatch = $derived(this.confirmPassword !== '' && this.password !== this.confirmPassword);
+	/** A password is typed beside an address: a user with only a number signs in by a code. */
+	usesPassword = $derived(this.email.trim() !== '');
 
 	fill(record: UserRecord | null, extras: UserField[]): void {
 		this.email = record?.email ?? '';
 		this.isEmailVerified = record?.is_email_verified ?? false;
+		this.phone = record?.phone ?? '';
+		this.username = record?.username ?? '';
+		this.isPhoneVerified = record?.is_phone_verified ?? false;
 		this.firstName = record?.first_name ?? '';
 		this.lastName = record?.last_name ?? '';
 		this.isActive = record?.is_active ?? true;
@@ -59,11 +67,14 @@ export class UserForm {
 		return {
 			email: this.email.trim(),
 			is_email_verified: this.isEmailVerified,
+			phone: this.phone.trim(),
+			username: this.username.trim(),
+			is_phone_verified: this.isPhoneVerified,
 			first_name: this.firstName.trim(),
 			last_name: this.lastName.trim(),
 			is_active: this.isActive,
-			is_password_temporary: this.isPasswordTemporary && hasPassword,
-			...(this.password !== ''
+			is_password_temporary: this.isPasswordTemporary && hasPassword && this.usesPassword,
+			...(this.password !== '' && this.usesPassword
 				? { password: this.password, confirm_password: this.confirmPassword }
 				: {}),
 			data

@@ -119,7 +119,7 @@ func (s *Service) Discovery(ctx context.Context) Discovery {
 var claimsSupported = []string{
 	"iss", "sub", "aud", "exp", "iat", "auth_time", "amr", "nonce", "at_hash", "sid",
 	"azp", "client_id", "scope", "jti",
-	"name", "given_name", "family_name", "email", "email_verified",
+	"name", "given_name", "family_name", "email", "email_verified", "preferred_username", "phone_number", "phone_number_verified",
 	model.ClaimApplicationRoles, model.ClaimGlobalRoles,
 }
 

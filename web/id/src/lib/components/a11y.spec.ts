@@ -10,6 +10,8 @@ import ErrorCard from './auth/ErrorCard.svelte';
 import DeviceCodeField from './auth/DeviceCodeField.svelte';
 import DeviceOrigin from './auth/DeviceOrigin.svelte';
 import LegalLinkList from './auth/LegalLinkList.svelte';
+import PhoneSignIn from './auth/PhoneSignIn.svelte';
+import MethodTabs from './auth/MethodTabs.svelte';
 import PasskeyAdd from './account/PasskeyAdd.svelte';
 import PresenceCheck from './account/PresenceCheck.svelte';
 import RecoveryCodeSheet from './account/RecoveryCodeSheet.svelte';
@@ -83,6 +85,47 @@ describe('the sign-in pages are usable without seeing them', () => {
 			} as never,
 			twoStep: null
 		}));
+
+	it('an account with a phone number and no address', () =>
+		expectAccessible(ProfileIntro, {
+			user: {
+				id: '1',
+				email: '',
+				email_verified: false,
+				phone: '+996555123456',
+				phone_verified: true,
+				username: 'ada',
+				first_name: '',
+				last_name: '',
+				created_at: '',
+				last_login_at: null
+			},
+			twoStep: null
+		}));
+
+	it('a phone number, and a button for each way to send its code', () =>
+		expectAccessible(PhoneSignIn, {
+			request: '',
+			channels: ['telegram', 'whatsapp'],
+			offerRemember: true,
+			application: null,
+			organization: null,
+			onsignedin: () => {}
+		}));
+
+	it('signing up with a phone number', () =>
+		expectAccessible(PhoneSignIn, {
+			request: '',
+			channels: ['telegram'],
+			offerRemember: false,
+			application: null,
+			organization: { name: 'Acme', terms_url: 'https://acme.test/terms' } as never,
+			signUp: true,
+			onsignedin: () => {}
+		}));
+
+	it('the choice between email and phone', () =>
+		expectAccessible(MethodTabs, { value: 'phone', onchange: () => {} }));
 
 	it('a button that is waiting', () =>
 		expectAccessible(Button, { loading: true, children: text('Saving') }));

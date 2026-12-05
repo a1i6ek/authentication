@@ -26,6 +26,8 @@ func TestEverySealedColumnIsResealed(t *testing.T) {
 		"sso_connections.client_secret":   model.SSOConnection{Base: base}.ClientSecretWhere(),
 		"sso_connections.sp_key":          model.SSOConnection{Base: base}.SPKeyWhere(),
 		"mail_settings.password":          model.MailSettings{Base: base}.PasswordWhere(),
+		"phone_settings.telegram_token":   model.PhoneSettings{Base: base}.TelegramTokenWhere(),
+		"phone_settings.whatsapp_token":   model.PhoneSettings{Base: base}.WhatsAppTokenWhere(),
 		"user_factors.secret":             model.UserFactor{Base: base}.SecretWhere(),
 		"admin_factors.secret":            model.AdminFactor{Base: base}.SecretWhere(),
 		"refresh_tokens.successor_sealed": model.RefreshToken{Base: base}.SuccessorWhere(),

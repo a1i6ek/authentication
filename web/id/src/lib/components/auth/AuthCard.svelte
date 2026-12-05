@@ -30,11 +30,16 @@
 </script>
 
 <section class="card" aria-labelledby="auth-title-{uid}">
-	<header>
-		<AppMark
-			name={application?.name ?? organization?.name}
-			logo={application?.logo_url || organization?.logo_url}
-		/>
+	<header class:marked={application !== null}>
+		<!-- The organisation's mark is the shell's; an application's own is
+		     shown here, as the one being signed in to. -->
+		{#if application}
+			<AppMark
+				name={application.name}
+				logo={application.logo_url || organization?.logo_url}
+				size={48}
+			/>
+		{/if}
 		<h1 id="auth-title-{uid}">{title}</h1>
 		{#if subtitle}<p class="subtitle">{subtitle}</p>{/if}
 	</header>
@@ -73,9 +78,12 @@
 	}
 
 	h1 {
-		font: var(--font-heading-xl);
+		font: var(--font-display);
+		letter-spacing: -0.02em;
+	}
+
+	.marked h1 {
 		margin-top: var(--space-3);
-		letter-spacing: -0.01em;
 	}
 
 	.subtitle {
@@ -122,6 +130,7 @@
 			border: 1px solid var(--color-border);
 			border-radius: var(--app-radius);
 			background: var(--color-surface);
+			box-shadow: var(--ds-shadow-raised);
 		}
 
 		.below {
@@ -130,6 +139,22 @@
 
 		.legal {
 			justify-content: center;
+		}
+	}
+
+	/* Beside the brand panel the form stands on the page itself. */
+	@media (min-width: 56rem) {
+		.card {
+			padding: 0;
+			border: 0;
+			background: none;
+			box-shadow: none;
+		}
+
+		.below,
+		.legal {
+			justify-content: flex-start;
+			text-align: start;
 		}
 	}
 </style>

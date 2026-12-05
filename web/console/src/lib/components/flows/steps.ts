@@ -65,6 +65,7 @@ const ORDER: LoginStep[] = [
 	'identifier',
 	'password',
 	'email_code',
+	'phone_code',
 	'social',
 	'totp',
 	'terms',
@@ -82,7 +83,7 @@ export function withStep(steps: LoginStep[], step: LoginStep, on: boolean): Logi
 	return ORDER.filter((one) => kept.has(one));
 }
 
-const PROOF_STEPS: LoginStep[] = ['password', 'social'];
+const PROOF_STEPS: LoginStep[] = ['password', 'social', 'phone_code'];
 
 export const MAX_SESSION_HOURS = 24 * 90;
 
@@ -97,7 +98,9 @@ export function problemsOf(draft: FlowDraft): string[] {
 	if (!SLUG.test(draft.slug))
 		problems.push('The identifier has to be lower case letters, numbers and dashes.');
 	if (!draft.steps.some((step) => PROOF_STEPS.includes(step)))
-		problems.push('Turn on passwords or other accounts: without one, nobody can sign in.');
+		problems.push(
+			'Turn on passwords, phone numbers or other accounts: without one, nobody can sign in.'
+		);
 	if (draft.require_second_factor && !draft.steps.includes('totp'))
 		problems.push('Turn on two-step verification to require it.');
 	if (draft.is_default && !draft.is_enabled)
@@ -136,6 +139,7 @@ export function methodsOf(steps: LoginStep[]): string[] {
 	const methods: string[] = [];
 	if (steps.includes('password')) methods.push('Password');
 	if (steps.includes('email_code')) methods.push('Emailed code');
+	if (steps.includes('phone_code')) methods.push('Phone number');
 	if (steps.includes('social')) methods.push('Other accounts');
 	if (steps.includes('totp')) methods.push('Two-step');
 	return methods;

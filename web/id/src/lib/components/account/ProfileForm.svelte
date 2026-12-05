@@ -91,20 +91,32 @@
 				{/if}
 			</div>
 
-			<div class="row">
-				<span class="label">{t('field.email')}</span>
-				<div class="value">
-					<span>{user.email}</span>
-					<span class="hint">
-						{mayChangeEmail ? t('account.email_change_body') : t('profile.email_hint')}
-					</span>
+			{#if user.phone}
+				<div class="row">
+					<span class="label">{t('field.phone')}</span>
+					<div class="value">
+						<span>{user.phone}</span>
+						<span class="hint">{t('profile.phone_hint')}</span>
+					</div>
 				</div>
-				{#if mayChangeEmail && !changingEmail}
-					<Button variant="subtle" size="sm" onclick={() => (changingEmail = true)}>
-						{t('account.email_change')}
-					</Button>
-				{/if}
-			</div>
+			{/if}
+
+			{#if user.email}
+				<div class="row">
+					<span class="label">{t('field.email')}</span>
+					<div class="value">
+						<span>{user.email}</span>
+						<span class="hint">
+							{mayChangeEmail ? t('account.email_change_body') : t('profile.email_hint')}
+						</span>
+					</div>
+					{#if mayChangeEmail && !changingEmail}
+						<Button variant="subtle" size="sm" onclick={() => (changingEmail = true)}>
+							{t('account.email_change')}
+						</Button>
+					{/if}
+				</div>
+			{/if}
 
 			{#if changingEmail}
 				<div class="fields">

@@ -25,6 +25,14 @@ func (m MailSettings) PasswordWhere() jose.Context {
 	return jose.Bind("mail_settings", "password", m.ID)
 }
 
+func (p PhoneSettings) TelegramTokenWhere() jose.Context {
+	return jose.Bind("phone_settings", "telegram_token", p.ID)
+}
+
+func (p PhoneSettings) WhatsAppTokenWhere() jose.Context {
+	return jose.Bind("phone_settings", "whatsapp_token", p.ID)
+}
+
 // SuccessorWhere is where a replaced refresh token keeps its successor:
 // bound to the replaced token's row, so a sealed value from anywhere else
 // put there does not open as a refresh token.

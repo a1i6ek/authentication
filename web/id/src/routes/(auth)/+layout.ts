@@ -75,5 +75,6 @@ const fallback: LoginOptions = {
 	allow_registration: true,
 	allow_password_reset: true,
 	allow_remember_me: true,
-	allow_email_change: false
+	allow_email_change: false,
+	phone_channels: []
 };

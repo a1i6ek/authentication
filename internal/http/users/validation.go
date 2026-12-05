@@ -25,6 +25,12 @@ var (
 	passwordBreached       = respond.Define(http.StatusBadRequest, "user_password_breached", respond.Admin)
 	temporaryNeedsPassword = respond.Define(http.StatusBadRequest, "user_password_temporary_without_password", respond.Admin)
 	fieldValueTaken        = respond.Define(http.StatusConflict, "user_field_value_taken", respond.Admin)
+	contactRequired        = respond.Define(http.StatusBadRequest, "user_contact_required", respond.Admin)
+	phoneInvalid           = respond.Define(http.StatusBadRequest, "user_phone_invalid", respond.Admin)
+	phoneTaken             = respond.Define(http.StatusConflict, "user_phone_taken", respond.Admin)
+	passwordNeedsEmail     = respond.Define(http.StatusBadRequest, "user_password_needs_email", respond.Admin)
+	usernameInvalid        = respond.Define(http.StatusBadRequest, "user_username_invalid", respond.Admin)
+	usernameTaken          = respond.Define(http.StatusConflict, "user_username_taken", respond.Admin)
 )
 
 const minPasswordLength = model.MinUserPasswordLength
@@ -36,8 +42,30 @@ func (r *userRequest) validate(creating bool) error {
 		return err
 	}
 
+	if r.Username != "" {
+		name, err := model.NormalizeUsername(r.Username)
+		if err != nil {
+			return usernameInvalid.With()
+		}
+		r.Username = name
+	}
+
+	if r.Phone != "" {
+		phone, err := model.NormalizePhone(r.Phone)
+		if err != nil {
+			return phoneInvalid.With()
+		}
+		r.Phone = phone
+	}
+
+	// An account without an address signs in by a code sent to its number;
+	// a password is only ever typed beside an address.
 	switch {
-	case r.Password == "" && creating:
+	case r.Email == "" && r.Phone == "":
+		return contactRequired.With()
+	case r.Email == "" && r.Password != "":
+		return passwordNeedsEmail.With()
+	case r.Password == "" && creating && r.Email != "":
 		return passwordRequired.With()
 	case r.Password != "" && utf8.RuneCountInString(r.Password) < minPasswordLength:
 		return passwordTooShort.With("min", minPasswordLength)

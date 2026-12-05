@@ -239,8 +239,9 @@ func accessClaims(r TokenRequest, granted []string) map[string]any {
 	}
 }
 
-// idClaims are an ID token's claims, with the profile and email claims its
-// granted scopes allow.
+// idClaims are an ID token's claims, with the profile, email and phone claims
+// its granted scopes allow. An account without an address, or without a
+// number, has no such claim rather than an empty one (OpenID Connect 5.3.2).
 func idClaims(r TokenRequest, granted []string) map[string]any {
 	claims := map[string]any{
 		"iss": r.Issuer,
@@ -254,10 +255,17 @@ func idClaims(r TokenRequest, granted []string) map[string]any {
 		claims["name"] = strings.TrimSpace(r.User.FirstName + " " + r.User.LastName)
 		claims["given_name"] = r.User.FirstName
 		claims["family_name"] = r.User.LastName
+		if r.User.Username != "" {
+			claims["preferred_username"] = r.User.Username
+		}
 	}
-	if slices.Contains(granted, ScopeEmail) {
+	if slices.Contains(granted, ScopeEmail) && r.User.Email != "" {
 		claims["email"] = r.User.Email
 		claims["email_verified"] = r.User.IsEmailVerified
+	}
+	if slices.Contains(granted, ScopePhone) && r.User.Phone != "" {
+		claims["phone_number"] = r.User.Phone
+		claims["phone_number_verified"] = r.User.IsPhoneVerified
 	}
 
 	return claims

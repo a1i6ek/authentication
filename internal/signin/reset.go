@@ -98,7 +98,7 @@ func (s *Service) sendReset(ctx context.Context, email, request, language string
 		Body:    text.Localize("email.reset.body", params),
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.password_reset_requested", client, nil)
+	s.authreq.Record(ctx, user, user.Identifier(), "user.password_reset_requested", client, nil)
 
 	return s.mail.Send(ctx, msg)
 }
@@ -178,12 +178,12 @@ func (s *Service) ResetPassword(ctx context.Context, token, password string, cli
 
 	// Only the address's owner gets here, so the guesses a stranger made at
 	// it no longer keep them waiting, nor their own in this browser.
-	keys := s.keysFor(user.Email, client)
+	keys := s.keysFor(user.Identifier(), client)
 	if err := s.store.ClearSignIn(ctx, keys.address, keys.account); err != nil {
 		return err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.password_reset", client, nil)
+	s.authreq.Record(ctx, user, user.Identifier(), "user.password_reset", client, nil)
 
 	return nil
 }

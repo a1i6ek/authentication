@@ -27,6 +27,7 @@ var expiring = []any{
 	&model.PasswordReset{},
 	&model.EmailVerification{},
 	&model.LoginCode{},
+	&model.PhoneCode{},
 	&model.PendingSignIn{},
 	&model.PasskeyLogin{},
 	&model.AdminSession{},

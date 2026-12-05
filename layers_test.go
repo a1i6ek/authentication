@@ -41,6 +41,7 @@ var layerOf = map[string]string{
 	"internal/cache":               "infrastructure",
 	"internal/database":            "infrastructure",
 	"internal/mail":                "infrastructure",
+	"internal/phone":               "infrastructure",
 	"internal/passkey":             "infrastructure",
 	"internal/store":               "infrastructure",
 	"internal/database/migrations": "migrations",

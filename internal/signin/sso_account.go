@@ -14,7 +14,7 @@ func (s *Service) LinkSSOIdentity(ctx context.Context, user *model.User, connect
 		return err
 	}
 
-	s.authreq.Record(ctx, user, user.Email, "user.identity_connected", client, map[string]any{
+	s.authreq.Record(ctx, user, user.Identifier(), "user.identity_connected", client, map[string]any{
 		"provider": connection, "second_factor": stepped,
 	})
 

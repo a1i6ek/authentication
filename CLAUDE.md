@@ -17,16 +17,16 @@ cache.
 
 ## Commands
 
-| What                   | Command                                                                   |
-| ---------------------- | ------------------------------------------------------------------------- |
-| Run (hot reload)       | `make dev` (logs in `.logs/`); production builds: `make start`            |
-| Lint and unit tests    | `make check` (`lint` + `test`, each also `-go` / `-web`)                  |
-| Format                 | `make fmt` (`lint` only reports)                                          |
-| Live tests             | `make test-integration` (every `TestLive…`, throwaway databases)          |
-| Everything, locally    | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
-| The example apps       | `make check-examples` (builds and type-checks `examples/`)        |
-| Migrations             | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
-| Production stack       | `make docker-local`; a server: `DEPLOY.md`                                |
+| What                | Command                                                                   |
+| ------------------- | ------------------------------------------------------------------------- |
+| Run (hot reload)    | `make dev` (logs in `.logs/`); production builds: `make start`            |
+| Lint and unit tests | `make check` (`lint` + `test`, each also `-go` / `-web`)                  |
+| Format              | `make fmt` (`lint` only reports)                                          |
+| Live tests          | `make test-integration` (every `TestLive…`, throwaway databases)          |
+| Everything, locally | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
+| The example apps    | `make check-examples` (builds and type-checks `examples/`)                |
+| Migrations          | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
+| Production stack    | `make docker-local`; a server: `DEPLOY.md`                                |
 
 Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 `/migration`.
@@ -41,6 +41,7 @@ internal/             layered, each importing only what is left of it
   store/                every query; database/ (connection + migrations),
                         cache/ (Redis), mail/, passkey/ (WebAuthn),
                         signing/ (keys), outbound/ (guarded HTTP client)
+  phone/                sends sign-in codes: Telegram Gateway, WhatsApp Cloud API
   authreq/              the authorization request every part shares (ADR 0003)
   signin/               the sign-in use cases
   oauth/                the token protocol; oidc/ and federation/ on top,
@@ -81,7 +82,7 @@ every new case.
   Nothing keeps a token it hands out, except a just-replaced refresh token's
   successor for the reuse grace.
 - **Single use is one conditional UPDATE** (`… WHERE used_at IS NULL`, checked
-  by `RowsAffected`): codes, refresh tokens, PAR handles, device approvals,
+  by `RowsAffected`): codes (emailed and phone), refresh tokens, PAR handles, device approvals,
   passkey ceremonies, client assertion `jti`s. A replayed code
   revokes what it issued; a replayed refresh token revokes its family, unless
   within `model.RefreshReuseGrace` (30 s), when it gets the same successor.
@@ -118,6 +119,21 @@ every new case.
   a known browser (`model.KnownBrowser`) has its own budget. Administrators
   likewise, by username. Unknown accounts cost a dummy hash
   (`CompareDummyPassword`); failures and taken addresses answer alike.
+- **Phone sign-in** (`signin/phone.go`) is a code by Telegram Gateway or
+  the WhatsApp Cloud API, the person's pick of those set up
+  (`model.PhoneSettings`, tokens sealed), with no password. A code goes to
+  any number, throttled per number and network before it is sent, and one
+  per number per resend wait across every sign-in; the account is looked up
+  only once the code is proved, and a new number makes one under the flow's
+  and the application's registration rules, checked before the code is
+  spent. Numbers are E.164 (`model.NormalizePhone`), shown masked.
+- **Email is optional:** an account has an address, a number, or both
+  (`chk_users_contact`). Name it with `Identifier()`, ask `ContactProved()`
+  for a proved way in, and send mail only where `Email != ""`. A password
+  goes only with an address.
+- **Usernames** are shown, never signed in with: asked at sign-up by email
+  and by phone (`newUsername`), lower-cased by `model.NormalizeUsername`,
+  unique where set, sent as `preferred_username`.
 - **Second factors.** A flow requiring one is met only by the account's own
   (`model.MethodSecondFactor`), checked in `sessionMeets` and again in
   `finish`; a step-up rotates the session's token in one UPDATE. `amr` says

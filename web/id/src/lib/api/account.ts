@@ -7,6 +7,8 @@ import type {
 	Application,
 	AuthenticatorSecret,
 	CodeChallenge,
+	PhoneChallenge,
+	PhoneChannel,
 	ConnectedApplication,
 	ConsentPage,
 	DevicePage,
@@ -77,6 +79,15 @@ export const signIn = {
 
 	resendCode: (body: { handle: string }) =>
 		request<{ code: CodeChallenge }>('/account/login/code/resend', { method: 'POST', body }),
+
+	phone: (body: { request: string; phone: string; channel: PhoneChannel; remember: boolean }) =>
+		request<{ phone: PhoneChallenge }>('/account/login/phone', { method: 'POST', body }),
+
+	phoneCode: (body: { handle: string; code: string; accept_terms: boolean }) =>
+		request<SignedIn>('/account/login/phone/code', { method: 'POST', body }),
+
+	resendPhoneCode: (body: { handle: string; channel: PhoneChannel }) =>
+		request<{ phone: PhoneChallenge }>('/account/login/phone/resend', { method: 'POST', body }),
 
 	forgotPassword: (body: { request: string; email: string; language: string }) =>
 		request<{ status: string }>('/account/forgot-password', { method: 'POST', body }),

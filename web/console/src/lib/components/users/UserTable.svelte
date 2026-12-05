@@ -61,7 +61,7 @@
 	{emptyHint}
 	{emptyAction}
 	{onOpen}
-	label={(user) => `Edit ${user.email}`}
+	label={(user) => `Edit ${user.email || user.phone}`}
 	{selected}
 	{onSelect}
 >
@@ -120,7 +120,17 @@
 					</Tooltip>
 				{/if}
 
-				{#if !user.has_password && (user.social_accounts ?? []).length === 0}
+				{#if user.phone}
+					<Tooltip label="Signs in with a code sent to {user.phone}">
+						{#snippet children(trigger)}
+							<span class="way" {...trigger()}
+								><i class="ri-smartphone-line" aria-hidden="true"></i></span
+							>
+						{/snippet}
+					</Tooltip>
+				{/if}
+
+				{#if !user.has_password && !user.phone && (user.social_accounts ?? []).length === 0}
 					<span class="empty">N/A</span>
 				{/if}
 			</span>

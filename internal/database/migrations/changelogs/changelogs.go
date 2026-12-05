@@ -18,8 +18,6 @@ var all []*goose.Migration
 
 // add registers a changelog under its file's number. Both directions run in
 // one transaction, so a change that fails half way leaves nothing behind.
-//
-//lint:ignore U1000 every changelog registers itself with it; none since v0.0.1 yet
 func add(version int64, up, down func(context.Context, *sql.Tx) error) {
 	all = append(all, goose.NewGoMigration(version, &goose.GoFunc{RunTx: up}, &goose.GoFunc{RunTx: down}))
 }
@@ -28,8 +26,6 @@ func add(version int64, up, down func(context.Context, *sql.Tx) error) {
 // transaction: CREATE INDEX CONCURRENTLY, which builds an index without
 // holding up writes to a table that grows. Each statement must be safe to
 // run again, since a failure part way leaves what came before it in place.
-//
-//lint:ignore U1000 a changelog that builds an index CONCURRENTLY uses it
 func addOutsideTransaction(version int64, up, down func(context.Context, *sql.DB) error) {
 	all = append(all, goose.NewGoMigration(version, &goose.GoFunc{RunDB: up}, &goose.GoFunc{RunDB: down}))
 }
@@ -46,8 +42,6 @@ func All() []*goose.Migration {
 // returns to the pool: CREATE INDEX CONCURRENTLY on a large table runs past
 // the server's limit. Drop an index CONCURRENTLY IF EXISTS before building
 // it, since a build that fails leaves an INVALID one behind.
-//
-//lint:ignore U1000 a changelog that builds an index CONCURRENTLY uses it
 func onOneConnection(ctx context.Context, db *sql.DB, what string, statements ...string) error {
 	conn, err := db.Conn(ctx)
 	if err != nil {

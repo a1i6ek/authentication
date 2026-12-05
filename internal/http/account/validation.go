@@ -34,6 +34,21 @@ func (r *resendRequest) validate() error {
 	return validate.Struct(r)
 }
 
+func (r *phoneRequest) validate() error {
+	r.Channel = strings.ToLower(strings.TrimSpace(r.Channel))
+	return validate.Struct(r)
+}
+
+func (r *phoneCodeRequest) validate() error {
+	r.Code = strings.TrimSpace(r.Code)
+	return validate.Struct(r)
+}
+
+func (r *phoneResendRequest) validate() error {
+	r.Channel = strings.ToLower(strings.TrimSpace(r.Channel))
+	return validate.Struct(r)
+}
+
 func (r *forgotRequest) validate() error {
 	r.Email = strings.TrimSpace(r.Email)
 	return validate.Struct(r)

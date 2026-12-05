@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -104,6 +105,56 @@ func TestLiveTheMigrationsGoDownAndUpAgain(t *testing.T) {
 	}
 }
 
+// Accounts made before every account had a username get one: the address's
+// part before the @, bare for the first and with characters after it for
+// the rest, and "user" with them for a number alone.
+func TestLiveExistingUsersAreGivenUsernames(t *testing.T) {
+	db, _ := databasetest.Open(t)
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+
+	if err := database.MigrateDown(db, log); err != nil {
+		t.Fatalf("down to 5: %v", err)
+	}
+	for _, contact := range []string{"ada+shop@one.test", "ada@two.test", "-x@three.test", "+996555123456"} {
+		email, phone := contact, ""
+		if strings.HasPrefix(contact, "+") {
+			email, phone = "", contact
+		}
+		err := db.Exec(`INSERT INTO users (id, created_at, updated_at, email, phone, is_active, password_hash)
+			VALUES (?, now(), now(), ?, ?, true, '')`, uuid.New(), email, phone).Error
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := database.Migrate(db, log); err != nil {
+		t.Fatalf("up to 6: %v", err)
+	}
+
+	names := rows(t, db, `SELECT username FROM users`)
+	if len(names) != 4 {
+		t.Fatalf("usernames = %v", names)
+	}
+	valid := regexp.MustCompile(`^[a-z0-9][a-z0-9_.]{2,31}$`)
+	for _, name := range names {
+		if !valid.MatchString(name) {
+			t.Errorf("username %q is not one", name)
+		}
+	}
+	if !slices.Contains(names, "ada") {
+		t.Errorf("usernames = %v, want one of the two adas bare", names)
+	}
+	number := rows(t, db, `SELECT username FROM users WHERE phone <> ''`)
+	if slices.Contains(names, "user") || len(number) != 1 || !strings.HasPrefix(number[0], "user") {
+		t.Errorf("the number's username = %v, want user and characters after it", number)
+	}
+	if !slices.ContainsFunc(names, func(name string) bool { return strings.HasPrefix(name, "x") && name != "x" }) {
+		t.Errorf("usernames = %v, want -x@ made x and characters after it", names)
+	}
+	if len(slices.Compact(slices.Sorted(slices.Values(names)))) != 4 {
+		t.Errorf("usernames = %v, want each its own", names)
+	}
+}
+
 // A reset leaves what a new installation starts with: every row added since
 // is gone, and the seeded ones are back.
 func TestLiveAResetStartsTheDatabaseAgain(t *testing.T) {
@@ -146,7 +197,7 @@ func rows(t *testing.T, db *gorm.DB, query string) []string {
 func TestLiveTheDatabaseRefusesWhatGoNeverWrites(t *testing.T) {
 	db, _ := databasetest.Open(t)
 
-	user := &model.User{Email: "ada@example.com", IsActive: true}
+	user := &model.User{Email: "ada@example.com", Username: "ada.lovelace", IsActive: true}
 	app := &model.Application{
 		Name: "Shop", ClientID: "shop", Profile: model.ProfileWeb, TokenAuthMethod: model.AuthNone, IsEnabled: true,
 	}
@@ -154,6 +205,16 @@ func TestLiveTheDatabaseRefusesWhatGoNeverWrites(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := db.Create(app).Error; err != nil {
+		t.Fatal(err)
+	}
+	// Accounts without an address, each with a number of its own.
+	if err := db.Create(&model.User{Phone: "+996555123456", Username: "ada", IsActive: true}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Create(&model.User{Phone: "+996555654321", Username: "user1234", IsActive: true}).Error; err != nil {
+		t.Fatalf("a second account without an address = %v, want it kept: an address is unique only where there is one", err)
+	}
+	if err := db.Create(&model.PhoneSettings{WhatsAppLanguage: "en"}).Error; err != nil {
 		t.Fatal(err)
 	}
 	nowhere := uuid.New()
@@ -170,6 +231,24 @@ func TestLiveTheDatabaseRefusesWhatGoNeverWrites(t *testing.T) {
 			&model.Organization{Name: "Another", Slug: "another", Timezone: "UTC"}},
 		{"an application profile no code knows", "chk_applications_profile",
 			&model.Application{Name: "X", ClientID: "x", Profile: "mainframe", TokenAuthMethod: model.AuthNone}},
+		{"an account with neither an address nor a number", "chk_users_contact",
+			&model.User{Username: "nobody", IsActive: true}},
+		{"an account without a username", "chk_users_username",
+			&model.User{Phone: "+996555000004", IsActive: true}},
+		{"a number without its country code", "chk_users_phone_e164",
+			&model.User{Phone: "0555123456", Username: "local", IsActive: true}},
+		{"a second account with the same number", "idx_users_phone",
+			&model.User{Phone: "+996555123456", Username: "second", IsActive: true}},
+		{"a username in capitals", "chk_users_username",
+			&model.User{Phone: "+996555000001", Username: "Ada", IsActive: true}},
+		{"a username with a space", "chk_users_username",
+			&model.User{Phone: "+996555000002", Username: "ada lovelace", IsActive: true}},
+		{"a second account with the same username", "idx_users_username",
+			&model.User{Phone: "+996555000003", Username: "ada", IsActive: true}},
+		{"a phone code sent by a channel no code knows", "chk_phone_codes_channel",
+			&model.PhoneCode{HandleHash: "h", CodeHash: "c", Phone: "+996555123456", Channel: "pigeon"}},
+		{"a second set of phone settings", "idx_phone_settings_one_row",
+			&model.PhoneSettings{WhatsAppLanguage: "en"}},
 		{"a refresh token naming a session that never was", "fk_refresh_tokens_session",
 			&model.RefreshToken{TokenHash: "h", FamilyID: uuid.New(), ApplicationID: app.ID, UserID: user.ID, SessionID: &nowhere}},
 	} {
@@ -327,7 +406,7 @@ func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 		versions string
 	}{
 		{"from before v0.0.1", "goose_db_version", "(0, true), (1, true)"},
-		{"with a version not here", "schema_migrations", "(0, true), (1, true), (2, true)"},
+		{"with a version not here", "schema_migrations", "(0, true), (1, true), (99999, true)"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			db, _ := databasetest.Empty(t)

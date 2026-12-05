@@ -49,7 +49,7 @@ func TestLiveResealMovesEverySecretToTheCurrentKey(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	user := model.User{Email: "ada@example.com", IsActive: true}
+	user := model.User{Email: "ada@example.com", Username: "ada", IsActive: true}
 	if err := db.Create(&user).Error; err != nil {
 		t.Fatal(err)
 	}

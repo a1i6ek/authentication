@@ -138,7 +138,7 @@ func TestLiveTheOverviewCountsTwoPeriods(t *testing.T) {
 		}
 	}
 	for i, daysAgo := range []int{1, 3, 8} {
-		user := model.User{Email: "person" + strconv.Itoa(i) + "@example.com", IsActive: true}
+		user := model.User{Email: "person" + strconv.Itoa(i) + "@example.com", Username: "person" + strconv.Itoa(i), IsActive: true}
 		user.CreatedAt = at(daysAgo)
 		if err := db.Create(&user).Error; err != nil {
 			t.Fatal(err)
