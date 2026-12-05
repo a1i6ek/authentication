@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/brand"
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/brand"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // A message has to leave here as a mail client expects to find it: headers

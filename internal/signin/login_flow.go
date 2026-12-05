@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/a1i6ek/auth/internal/model"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 func (s *Service) LoginOptions(ctx context.Context, handle string) (model.PublicLoginOptions, error) {

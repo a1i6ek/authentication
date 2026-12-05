@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/a1i6ek/auth/internal/app"
-	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/authentication/internal/app"
+	"github.com/a1i6ek/authentication/internal/config"
 )
 
 // keysCommand manages the key secrets are sealed with: keys reseal seals

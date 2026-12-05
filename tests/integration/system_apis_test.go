@@ -8,9 +8,9 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/brand"
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/brand"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // These tests call this server's own two APIs the way other software does:

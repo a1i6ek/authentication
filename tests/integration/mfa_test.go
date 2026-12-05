@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/crypto/totp"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/crypto/totp"
 )
 
 // codeFor is the authenticator's code for a moment.

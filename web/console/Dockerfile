@@ -29,7 +29,7 @@ FROM node:24-alpine
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="auth-console" \
 	org.opencontainers.image.version="${VERSION}" \
-	org.opencontainers.image.source="https://github.com/a1i6ek/auth"
+	org.opencontainers.image.source="https://github.com/a1i6ek/authentication"
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY --from=build --chown=root:root /src/web/console/package.json ./

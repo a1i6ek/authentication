@@ -10,11 +10,11 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm/clause"
 
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/database/databasetest"
-	"github.com/a1i6ek/auth/internal/model"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/database/databasetest"
+	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 // keys reseal moves every sealed value under the current key: afterwards the

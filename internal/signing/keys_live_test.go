@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/database/databasetest"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/database/databasetest"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 // testStore is a store on a throwaway database of its own.

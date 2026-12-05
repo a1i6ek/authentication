@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/authentication/internal/http/respond"
 )
 
 // TestLoginRequestValidate covers the sign-in form: both fields are wanted,

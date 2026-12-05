@@ -17,14 +17,14 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/auth/internal/app/apptest"
-	"github.com/a1i6ek/auth/internal/cache"
-	"github.com/a1i6ek/auth/internal/cache/cachetest"
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/database/databasetest"
-	"github.com/a1i6ek/auth/internal/http/services"
-	"github.com/a1i6ek/auth/internal/mail"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/app/apptest"
+	"github.com/a1i6ek/authentication/internal/cache"
+	"github.com/a1i6ek/authentication/internal/cache/cachetest"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/database/databasetest"
+	"github.com/a1i6ek/authentication/internal/http/services"
+	"github.com/a1i6ek/authentication/internal/mail"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 // These tests run the whole server — routes, permission checks, store and

@@ -11,8 +11,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/http/services"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/http/services"
 )
 
 func init() {

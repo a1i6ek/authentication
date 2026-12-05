@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/authentication/internal/brand"
 )
 
 // clearEnv unsets every AUTH_ variable for the duration of the test, so a

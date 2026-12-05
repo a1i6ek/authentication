@@ -7,7 +7,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -20,7 +20,7 @@ const apiScope = String.fromEnvironment('API_SCOPE', defaultValue: 'orders:read'
 const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'http://localhost:4000');
 
 /// Plain http only to a development machine; a released app talks https.
-const insecure = issuer.startsWith('http://');
+final insecure = issuer.startsWith('http://');
 
 void main() => runApp(const MaterialApp(title: 'Orders (Flutter)', home: HomePage()));
 

@@ -19,8 +19,8 @@ Until now the ID was the sign-in pages' host, with no way to choose.
 
 **The sign-in host by default, or a domain above it, set once before launch.**
 
-- **`VARD_PASSKEY_RP_ID`:** empty is the sign-in pages' host (the
-  `VARD_ACCOUNT_URL` host). Set, it must be that host or a domain above it
+- **`AUTH_PASSKEY_RP_ID`:** empty is the sign-in pages' host (the
+  `AUTH_ACCOUNT_URL` host). Set, it must be that host or a domain above it
   (`example.com` for `id.example.com`), and never a public suffix (`co.uk`,
   `com`): the server refuses to start otherwise.
 - **The panel's passkeys** (administrators') stay on the panel's own host:

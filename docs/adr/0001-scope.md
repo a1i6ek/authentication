@@ -1,4 +1,4 @@
-# 0001 Scope: which standards Vard speaks
+# 0001 Scope: which standards Auth speaks
 
 - **Status:** Proposed
 - **Date:** 2026-11-17
@@ -11,7 +11,7 @@ correct and an interaction an attacker can try. RFC 9700 (OAuth 2.0 Security
 Best Current Practice) and the OAuth 2.1 draft have already retired several
 parts of OAuth 2.0 because they could not be made safe.
 
-Vard serves five kinds of client — a server-side web app (BFF), a browser app
+Auth serves five kinds of client — a server-side web app (BFF), a browser app
 without a backend (SPA), a native mobile app, a desktop or command-line tool,
 and a machine or agent with no user — and nothing else. A standard is in scope
 only when one of those five needs it.
@@ -96,8 +96,8 @@ These are open until a record of their own accepts or rejects them.
 | Hybrid flows (`code id_token`, `code token`, `code id_token token`) | Only ever needed to protect a code that PKCE and the `iss` parameter now protect. Adds a second token path through the front channel for no gain.                                                                 |
 | `response_mode=fragment`, `form_post`                               | No supported flow needs them: `query` carries only a code, which is useless without its verifier.                                                                                                                 |
 | Resource owner password credentials grant                           | Teaches people to type their password into the client, cannot do a second factor, passkeys or SSO, and is removed by RFC 9700 §2.4 and OAuth 2.1.                                                                 |
-| CIBA (Client-Initiated Backchannel Authentication)                  | Needs an out-of-band channel to the user's device that Vard does not have; the device grant serves the clients without a browser.                                                                                 |
-| Acting as a SAML identity provider                                  | A second token format, signing pipeline and metadata surface to keep safe. Vard consumes SAML from enterprise identity providers; applications speak OIDC to it.                                                  |
+| CIBA (Client-Initiated Backchannel Authentication)                  | Needs an out-of-band channel to the user's device that Auth does not have; the device grant serves the clients without a browser.                                                                                 |
+| Acting as a SAML identity provider                                  | A second token format, signing pipeline and metadata surface to keep safe. Auth consumes SAML from enterprise identity providers; applications speak OIDC to it.                                                  |
 | JAR (RFC 9101) `request` and `request_uri` by value or reference    | PAR already moves the request off the front channel, authenticated. `request` and `registration` are refused, never ignored (`CLAUDE.md`). Revisited only if FAPI 2.0 Message Signing is chosen.                  |
 | `client_secret_jwt`                                                 | A shared secret used as an HMAC key gives none of `private_key_jwt`'s benefit (no secret on the server) and all of a client secret's risk.                                                                        |
 | Pairwise subject identifiers                                        | No supported client needs unlinkable identifiers across applications of one organisation; adds a mapping table to every token.                                                                                    |

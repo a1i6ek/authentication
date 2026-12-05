@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/url"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 const (

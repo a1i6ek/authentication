@@ -11,13 +11,13 @@ import (
 
 	"github.com/go-webauthn/webauthn/webauthn"
 
-	"github.com/a1i6ek/auth/internal/authreq"
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/mail"
-	"github.com/a1i6ek/auth/internal/outbound"
-	"github.com/a1i6ek/auth/internal/passkey"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/authreq"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/mail"
+	"github.com/a1i6ek/authentication/internal/outbound"
+	"github.com/a1i6ek/authentication/internal/passkey"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 type Service struct {

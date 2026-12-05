@@ -1,7 +1,7 @@
 package otp
 
 import (
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // settingsResponse is the settings as the panel sees them, built by hand so

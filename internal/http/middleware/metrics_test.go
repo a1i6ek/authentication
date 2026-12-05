@@ -8,7 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 
-	"github.com/a1i6ek/auth/internal/metrics"
+	"github.com/a1i6ek/authentication/internal/metrics"
 )
 
 // A request is counted under its route's pattern, so ids in addresses add

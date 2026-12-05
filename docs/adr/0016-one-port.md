@@ -4,8 +4,8 @@
 
 ## Context
 
-The server listened twice: `VARD_ADDR` for the provider and the account API,
-and `VARD_ADMIN_ADDR` for the admin API. That meant two ports to configure,
+The server listened twice: `AUTH_ADDR` for the provider and the account API,
+and `AUTH_ADMIN_ADDR` for the admin API. That meant two ports to configure,
 check and keep free, and a different `API_URL` for each app.
 
 The second listener kept the admin API off the public one. But browsers reach
@@ -18,17 +18,17 @@ HSTS and rate limits. Those belong to the sites, not to the ports.
 
 ## Decision
 
-The server listens once, on `VARD_ADDR`, and both apps have the same
+The server listens once, on `AUTH_ADDR`, and both apps have the same
 `API_URL`. `httpapi.New` sends `/api/v1/admin` and everything under it to the
 admin router, and everything else to the public one. Each router keeps its
 own cookies, CSRF origin, HSTS and rate limits. The health checks are on the
 public router.
 
-`VARD_ADDR` is `127.0.0.1:8080` by default, as the admin listener's address
+`AUTH_ADDR` is `127.0.0.1:8080` by default, as the admin listener's address
 was on loopback before. The container image sets `:8080`, and compose does not
 publish it. `make dev` and `make start` always use loopback.
 
-`VARD_ADMIN_ADDR` does nothing. A server that still has it starts, and warns.
+`AUTH_ADMIN_ADDR` does nothing. A server that still has it starts, and warns.
 
 ## Alternatives rejected
 
@@ -37,7 +37,7 @@ publish it. `make dev` and `make start` always use loopback.
   such as HSTS, would have to know both sites.
 - **Keeping the admin listener as an option.** Two ways to run the server, to
   test and to document.
-- **Refusing to start while `VARD_ADMIN_ADDR` is set.** Every installation
+- **Refusing to start while `AUTH_ADMIN_ADDR` is set.** Every installation
   would stop on upgrade over a setting that can be removed later.
 
 ## Consequences
@@ -48,6 +48,6 @@ publish it. `make dev` and `make start` always use loopback.
   first-administrator setup included; a proxy sent straight to it must refuse
   `/api/v1/admin`.
 - An installation without containers whose apps run on another machine must
-  set `VARD_ADDR` to an internal interface.
+  set `AUTH_ADDR` to an internal interface.
 - The apps' `API_PATHS` are what keep the admin API off the sign-in site, so
   tests hold that list, and the escaped paths that might get around it.

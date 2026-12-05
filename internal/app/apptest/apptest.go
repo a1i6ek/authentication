@@ -14,15 +14,15 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/auth/internal/cache"
-	"github.com/a1i6ek/auth/internal/cache/cachetest"
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/database/databasetest"
-	"github.com/a1i6ek/auth/internal/http"
-	"github.com/a1i6ek/auth/internal/http/services"
-	"github.com/a1i6ek/auth/internal/mail"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/cache"
+	"github.com/a1i6ek/authentication/internal/cache/cachetest"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/database/databasetest"
+	"github.com/a1i6ek/authentication/internal/http"
+	"github.com/a1i6ek/authentication/internal/http/services"
+	"github.com/a1i6ek/authentication/internal/mail"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 // AccountURL is where the provider sends browsers to sign in. Nothing is

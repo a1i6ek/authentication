@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/authentication/internal/brand"
 )
 
 type Organization struct {

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // These tests hold the provider to what client libraries rely on: PKCE for

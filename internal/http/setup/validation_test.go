@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/authentication/internal/http/respond"
 )
 
 // TestSetupRequestValidate covers the form the whole panel is opened with.

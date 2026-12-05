@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/mail"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/mail"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // Pre-hijacking: someone registers an address before its owner does, gives

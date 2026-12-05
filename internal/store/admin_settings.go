@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/a1i6ek/auth/internal/cache"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/cache"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 func (s *Store) AdminSettings(ctx context.Context) (*model.AdminSettings, error) {

@@ -4,10 +4,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/authreq"
-	"github.com/a1i6ek/auth/internal/http/respond"
-	"github.com/a1i6ek/auth/internal/oauth"
-	"github.com/a1i6ek/auth/internal/signin"
+	"github.com/a1i6ek/authentication/internal/authreq"
+	"github.com/a1i6ek/authentication/internal/http/respond"
+	"github.com/a1i6ek/authentication/internal/oauth"
+	"github.com/a1i6ek/authentication/internal/signin"
 )
 
 var (

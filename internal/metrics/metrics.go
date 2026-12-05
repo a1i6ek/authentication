@@ -12,7 +12,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/authentication/internal/brand"
 )
 
 // Registry holds every metric here, with the Go runtime's and the process's.
