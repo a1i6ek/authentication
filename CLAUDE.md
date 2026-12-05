@@ -202,7 +202,7 @@ every new case.
   `TestAllListsEveryModel`). Strings `not null;default:''`; enums carry a
   `check:chk_<table>_<column>` listing the Go constants; foreign keys have
   a deliberate `OnDelete` and an index; anything with `ExpiresAt` is swept.
-- **A migration:** the setup (`migrations/setup`, version 1, `schema/up.sql`
+- **A migration:** the setup (`migrations/setup`, version 1, `schema.go`
   and `seed.go`) is never edited once released; a change is a changelog
   (`make migrate-new`), written out, with a `down`. An index on a growing
   table is `CONCURRENTLY` via `addOutsideTransaction`. The drift test

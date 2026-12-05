@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -55,15 +56,16 @@ const VersionTable = "schema_migrations"
 
 // ErrSquashedHistory is a database migrated by a history this server no
 // longer has: the migrations before v0.0.1 kept their versions in
-// goose_db_version, and any since are squashed into the setup, so goose
-// would either run nothing on a schema it does not know or run the setup
-// over tables that exist.
+// goose_db_version, and the phone changes after it were folded into the
+// setup before they shipped (ADR 0022), so goose would either run nothing
+// on a schema it does not know or run the setup over tables that exist.
 var ErrSquashedHistory = errors.New("this database was made by migrations that have since been squashed " +
 	"into one setup, and cannot be stepped forward: back it up and start the server on a new, empty " +
 	"database (a development one: make db-reset)")
 
 // refuseSquashedHistory answers ErrSquashedHistory for a database from
-// before v0.0.1, or one that has applied a version no migration here has.
+// before v0.0.1, one that has applied a version no migration here has, or
+// whose version 1 is from before the phone changes were folded into it.
 // A new database has neither versions table, and goose's own row is 0.
 func refuseSquashedHistory(db *gorm.DB) error {
 	var before, exists bool
@@ -88,6 +90,20 @@ func refuseSquashedHistory(db *gorm.DB) error {
 	}
 	for _, version := range applied {
 		if !known[version] {
+			return ErrSquashedHistory
+		}
+	}
+
+	// A version 1 from before the phone changes were folded into the setup
+	// (ADR 0022) is version 1 still, but lacks what the setup makes today:
+	// phone_settings tells the two apart.
+	if slices.Contains(applied, 1) {
+		var folded bool
+		err = db.Raw(`SELECT to_regclass('phone_settings') IS NOT NULL`).Row().Scan(&folded)
+		if err != nil {
+			return err
+		}
+		if !folded {
 			return ErrSquashedHistory
 		}
 	}

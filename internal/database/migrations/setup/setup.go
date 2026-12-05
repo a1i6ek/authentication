@@ -1,5 +1,5 @@
 // Package setup is the first migration: the whole schema in one step,
-// schema/up.sql, and the rows an installation starts with (seed.go). A later
+// schema.go, and the rows an installation starts with (seed.go). A later
 // change is a changelog (internal/database/migrations/changelogs), never an
 // edit here: a migration that has run anywhere says the same thing forever.
 package setup
@@ -7,7 +7,6 @@ package setup
 import (
 	"context"
 	"database/sql"
-	_ "embed"
 	"fmt"
 
 	"github.com/pressly/goose/v3"
@@ -22,13 +21,6 @@ const Version = 1
 // Migration builds the database from nothing, and its down takes it all
 // away again.
 var Migration = goose.NewGoMigration(Version, &goose.GoFunc{RunTx: upSchema}, &goose.GoFunc{RunTx: downSchema})
-
-var (
-	//go:embed schema/up.sql
-	schemaUp string
-	//go:embed schema/down.sql
-	schemaDown string
-)
 
 // gormTx wraps the transaction goose hands a migration in GORM, so a
 // migration can use the migrator instead of writing every statement by hand.
@@ -86,7 +78,7 @@ func searchIndexes(db *gorm.DB) error {
 
 	for name, statement := range map[string]string{
 		"idx_users_search": `CREATE INDEX idx_users_search ON users USING gin (
-			LOWER(email || ' ' || COALESCE(first_name, '') || ' ' || COALESCE(last_name, '') || ' ' || COALESCE(data::text, ''))
+			LOWER(email || ' ' || phone || ' ' || username || ' ' || COALESCE(first_name, '') || ' ' || COALESCE(last_name, '') || ' ' || COALESCE(data::text, ''))
 			gin_trgm_ops)`,
 		"idx_audit_logs_search": `CREATE INDEX idx_audit_logs_search ON audit_logs
 			USING gin (actor_email gin_trgm_ops, action gin_trgm_ops, ip gin_trgm_ops, target_id gin_trgm_ops)`,

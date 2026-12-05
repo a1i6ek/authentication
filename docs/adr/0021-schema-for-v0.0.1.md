@@ -1,6 +1,7 @@
 # 0021 One schema for v0.0.1
 
-- **Status:** Accepted (2026-12-03)
+- **Status:** Accepted (2026-12-03); the setup's file and the never-edited
+  rule changed by 0022
 
 ## Context
 
