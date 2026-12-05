@@ -7,7 +7,7 @@ in step.
 ## One port, two routers
 
 The binary listens once, on `VARD_ADDR` (`127.0.0.1:8080` by default), and
-`httpapi.New` picks a router by path (ADR 0016):
+`http.New` picks a router by path (ADR 0016):
 
 | Router | Paths             | Serves                                                                         |
 | ------ | ----------------- | ------------------------------------------------------------------------------ |
@@ -15,7 +15,7 @@ The binary listens once, on `VARD_ADDR` (`127.0.0.1:8080` by default), and
 | public | everything else   | OAuth 2.0 / OpenID Connect protocol endpoints, the account API, health checks |
 
 A path exists on exactly one of them — that is decided only in
-`internal/httpapi/server.go` (`registerPublicRoutes`, `registerAdminRoutes`),
+`internal/http/server.go` (`registerPublicRoutes`, `registerAdminRoutes`),
 nowhere else. Each router has its own cookies, CSRF origin, HSTS and rate
 limits. The port is plain HTTP behind the web apps, which proxy it so the
 browser talks to one origin per app; it is never published.
@@ -92,7 +92,7 @@ Sub-resources are nested under their owner (`/applications/{id}/apis`,
   are judged by the client's credentials (ADR 0012: secrets for servers,
   origins for browsers).
 - Rate limiting is per address and Redis-shared; the token endpoints get
-  their own looser bucket (`httpapi.TokenLimitMultiple`).
+  their own looser bucket (`http.TokenLimitMultiple`).
 
 ## Pagination, filtering, sorting
 

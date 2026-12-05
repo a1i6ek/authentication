@@ -12,7 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/a1i6ek/vard/internal/crypto/totp"
-	"github.com/a1i6ek/vard/internal/httpapi/session"
+	"github.com/a1i6ek/vard/internal/http/session"
 	"github.com/a1i6ek/vard/internal/model"
 )
 

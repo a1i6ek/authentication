@@ -25,7 +25,7 @@ import (
 //     use cases (ADR 0003), layered of their own: what every part shares
 //     (authreq) below sign-in, sign-in below the protocol, and OpenID
 //     Connect and federation on top, neither importing the other.
-//   - httpapi is the HTTP surface: only it answers requests.
+//   - http is the HTTP surface: only it answers requests.
 //   - app is the composition root: the one place every layer is wired
 //     together, and cmd only parses its flags and calls it.
 //
@@ -53,7 +53,7 @@ var layerOf = map[string]string{
 	"internal/oidc":                "oidc",
 	"internal/federation":          "federation",
 	"internal/admin":               "admin",
-	"internal/httpapi":             "transport",
+	"internal/http":                "transport",
 	"internal/app":                 "app",
 	"cmd":                          "cmd",
 }

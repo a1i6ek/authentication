@@ -19,8 +19,8 @@ import (
 	"github.com/a1i6ek/vard/internal/config"
 	"github.com/a1i6ek/vard/internal/crypto/jose"
 	"github.com/a1i6ek/vard/internal/database/databasetest"
-	"github.com/a1i6ek/vard/internal/httpapi"
-	"github.com/a1i6ek/vard/internal/httpapi/services"
+	"github.com/a1i6ek/vard/internal/http"
+	"github.com/a1i6ek/vard/internal/http/services"
 	"github.com/a1i6ek/vard/internal/mail"
 	"github.com/a1i6ek/vard/internal/store"
 )
@@ -109,7 +109,7 @@ func Start(t *testing.T, o Options) *Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server.Config.Handler, err = httpapi.New(serverCfg, st, sealer, log, provider, o.Cache)
+	server.Config.Handler, err = http.New(serverCfg, st, sealer, log, provider, o.Cache)
 	if err != nil {
 		t.Fatal(err)
 	}

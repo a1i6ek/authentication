@@ -9,7 +9,7 @@
 //   - authreq, signin, oauth, oidc, federation and admin are the use cases,
 //     layered by ADR 0003: authreq below signin, signin below the protocol,
 //     oidc and federation on top and never importing each other.
-//   - httpapi is the HTTP surface: server.go owns the engines and the route
+//   - http is the HTTP surface: server.go owns the engines and the route
 //     tables, and one package per subject holds its handler, request,
 //     response and validation.
 //   - crypto, brand and config are the shared kernel; app is the composition
