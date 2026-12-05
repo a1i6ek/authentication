@@ -12,7 +12,7 @@ One binary (`cmd/vard`) builds a server in `internal/app`, the only package
 that knows every other. The code under `internal/` is layered: `model` is the
 vocabulary, `store` (with `database`, `cache`, `mail`, `passkey`, `signing`,
 `outbound`) adapts the outside world, `authreq` → `signin` → `oauth` →
-`oidc`/`federation` are the use cases, `httpapi` is the only HTTP surface,
+`oidc`/`federation` are the use cases, `http` is the only HTTP surface,
 and `crypto`, `brand`, `config` know nothing of the server. Each layer
 imports only what is below it; `layers_test.go` at the repository root is the
 rule that keeps it that way, so the dependency rule is enforced by `go test`,
@@ -39,7 +39,7 @@ internal/
   oidc/          discovery, userinfo, ID tokens, logout, back-channel
   federation/    social providers and enterprise SSO (OIDC and SAML)
   admin/         the panel's administrators: sign-in, MFA, passkeys
-  httpapi/       server.go (the two route tables) and one package per subject
+  http/          server.go (the two route tables) and one package per subject
     <subject>/   handler.go, request.go, response.go, validation.go, types_test.go
     session/     who is calling: admin sessions, permissions, admin API tokens
     csrf/        JSON + Origin checks for cookie APIs
@@ -85,7 +85,7 @@ examples/        five client applications
 ## The dependency flow
 
 ```
-cmd → app → httpapi → oauth/oidc/federation/admin/signin → store, cache, …
+cmd → app → http → oauth/oidc/federation/admin/signin → store, cache, …
                                             ↑                    ↑
                                       authreq, model        model, crypto, config
 ```
@@ -94,7 +94,7 @@ Rules, enforced by `layers_test.go`:
 
 - `model` imports nothing of the server (only `crypto`, `brand`, `config`).
 - `store` is the only package that writes queries; handlers never see SQL.
-- Services never import `httpapi`; handlers never import `gin` inside a
+- Services never import `http`; handlers never import `gin` inside a
   service. A service returns values and `authreq.Error`s; the handler
   translates.
 - `oidc` and `federation` never import each other; both sit on `oauth`.
@@ -111,9 +111,9 @@ Rules, enforced by `layers_test.go`:
    it is configured but down).
 3. `store.New(db).WithCache(shared)` makes the store.
 4. `jose.NewSealer` loads the secret keys; `seed` writes the singleton rows.
-5. `services.New` (in `httpapi/services`) builds the service provider —
+5. `services.New` (in `http/services`) builds the service provider —
    signing keys, then the use-case services.
-6. `httpapi.New` builds the two gin engines, mounts every route, and puts
+6. `http.New` builds the two gin engines, mounts every route, and puts
    both behind one handler.
 7. `Run` serves it on one port and starts the background workers
    (key maintenance, audit sweeping, back-channel sender, metadata refresh),
@@ -123,7 +123,7 @@ Rules, enforced by `layers_test.go`:
 
 ## HTTP handlers
 
-A handler package (`httpapi/<subject>`) is small and shaped the same way:
+A handler package (`http/<subject>`) is small and shaped the same way:
 
 - `New(deps Deps) *Handler` — explicit dependencies, no globals.
 - `handler.go` — one method per route: parse (`request.go`), validate
@@ -132,7 +132,7 @@ A handler package (`httpapi/<subject>`) is small and shaped the same way:
   types the apps read them with (`apitypes.Match`).
 
 Handlers contain no business workflows, no token issuance, no authorization
-decisions (those live in `httpapi/session` middleware and the services), and
+decisions (those live in `http/session` middleware and the services), and
 no SQL.
 
 ## Errors

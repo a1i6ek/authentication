@@ -49,7 +49,7 @@ internal/             layered, each importing only what is left of it
   metrics/              Prometheus: every counter, served on VARD_METRICS_ADDR
   crypto/               jose, totp, recovery: primitives that know nothing of
                         the server; brand/ and config/ sit beside them
-  httpapi/              server.go (New, both route tables) and one package per
+  http/                 server.go (New, both route tables) and one package per
                         subject: handler.go, request.go, response.go,
                         validation.go; New(deps Deps)
   app/                  builds everything and runs it; apptest for tests
@@ -64,7 +64,7 @@ docs/                 clients.md, threat-model.md, adr/ (never rewritten)
 ```
 
 A handler reads a request, asks a service or the store, and answers. Only
-`store` writes queries; only `httpapi` answers requests; rules live in
+`store` writes queries; only `http` answers requests; rules live in
 `validation.go` and the model. No repository interfaces: a service calls the
 store it is given.
 
@@ -137,7 +137,7 @@ every new case.
   account page under the default flow.
 - **Passwords** are Argon2id; lengths in `model` mirror both apps'
   `constants.ts`.
-- **One port, two routers** (ADR 0016). `httpapi.New` sends `/api/v1/admin` to
+- **One port, two routers** (ADR 0016). `http.New` sends `/api/v1/admin` to
   the admin router and the rest to the public one; each keeps its own cookies,
   CSRF origin, HSTS and rate limits. `web/id` never passes `/api/v1/admin` on.
   `VARD_ADDR` is loopback by default.

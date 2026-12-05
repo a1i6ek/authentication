@@ -17,8 +17,8 @@ import (
 	"github.com/a1i6ek/vard/internal/config"
 	"github.com/a1i6ek/vard/internal/crypto/jose"
 	"github.com/a1i6ek/vard/internal/database"
-	"github.com/a1i6ek/vard/internal/httpapi"
-	"github.com/a1i6ek/vard/internal/httpapi/services"
+	api "github.com/a1i6ek/vard/internal/http"
+	"github.com/a1i6ek/vard/internal/http/services"
 	"github.com/a1i6ek/vard/internal/mail"
 	"github.com/a1i6ek/vard/internal/metrics"
 	"github.com/a1i6ek/vard/internal/store"
@@ -123,7 +123,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 		return nil, err
 	}
 
-	handler, err := httpapi.New(cfg, a.store, sealer, log, a.provider, a.shared)
+	handler, err := api.New(cfg, a.store, sealer, log, a.provider, a.shared)
 	if err != nil {
 		return nil, err
 	}

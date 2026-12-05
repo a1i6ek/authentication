@@ -15,7 +15,7 @@ import (
 	dsig "github.com/russellhaering/goxmldsig"
 
 	"github.com/a1i6ek/vard/internal/crypto/totp"
-	"github.com/a1i6ek/vard/internal/httpapi/session"
+	"github.com/a1i6ek/vard/internal/http/session"
 )
 
 // A single sign-on to an application whose flow requires a second factor:

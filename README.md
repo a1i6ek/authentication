@@ -182,7 +182,7 @@ internal/
   federation/      social and enterprise sign-in
   admin/           the panel's use cases
   crypto/          jose, totp, recovery; brand and config sit beside them
-  httpapi/         the routes and one package per subject
+  http/            the routes and one package per subject
   app/             builds and runs it all
 i18n/              the text that ships: sign-in pages in en, ru, ky; the admin API in en
 web/id, web/console  the two apps

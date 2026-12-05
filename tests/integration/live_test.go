@@ -22,7 +22,7 @@ import (
 	"github.com/a1i6ek/vard/internal/cache/cachetest"
 	"github.com/a1i6ek/vard/internal/config"
 	"github.com/a1i6ek/vard/internal/database/databasetest"
-	"github.com/a1i6ek/vard/internal/httpapi/services"
+	"github.com/a1i6ek/vard/internal/http/services"
 	"github.com/a1i6ek/vard/internal/mail"
 	"github.com/a1i6ek/vard/internal/store"
 )

@@ -30,24 +30,24 @@ on stdin), or the setup page on a fresh database. Secrets:
 
 | I want to…                                   | Where |
 | -------------------------------------------- | ----- |
-| add a REST endpoint                          | a method on the subject's handler in `internal/httpapi/<subject>`; mount it in `internal/httpapi/server.go` behind its session/permission middleware; add its types to the app's `src/lib/api/types.ts` and an `apitypes.Match` to `types_test.go` |
+| add a REST endpoint                          | a method on the subject's handler in `internal/http/<subject>`; mount it in `internal/http/server.go` behind its session/permission middleware; add its types to the app's `src/lib/api/types.ts` and an `apitypes.Match` to `types_test.go` |
 | add business logic                           | the service package (`internal/oauth`, `internal/signin`, …) — never in the handler; return values or `authreq.Error`, never HTTP |
 | add a SQL query                              | `internal/store` (one file per subject); a new cross-domain invariant is a new `…In(tx, …)` composition inside the store |
 | validate permissions                         | the route group in `server.go` (`session.Can`, `session.CanAnywhere`, `session.RequireSuperAdmin`); handlers narrow with `session.Allowed`/`Reach` when a route spans applications |
 | add an error answer                          | `respond.Define(status, "code", respond.Admin|Public|Both)` beside the handler (or `respond/shared.go`); add the sentence as `error.<code>` in `i18n/<app>/server.en.json` (for `id`, in `.ru` and `.ky` too); OAuth endpoints extend `authreq`'s error catalogue instead |
 | add a model type                             | its own file in `internal/model`, embedding `Base`, registered in `model.All()` (bump `TestAllListsEveryModel`); sealed columns get a `…Where` in `model/sealed.go` and join `store.SealedColumns` |
 | add a migration                              | `make migrate-new name=x` (a changelog under `internal/database/migrations/changelogs`); never edit `migrations/setup` once released; an index on a growing table is `CONCURRENTLY` via `addOutsideTransaction`; a `down` is required |
-| add middleware                               | `internal/httpapi/middleware` for the shared chain; per-route guards belong in `internal/httpapi/session` — and only if they aren't better done in the handler |
-| add OAuth functionality                      | the protocol package (`internal/oauth`, `internal/oidc`); wire the service in `internal/httpapi/services`; endpoints keep their spec paths in `server.go` |
+| add middleware                               | `internal/http/middleware` for the shared chain; per-route guards belong in `internal/http/session` — and only if they aren't better done in the handler |
+| add OAuth functionality                      | the protocol package (`internal/oauth`, `internal/oidc`); wire the service in `internal/http/services`; endpoints keep their spec paths in `server.go` |
 | add an example feature                       | the example's own directory — each is a standalone project |
 
-`internal/httpapi/fields` is the smallest complete handler package to copy.
+`internal/http/fields` is the smallest complete handler package to copy.
 
 ## Rules that keep the system honest
 
 - `layers_test.go` enforces the import layers; a new folder goes in its
   `layerOf` map.
-- `store` writes every query; `httpapi` answers every request; rules live in
+- `store` writes every query; `http` answers every request; rules live in
   `validation.go` and `model`. No repository interfaces.
 - Anything handed out (codes, tokens, sessions) is 256 random bits stored as
   SHA-256; single use is one conditional UPDATE. The security invariants in
