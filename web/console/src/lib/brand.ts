@@ -17,9 +17,6 @@ export const BRAND = {
 	/** What the names below are built from: lower-case letters and digits, as the server's. */
 	slug: 'auth',
 
-	/** The mark drawn where there is no logo: a Remix Icon class. */
-	icon: 'ri-shield-keyhole-line',
-
 	/** Imported, so Vite builds it into the app and the URL works in production. */
 	favicon
 } as const;

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { organizationApi, type Organization, type OrganizationSettings } from '#lib/api/index.js';
-	import { BRAND } from '#lib/brand.js';
 	import { Code, Logo, Tag } from '#lib/components/ui/index.js';
 	import { formatDate } from '#lib/utils/format.js';
 	import { publicDetails } from './settings';
@@ -13,7 +12,7 @@
 
 	let { input, saved }: Props = $props();
 
-	// What the header shows: the uploaded logo, or the panel's own mark.
+	// What the header shows: the uploaded logo, or the name's first letter.
 	const logo = $derived(organizationApi.logoUrl(saved.logo_version));
 	const details = $derived(publicDetails(input, saved));
 	const filled = $derived(details.filter((detail) => detail.filled).length);
@@ -22,7 +21,7 @@
 
 <section class="summary" aria-label="Organization">
 	<div class="identity">
-		<Logo src={logo} icon={BRAND.icon} size="md" />
+		<Logo src={logo} name={input.name} size="md" />
 
 		<div class="names">
 			<strong title={input.name}>{input.name || 'Unnamed organization'}</strong>

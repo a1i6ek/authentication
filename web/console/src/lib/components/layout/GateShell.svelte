@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { BRAND } from '#lib/brand.js';
 	import { Card, ThemeToggle, type IconName } from '../ui/index.js';
 
 	type Props = {
@@ -12,7 +11,7 @@
 		children: Snippet;
 	};
 
-	let { title, description, icon = BRAND.icon, width = 'sm', children }: Props = $props();
+	let { title, description, icon = 'ri-lock-line', width = 'sm', children }: Props = $props();
 </script>
 
 <!-- A page outside the panel: signing in, or setting up what signing in needs. -->
@@ -24,7 +23,7 @@
 			<div class="content">
 				<header>
 					<span class="mark">
-						<i class={icon} style:font-size="20px" role="img" aria-label={BRAND.name}></i>
+						<i class={icon} style:font-size="20px" aria-hidden="true"></i>
 					</span>
 					<h1>{title}</h1>
 					{#if description}<p>{description}</p>{/if}
