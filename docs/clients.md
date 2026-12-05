@@ -213,6 +213,34 @@ sequenceDiagram
     V-->>M: tokens
 ```
 
+### The person's own account, from the app
+
+An app can show and change the signed-in person's account through Auth's
+Account API (`urn:auth:account-api`, a system API under APIs): allow the
+application its `account.read` (and `account.write`) scopes, ask for
+`resource=urn:auth:account-api` with them, and call `ISSUER/api/v1/account`
+with the access token as `Authorization: Bearer`.
+
+| Call                                    | Scope           | What                                                                                                       |
+| --------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `GET /me`                               | `account.read`  | the profile                                                                                                |
+| `PATCH /me`                             | `account.write` | the name                                                                                                   |
+| `POST /password`                        | `account.write` | a new password, given the current one; ends every session and token of the account, the app's own included |
+| `DELETE /me`                            | `account.write` | deletes the account, given `current_password`                                                              |
+| `GET /sessions`, `DELETE /sessions/:id` | read / write    | the person's browser sessions                                                                              |
+| `GET`/`DELETE /connected-applications…` | read / write    | applications holding a refresh token for them                                                              |
+
+Moving the account to another address, two-step settings, consent and terms
+are the person's own browser's only: a token is refused. A password reset
+is begun without a token, `POST /api/v1/account/forgot-password` with
+`{"email"}`, which answers the same whether or not the address has an
+account.
+
+When a refresh is refused with `invalid_grant`, its `error_description`
+is `the account is blocked` if an administrator blocked the person: the
+token's holder has proved whose account it is, so the app may say so rather
+than only ask for a sign-in that will be refused.
+
 ## Desktop app, command line or TV: `desktop`
 
 No credential. Choose one of two ways.
