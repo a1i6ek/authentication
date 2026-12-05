@@ -235,8 +235,7 @@
 				label="From name"
 				bind:value={form.from_name}
 				maxlength={100}
-				placeholder="Acme"
-				hint="What a mail client shows instead of the address."
+				hint="What a mail client shows instead of the address. Empty: the organisation's name, from Settings."
 			/>
 		</FieldGrid>
 	</FormSection>

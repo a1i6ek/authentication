@@ -130,6 +130,67 @@ func TestLoadUsesDefaults(t *testing.T) {
 	}
 }
 
+// The company and its mail server come from AUTH_ORGANIZATION_* and
+// AUTH_SMTP_*, trimmed; unset, nothing is said of the company and mail is from
+// no-reply@localhost under the organisation's own name.
+func TestLoadReadsTheCompanyAndItsMail(t *testing.T) {
+	const base = "AUTH_DB_DSN=postgres://u:p@localhost:5432/db\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
+
+	tests := []struct {
+		name         string
+		env          string
+		organization Organization
+		mail         Mail
+	}{
+		{
+			name: "nothing set",
+			env:  base,
+			mail: Mail{Port: 587, From: "no-reply@localhost"},
+		},
+		{
+			name: "everything set",
+			env: base + `AUTH_ORGANIZATION_NAME= Acme Inc
+AUTH_ORGANIZATION_SUPPORT_EMAIL=help@acme.example
+AUTH_ORGANIZATION_SUPPORT_PHONE=+996 555 123456
+AUTH_ORGANIZATION_TERMS_URL=https://acme.example/terms
+AUTH_ORGANIZATION_PRIVACY_URL=https://acme.example/privacy
+AUTH_ORGANIZATION_TIMEZONE=Asia/Bishkek
+AUTH_SMTP_HOST=smtp.acme.example
+AUTH_SMTP_PORT=465
+AUTH_SMTP_USERNAME=mailer
+AUTH_SMTP_PASSWORD=hunter22
+AUTH_SMTP_FROM=Acme <no-reply@acme.example>
+`,
+			organization: Organization{
+				Name: "Acme Inc", SupportEmail: "help@acme.example", SupportPhone: "+996 555 123456",
+				TermsURL: "https://acme.example/terms", PrivacyURL: "https://acme.example/privacy", Timezone: "Asia/Bishkek",
+			},
+			mail: Mail{Host: "smtp.acme.example", Port: 465, Username: "mailer", Password: "hunter22", From: "Acme <no-reply@acme.example>"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			writeEnv(t, tt.env)
+
+			cfg, err := Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if cfg.Organization != tt.organization {
+				t.Errorf("Organization = %+v, want %+v", cfg.Organization, tt.organization)
+			}
+			if cfg.Organization.IsSet() != (tt.organization != Organization{}) {
+				t.Errorf("Organization.IsSet() = %v", cfg.Organization.IsSet())
+			}
+			if cfg.Mail != tt.mail {
+				t.Errorf("Mail = %+v, want %+v", cfg.Mail, tt.mail)
+			}
+		})
+	}
+}
+
 // What would leave the server unable to reach its database, or sweeping the
 // activity log backwards, stops it at startup.
 func TestLoadRefusesLimitsThatCannotWork(t *testing.T) {

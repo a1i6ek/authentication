@@ -208,7 +208,10 @@ every new case.
   users, sessions, codes or tokens. `cache.Overview` alone ages out (30 s).
   Everything works with no Redis.
 - **A setting people sign in under:** a singleton row seeded from
-  configuration, owned by the panel after.
+  configuration, owned by the panel after. The organisation
+  (`AUTH_ORGANIZATION_*`) and the mail server (`AUTH_SMTP_*`) follow the
+  configuration at every start until the panel first saves them
+  (`store.seedSettings`, `Base.Saved`).
 - **A language:** the sign-in pages and emails ship in English, Russian and
   Kyrgyz (`i18n/id/*.{en,ru,ky}.json`, `i18n.Shipped`, ADR 0019): a new key
   goes in all three (`TestEveryShippedLanguageTranslatesEverything`). The
