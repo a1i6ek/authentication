@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/model"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 type Session struct {

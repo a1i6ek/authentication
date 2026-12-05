@@ -1,4 +1,4 @@
-// Command vard is the server (serve, the default) and its tools: migrate
+// Command auth is the server (serve, the default) and its tools: migrate
 // up|down|status|reset|new, admin create (the first administrator) and keys
 // reseal (seal every secret again under the current key).
 package main
@@ -19,8 +19,8 @@ const usage = `usage: %s [command]
             take them all down and up again; new <name> for a changelog
   admin     create the first administrator: admin create -email … -first-name …,
             with the password on standard input
-  keys      reseal: seal every stored secret again under VARD_SECRET_KEY,
-            opening each with it or one of VARD_OLD_SECRET_KEYS
+  keys      reseal: seal every stored secret again under AUTH_SECRET_KEY,
+            opening each with it or one of AUTH_OLD_SECRET_KEYS
 `
 
 func main() {

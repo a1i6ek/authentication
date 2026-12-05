@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/vard/i18n"
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/http/respond"
+	"github.com/a1i6ek/auth/i18n"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/http/respond"
 )
 
 // clientCodes are the `error.*` keys an app says about a request that never

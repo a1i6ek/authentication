@@ -7,7 +7,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // What a user could still finish a sign-in or change their account with:

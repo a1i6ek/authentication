@@ -13,49 +13,48 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/vard/internal/admin"
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/brand"
-	"github.com/a1i6ek/vard/internal/cache"
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/http/account"
-	"github.com/a1i6ek/vard/internal/http/activity"
-	"github.com/a1i6ek/vard/internal/http/adminauth"
-	"github.com/a1i6ek/vard/internal/http/adminroles"
-	"github.com/a1i6ek/vard/internal/http/admins"
-	"github.com/a1i6ek/vard/internal/http/apis"
-	"github.com/a1i6ek/vard/internal/http/applications"
-	"github.com/a1i6ek/vard/internal/http/audit"
-	"github.com/a1i6ek/vard/internal/http/cors"
-	"github.com/a1i6ek/vard/internal/http/csrf"
-	"github.com/a1i6ek/vard/internal/http/fields"
-	"github.com/a1i6ek/vard/internal/http/flows"
-	"github.com/a1i6ek/vard/internal/http/keys"
-	"github.com/a1i6ek/vard/internal/http/languages"
-	"github.com/a1i6ek/vard/internal/http/mailsettings"
-	"github.com/a1i6ek/vard/internal/http/mfa"
-	"github.com/a1i6ek/vard/internal/http/middleware"
-	"github.com/a1i6ek/vard/internal/http/oauth"
-	"github.com/a1i6ek/vard/internal/http/organization"
-	"github.com/a1i6ek/vard/internal/http/otp"
-	"github.com/a1i6ek/vard/internal/http/profile"
-	"github.com/a1i6ek/vard/internal/http/ratelimit"
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/http/roles"
-	"github.com/a1i6ek/vard/internal/http/services"
-	"github.com/a1i6ek/vard/internal/http/session"
-	"github.com/a1i6ek/vard/internal/http/setup"
-	"github.com/a1i6ek/vard/internal/http/social"
-	"github.com/a1i6ek/vard/internal/http/sso"
-	"github.com/a1i6ek/vard/internal/http/steps"
-	"github.com/a1i6ek/vard/internal/http/twostep"
-	"github.com/a1i6ek/vard/internal/http/users"
-	"github.com/a1i6ek/vard/internal/http/usersessions"
-	"github.com/a1i6ek/vard/internal/model"
-	"github.com/a1i6ek/vard/internal/oidc"
-	"github.com/a1i6ek/vard/internal/passkey"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/admin"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/cache"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/http/account"
+	"github.com/a1i6ek/auth/internal/http/activity"
+	"github.com/a1i6ek/auth/internal/http/adminauth"
+	"github.com/a1i6ek/auth/internal/http/adminroles"
+	"github.com/a1i6ek/auth/internal/http/admins"
+	"github.com/a1i6ek/auth/internal/http/apis"
+	"github.com/a1i6ek/auth/internal/http/applications"
+	"github.com/a1i6ek/auth/internal/http/audit"
+	"github.com/a1i6ek/auth/internal/http/cors"
+	"github.com/a1i6ek/auth/internal/http/csrf"
+	"github.com/a1i6ek/auth/internal/http/fields"
+	"github.com/a1i6ek/auth/internal/http/flows"
+	"github.com/a1i6ek/auth/internal/http/keys"
+	"github.com/a1i6ek/auth/internal/http/languages"
+	"github.com/a1i6ek/auth/internal/http/mailsettings"
+	"github.com/a1i6ek/auth/internal/http/mfa"
+	"github.com/a1i6ek/auth/internal/http/middleware"
+	"github.com/a1i6ek/auth/internal/http/oauth"
+	"github.com/a1i6ek/auth/internal/http/organization"
+	"github.com/a1i6ek/auth/internal/http/otp"
+	"github.com/a1i6ek/auth/internal/http/profile"
+	"github.com/a1i6ek/auth/internal/http/ratelimit"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/http/roles"
+	"github.com/a1i6ek/auth/internal/http/services"
+	"github.com/a1i6ek/auth/internal/http/session"
+	"github.com/a1i6ek/auth/internal/http/setup"
+	"github.com/a1i6ek/auth/internal/http/social"
+	"github.com/a1i6ek/auth/internal/http/sso"
+	"github.com/a1i6ek/auth/internal/http/steps"
+	"github.com/a1i6ek/auth/internal/http/twostep"
+	"github.com/a1i6ek/auth/internal/http/users"
+	"github.com/a1i6ek/auth/internal/http/usersessions"
+	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/auth/internal/oidc"
+	"github.com/a1i6ek/auth/internal/passkey"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 // TokenLimitMultiple loosens the provider's endpoints relative to the sign-in
@@ -107,7 +106,7 @@ func newPublic(cfg config.Config, log *slog.Logger, provider *services.Provider,
 		oauth:   oauth.New(oauth.Deps{Requests: provider.Requests, SignIn: provider.SignIn, OAuth: provider.OAuth, OIDC: provider.OIDC, Federation: provider.Federation, Signing: provider.Signing, Log: log, SecureCookies: cfg.SecureUserCookies}),
 		account: account.New(account.Deps{Requests: provider.Requests, SignIn: provider.SignIn, OAuth: provider.OAuth, OIDC: provider.OIDC, Federation: provider.Federation, Log: log, SecureCookies: cfg.SecureUserCookies}),
 		twoStep: twostep.New(twostep.Deps{SignIn: provider.SignIn, Log: log}),
-		profile: profile.New(profile.Deps{SignIn: provider.SignIn, Log: log}),
+		profile: profile.New(profile.Deps{SignIn: provider.SignIn, Log: log, SecureCookies: cfg.SecureUserCookies}),
 		steps:   steps.New(steps.Deps{OAuth: provider.OAuth, Log: log}),
 		limit:   ratelimit.New(cfg.RateLimit).Shared(shared.SessionDB(), "public").Middleware(),
 		tokens:  ratelimit.New(cfg.RateLimit*TokenLimitMultiple).Shared(shared.SessionDB(), "token").Middleware(),
@@ -163,11 +162,13 @@ func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog
 	return r, nil
 }
 
+// adminIssuer is what an administrator's authenticator app lists the panel
+// as: by its address, which tells one installation from another.
 func adminIssuer(adminURL string) string {
 	if host := strings.TrimPrefix(strings.TrimPrefix(config.Origin(adminURL), "https://"), "http://"); host != "" {
-		return brand.Name + " (" + host + ")"
+		return "Admin console (" + host + ")"
 	}
-	return brand.Name
+	return "Admin console"
 }
 
 // engine is a site's router, named in its metrics; site is where browsers
@@ -305,6 +306,7 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 		own := accounts.Group("", h.account.RequireSession)
 		own.GET("/me", h.profile.Me)
 		own.PATCH("/me", h.profile.UpdateMe)
+		own.DELETE("/me", h.limit, h.profile.DeleteMe)
 		own.POST("/password", h.limit, h.profile.ChangePassword)
 		own.POST("/email", h.limit, h.profile.ChangeEmail)
 		own.GET("/sessions", h.profile.Sessions)

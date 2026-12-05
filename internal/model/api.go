@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/brand"
+	"github.com/a1i6ek/auth/internal/brand"
 )
 
 type API struct {

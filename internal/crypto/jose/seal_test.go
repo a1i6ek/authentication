@@ -48,7 +48,7 @@ func TestASealedValueOpensOnlyWhereItWasSealedFor(t *testing.T) {
 }
 
 // The installation's tag key makes a keyed hash the same under any
-// VARD_SECRET_KEY; without it, a hash follows the secret.
+// AUTH_SECRET_KEY; without it, a hash follows the secret.
 func TestATagFollowsTheTagKeyNotTheSecret(t *testing.T) {
 	tagKey := []byte("the installation's own tag key, 32b")
 

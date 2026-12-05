@@ -15,30 +15,30 @@ need openssl "install openssl"
 [[ -f .env ]] || { cp .env.example .env && echo "created .env — review the database settings"; }
 
 # A key that already exists stays: the stored signing keys are sealed with it.
-if ! grep -qE '^VARD_SECRET_KEY=.{32,}' .env; then
-	sed -i.bak '/^VARD_SECRET_KEY=/d' .env && rm .env.bak
-	echo "VARD_SECRET_KEY=$(openssl rand -base64 32)" >>.env
-	echo "wrote a new VARD_SECRET_KEY to .env"
+if ! grep -qE '^AUTH_SECRET_KEY=.{32,}' .env; then
+	sed -i.bak '/^AUTH_SECRET_KEY=/d' .env && rm .env.bak
+	echo "AUTH_SECRET_KEY=$(openssl rand -base64 32)" >>.env
+	echo "wrote a new AUTH_SECRET_KEY to .env"
 fi
 
 # A .env from before the server had Redis gets the Redis settings, copied from
 # .env.example; one that has them keeps its own, even an empty host.
-if ! grep -qE '^VARD_REDIS_HOST=' .env; then
-	{ echo; sed -n '/^# Redis:/,/^VARD_REDIS_PREFIX=/p' .env.example; } >>.env
+if ! grep -qE '^AUTH_REDIS_HOST=' .env; then
+	{ echo; sed -n '/^# Redis:/,/^AUTH_REDIS_PREFIX=/p' .env.example; } >>.env
 	echo "added the Redis settings to .env"
 fi
 
 # A Redis that is configured has to answer, or the server will not start.
-redis_host="$(sed -n 's/^VARD_REDIS_HOST=//p' .env | tail -n 1)"
-redis_port="$(sed -n 's/^VARD_REDIS_PORT=//p' .env | tail -n 1)"
+redis_host="$(sed -n 's/^AUTH_REDIS_HOST=//p' .env | tail -n 1)"
+redis_port="$(sed -n 's/^AUTH_REDIS_PORT=//p' .env | tail -n 1)"
 if [[ -n $redis_host ]] && command -v redis-cli >/dev/null; then
 	redis-cli -h "$redis_host" -p "${redis_port:-6379}" ping >/dev/null 2>&1 ||
-		echo "warning: Redis at $redis_host:${redis_port:-6379} is not answering — start it (brew services start redis), or empty VARD_REDIS_HOST in .env"
+		echo "warning: Redis at $redis_host:${redis_port:-6379} is not answering — start it (brew services start redis), or empty AUTH_REDIS_HOST in .env"
 fi
 
 go mod download
 scripts/db.sh create
-go run ./cmd/vard migrate up
+go run ./cmd/auth migrate up
 
 # The apps' dependencies.
 for app in console id; do (cd "web/$app" && bun install --frozen-lockfile); done

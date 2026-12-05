@@ -6,8 +6,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 func TestAPIRequestApplyTo(t *testing.T) {

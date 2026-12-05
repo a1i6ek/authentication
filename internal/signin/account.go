@@ -9,9 +9,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/model"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 var ErrWrongPassword = authreq.NewProblem("wrong_password")
@@ -72,6 +72,23 @@ func (s *Service) ChangePassword(ctx context.Context, session *Session, current,
 	s.authreq.Record(ctx, user, user.Email, "user.password_changed_self", client, nil)
 
 	return nil
+}
+
+// DeleteAccount removes the signed-in user for good, given their current
+// password: a session or token alone is not enough to end an account. Their
+// sessions and refresh families are ended first, so the applications they
+// were signed in to hear of it (store.DeleteUser). The entry is written
+// before the row goes, while it can still name the user.
+func (s *Service) DeleteAccount(ctx context.Context, session *Session, password string, client authreq.Client) error {
+	user := session.User
+
+	if err := s.checkCurrentPassword(ctx, user, password, client); err != nil {
+		return err
+	}
+
+	s.authreq.Record(ctx, user, user.Email, "user.deleted_self", client, nil)
+
+	return s.store.DeleteUser(ctx, user)
 }
 
 // checkCurrentPassword proves the person at a signed-in session knows the

@@ -17,21 +17,21 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/vard/internal/app/apptest"
-	"github.com/a1i6ek/vard/internal/cache"
-	"github.com/a1i6ek/vard/internal/cache/cachetest"
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/database/databasetest"
-	"github.com/a1i6ek/vard/internal/http/services"
-	"github.com/a1i6ek/vard/internal/mail"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/app/apptest"
+	"github.com/a1i6ek/auth/internal/cache"
+	"github.com/a1i6ek/auth/internal/cache/cachetest"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/database/databasetest"
+	"github.com/a1i6ek/auth/internal/http/services"
+	"github.com/a1i6ek/auth/internal/mail"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 // These tests run the whole server — routes, permission checks, store and
 // migrations — against a real Postgres. They need a database server to make
-// throwaway databases on, named by VARD_TEST_DB_DSN:
+// throwaway databases on, named by AUTH_TEST_DB_DSN:
 //
-//	VARD_TEST_DB_DSN=postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable go test ./tests/integration/
+//	AUTH_TEST_DB_DSN=postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable go test ./tests/integration/
 //
 // Without it they are skipped, so `go test ./...` still passes anywhere.
 

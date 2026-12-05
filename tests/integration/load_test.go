@@ -13,14 +13,14 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
 )
 
 // A load test of the endpoints applications call most, against two
 // instances sharing one database and Redis. It fails on any error and on a
 // latency far past what a healthy server shows, and logs the numbers:
 //
-//	VARD_LOAD_REQUESTS=20000 make test-integration
+//	AUTH_LOAD_REQUESTS=20000 make test-integration
 //
 // runs it harder. The default keeps the suite quick.
 func TestLiveLoad(t *testing.T) {
@@ -38,7 +38,7 @@ func TestLiveLoad(t *testing.T) {
 	accessToken := user.str("access_token")
 
 	requests := 600
-	if n, err := strconv.Atoi(os.Getenv("VARD_LOAD_REQUESTS")); err == nil && n > 0 {
+	if n, err := strconv.Atoi(os.Getenv("AUTH_LOAD_REQUESTS")); err == nil && n > 0 {
 		requests = n
 	}
 	const workers = 32

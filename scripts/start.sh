@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Run the whole stack: the Vard API and the id and console apps. Each app
+# Run the whole stack: the Auth API and the id and console apps. Each app
 # renders its pages and passes its API paths on to the API
 # (src/hooks.server.ts), so the browser talks to one origin per app:
 #
@@ -9,7 +9,7 @@
 #
 #   scripts/start.sh dev   the apps as Vite dev servers, with hot reload
 #   scripts/start.sh prod  the API and the apps built, and run as they are
-#                          deployed: bin/vard and `node build`
+#                          deployed: bin/auth and `node build`
 #
 # The production stack in containers runs with `make docker-local`.
 #
@@ -30,17 +30,24 @@ need bun "https://bun.sh"
 # it hands out, and decides which origins it believes, from them. The apps'
 # servers, on this machine, are the one proxy it trusts: they send it the
 # caller's address.
-export VARD_ISSUER=http://localhost:5173
-export VARD_ACCOUNT_URL=http://localhost:5173
-export VARD_ADMIN_URL=http://localhost:5174
-export VARD_TRUSTED_PROXIES=127.0.0.1/32,::1/128
+#
+# AUTH_PUBLIC_ID_URL, from the command line, is where browsers and phones reach
+# the sign-in app instead, through a tunnel to port 5173 (ngrok, say): it is
+# then the issuer, the sign-in app's origin, and a host its dev server takes.
+id_url="${AUTH_PUBLIC_ID_URL:-http://localhost:5173}"
+id_url="${id_url%/}"
+host_of() { local rest="${1#*://}"; rest="${rest%%/*}"; echo "${rest%%:*}"; }
+export AUTH_ISSUER="$id_url"
+export AUTH_ACCOUNT_URL="$id_url"
+export AUTH_ADMIN_URL=http://localhost:5174
+export AUTH_TRUSTED_PROXIES=127.0.0.1/32,::1/128
 load_env
 
 # One port serves every API, the admin API included, and only the apps' servers
 # call it: whatever interface .env names, it stays on this machine.
-api_port="${VARD_ADDR:-:8080}" api_port="${api_port##*:}"
-export VARD_ADDR="127.0.0.1:$api_port"
-export API_URL="http://$VARD_ADDR"
+api_port="${AUTH_ADDR:-:8080}" api_port="${api_port##*:}"
+export AUTH_ADDR="127.0.0.1:$api_port"
+export API_URL="http://$AUTH_ADDR"
 
 # name  port
 apps=(
@@ -78,17 +85,19 @@ ready() {
 
 echo "==> building ($mode)"
 if [[ $mode == prod ]]; then
-	go build -trimpath -o bin/vard ./cmd/vard
+	go build -trimpath -o bin/auth ./cmd/auth
 	for app in "${apps[@]}"; do
 		read -r name port _ <<<"$app"
 		# The app's own address is built into it (vite.config.ts).
-		(cd "web/$name" && ORIGIN="http://localhost:$port" bun run build) >"$logs/$name.log" 2>&1 || {
+		origin="http://localhost:$port"
+		[[ $name == id ]] && origin="$id_url"
+		(cd "web/$name" && ORIGIN="$origin" bun run build) >"$logs/$name.log" 2>&1 || {
 			tail -n 20 "$logs/$name.log"
 			die "web/$name did not build — .logs/$name.log"
 		}
 	done
 else
-	go build -o bin/vard ./cmd/vard
+	go build -o bin/auth ./cmd/auth
 fi
 
 for app in "${apps[@]}"; do
@@ -100,14 +109,17 @@ for app in "${apps[@]}"; do
 		(cd "web/$name" && NODE_ENV=production HOST=127.0.0.1 PORT=$port \
 			BODY_SIZE_LIMIT=1M exec node build) >>"$logs/$name.log" 2>&1 &
 	else
-		(cd "web/$name" && exec node_modules/.bin/vite dev) >"$logs/$name.log" 2>&1 &
+		# Vite's dev server answers only the hosts it knows: the tunnel's too.
+		hosts=""
+		[[ $name == id && $id_url != http://localhost:* ]] && hosts="$(host_of "$id_url")"
+		(cd "web/$name" && __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$hosts" exec node_modules/.bin/vite dev) >"$logs/$name.log" 2>&1 &
 	fi
 	pids+=($!)
 	ready "$name" "http://localhost:$port" $! &
 	pids+=($!)
 done
 
-echo "==> Vard ($mode) — open http://localhost:5174/login — logs in .logs/"
-bin/vard &
+echo "==> Auth ($mode) — open http://localhost:5174/login — logs in .logs/"
+bin/auth &
 pids+=($!)
 wait $!

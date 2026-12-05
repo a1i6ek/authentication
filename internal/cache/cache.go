@@ -21,8 +21,8 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/a1i6ek/vard/internal/brand"
-	"github.com/a1i6ek/vard/internal/config"
+	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/auth/internal/config"
 )
 
 const (
@@ -193,7 +193,7 @@ func open(ctx context.Context, cfg config.Redis, name string, number int, log *s
 
 	if err := client.Ping(ping).Err(); err != nil {
 		_ = client.Close()
-		return nil, fmt.Errorf("redis at %s (%s database %d) did not answer: %w; start it, or leave VARD_REDIS_HOST empty to run without it",
+		return nil, fmt.Errorf("redis at %s (%s database %d) did not answer: %w; start it, or leave AUTH_REDIS_HOST empty to run without it",
 			cfg.Addr(), name, number, err)
 	}
 

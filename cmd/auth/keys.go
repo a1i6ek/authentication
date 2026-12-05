@@ -6,13 +6,13 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/a1i6ek/vard/internal/app"
-	"github.com/a1i6ek/vard/internal/config"
+	"github.com/a1i6ek/auth/internal/app"
+	"github.com/a1i6ek/auth/internal/config"
 )
 
 // keysCommand manages the key secrets are sealed with: keys reseal seals
-// every stored secret again under VARD_SECRET_KEY, opening each with it or
-// one of VARD_OLD_SECRET_KEYS.
+// every stored secret again under AUTH_SECRET_KEY, opening each with it or
+// one of AUTH_OLD_SECRET_KEYS.
 func keysCommand(args []string) int {
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 

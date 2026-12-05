@@ -1,7 +1,7 @@
 // Package apptest starts the whole server — both APIs, their routes and
 // permission checks, the services, the store and the migrations — on
-// throwaway Postgres (and Redis, with VARD_TEST_REDIS), for the integration
-// tests in tests/integration. Without VARD_TEST_DB_DSN a test that starts
+// throwaway Postgres (and Redis, with AUTH_TEST_REDIS), for the integration
+// tests in tests/integration. Without AUTH_TEST_DB_DSN a test that starts
 // one is skipped.
 package apptest
 
@@ -14,15 +14,15 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/vard/internal/cache"
-	"github.com/a1i6ek/vard/internal/cache/cachetest"
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/database/databasetest"
-	"github.com/a1i6ek/vard/internal/http"
-	"github.com/a1i6ek/vard/internal/http/services"
-	"github.com/a1i6ek/vard/internal/mail"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/cache"
+	"github.com/a1i6ek/auth/internal/cache/cachetest"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/database/databasetest"
+	"github.com/a1i6ek/auth/internal/http"
+	"github.com/a1i6ek/auth/internal/http/services"
+	"github.com/a1i6ek/auth/internal/mail"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 // AccountURL is where the provider sends browsers to sign in. Nothing is
@@ -93,7 +93,7 @@ func Start(t *testing.T, o Options) *Server {
 	}
 	o.Configure(&serverCfg)
 
-	// With VARD_TEST_REDIS the whole server runs with its cache, under a
+	// With AUTH_TEST_REDIS the whole server runs with its cache, under a
 	// prefix of its own, so every test also proves that a write is seen by
 	// the next read through the cache.
 	st := store.New(o.DB).WithCache(o.Cache)

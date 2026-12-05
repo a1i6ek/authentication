@@ -6,16 +6,16 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/federation"
-	"github.com/a1i6ek/vard/internal/mail"
-	"github.com/a1i6ek/vard/internal/oauth"
-	"github.com/a1i6ek/vard/internal/oidc"
-	"github.com/a1i6ek/vard/internal/signin"
-	"github.com/a1i6ek/vard/internal/signing"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/federation"
+	"github.com/a1i6ek/auth/internal/mail"
+	"github.com/a1i6ek/auth/internal/oauth"
+	"github.com/a1i6ek/auth/internal/oidc"
+	"github.com/a1i6ek/auth/internal/signin"
+	"github.com/a1i6ek/auth/internal/signing"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 // Provider is every service the provider is made of.
@@ -29,7 +29,7 @@ type Provider struct {
 }
 
 // New loads or makes the installation's keys before anything else, so a
-// wrong VARD_SECRET_KEY stops startup here.
+// wrong AUTH_SECRET_KEY stops startup here.
 func New(ctx context.Context, cfg config.Config, st *store.Store, sealer *jose.Sealer, mailer mail.Sender, log *slog.Logger) (*Provider, error) {
 	keys, err := signing.New(ctx, st, sealer, cfg.KeyRotation, log)
 	if err != nil {

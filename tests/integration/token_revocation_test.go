@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"slices"
 	"testing"
+	"time"
 )
 
 // Access tokens are JWTs an API checks on its own, but this server's own
@@ -356,5 +357,37 @@ func TestLiveEverythingThatEndsAUsersAccessEndsTheirTokens(t *testing.T) {
 				t.Errorf("after %s the user-wide revocation is %d rows, want 1", c.name, rows)
 			}
 		})
+	}
+}
+
+// A token issued just after its user's tokens were all ended, in the same
+// second, is live: iat is whole seconds, so it once read as issued before the
+// revocation and was refused for its whole life, as when somebody signs in
+// again at once after an administrator unblocks them.
+func TestLiveATokenIssuedInTheSecondAfterARevocationIsLive(t *testing.T) {
+	t.Parallel()
+
+	f := newOAuthFixture(t)
+	block := "/users/" + f.userID + "/block"
+
+	// Early in a second, so the revocation and the new token share it.
+	for time.Now().Nanosecond() > 300*int(time.Millisecond) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	f.super.must(http.StatusNoContent, http.MethodPut, block, nil, nil)
+	f.super.must(http.StatusNoContent, http.MethodDelete, block, nil, nil)
+	revokedAt := time.Now()
+
+	verifier, challenge := pkce(t)
+	tokens := f.exchange(f.signIn(f.s.browser(), challenge).Query().Get("code"), verifier)
+	if tokens.status != http.StatusOK {
+		t.Fatalf("exchange = %d %v", tokens.status, tokens.body)
+	}
+	if time.Now().Unix() != revokedAt.Unix() {
+		t.Skip("the sign-in took the token into the next second; nothing to prove")
+	}
+
+	if status := f.userinfoStatus(tokens.str("access_token")); status != http.StatusOK {
+		t.Errorf("userinfo with a token issued after the revocation = %d, want 200", status)
 	}
 }

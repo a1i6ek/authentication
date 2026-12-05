@@ -197,6 +197,13 @@ const actions: Record<string, Action> = {
 		tone: 'warning',
 		icon: 'ri-key-2-line'
 	},
+	'user.deleted_self': {
+		label: 'Account deleted',
+		verb: 'deleted their account',
+		category: 'access',
+		tone: 'danger',
+		icon: 'ri-user-unfollow-line'
+	},
 	'user.email_change_requested': {
 		label: 'Email change requested',
 		verb: 'asked to change their email address',
@@ -848,6 +855,7 @@ const selfTargeted = new Set([
 	'user.password_reset_requested',
 	'user.password_reset',
 	'user.password_changed_self',
+	'user.deleted_self',
 	'user.profile_updated',
 	'user.email_change_requested',
 	'user.email_changed',

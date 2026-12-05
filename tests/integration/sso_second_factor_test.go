@@ -14,8 +14,8 @@ import (
 	"github.com/crewjam/saml"
 	dsig "github.com/russellhaering/goxmldsig"
 
-	"github.com/a1i6ek/vard/internal/crypto/totp"
-	"github.com/a1i6ek/vard/internal/http/session"
+	"github.com/a1i6ek/auth/internal/crypto/totp"
+	"github.com/a1i6ek/auth/internal/http/session"
 )
 
 // A single sign-on to an application whose flow requires a second factor:

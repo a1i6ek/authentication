@@ -43,7 +43,7 @@ type RefreshToken struct {
 	RevokedAt *time.Time `gorm:"index:idx_refresh_tokens_sealed,where:successor_sealed IS NOT NULL"`
 
 	// SuccessorID is the token that replaced this one. SuccessorSealed is
-	// that token itself, sealed with VARD_SECRET_KEY, so that a retry within
+	// that token itself, sealed with AUTH_SECRET_KEY, so that a retry within
 	// RefreshReuseGrace is answered with the same token rather than a new
 	// one. It is cleared within one more grace: when read past it, at the
 	// family's next rotation, or by KeepSwept every RefreshReuseGrace.

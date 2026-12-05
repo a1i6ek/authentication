@@ -10,24 +10,27 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/http/signedin"
-	"github.com/a1i6ek/vard/internal/signin"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/http/session"
+	"github.com/a1i6ek/auth/internal/http/signedin"
+	"github.com/a1i6ek/auth/internal/signin"
 )
 
 type Handler struct {
 	signin *signin.Service
 	log    *slog.Logger
+	secure bool
 }
 
 // Deps are what the handler is built from.
 type Deps struct {
-	SignIn *signin.Service
-	Log    *slog.Logger
+	SignIn        *signin.Service
+	Log           *slog.Logger
+	SecureCookies bool // sets the Secure flag on the session cookie it clears
 }
 
 func New(deps Deps) *Handler {
-	return &Handler{signin: deps.SignIn, log: deps.Log}
+	return &Handler{signin: deps.SignIn, log: deps.Log, secure: deps.SecureCookies}
 }
 
 // Me returns the signed-in user.
@@ -78,6 +81,33 @@ func (h *Handler) ChangePassword(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"status": "changed"})
+}
+
+// DeleteMe removes the signed-in user's account for good, given their current
+// password, from their own browser or an application's account.write token
+// (an app store asks that an app which signs people up can close the account
+// too). A browser's cookie is cleared with it.
+func (h *Handler) DeleteMe(c *gin.Context) {
+	var req deleteRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		respond.Fail(c, respond.InvalidBody)
+		return
+	}
+	if err := req.validate(); err != nil {
+		respond.Failure(c, h.log, err, "validating an account deletion failed")
+		return
+	}
+
+	if err := h.signin.DeleteAccount(c.Request.Context(), signedin.Session(c), req.CurrentPassword, signedin.Client(c)); err != nil {
+		signedin.Fail(c, h.log, err, "deleting an account failed")
+		return
+	}
+
+	if session.Bearer(c) == "" {
+		session.ClearUser(c, h.secure)
+	}
+
+	c.Status(http.StatusNoContent)
 }
 
 // ChangeEmail starts moving the signed-in user to another address, given their

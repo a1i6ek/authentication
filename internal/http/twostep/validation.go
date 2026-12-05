@@ -3,8 +3,8 @@ package twostep
 import (
 	"strings"
 
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/http/validate"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/http/validate"
 )
 
 // maxPasskeyResponse is far more than any authenticator's answer, and keeps a

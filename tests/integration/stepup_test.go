@@ -10,9 +10,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/crypto/totp"
-	"github.com/a1i6ek/vard/internal/http/session"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/crypto/totp"
+	"github.com/a1i6ek/auth/internal/http/session"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // An application whose login flow requires a second factor, beside the

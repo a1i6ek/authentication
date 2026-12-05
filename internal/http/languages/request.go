@@ -3,9 +3,9 @@ package languages
 import (
 	"net/http"
 
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/http/validate"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/http/validate"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // targetType is what a language is called in the activity log.

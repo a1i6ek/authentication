@@ -1,6 +1,7 @@
-// Package brand is what the server calls itself and every name built from
-// it: cookies, the Redis prefix, locks, API identifiers. Each app has its own
-// brand.ts; the slug must match (brand_test.go). `make rename` changes it all.
+// Package brand is the generic name the server falls back on and every
+// identifier built from its slug: cookies, the Redis prefix, locks, API
+// identifiers. People see the organisation's own name wherever one is set.
+// Each app has its own brand.ts; the slug must match (brand_test.go).
 package brand
 
 import (
@@ -9,15 +10,15 @@ import (
 )
 
 const (
-	// Name is what a person reads: logs, mail, authenticator apps, passkey
-	// prompts.
-	Name = "Vard"
+	// Name is what a person reads where no organisation name is known yet:
+	// logs, the default mail sender, passkey prompts.
+	Name = "Auth"
 
 	// Slug is what identifiers are built from: lower-case letters and digits,
 	// so it is a valid cookie, Redis, URN, Postgres and environment name.
-	Slug = "vard"
+	Slug = "auth"
 
-	EnvPrefix = "VARD_"
+	EnvPrefix = "AUTH_"
 )
 
 // HostPrefix starts a cookie's name over https: the browser then holds it to
@@ -59,7 +60,7 @@ const RedisPrefix = Slug + ":"
 const Realm = Name
 
 const (
-	// AdminLock is a number, not a name, so a rename leaves it as it is.
+	// AdminLock is a number, not a name, so the slug never changes it.
 	AdminLock int64 = 0x6c6f67696e6572
 
 	// SigningKeysLock is named rather than numbered, because this one is worth

@@ -17,7 +17,10 @@
 	// draws the panel's own mark (an accent tile with its icon).
 	const logo = $derived(organizationApi.logoUrl(organization.logo_version));
 
-	const label = $derived(`${BRAND.name} console`);
+	// The organisation's name, set in Settings; the panel's own before one is.
+	const name = $derived(organization.name || BRAND.name);
+
+	const label = $derived(`${name}, admin console`);
 </script>
 
 <header class:mini={shell.collapsed}>
@@ -36,7 +39,7 @@
 
 			<span class="title">
 				<span class="divider" aria-hidden="true">/</span>
-				<span class="product">{BRAND.name}</span>
+				<span class="product">{name}</span>
 			</span>
 		</a>
 	</div>

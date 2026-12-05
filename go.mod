@@ -1,4 +1,4 @@
-module github.com/a1i6ek/vard
+module github.com/a1i6ek/auth
 
 go 1.27.4
 

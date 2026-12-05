@@ -9,11 +9,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/http/audit"
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/model"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/http/audit"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 type Handler struct {
@@ -30,7 +30,7 @@ type Deps struct {
 	Sealer *jose.Sealer
 	Audit  audit.Recorder
 	Log    *slog.Logger
-	Issuer string // is VARD_ISSUER, which tokens name the server by
+	Issuer string // is AUTH_ISSUER, which tokens name the server by
 }
 
 func New(deps Deps) *Handler {

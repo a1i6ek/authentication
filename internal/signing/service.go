@@ -9,9 +9,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/model"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 type Service struct {
@@ -20,7 +20,7 @@ type Service struct {
 }
 
 // New gives the sealer the installation's tag key, then loads or makes the
-// signing keys, so a wrong VARD_SECRET_KEY stops startup here.
+// signing keys, so a wrong AUTH_SECRET_KEY stops startup here.
 func New(ctx context.Context, st *store.Store, sealer *jose.Sealer, rotation time.Duration, log *slog.Logger) (*Service, error) {
 	if err := loadTagKey(ctx, st, sealer); err != nil {
 		return nil, err

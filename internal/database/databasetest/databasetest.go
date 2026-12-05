@@ -14,14 +14,14 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/vard/internal/brand"
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/database"
+	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/database"
 )
 
 // Env names a Postgres server the tests may create and drop databases on, as
 // a URL: postgres://user:password@localhost:5432/postgres?sslmode=disable.
-const Env = "VARD_TEST_DB_DSN"
+const Env = "AUTH_TEST_DB_DSN"
 
 // Open makes the database and returns it with the configuration that opens
 // it, which a test starting a second server on the same database needs. A

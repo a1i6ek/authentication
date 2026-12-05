@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/vard/internal/cache"
-	"github.com/a1i6ek/vard/internal/cache/cachetest"
-	"github.com/a1i6ek/vard/internal/database/databasetest"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/cache"
+	"github.com/a1i6ek/auth/internal/cache/cachetest"
+	"github.com/a1i6ek/auth/internal/database/databasetest"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // A step-up is one conditional UPDATE: a session that ended after it was read

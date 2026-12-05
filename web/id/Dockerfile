@@ -2,7 +2,7 @@
 #
 # The sign-in pages (web/id) as a Node server. Build context: the repository root.
 #
-#   docker build -f web/id/Dockerfile -t vard-id .
+#   docker build -f web/id/Dockerfile -t auth-id .
 #
 # The context is the repository and not this directory because the app
 # imports the shipped translations from i18n/ at the top of it
@@ -31,9 +31,9 @@ RUN ORIGIN="${ORIGIN}" bun run build \
 
 FROM node:24-alpine
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="vard-id" \
+LABEL org.opencontainers.image.title="auth-id" \
 	org.opencontainers.image.version="${VERSION}" \
-	org.opencontainers.image.source="https://github.com/a1i6ek/vard"
+	org.opencontainers.image.source="https://github.com/a1i6ek/auth"
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY --from=build --chown=root:root /src/web/id/package.json ./

@@ -8,9 +8,9 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/a1i6ek/vard/internal/brand"
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // These tests call this server's own two APIs the way other software does:
@@ -330,4 +330,98 @@ func (f *oauthFixture) giveKey(appID, clientID string) {
 	current.Application["jwks"] = publicSet(f.s.t, key)
 	f.super.must(http.StatusOK, http.MethodPatch, "/applications/"+appID, current.Application, nil)
 	f.keys[clientID] = key
+}
+
+// A person may close their own account, from an application with
+// account.write or from their own browser, and only with their password:
+// everything they were signed in to ends with it.
+func TestLiveAccountAPIDeletesTheAccount(t *testing.T) {
+	t.Parallel()
+
+	f := newOAuthFixture(t)
+	account := f.s.root + "/api/v1/account"
+
+	apiID, scopes := f.systemAPI(model.SystemAccountAPI)
+	f.allow(f.appID, apiID, scopes, model.ScopeAccountRead, model.ScopeAccountWrite)
+	f.super.must(http.StatusOK, http.MethodPatch, "/apis/"+apiID, map[string]any{"name": "Account API", "allow_offline_access": true}, nil)
+
+	signIn := func(scope string) tokenResult {
+		t.Helper()
+		verifier, challenge := pkce(t)
+		back := f.signInWith(f.s.browser(), challenge, url.Values{"resource": {brand.AccountAPIIdentifier}, "scope": {scope}})
+		tokens := f.exchange(back.Query().Get("code"), verifier)
+		if tokens.status != http.StatusOK {
+			t.Fatalf("sign in for the account API = %d %v", tokens.status, tokens.body)
+		}
+		return tokens
+	}
+
+	reader := signIn("openid").str("access_token")
+	if status, body := f.bearer(http.MethodDelete, account+"/me", reader, map[string]any{"current_password": adaPassword}); status != http.StatusForbidden || body["code"] != "account_scope_missing" {
+		t.Errorf("DELETE /me with account.read alone = %d %v, want 403 account_scope_missing", status, body)
+	}
+
+	writer := signIn("openid offline_access " + model.ScopeAccountWrite)
+	access, refresh := writer.str("access_token"), writer.str("refresh_token")
+	if refresh == "" {
+		t.Fatalf("no refresh token for the account API: %v", writer.body)
+	}
+
+	tests := []struct {
+		name string
+		body map[string]any
+		want string
+	}{
+		{"no password", map[string]any{}, "validation.required"},
+		{"the wrong password", map[string]any{"current_password": "not-ada-password"}, "wrong_password"},
+	}
+	for _, tt := range tests {
+		if status, body := f.bearer(http.MethodDelete, account+"/me", access, tt.body); status < 400 || body["code"] != tt.want {
+			t.Errorf("DELETE /me with %s = %d %v, want %s", tt.name, status, body, tt.want)
+		}
+	}
+	if status, _ := f.bearer(http.MethodGet, account+"/me", access, nil); status != http.StatusOK {
+		t.Fatalf("a refused deletion still ended the account: GET /me = %d", status)
+	}
+
+	// A browser signed in beside the app is ended with the account.
+	elsewhere := f.s.browser()
+	_, challenge := pkce(t)
+	f.signIn(elsewhere, challenge)
+
+	if status, body := f.bearer(http.MethodDelete, account+"/me", access, map[string]any{"current_password": adaPassword}); status != http.StatusNoContent {
+		t.Fatalf("DELETE /me with the password = %d %v, want 204", status, body)
+	}
+
+	if status, body := f.bearer(http.MethodGet, account+"/me", access, nil); status != http.StatusUnauthorized {
+		t.Errorf("the deleted account's token at /me = %d %v, want 401", status, body)
+	}
+	if after := f.refresh(refresh); after.str("error") != "invalid_grant" {
+		t.Errorf("the deleted account's refresh = %d %v, want invalid_grant", after.status, after.body)
+	}
+	if status := elsewhere.account(http.MethodGet, "/me", nil, nil); status != http.StatusUnauthorized {
+		t.Errorf("a browser of the deleted account at /me = %d, want 401", status)
+	}
+	var answer problemAnswer
+	f.s.browser().account(http.MethodPost, "/login", map[string]string{"email": adaEmail, "password": adaPassword}, &answer)
+	if answer.Code != "invalid_credentials" {
+		t.Errorf("signing in to the deleted account = %q, want invalid_credentials", answer.Code)
+	}
+}
+
+// From the person's own browser, deleting the account clears its cookie too.
+func TestLiveTheBrowserDeletesItsAccount(t *testing.T) {
+	t.Parallel()
+
+	f := newOAuthFixture(t)
+	b := f.s.browser()
+	_, challenge := pkce(t)
+	f.signIn(b, challenge)
+
+	if status := b.account(http.MethodDelete, "/me", map[string]any{"current_password": adaPassword}, nil); status != http.StatusNoContent {
+		t.Fatalf("DELETE /me from the browser = %d, want 204", status)
+	}
+	if status := b.account(http.MethodGet, "/me", nil, nil); status != http.StatusUnauthorized {
+		t.Errorf("/me after deleting = %d, want 401", status)
+	}
 }

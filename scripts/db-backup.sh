@@ -7,7 +7,7 @@
 # Restore one into a stopped API with:
 #   docker compose -f compose.yaml --env-file compose.env stop api
 #   docker compose -f compose.yaml --env-file compose.env exec -T postgres \
-#     pg_restore -U vard -d vard --clean --if-exists <backups/vard-….dump
+#     pg_restore -U auth -d auth --clean --if-exists <backups/auth-….dump
 #   docker compose -f compose.yaml --env-file compose.env start api
 #
 # A dump holds every user and every sealed secret: keep it as carefully as
@@ -24,19 +24,19 @@ keep="${KEEP:-14}"
 umask 077
 mkdir -p backups
 
-dump="backups/vard-$(date -u +%Y%m%dT%H%M%SZ).dump"
+dump="backups/auth-$(date -u +%Y%m%dT%H%M%SZ).dump"
 partial="$dump.partial"
 
 # Written under another name first, so an interrupted dump is never mistaken
 # for a whole one, nor counted among those kept.
 docker compose -f compose.yaml --env-file compose.env exec -T postgres \
-	pg_dump -U vard -d vard --format=custom --no-owner >"$partial"
+	pg_dump -U auth -d auth --format=custom --no-owner >"$partial"
 mv "$partial" "$dump"
 
 echo "==> $dump ($(du -h "$dump" | cut -f1))"
 
 # The oldest beyond $keep go.
-ls -1t backups/vard-*.dump | tail -n +"$((keep + 1))" | while IFS= read -r old; do
+ls -1t backups/auth-*.dump | tail -n +"$((keep + 1))" | while IFS= read -r old; do
 	rm -f -- "$old"
 	echo "    removed $old"
 done

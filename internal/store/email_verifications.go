@@ -7,7 +7,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // pendingEmailChangesUsed cancels pending address changes wherever access is

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/vard/internal/crypto/totp"
-	"github.com/a1i6ek/vard/internal/http/session"
-	"github.com/a1i6ek/vard/internal/mail"
+	"github.com/a1i6ek/auth/internal/crypto/totp"
+	"github.com/a1i6ek/auth/internal/http/session"
+	"github.com/a1i6ek/auth/internal/mail"
 )
 
 // Setting up a second factor while signing in to an application whose flow

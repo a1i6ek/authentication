@@ -4,7 +4,6 @@
 	import { useTranslator } from '#lib/i18n/index.js';
 	import { supportLinks } from '#lib/utils/legal.js';
 	import LanguagePicker from './LanguagePicker.svelte';
-	import SecuredBy from './SecuredBy.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 
 	type Props = {
@@ -37,8 +36,8 @@
 		</div>
 	</main>
 
-	<footer>
-		{#if support.length > 0}
+	{#if support.length > 0}
+		<footer>
 			<p class="help">
 				{t('shell.trouble')}
 				{#each support as link, index (link.href)}
@@ -47,10 +46,8 @@
 					<a href={link.href}>{link.label}</a>
 				{/each}
 			</p>
-		{/if}
-
-		<SecuredBy />
-	</footer>
+		</footer>
+	{/if}
 </div>
 
 <style>

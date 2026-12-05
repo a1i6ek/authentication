@@ -27,7 +27,6 @@ cache.
 | The example apps       | `make check-examples` (builds and type-checks `examples/`)        |
 | Migrations             | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
 | Production stack       | `make docker-local`; a server: `DEPLOY.md`                                |
-| Rename the project     | `make rename name="New Name" slug=newslug`                                |
 
 Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 `/migration`.
@@ -35,7 +34,7 @@ Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 ## Layout
 
 ```
-cmd/vard/             serve, migrate, admin create, keys reseal; calls internal/app
+cmd/auth/             serve, migrate, admin create, keys reseal; calls internal/app
 internal/             layered, each importing only what is left of it
                       (layers_test.go; a new folder goes in its layerOf):
   model/                one file per table, every model in model.All()
@@ -46,7 +45,7 @@ internal/             layered, each importing only what is left of it
   signin/               the sign-in use cases
   oauth/                the token protocol; oidc/ and federation/ on top,
                         neither importing the other; admin/ is the panel's
-  metrics/              Prometheus: every counter, served on VARD_METRICS_ADDR
+  metrics/              Prometheus: every counter, served on AUTH_METRICS_ADDR
   crypto/               jose, totp, recovery: primitives that know nothing of
                         the server; brand/ and config/ sit beside them
   http/                 server.go (New, both route tables) and one package per
@@ -56,8 +55,7 @@ internal/             layered, each importing only what is left of it
 tests/integration/    the whole server over HTTP (TestLive…)
 examples/             Go, Spring Boot, SvelteKit, Flutter and Expo apps
                       signing in and taking tokens; each its own project,
-                      outside `make check` (`make check-examples`; code
-                      files are held to the brand test too)
+                      outside `make check` (`make check-examples`)
 i18n/                 the text that ships: id/ (sign-in, en/ru/ky), console/ (problems, en)
 web/<app>/            an independent SvelteKit app each; nothing shared
 docs/                 clients.md, threat-model.md, adr/ (never rewritten)
@@ -78,7 +76,7 @@ every new case.
   passwords, TOTP seeds and keys are sealed with `jose.Sealer`, bound to
   table, column and row (`SealFor(model.X.YWhere(), …)`; a new sealed column
   gets its `…Where` in `model/sealed.go` and joins `store.SealedColumns`).
-  `VARD_OLD_SECRET_KEYS` open what older keys sealed until `keys reseal`
+  `AUTH_OLD_SECRET_KEYS` open what older keys sealed until `keys reseal`
   (ADR 0007). Short codes and throttle keys are keyed hashes (`Sealer.Tag`).
   Nothing keeps a token it hands out, except a just-replaced refresh token's
   successor for the reuse grace.
@@ -140,7 +138,7 @@ every new case.
 - **One port, two routers** (ADR 0016). `http.New` sends `/api/v1/admin` to
   the admin router and the rest to the public one; each keeps its own cookies,
   CSRF origin, HSTS and rate limits. `web/id` never passes `/api/v1/admin` on.
-  `VARD_ADDR` is loopback by default.
+  `AUTH_ADDR` is loopback by default.
 - **No other site calls cookie APIs.** CORS opens only the provider
   endpoints, without credentials. CSRF takes state changes only as JSON from
   the app's own origin. `web/id` turns SvelteKit's origin check off for the
@@ -200,7 +198,7 @@ every new case.
 - **A metric:** a package-level vector in `internal/metrics`, labelled only
   with bounded values (a route's pattern, an action, a grant type known
   here), never an address, an id or what a caller typed. Served on
-  `VARD_METRICS_ADDR`, apart from the API (ADR 0020).
+  `AUTH_METRICS_ADDR`, apart from the API (ADR 0020).
 - **A permission:** `model/admin_permission.go`, `session.Can`, and
   `AdminPermissionName` in the console's `types.ts`.
 - **An activity entry:** `audit.Record`, then its sentence and icon in the
@@ -230,8 +228,11 @@ every new case.
   `i18n/id/*.json`); the panel is English in the markup, showing the API's
   sentence for errors. Sentences have no plural forms: write them to read
   right with any number (`Осталось попыток: {count}`).
-- **The project's name** appears only in the brands (`internal/brand`,
-  each app's `brand.ts`; `TestNothingElseSpellsTheName`).
+- **Names:** people see the organisation's name, set in the console
+  (Settings), never a product name. Identifiers (cookies, the Redis prefix,
+  URNs, `AUTH_` settings) are built from the slug in the brands
+  (`internal/brand`, each app's `brand.ts`), which `brand_test.go` holds to
+  the same value.
 - **Styles:** plain CSS in each app's `src/lib/styles`; colours, spacing,
   radii, type and shadows only from tokens (Stylelint). Each app has its
   own design system. The console's is the Atlassian Design System's:
@@ -252,7 +253,7 @@ every new case.
 - **Names** are spelled out; identifiers in American spelling.
 - **Tests** are table-driven and named for what they prove. Live tests are
   `TestLive…`, start with `t.Parallel()`, and skip without
-  `VARD_TEST_DB_DSN`. New components join the app's `a11y.spec.ts`.
+  `AUTH_TEST_DB_DSN`. New components join the app's `a11y.spec.ts`.
 - **Formatting** is enforced: gofmt and each app's Prettier (a hook runs
   them on every write).
 
@@ -265,7 +266,7 @@ every new case.
 - **The browser opens the apps' ports only**; a path reaches the API only if
   it is in that app's `API_PATHS` (`TestEveryRouteIsReachableThroughItsApp`).
 - **The API trusts only the apps' servers** to name the caller
-  (`VARD_TRUSTED_PROXIES`).
+  (`AUTH_TRUSTED_PROXIES`).
 - **Scripts and the server read `.env` alike**
   (`TestTheScriptsReadDotEnvLikeTheServer`): change both or neither.
 - **Postgres ends** statements past 15 s and idle transactions past 60 s; the

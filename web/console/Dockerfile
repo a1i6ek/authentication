@@ -2,7 +2,7 @@
 #
 # The panel (web/console) as a Node server. Build context: the repository root.
 #
-#   docker build -f web/console/Dockerfile -t vard-console .
+#   docker build -f web/console/Dockerfile -t auth-console .
 #
 # The context is the repository, as for the API and the sign-in pages, so
 # compose.yaml builds every image the same way.
@@ -27,9 +27,9 @@ RUN ORIGIN="${ORIGIN}" bun run build \
 
 FROM node:24-alpine
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="vard-console" \
+LABEL org.opencontainers.image.title="auth-console" \
 	org.opencontainers.image.version="${VERSION}" \
-	org.opencontainers.image.source="https://github.com/a1i6ek/vard"
+	org.opencontainers.image.source="https://github.com/a1i6ek/auth"
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY --from=build --chown=root:root /src/web/console/package.json ./
