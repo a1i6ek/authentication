@@ -31,6 +31,14 @@ func (b *Base) BeforeCreate(*gorm.DB) error {
 	return nil
 }
 
+// Saved says the row has been changed since it was made: a save moves
+// updated_at, and making it writes both from one clock reading. A settings row
+// seeded from configuration is refreshed only while it is not, so the first
+// save in the panel is what makes it the panel's.
+func (b Base) Saved() bool {
+	return !b.UpdatedAt.Equal(b.CreatedAt)
+}
+
 // newID returns a version 7 UUID: random, but with a timestamp in the leading
 // bits, so ids sort by creation time and index writes stay local.
 func newID() (uuid.UUID, error) {

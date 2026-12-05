@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/brand"
 	"github.com/a1i6ek/authentication/internal/config"
 	"github.com/a1i6ek/authentication/internal/model"
 )
@@ -82,11 +81,12 @@ func TestSeed(t *testing.T) {
 		want model.MailSettings
 	}{
 		{
+			// No name: mail is from the organisation's, when it is sent.
 			name: "nothing configured sends nothing",
-			cfg:  config.Mail{Port: 587, From: brand.Name + " <no-reply@localhost>"},
+			cfg:  config.Mail{Port: 587, From: "no-reply@localhost"},
 			want: model.MailSettings{
 				IsEnabled: false, Port: 587, Encryption: model.MailStartTLS,
-				FromAddress: "no-reply@localhost", FromName: brand.Name,
+				FromAddress: "no-reply@localhost",
 			},
 		},
 		{
@@ -116,7 +116,7 @@ func TestSeed(t *testing.T) {
 				IsEnabled: true, Host: "smtp.example.com", Port: 25,
 				Encryption: model.MailStartTLS,
 				// The default's, since nothing could be read from the file.
-				FromAddress: "no-reply@localhost", FromName: brand.Name,
+				FromAddress: "no-reply@localhost",
 			},
 		},
 	}

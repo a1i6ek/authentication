@@ -48,6 +48,16 @@ func (s *Store) loadOrganization(ctx context.Context) (*model.Organization, erro
 	return &organization, nil
 }
 
+// SeedOrganization makes the organisation what configuration says, while no
+// administrator has saved it (seedSettings).
+func (s *Store) SeedOrganization(ctx context.Context, build func(*model.Organization) error) (bool, error) {
+	decides, err := seedSettings(ctx, s, model.DefaultOrganization, build)
+	if decides {
+		s.forget(ctx, cache.Organization)
+	}
+	return decides, err
+}
+
 // UpdateOrganization changes the organisation through updateSettings, so the
 // row changed is the stored one, never a cached copy.
 func (s *Store) UpdateOrganization(ctx context.Context, change func(*model.Organization) (bool, error)) (*model.Organization, error) {

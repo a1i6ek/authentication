@@ -5,6 +5,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"sync"
@@ -13,6 +14,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/a1i6ek/authentication/internal/admin"
+	"github.com/a1i6ek/authentication/internal/brand"
 	"github.com/a1i6ek/authentication/internal/cache"
 	"github.com/a1i6ek/authentication/internal/config"
 	"github.com/a1i6ek/authentication/internal/crypto/jose"
@@ -21,6 +23,7 @@ import (
 	"github.com/a1i6ek/authentication/internal/http/services"
 	"github.com/a1i6ek/authentication/internal/mail"
 	"github.com/a1i6ek/authentication/internal/metrics"
+	"github.com/a1i6ek/authentication/internal/model"
 	"github.com/a1i6ek/authentication/internal/store"
 )
 
@@ -99,7 +102,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 		return nil, err
 	}
 
-	if err := seed(ctx, cfg, a.store, sealer); err != nil {
+	if err := seed(ctx, log, cfg, a.store, sealer); err != nil {
 		return nil, err
 	}
 
@@ -134,12 +137,17 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 }
 
 // seed makes the singleton rows a fresh installation starts from, each from
-// the configuration, and leaves any that exist alone.
-func seed(ctx context.Context, cfg config.Config, st *store.Store, sealer *jose.Sealer) error {
+// the configuration. The organisation and the mail server follow the
+// configuration until an administrator saves them in the console; the rest
+// are made once and left alone.
+func seed(ctx context.Context, log *slog.Logger, cfg config.Config, st *store.Store, sealer *jose.Sealer) error {
 	if err := st.EnsureAdminSettings(ctx, cfg.AdminMFARequired); err != nil {
 		return err
 	}
-	if err := ensureMailSettings(ctx, st, sealer, cfg.Mail); err != nil {
+	if err := seedOrganization(ctx, log, st, cfg.Organization); err != nil {
+		return err
+	}
+	if err := seedMailSettings(ctx, log, st, sealer, cfg.Mail); err != nil {
 		return err
 	}
 	if err := st.EnsureOTPSettings(ctx); err != nil {
@@ -148,25 +156,84 @@ func seed(ctx context.Context, cfg config.Config, st *store.Store, sealer *jose.
 	return st.EnsureSystemAPIs(ctx)
 }
 
-func ensureMailSettings(ctx context.Context, st *store.Store, sealer *jose.Sealer, cfg config.Mail) error {
-	settings, password := mail.Seed(cfg)
+// seedOrganization gives the organisation the details configured
+// (AUTH_ORGANIZATION_*), each one set replacing the setup's, until it is saved
+// in the console.
+func seedOrganization(ctx context.Context, log *slog.Logger, st *store.Store, cfg config.Organization) error {
+	if !cfg.IsSet() {
+		return nil
+	}
 
-	// Its id before it is stored, so the password is sealed to it.
-	id, err := uuid.NewV7()
+	decides, err := st.SeedOrganization(ctx, func(organization *model.Organization) error {
+		for _, field := range []struct {
+			to    *string
+			value string
+		}{
+			{&organization.Name, cfg.Name},
+			{&organization.SupportEmail, cfg.SupportEmail},
+			{&organization.SupportPhone, cfg.SupportPhone},
+			{&organization.TermsURL, cfg.TermsURL},
+			{&organization.PrivacyURL, cfg.PrivacyURL},
+			{&organization.Timezone, cfg.Timezone},
+		} {
+			if field.value != "" {
+				*field.to = field.value
+			}
+		}
+
+		if err := organization.Validate(); err != nil {
+			return fmt.Errorf("%sORGANIZATION_*: %w", brand.EnvPrefix, err)
+		}
+		return nil
+	})
 	if err != nil {
 		return err
 	}
-	settings.ID = id
 
-	if password != "" {
-		sealed, err := sealer.SealFor(settings.PasswordWhere(), []byte(password))
-		if err != nil {
-			return err
+	if !decides {
+		log.Info("the organization was saved in the console, so its settings there stand over " + brand.EnvPrefix + "ORGANIZATION_*")
+	}
+	return nil
+}
+
+// seedMailSettings gives the mail server the settings configured
+// (AUTH_SMTP_*) until they are saved in the console.
+func seedMailSettings(ctx context.Context, log *slog.Logger, st *store.Store, sealer *jose.Sealer, cfg config.Mail) error {
+	decides, err := st.SeedMailSettings(ctx, func(settings *model.MailSettings) error {
+		configured, password := mail.Seed(cfg)
+
+		// Its id before it is stored, so the password is sealed to it.
+		configured.Base = settings.Base
+		if configured.ID == uuid.Nil {
+			id, err := uuid.NewV7()
+			if err != nil {
+				return err
+			}
+			configured.ID = id
 		}
-		settings.Password = sealed
+
+		if password != "" {
+			// Sealing is never the same twice, so the stored password is kept
+			// while it is the one configured, and the row is left as it was.
+			stored, err := sealer.OpenFor(configured.PasswordWhere(), settings.Password)
+			if err == nil && string(stored) == password {
+				configured.Password = settings.Password
+			} else if configured.Password, err = sealer.SealFor(configured.PasswordWhere(), []byte(password)); err != nil {
+				return err
+			}
+		}
+
+		*settings = configured
+		return nil
+	})
+	if err != nil {
+		return err
 	}
 
-	return st.EnsureMailSettings(ctx, settings)
+	if !decides && cfg.Host != "" {
+		log.Info("the mail settings were saved in the console, so they stand over " + brand.EnvPrefix + "SMTP_*")
+	}
+	return nil
 }
 
 // Run serves requests and runs the background workers until ctx ends or the

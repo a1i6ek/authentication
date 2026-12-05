@@ -105,7 +105,12 @@
 				/>
 			</FieldGrid>
 
-			<LogoField version={organization.logo_version} {editable} onsaved={logoSaved} />
+			<LogoField
+				version={organization.logo_version}
+				name={organization.name}
+				{editable}
+				onsaved={logoSaved}
+			/>
 		</FormSection>
 
 		<FormSection

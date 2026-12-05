@@ -5,8 +5,6 @@ import (
 	"net/mail"
 	"slices"
 	"strings"
-
-	"github.com/a1i6ek/authentication/internal/brand"
 )
 
 type MailSettings struct {
@@ -54,7 +52,8 @@ func DefaultMailSettings() MailSettings {
 		Port:        587,
 		Encryption:  MailStartTLS,
 		FromAddress: "no-reply@localhost",
-		FromName:    brand.Name,
+		// Empty: mail is from the organisation, by its name in Settings.
+		FromName: "",
 	}
 }
 

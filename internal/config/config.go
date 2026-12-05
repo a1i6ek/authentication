@@ -79,7 +79,10 @@ type Config struct {
 	// checked against, "" for no check.
 	PwnedPasswordsURL string
 
-	Mail Mail
+	// Organization and Mail seed the organisation's and the mail server's
+	// settings, until an administrator saves those in the console.
+	Organization Organization
+	Mail         Mail
 
 	DB DB
 
@@ -139,6 +142,23 @@ const (
 	minSecretKeyCharacters = 43
 	minSecretKeyDistinct   = 16
 )
+
+// Organization is the company the sign-in pages, mail and console speak
+// for. Each field set here fills the organisation's settings until an
+// administrator first saves them in the console.
+type Organization struct {
+	Name         string
+	SupportEmail string
+	SupportPhone string
+	TermsURL     string
+	PrivacyURL   string
+	Timezone     string
+}
+
+// IsSet says some detail is configured.
+func (o Organization) IsSet() bool {
+	return o != Organization{}
+}
 
 type Mail struct {
 	Host     string
@@ -221,7 +241,7 @@ func Load() (Config, error) {
 	v.SetDefault(env("ISSUER"), "http://localhost:8080")
 	v.SetDefault(env("ADMIN_URL"), "http://localhost:8081")
 	v.SetDefault(env("SMTP_PORT"), 587)
-	v.SetDefault(env("SMTP_FROM"), brand.Name+" <no-reply@localhost>")
+	v.SetDefault(env("SMTP_FROM"), "no-reply@localhost")
 	v.SetDefault(env("DB_DRIVER"), "postgres")
 	v.SetDefault(env("DB_TIMEZONE"), "UTC")
 	v.SetDefault(env("DB_LOG_QUERIES"), false)
@@ -259,6 +279,14 @@ func Load() (Config, error) {
 		SecretKey:             v.GetString(env("SECRET_KEY")),
 		OldSecretKeys:         splitList(v.GetString(env("OLD_SECRET_KEYS"))),
 		PwnedPasswordsURL:     strings.TrimSpace(v.GetString(env("PWNED_PASSWORDS_URL"))),
+		Organization: Organization{
+			Name:         strings.TrimSpace(v.GetString(env("ORGANIZATION_NAME"))),
+			SupportEmail: strings.TrimSpace(v.GetString(env("ORGANIZATION_SUPPORT_EMAIL"))),
+			SupportPhone: strings.TrimSpace(v.GetString(env("ORGANIZATION_SUPPORT_PHONE"))),
+			TermsURL:     strings.TrimSpace(v.GetString(env("ORGANIZATION_TERMS_URL"))),
+			PrivacyURL:   strings.TrimSpace(v.GetString(env("ORGANIZATION_PRIVACY_URL"))),
+			Timezone:     strings.TrimSpace(v.GetString(env("ORGANIZATION_TIMEZONE"))),
+		},
 		Mail: Mail{
 			Host:     v.GetString(env("SMTP_HOST")),
 			Port:     v.GetInt(env("SMTP_PORT")),

@@ -175,12 +175,13 @@ describe('the panel is usable without seeing it', () => {
 	it('the logo picker with a logo uploaded', () =>
 		expectAccessible(LogoField, {
 			version: 'a1b2c3d4e5f60718',
+			name: 'Acme',
 			editable: true,
 			onsaved: () => {}
 		}));
 
-	it('the logo picker showing the default, read only', () =>
-		expectAccessible(LogoField, { version: '', editable: false, onsaved: () => {} }));
+	it("the logo picker showing the name's first letter, read only", () =>
+		expectAccessible(LogoField, { version: '', name: 'Acme', editable: false, onsaved: () => {} }));
 
 	it('the login flows, one with signing in closed', () =>
 		expectAccessible(FlowTable, {

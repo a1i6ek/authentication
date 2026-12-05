@@ -12,6 +12,7 @@ import (
 
 type Store interface {
 	MailSettings(ctx context.Context) (*model.MailSettings, error)
+	Organization(ctx context.Context) (*model.Organization, error)
 }
 
 type Opener interface {
@@ -34,7 +35,17 @@ func FromStore(st Store, opener Opener) Source {
 			password = string(plain)
 		}
 
-		return Of(*stored, password), nil
+		settings := Of(*stored, password)
+
+		// No name of its own: mail is from the organisation, as Settings
+		// names it.
+		if settings.FromName == "" {
+			if organization, err := st.Organization(ctx); err == nil {
+				settings.FromName = organization.Name
+			}
+		}
+
+		return settings, nil
 	}
 }
 

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { organizationApi, type Admin, type OrganizationBrand } from '#lib/api/index.js';
-	import { BRAND } from '#lib/brand.js';
 	import { IconButton, Logo, ThemeToggle } from '#lib/components/ui/index.js';
 	import { useShell } from '#lib/state/shell.svelte.js';
 	import AccountMenu from './AccountMenu.svelte';
@@ -13,14 +12,11 @@
 
 	const shell = useShell();
 
-	// The organization's app logo, or nothing, in which case the header
-	// draws the panel's own mark (an accent tile with its icon).
+	// The organisation's app logo, or nothing, in which case the header
+	// draws the first letter of its name.
 	const logo = $derived(organizationApi.logoUrl(organization.logo_version));
 
-	// The organisation's name, set in Settings; the panel's own before one is.
-	const name = $derived(organization.name || BRAND.name);
-
-	const label = $derived(`${name}, admin console`);
+	const label = $derived(`${organization.name}, admin console`);
 </script>
 
 <header class:mini={shell.collapsed}>
@@ -35,12 +31,9 @@
 
 	<div class="brand-column">
 		<a class="brand" href={resolve('/(panel)')} aria-label={label}>
-			<Logo src={logo} icon={BRAND.icon} size="sm" />
+			<Logo src={logo} name={organization.name} size="sm" />
 
-			<span class="title">
-				<span class="divider" aria-hidden="true">/</span>
-				<span class="product">{name}</span>
-			</span>
+			<span class="title" title={organization.name}>{organization.name}</span>
 		</a>
 	</div>
 
@@ -108,30 +101,15 @@
 		outline-offset: -4px;
 	}
 
-	/* The product's own name, smaller and quieter, behind a slash. */
+	/* The organisation's name, cut short with an ellipsis when it is long. */
 	.title {
-		display: flex;
-		align-items: baseline;
-		gap: var(--nudge-6);
 		min-width: 0;
-		line-height: 1;
-	}
-
-	.divider,
-	.product {
-		flex-shrink: 0;
-		font-size: var(--font-size-sm);
-		font-weight: var(--font-weight-semibold);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
-	.divider {
-		color: var(--color-text-disabled);
-	}
-
-	.product {
-		color: var(--color-text-hint);
+		overflow: hidden;
+		color: var(--color-text);
+		font: var(--font-heading-md);
+		letter-spacing: -0.01em;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.end {

@@ -158,6 +158,13 @@ documents each. The essentials:
 | `AUTH_METRICS_ADDR`    | Prometheus's `/metrics`, on a listener of its own; empty is off  |
 | `AUTH_TRUSTED_PROXIES` | The apps' servers, the only callers trusted to say who calls     |
 | `AUTH_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |
+| `AUTH_ORGANIZATION_*`  | Your company: name, support contacts, terms, privacy, time zone  |
+| `AUTH_SMTP_*`          | The mail server, and the sender address                          |
+
+Your company's details and mail server are applied at every start until an
+administrator saves them in the console (Settings, Mail); from then on the
+console's values stand. People only ever see your company's name: the
+project has none of its own to show.
 
 ## Development
 

@@ -104,6 +104,10 @@ func (h *Handler) Test(c *gin.Context) {
 		return
 	}
 
+	if settings.FromName == "" {
+		settings.FromName = h.sender(c)
+	}
+
 	to := req.To
 	if to == "" {
 		respond.Fail(c, testNeedsRecipient)

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { organizationApi, type Organization } from '#lib/api/index.js';
-	import { BRAND } from '#lib/brand.js';
 	import { Button, notify } from '#lib/components/ui/index.js';
 	import { ORGANIZATION_LOGO } from '#lib/constants.js';
 	import { logoProblem } from './settings';
@@ -8,11 +7,15 @@
 	type Props = {
 		/** The saved logo's version, "" while there is none. */
 		version: string;
+		/** The organisation's name: its first letter stands in for a logo. */
+		name: string;
 		editable: boolean;
 		onsaved: (organization: Organization) => void;
 	};
 
-	let { version, editable, onsaved }: Props = $props();
+	let { version, name, editable, onsaved }: Props = $props();
+
+	const initial = $derived(Array.from(name.trim())[0]?.toLocaleUpperCase() ?? '');
 
 	const id = $props.id();
 
@@ -62,10 +65,14 @@
 <div class="logo-field" role="group" aria-labelledby="{id}-label">
 	<div class="preview">
 		{#if src}
-			<img {src} alt={version ? 'App logo' : "App logo: the panel's own"} />
+			<img {src} alt="App logo" />
 		{:else}
-			<span class="fallback" title="The panel's own mark, until a logo is uploaded">
-				<i class={BRAND.icon} style:font-size="28px" aria-hidden="true"></i>
+			<span
+				class="fallback"
+				title="The name's first letter, until a logo is uploaded"
+				aria-hidden="true"
+			>
+				{initial}
 			</span>
 		{/if}
 	</div>
@@ -129,8 +136,7 @@
 		place-items: center;
 		width: 72px;
 		height: 72px;
-		padding: var(--space-2);
-		border: 1px solid var(--color-border);
+		overflow: hidden;
 		border-radius: var(--radius-lg);
 		background: var(--color-surface-alt);
 	}
@@ -150,6 +156,13 @@
 		border-radius: var(--radius-lg);
 		background: var(--color-accent);
 		color: var(--color-accent-text);
+		font-family: var(--font-family-sans);
+		font-size: var(--font-size-2xl);
+		font-weight: var(--font-weight-semibold);
+		line-height: 1;
+		letter-spacing: -0.02em;
+		user-select: none;
+		-webkit-font-smoothing: antialiased;
 	}
 
 	.text {

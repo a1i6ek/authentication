@@ -26,16 +26,10 @@ func (s *Store) MailSettings(ctx context.Context) (*model.MailSettings, error) {
 	return &settings, nil
 }
 
-func (s *Store) EnsureMailSettings(ctx context.Context, settings model.MailSettings) error {
-	var count int64
-	if err := s.db.WithContext(ctx).Model(&model.MailSettings{}).Count(&count).Error; err != nil {
-		return err
-	}
-	if count > 0 {
-		return nil
-	}
-
-	return translate(s.db.WithContext(ctx).Create(&settings).Error)
+// SeedMailSettings makes the mail settings what configuration says, while no
+// administrator has saved them (seedSettings).
+func (s *Store) SeedMailSettings(ctx context.Context, build func(*model.MailSettings) error) (bool, error) {
+	return seedSettings(ctx, s, model.DefaultMailSettings, build)
 }
 
 func (s *Store) UpdateMailSettings(ctx context.Context, change func(*model.MailSettings) (bool, error)) (*model.MailSettings, error) {
