@@ -191,10 +191,12 @@ tests/integration/   the whole server over HTTP
 
 ## Third-party assets
 
-- **Fonts:** Fira Sans for text and Fira Mono for code, from @fontsource
-  5.3, under the SIL Open Font License 1.1 (`OFL.txt` beside them), shipped
-  with both apps. Type follows a standard scale: 12px labels, 14px text,
-  16, 20 and 24px titles; weights 400, 500 and 600.
+- **Fonts:** Fira Sans for text and Fira Code for code in both apps, from
+  @fontsource 5.3 under the SIL Open Font License 1.1 (`OFL.txt` beside
+  them): Fira Sans in Regular, Medium and SemiBold, Fira Code as one
+  variable file per alphabet. Type is set by roles (`--font-heading-xl`
+  24/32 to `--font-heading-xs` 12/16, semibold; `--font-body` 14/20 and
+  `--font-body-sm` 12/16, regular).
 - **Design system (console):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
   (`ads.css` and `ADS-LICENSE` in `web/console/src/lib/styles`; `web/id`

@@ -184,8 +184,7 @@
 	}
 
 	.text :global([data-scope='dialog'][data-part='title']) {
-		font-size: var(--font-size-md);
-		line-height: 1.4;
+		font: var(--font-heading-sm);
 		overflow-wrap: anywhere;
 	}
 

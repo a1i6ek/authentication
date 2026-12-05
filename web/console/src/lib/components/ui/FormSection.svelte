@@ -102,10 +102,9 @@
 	}
 
 	h3 {
+		font: var(--font-heading-sm);
 		margin: 0;
 		color: var(--color-text);
-		font-size: var(--font-size-md);
-		font-weight: var(--font-weight-semibold);
 	}
 
 	p {

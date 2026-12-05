@@ -142,12 +142,11 @@
 	}
 
 	th {
+		font: var(--font-heading-xs);
 		padding: var(--nudge-8) var(--space-3);
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-secondary-alt);
 		color: var(--color-text-hint);
-		font-size: var(--font-size-sm);
-		font-weight: var(--font-weight-semibold);
 		text-align: left;
 	}
 

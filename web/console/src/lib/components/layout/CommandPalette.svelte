@@ -276,11 +276,10 @@
 	}
 
 	.group h2 {
+		font: var(--font-heading-xs);
 		margin: 0;
 		padding: var(--space-2) var(--space-2) var(--space-1);
 		color: var(--color-text-hint);
-		font-size: var(--font-size-sm);
-		font-weight: var(--font-weight-semibold);
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 	}

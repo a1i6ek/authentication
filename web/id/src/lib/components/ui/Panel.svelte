@@ -71,10 +71,9 @@
 	}
 
 	h2 {
+		font: var(--font-heading-md);
 		margin: 0;
 		overflow: hidden;
-		font-size: var(--font-size-lg);
-		font-weight: var(--font-weight-semibold);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
