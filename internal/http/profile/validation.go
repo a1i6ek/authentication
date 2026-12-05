@@ -3,8 +3,8 @@ package profile
 import (
 	"strings"
 
-	"github.com/a1i6ek/vard/internal/http/signedin"
-	"github.com/a1i6ek/vard/internal/http/validate"
+	"github.com/a1i6ek/auth/internal/http/signedin"
+	"github.com/a1i6ek/auth/internal/http/validate"
 )
 
 func (r *profileRequest) validate() error {
@@ -24,4 +24,8 @@ func (r *passwordRequest) validate() error {
 	}
 
 	return signedin.CheckPassword(r.NewPassword)
+}
+
+func (r *deleteRequest) validate() error {
+	return validate.Struct(r)
 }

@@ -9,14 +9,14 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/vard/i18n"
-	"github.com/a1i6ek/vard/internal/brand"
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/http/audit"
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/mail"
-	"github.com/a1i6ek/vard/internal/model"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/i18n"
+	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/http/audit"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/mail"
+	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 type Handler struct {
@@ -112,7 +112,7 @@ func (h *Handler) Test(c *gin.Context) {
 
 	err = mail.Deliver(c.Request.Context(), settings, mail.Message{
 		To:      to,
-		Subject: brand.Name + ": a test message",
+		Subject: h.sender(c) + ": a test message",
 		Body:    testBody,
 	})
 	if err != nil {
@@ -135,7 +135,16 @@ func (h *Handler) Test(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"sent": true, "to": to})
 }
 
-const testBody = "This is a test message from your " + brand.Name + " installation.\n\n" +
+// sender is who the test is from: the organisation, by the name set in
+// Settings.
+func (h *Handler) sender(c *gin.Context) string {
+	if organization, err := h.store.Organization(c.Request.Context()); err == nil && organization.Name != "" {
+		return organization.Name
+	}
+	return brand.Name
+}
+
+const testBody = "This is a test message from your sign-in service.\n\n" +
 	"If you are reading it, the mail settings on the Mail page work: " +
 	"password resets, address confirmations and one-time codes will reach people.\n"
 

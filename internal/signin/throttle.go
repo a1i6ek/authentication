@@ -5,8 +5,8 @@ import (
 	"encoding/hex"
 	"net"
 
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // Users' sign-ins are throttled, never locked: every attempt is counted

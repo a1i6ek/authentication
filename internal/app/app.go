@@ -12,16 +12,16 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/vard/internal/admin"
-	"github.com/a1i6ek/vard/internal/cache"
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/database"
-	api "github.com/a1i6ek/vard/internal/http"
-	"github.com/a1i6ek/vard/internal/http/services"
-	"github.com/a1i6ek/vard/internal/mail"
-	"github.com/a1i6ek/vard/internal/metrics"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/admin"
+	"github.com/a1i6ek/auth/internal/cache"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/database"
+	api "github.com/a1i6ek/auth/internal/http"
+	"github.com/a1i6ek/auth/internal/http/services"
+	"github.com/a1i6ek/auth/internal/mail"
+	"github.com/a1i6ek/auth/internal/metrics"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 // App is the server, built and ready to run.
@@ -42,10 +42,10 @@ type App struct {
 // it opened is closed again if a later step fails.
 func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err error) {
 	// Each plain http address would have stopped the server without
-	// VARD_ALLOW_INSECURE_HTTP; said on every start, so a test setup's
+	// AUTH_ALLOW_INSECURE_HTTP; said on every start, so a test setup's
 	// escape never quietly reaches production.
 	for _, reason := range cfg.Insecure {
-		log.Warn("INSECURE: serving plain http because VARD_ALLOW_INSECURE_HTTP=true; passwords and sessions cross the network in the clear — never in production", "reason", reason)
+		log.Warn("INSECURE: serving plain http because AUTH_ALLOW_INSECURE_HTTP=true; passwords and sessions cross the network in the clear — never in production", "reason", reason)
 	}
 
 	for _, setting := range cfg.Ignored {
@@ -116,7 +116,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 
 	mailer := mail.New(mail.FromStore(a.store, sealer), log)
 
-	// Load or create signing keys before serving, so a wrong VARD_SECRET_KEY
+	// Load or create signing keys before serving, so a wrong AUTH_SECRET_KEY
 	// stops startup here.
 	a.provider, err = services.New(ctx, cfg, a.store, sealer, mailer, log)
 	if err != nil {

@@ -12,9 +12,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/vard/internal/cache"
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/metrics"
+	"github.com/a1i6ek/auth/internal/cache"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/metrics"
 )
 
 var RateLimited = respond.Define(http.StatusTooManyRequests, "rate_limited", respond.Both)
@@ -120,7 +120,7 @@ func (l *Limiter) sweep(now time.Time) {
 }
 
 // Middleware answers 429 with Retry-After over the limit. It keys on Gin's
-// ClientIP, so behind a proxy VARD_TRUSTED_PROXIES must name it.
+// ClientIP, so behind a proxy AUTH_TRUSTED_PROXIES must name it.
 func (l *Limiter) Middleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ok, wait := l.Allow(c.Request.Context(), bucketFor(c.ClientIP()))

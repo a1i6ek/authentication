@@ -10,9 +10,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/vard/internal/http/respond"
-	"github.com/a1i6ek/vard/internal/http/signedin"
-	"github.com/a1i6ek/vard/internal/signin"
+	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/http/signedin"
+	"github.com/a1i6ek/auth/internal/signin"
 )
 
 type Handler struct {

@@ -11,9 +11,9 @@
 # back-channel logout). `data` is Postgres and Redis with the API, and is
 # internal: no route out, and nothing on it the apps can reach. `metrics` is
 # the API's /metrics alone, internal too: a Prometheus joins it as the
-# external network vard_metrics.
+# external network auth_metrics.
 
-name: vard
+name: auth
 
 # Every container's log is capped, so a server that records each sign-in
 # cannot fill the disk Postgres is on.
@@ -63,11 +63,11 @@ services:
     <<: *hardened
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: vard
-      POSTGRES_USER: vard
+      POSTGRES_DB: auth
+      POSTGRES_USER: auth
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in compose.env}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vard -d vard"]
+      test: ["CMD-SHELL", "pg_isready -U auth -d auth"]
       interval: 5s
       timeout: 3s
       retries: 30
@@ -110,7 +110,7 @@ services:
 
   api:
     <<: *locked
-    image: vard-api:${VERSION:-dev}
+    image: auth-api:${VERSION:-dev}
     build:
       context: .
       dockerfile: Dockerfile
@@ -136,43 +136,43 @@ services:
     stop_grace_period: 20s
     deploy: { resources: { limits: { memory: 512m, pids: 256 } } }
     environment:
-      VARD_ISSUER: ${PUBLIC_URL:?set PUBLIC_URL in compose.env}
-      VARD_ADMIN_URL: ${ADMIN_URL:?set ADMIN_URL in compose.env}
-      VARD_SECRET_KEY: ${VARD_SECRET_KEY:?set VARD_SECRET_KEY in compose.env}
-      VARD_OLD_SECRET_KEYS: ${VARD_OLD_SECRET_KEYS:-}
-      # The server runs as vard_app, which reads and writes rows and nothing
-      # else; it migrates as vard, the owner, and makes vard_app on the way.
-      VARD_DB_DSN: postgres://vard_app:${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in compose.env}@postgres:5432/vard?sslmode=disable
-      VARD_DB_MIGRATE_DSN: postgres://vard:${POSTGRES_PASSWORD}@postgres:5432/vard?sslmode=disable
-      VARD_REDIS_HOST: redis
-      VARD_REDIS_PORT: 6379
-      VARD_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      AUTH_ISSUER: ${PUBLIC_URL:?set PUBLIC_URL in compose.env}
+      AUTH_ADMIN_URL: ${ADMIN_URL:?set ADMIN_URL in compose.env}
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?set AUTH_SECRET_KEY in compose.env}
+      AUTH_OLD_SECRET_KEYS: ${AUTH_OLD_SECRET_KEYS:-}
+      # The server runs as auth_app, which reads and writes rows and nothing
+      # else; it migrates as auth, the owner, and makes auth_app on the way.
+      AUTH_DB_DSN: postgres://auth_app:${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in compose.env}@postgres:5432/auth?sslmode=disable
+      AUTH_DB_MIGRATE_DSN: postgres://auth:${POSTGRES_PASSWORD}@postgres:5432/auth?sslmode=disable
+      AUTH_REDIS_HOST: redis
+      AUTH_REDIS_PORT: 6379
+      AUTH_REDIS_PASSWORD: ${REDIS_PASSWORD}
       # A second factor for administrators: required unless compose.env says
       # optional. After the first start the setting lives in the database.
-      VARD_ADMIN_MFA: ${VARD_ADMIN_MFA:-required}
+      AUTH_ADMIN_MFA: ${AUTH_ADMIN_MFA:-required}
       # A test setup's escape from refusing plain http and a weak key; the
       # server warns of it at every start.
-      VARD_ALLOW_INSECURE_HTTP: ${VARD_ALLOW_INSECURE_HTTP:-false}
-      VARD_RATE_LIMIT: ${VARD_RATE_LIMIT:-20}
-      VARD_REQUIRE_PAR: ${VARD_REQUIRE_PAR:-false}
-      VARD_PASSKEY_RP_ID: ${VARD_PASSKEY_RP_ID:-}
-      VARD_LOG_LEVEL: ${VARD_LOG_LEVEL:-info}
-      VARD_METRICS_ADDR: ":9464"
+      AUTH_ALLOW_INSECURE_HTTP: ${AUTH_ALLOW_INSECURE_HTTP:-false}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-20}
+      AUTH_REQUIRE_PAR: ${AUTH_REQUIRE_PAR:-false}
+      AUTH_PASSKEY_RP_ID: ${AUTH_PASSKEY_RP_ID:-}
+      AUTH_LOG_LEVEL: ${AUTH_LOG_LEVEL:-info}
+      AUTH_METRICS_ADDR: ":9464"
       # Only the two apps forward a caller's address, from their fixed
       # addresses below — not the whole subnet, which is also the API.
-      VARD_TRUSTED_PROXIES: 172.30.0.2/32,172.30.0.3/32
-      VARD_SMTP_HOST: ${VARD_SMTP_HOST:-}
-      VARD_SMTP_PORT: ${VARD_SMTP_PORT:-587}
-      VARD_SMTP_USERNAME: ${VARD_SMTP_USERNAME:-}
-      VARD_SMTP_PASSWORD: ${VARD_SMTP_PASSWORD:-}
-      VARD_SMTP_FROM: ${VARD_SMTP_FROM:-}
+      AUTH_TRUSTED_PROXIES: 172.30.0.2/32,172.30.0.3/32
+      AUTH_SMTP_HOST: ${AUTH_SMTP_HOST:-}
+      AUTH_SMTP_PORT: ${AUTH_SMTP_PORT:-587}
+      AUTH_SMTP_USERNAME: ${AUTH_SMTP_USERNAME:-}
+      AUTH_SMTP_PASSWORD: ${AUTH_SMTP_PASSWORD:-}
+      AUTH_SMTP_FROM: ${AUTH_SMTP_FROM:-}
     networks: [edge, data, metrics]
 
   # The users' site: the sign-in pages, with the provider and the account API
   # passed on to the API.
   id:
     <<: *web
-    image: vard-id:${VERSION:-dev}
+    image: auth-id:${VERSION:-dev}
     build:
       context: .
       dockerfile: web/id/Dockerfile
@@ -187,7 +187,7 @@ services:
   # The staff site: the panel, with the admin API passed on to the API.
   console:
     <<: *web
-    image: vard-console:${VERSION:-dev}
+    image: auth-console:${VERSION:-dev}
     build:
       context: .
       dockerfile: web/console/Dockerfile

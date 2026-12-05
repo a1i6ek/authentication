@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { AccountHeader, AccountNav } from '#lib/components/account/index.js';
-	import { SecuredBy } from '#lib/components/layout/index.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -19,16 +18,12 @@
 			{@render children()}
 		</main>
 	</div>
-
-	<footer>
-		<SecuredBy />
-	</footer>
 </div>
 
 <style>
 	.frame {
 		display: grid;
-		grid-template-rows: auto 1fr auto;
+		grid-template-rows: auto 1fr;
 		min-height: 100dvh;
 		padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
 	}
@@ -46,12 +41,6 @@
 
 	main {
 		min-width: 0;
-	}
-
-	footer {
-		display: flex;
-		justify-content: center;
-		padding: var(--space-4) 0 var(--space-5);
 	}
 
 	@media (min-width: 40rem) {

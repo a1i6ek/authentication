@@ -1,20 +1,21 @@
 /**
- * The console's brand: what it calls the product, its mark, its favicon, and every name it builds
- * from the slug. The sign-in pages keep their own (web/id/src/lib/brand.ts) and the server its own
+ * The console's brand: its fallback name and mark, its favicon, and every name it builds from the
+ * slug. The sign-in pages keep their own (web/id/src/lib/brand.ts) and the server its own
  * (internal/brand); internal/brand's tests hold the three to the same slug and to the cookie names
- * the server reads back. `make rename` renames all three.
+ * the server reads back.
  *
- * An installation's own name and app logo are not here: an administrator sets them in Settings,
- * and the header shows them, with the panel's own mark (its icon) until a logo is uploaded.
+ * What people read is the organisation's: its name and app logo, set in Settings. The header and
+ * page titles show them, with the panel's own mark (its icon) until a logo is uploaded.
  */
+import { page } from '$app/state';
 import favicon from '#lib/assets/favicon.svg';
 
 export const BRAND = {
-	/** What a person reads. Never translated. */
-	name: 'Vard',
+	/** What the panel calls itself before it knows the organisation: its sign-in and setup. */
+	name: 'Admin console',
 
 	/** What the names below are built from: lower-case letters and digits, as the server's. */
-	slug: 'vard',
+	slug: 'auth',
 
 	/** The mark drawn where there is no logo: a Remix Icon class. */
 	icon: 'ri-shield-keyhole-line',
@@ -23,9 +24,11 @@ export const BRAND = {
 	favicon
 } as const;
 
-/** A page's <title>: its parts, most specific first, the empty ones left out, then the product. */
+/** A page's <title>: its parts, most specific first, the empty ones left out, then the
+    organisation's name, which the panel's layout loads (BRAND.name before it has). */
 export function pageTitle(...parts: (string | null | undefined)[]): string {
-	return [...parts, BRAND.name].filter(Boolean).join(' · ');
+	const organization = (page.data as { organization?: { name?: string } }).organization?.name;
+	return [...parts, organization || BRAND.name].filter(Boolean).join(' · ');
 }
 
 export const COOKIES = {

@@ -4,8 +4,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/vard/internal/metrics"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/metrics"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // Watch measures the server's connection pool.

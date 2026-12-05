@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"net/url"
 	"testing"
+
+	"github.com/a1i6ek/auth/internal/oauth"
 )
 
 type problemAnswer struct {
@@ -63,6 +65,12 @@ func TestLiveABlockedUserIsFrozen(t *testing.T) {
 	}
 	assertFrozen("blocked")
 
+	// The refresh token's holder has proved whose account it is, so its app
+	// is told why, and can say so rather than ask for a sign-in.
+	if after := f.token("/oauth2/token", f.clientID, f.clientSecret, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {refresh}}); after.str("error_description") != oauth.RefreshAccountBlocked {
+		t.Errorf("refresh while blocked = %d %v, want %q", after.status, after.body, oauth.RefreshAccountBlocked)
+	}
+
 	tests := []struct {
 		name     string
 		password string
@@ -98,6 +106,9 @@ func TestLiveABlockedUserIsFrozen(t *testing.T) {
 
 	f.super.must(http.StatusNoContent, http.MethodDelete, block, nil, nil)
 	assertFrozen("unblocked")
+	if after := f.token("/oauth2/token", f.clientID, f.clientSecret, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {refresh}}); after.str("error_description") == oauth.RefreshAccountBlocked {
+		t.Errorf("refresh once unblocked still says the account is blocked: %v", after.body)
+	}
 
 	// They sign in afresh.
 	_, again := pkce(t)

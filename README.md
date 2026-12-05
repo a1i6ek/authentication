@@ -1,4 +1,4 @@
-# Vard
+# Auth
 
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with
 hosted sign-in pages and an admin panel.
@@ -42,7 +42,7 @@ flowchart LR
     browser([Browser])
     app([Your application])
 
-    subgraph Vard
+    subgraph Auth
         id["web/id<br/>sign-in & account"]
         console["web/console<br/>admin panel"]
         api["API (Go)<br/>:8080"]
@@ -75,7 +75,7 @@ sequenceDiagram
     autonumber
     participant U as Person
     participant A as Application
-    participant V as Vard
+    participant V as Auth
     U->>A: Open the application
     A->>V: /oauth2/authorize (client_id, redirect_uri, scope, state, code_challenge)
     V->>U: Sign-in page (address, password or passkey, two-step, consent)
@@ -150,14 +150,14 @@ documents each. The essentials:
 
 | Variable               | Purpose                                                          |
 | ---------------------- | ---------------------------------------------------------------- |
-| `VARD_SECRET_KEY`      | Seals keys and secrets at rest. **Back it up.**                  |
-| `VARD_DB_DSN`          | PostgreSQL                                                       |
-| `VARD_ISSUER`          | The id app's public URL, the issuer                              |
-| `VARD_ADMIN_URL`       | The console's public URL                                         |
-| `VARD_REDIS_HOST`      | Redis; empty runs without (`VARD_REDIS_TLS` for managed ones)    |
-| `VARD_METRICS_ADDR`    | Prometheus's `/metrics`, on a listener of its own; empty is off  |
-| `VARD_TRUSTED_PROXIES` | The apps' servers, the only callers trusted to say who calls     |
-| `VARD_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |
+| `AUTH_SECRET_KEY`      | Seals keys and secrets at rest. **Back it up.**                  |
+| `AUTH_DB_DSN`          | PostgreSQL                                                       |
+| `AUTH_ISSUER`          | The id app's public URL, the issuer                              |
+| `AUTH_ADMIN_URL`       | The console's public URL                                         |
+| `AUTH_REDIS_HOST`      | Redis; empty runs without (`AUTH_REDIS_TLS` for managed ones)    |
+| `AUTH_METRICS_ADDR`    | Prometheus's `/metrics`, on a listener of its own; empty is off  |
+| `AUTH_TRUSTED_PROXIES` | The apps' servers, the only callers trusted to say who calls     |
+| `AUTH_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |
 
 ## Development
 
@@ -171,7 +171,7 @@ documents each. The essentials:
 | `make db-reset`         | A fresh local database (asks first)                |
 
 ```
-cmd/vard/          the binary: serve, migrate, admin create, keys reseal
+cmd/auth/          the binary: serve, migrate, admin create, keys reseal
 internal/
   model/           the concepts and their rules
   store/           every query; database, cache, mail, signing, outbound

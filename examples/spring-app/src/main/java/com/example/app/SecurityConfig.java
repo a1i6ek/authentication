@@ -54,9 +54,9 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** An RFC 9068 access token: typ at+jwt (an ID token is refused), Vard as issuer, this API as audience. */
+    /** An RFC 9068 access token: typ at+jwt (an ID token is refused), Auth as issuer, this API as audience. */
     @Bean
-    JwtDecoder jwtDecoder(@Value("${spring.security.oauth2.client.provider.vard.issuer-uri}") String issuer,
+    JwtDecoder jwtDecoder(@Value("${spring.security.oauth2.client.provider.auth.issuer-uri}") String issuer,
                           @Value("${app.api-audience}") String audience) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withIssuerLocation(issuer).build();
         decoder.setJwtValidator(JwtValidators.createAtJwtValidator().issuer(issuer).audience(audience).build());

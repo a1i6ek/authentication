@@ -17,3 +17,10 @@ type passwordRequest struct {
 	CurrentPassword string `json:"current_password" validate:"required,max=128"`
 	NewPassword     string `json:"new_password" validate:"required,max=128"`
 }
+
+// deleteRequest is the body of DELETE /account/me: the password, so a
+// session or token alone cannot end the account. A wrong one counts towards
+// the throttle, as at sign-in.
+type deleteRequest struct {
+	CurrentPassword string `json:"current_password" validate:"required,max=128"`
+}

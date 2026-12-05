@@ -1,6 +1,6 @@
 # Threat model
 
-What Vard protects, where trust changes hands, who attacks it, and which rule
+What Auth protects, where trust changes hands, who attacks it, and which rule
 answers each threat. The rules are the **Security invariants** in
 `CLAUDE.md`; each one named here is quoted by its opening words, so it can
 be found there. A threat with no invariant is listed under
@@ -13,7 +13,7 @@ updates it.
 
 | Asset                                                                     | Where it lives                                                                     | Harm if lost                                                                    |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `VARD_SECRET_KEY`                                                         | The API's environment                                                              | Opens every sealed value: provider secrets, SMTP password, TOTP seeds, tag key. |
+| `AUTH_SECRET_KEY`                                                         | The API's environment                                                              | Opens every sealed value: provider secrets, SMTP password, TOTP seeds, tag key. |
 | Token signing keys                                                        | Postgres, sealed (`signing_keys`)                                                  | Anyone can mint ID and access tokens for any user and any application.          |
 | Users' passwords                                                          | Postgres, Argon2id                                                                 | Account takeover here and, through reuse, elsewhere.                            |
 | Second factors: TOTP seeds, recovery codes, passkey credentials           | Postgres; seeds sealed, recovery codes keyed hashes, passkeys public keys          | A stolen password becomes enough.                                               |
@@ -49,7 +49,7 @@ updates it.
    only to say the caller's address, and only through `ADDRESS_HEADER` when it
    is configured.
 3. **The apps to the API.** The API believes `X-Forwarded-For` only from the
-   apps' own addresses (`VARD_TRUSTED_PROXIES`: loopback in development, the
+   apps' own addresses (`AUTH_TRUSTED_PROXIES`: loopback in development, the
    two containers' fixed addresses in `compose.yaml`). The app drops whatever
    the client sent in that header. Only the paths in each app's `API_PATHS`
    cross, so the admin API, on the same port as the rest, is reached only
@@ -77,7 +77,7 @@ updates it.
 | **A8** An administrator without full power | Use the panel within their role, and try to go beyond it.                                          |
 | **A9** Someone with a database copy        | Read a backup or a replica: every row, but not the API's environment.                              |
 
-Out of scope: an attacker with the API's environment (`VARD_SECRET_KEY`) or
+Out of scope: an attacker with the API's environment (`AUTH_SECRET_KEY`) or
 code execution on the API, who owns the server; a compromised user device or
 browser; denial of service by volume, which is the infrastructure's to absorb.
 

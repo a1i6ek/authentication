@@ -1,6 +1,6 @@
 # Development guide
 
-How to run Vard, and where each kind of change goes. Read
+How to run Auth, and where each kind of change goes. Read
 [GO_ARCHITECTURE.md](GO_ARCHITECTURE.md) first for the shape; this guide is
 the day-to-day part.
 
@@ -10,7 +10,7 @@ Prereqs: Go (see `go.mod`), Postgres, Redis (optional), Node, Bun (the two
 web apps), Java 25 + Maven Wrapper for the Spring example.
 
 ```sh
-cp .env.example .env          # fill in the database DSN and a VARD_SECRET_KEY
+cp .env.example .env          # fill in the database DSN and a AUTH_SECRET_KEY
 make migrate-up               # schema
 make dev                      # API on :8080, apps on http://localhost:5173 and :5174
 ```
@@ -22,7 +22,7 @@ and trusts only the local proxies, whatever `.env` says. Production builds:
 scans). `make check` alone is lint + unit tests and is the bar every change
 must clear.
 
-First administrator: `cmd/vard admin create -email … -first-name …` (password
+First administrator: `cmd/auth admin create -email … -first-name …` (password
 on stdin), or the setup page on a fresh database. Secrets:
 `scripts/db.sh`, `scripts/vuln.sh`; migrations: `make migrate-new name=x`.
 
@@ -67,7 +67,7 @@ make check-examples    # build/type-check the five examples
   `httptest`; the store's live tests run against a real database.
 - A live test (`TestLive…`) exercises the whole server over HTTP. The
   throwaway databases are created from the DSN in `.env`
-  (`VARD_TEST_DB_DSN` overrides); point `VARD_TEST_REDIS` at Redis for the
+  (`AUTH_TEST_DB_DSN` overrides); point `AUTH_TEST_REDIS` at Redis for the
   cache-behaviour tests.
 - Regression tests for a security fix are mandatory and go in the same commit
   (see `tests/integration` for the live ones, `internal/*/…_test.go` for
@@ -87,8 +87,8 @@ ADMIN_URL=… ISSUER=… ADMIN_EMAIL=… ADMIN_PASSWORD=… ./check.sh
 ```
 
 `register.sh` creates the applications, the Orders API and a demo user, and
-writes each app's `.env` (never committed). `check.sh` asks Vard for machine
-tokens and asserts every example API takes a scoped Vard token and refuses a
+writes each app's `.env` (never committed). `check.sh` asks Auth for machine
+tokens and asserts every example API takes a scoped Auth token and refuses a
 missing, forged, wrong-audience or wrong-scheme one. The Flutter and Expo
 apps call the go-app's API from a device; there is no emulator step in CI.
 
@@ -101,7 +101,6 @@ apps call the go-app's API from a device; there is no emulator step in CI.
 | everything, locally (CI also starts the production stack) | `make ci` |
 | migration | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset` |
 | example apps | `make check-examples` |
-| rename the project | `make rename name="New Name" slug=newslug` |
 
 ## Troubleshooting
 
@@ -110,5 +109,5 @@ apps call the go-app's API from a device; there is no emulator step in CI.
   start from the setup schema, or restore into a fresh one.
 - **The apps say the API is unreachable**: `make dev` must own the addresses;
   check `.logs/` for the API and each app.
-- **`test-integration` finds no database**: set `VARD_DB_DSN` in `.env` or
-  `VARD_TEST_DB_DSN` for a throwaway target.
+- **`test-integration` finds no database**: set `AUTH_DB_DSN` in `.env` or
+  `AUTH_TEST_DB_DSN` for a throwaway target.

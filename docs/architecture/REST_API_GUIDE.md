@@ -1,12 +1,12 @@
 # REST API guide
 
-The shape of Vard's HTTP APIs: the two routers, the resource layout, the
+The shape of Auth's HTTP APIs: the two routers, the resource layout, the
 conventions every endpoint follows, and how the server and the apps are kept
 in step.
 
 ## One port, two routers
 
-The binary listens once, on `VARD_ADDR` (`127.0.0.1:8080` by default), and
+The binary listens once, on `AUTH_ADDR` (`127.0.0.1:8080` by default), and
 `http.New` picks a router by path (ADR 0016):
 
 | Router | Paths             | Serves                                                                         |

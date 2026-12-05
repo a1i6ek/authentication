@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/crypto/totp"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/crypto/totp"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // Users' sign-ins are throttled, not locked: past a few failures each attempt

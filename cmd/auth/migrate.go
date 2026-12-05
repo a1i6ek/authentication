@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/a1i6ek/vard/internal/app"
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/database/migrations"
+	"github.com/a1i6ek/auth/internal/app"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/database/migrations"
 )
 
 // migrateCommand applies, rolls back, lists and resets the database

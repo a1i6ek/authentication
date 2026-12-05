@@ -1,20 +1,18 @@
 /**
- * The sign-in pages' brand: what they call the product, its mark, their favicon, and every name
- * they build from the slug. The console keeps its own (web/console/src/lib/brand.ts) and the
- * server its own (internal/brand); internal/brand's tests hold the three to the same slug and to
- * the cookie names the server reads back. `make rename` renames all three.
+ * The sign-in pages' brand: their fallback mark, their favicon, and every name they build from the
+ * slug. The console keeps its own (web/console/src/lib/brand.ts) and the server its own
+ * (internal/brand); internal/brand's tests hold the three to the same slug and to the cookie names
+ * the server reads back.
  *
- * An installation's own name, logo, terms and privacy links are not here: an administrator sets
- * them in the console, and these pages show those first. The product name is never translated.
+ * What people read is the organisation's: its name, logo, terms and privacy links, which an
+ * administrator sets in the console. These pages never name a product.
  */
 import favicon from '#lib/assets/favicon.svg';
 
 export const BRAND = {
-	/** What a person reads: "Secured by …", and the recovery codes' file name. */
-	name: 'Vard',
-
-	/** What the names below are built from: lower-case letters and digits, as the server's. */
-	slug: 'vard',
+	/** What the names below are built from, and the recovery codes' file name: lower-case letters
+	    and digits, as the server's. */
+	slug: 'auth',
 
 	/** The mark drawn where there is no logo: a Remix Icon class. */
 	icon: 'ri-shield-keyhole-line',

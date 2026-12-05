@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/crypto/totp"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/crypto/totp"
 )
 
 // codeFor is the authenticator's code for a moment.
@@ -235,7 +235,7 @@ func TestLiveAdminMFAOptional(t *testing.T) {
 	s := newLiveServer(t)
 	root := s.superAdmin()
 
-	// An installation set up with VARD_ADMIN_MFA=optional asks nobody for a
+	// An installation set up with AUTH_ADMIN_MFA=optional asks nobody for a
 	// second factor: the first administrator is signed in by their password
 	// alone. (A fresh installation without it requires one.)
 	if got := root.state(); got != "signed_in" {

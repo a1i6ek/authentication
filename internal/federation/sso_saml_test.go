@@ -18,8 +18,8 @@ import (
 	"github.com/crewjam/saml/xmlenc"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 func TestCheckSAMLAlgorithms(t *testing.T) {

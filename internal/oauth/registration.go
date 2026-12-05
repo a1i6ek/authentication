@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/model"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/model"
 )
 
 // Dynamic client registration (RFC 7591). Registering is not open: it takes

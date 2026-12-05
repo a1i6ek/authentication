@@ -6,12 +6,12 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/config"
-	"github.com/a1i6ek/vard/internal/outbound"
-	"github.com/a1i6ek/vard/internal/signin"
-	"github.com/a1i6ek/vard/internal/signing"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/auth/internal/outbound"
+	"github.com/a1i6ek/auth/internal/signin"
+	"github.com/a1i6ek/auth/internal/signing"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 type Service struct {
@@ -23,7 +23,7 @@ type Service struct {
 
 	backchannel *backchannelLogout
 
-	// requirePushed is VARD_REQUIRE_PAR, which discovery publishes.
+	// requirePushed is AUTH_REQUIRE_PAR, which discovery publishes.
 	requirePushed bool
 
 	authreq *authreq.Service

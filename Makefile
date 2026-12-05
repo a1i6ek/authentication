@@ -1,4 +1,4 @@
-# Vard — run `make` for the list of targets.
+# Auth — run `make` for the list of targets.
 
 SHELL         := bash
 .SHELLFLAGS   := -eu -o pipefail -c
@@ -23,7 +23,7 @@ each-app = for app in $(APPS); do echo "==> web/$$app"; (cd web/$$app && $(1)) |
 	fmt lint lint-go lint-web test test-go test-web test-integration bench vuln audit check check-examples ci \
 	migrate-up migrate-down migrate-status migrate-new db-create db-reset db-psql \
 	docker-up docker-local docker-env db-backup docker-down docker-reset docker-logs docker-build docker-ps docker-config \
-	clean rename
+	clean
 
 help: ## Show this help
 	@awk -F ':.*## ' '/^## / {printf "\n\033[1m%s\033[0m\n", substr($$0, 4)} /^[a-z -]+:.*## / {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -49,24 +49,20 @@ start: ## Start the API and both apps from production builds — `make start env
 	@scripts/start.sh $(or $(env),prod)
 
 run: ## Start only the API — :8080
-	go run ./cmd/vard
+	go run ./cmd/auth
 
 ## Build
 
 build: build-api build-web ## Build the API and both apps
 
-build-api: ## Build the API into bin/vard
-	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o bin/vard ./cmd/vard
+build-api: ## Build the API into bin/auth
+	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o bin/auth ./cmd/auth
 
 build-web: ## Build both apps into web/*/build (run each with `node build`)
 	@$(call each-app,bun install --frozen-lockfile && bun run build)
 
 clean: ## Remove build output and logs
 	rm -rf bin .logs $(foreach app,$(APPS),web/$(app)/build web/$(app)/.svelte-kit)
-
-rename: ## Rename the project — make rename name="Acme ID" slug=acme (each brand: internal/brand, web/*/src/lib/brand.ts)
-	@[[ -n "$(name)" && -n "$(slug)" ]] || { echo 'usage: make rename name="Acme ID" slug=acme'; exit 1; }
-	@scripts/rename.sh "$(name)" "$(slug)"
 
 ## Quality
 
@@ -94,10 +90,10 @@ test-web: ## Run the apps' unit tests only
 
 test-integration: ## Run the TestLive… tests against Postgres and Redis (throwaway databases)
 	@. scripts/lib.sh && load_env && \
-		dsn="$${VARD_TEST_DB_DSN:-$${DB_URL:-$$VARD_DB_DSN}}" && \
-		{ [[ -n "$$dsn" ]] || { echo "test-integration: no database to test against: set VARD_DB_DSN in .env, or VARD_TEST_DB_DSN" >&2; exit 1; }; } && \
-		VARD_TEST_DB_DSN="$$dsn" \
-		VARD_TEST_REDIS="$${VARD_TEST_REDIS:-$${VARD_REDIS_HOST:+$$VARD_REDIS_HOST:$${VARD_REDIS_PORT:-6379}}}" \
+		dsn="$${AUTH_TEST_DB_DSN:-$${DB_URL:-$$AUTH_DB_DSN}}" && \
+		{ [[ -n "$$dsn" ]] || { echo "test-integration: no database to test against: set AUTH_DB_DSN in .env, or AUTH_TEST_DB_DSN" >&2; exit 1; }; } && \
+		AUTH_TEST_DB_DSN="$$dsn" \
+		AUTH_TEST_REDIS="$${AUTH_TEST_REDIS:-$${AUTH_REDIS_HOST:+$$AUTH_REDIS_HOST:$${AUTH_REDIS_PORT:-6379}}}" \
 		go test -count=1 -parallel 8 -run Live ./internal/... ./tests/...
 
 check-examples: ## Build and type-check examples/ (Go, Spring Boot, SvelteKit, Expo, Flutter); downloads their dependencies
@@ -144,17 +140,17 @@ ci: check test-integration docker-config vuln audit ## Everything a CI run would
 ## Database
 
 migrate-up: ## Apply pending migrations
-	go run ./cmd/vard migrate up
+	go run ./cmd/auth migrate up
 
 migrate-down: ## Roll back the newest migration
-	go run ./cmd/vard migrate down
+	go run ./cmd/auth migrate down
 
 migrate-status: ## Show which migrations have run
-	go run ./cmd/vard migrate status
+	go run ./cmd/auth migrate status
 
 migrate-new: ## Create a migration — make migrate-new name=add_x
 	@[[ -n "$(name)" ]] || { echo "usage: make migrate-new name=add_x"; exit 1; }
-	go run ./cmd/vard migrate new $(name)
+	go run ./cmd/auth migrate new $(name)
 
 db-create: ## Create the database in .env if it is missing
 	@scripts/db.sh create
@@ -197,5 +193,5 @@ docker-ps: ## Show the stack's containers and their health
 	$(COMPOSE) ps
 
 docker-config: ## Validate compose.yaml, with placeholders for what compose.env would say
-	@PUBLIC_URL=http://localhost:8080 ADMIN_URL=http://localhost:8081 VARD_SECRET_KEY=x \
+	@PUBLIC_URL=http://localhost:8080 ADMIN_URL=http://localhost:8081 AUTH_SECRET_KEY=x \
 		POSTGRES_PASSWORD=x POSTGRES_APP_PASSWORD=x REDIS_PASSWORD=x docker compose -f compose.yaml --env-file /dev/null config -q && echo "compose.yaml is valid"

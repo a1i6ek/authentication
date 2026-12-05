@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { messageOf, type adminApi } from '#lib/api/index.js';
-	import { BRAND } from '#lib/brand.js';
+	import { pageTitle } from '#lib/brand.js';
 	import GateShell from '#lib/components/layout/GateShell.svelte';
 	import { Alert, Button, FieldGrid, Input, PasswordInput } from '#lib/components/ui/index.js';
 	import { MIN_ADMIN_PASSWORD } from '#lib/constants.js';
@@ -43,10 +43,10 @@
 	});
 </script>
 
-<svelte:head><title>Set up {BRAND.name}</title></svelte:head>
+<svelte:head><title>{pageTitle('Set up')}</title></svelte:head>
 
 <GateShell
-	title="Set up {BRAND.name}"
+	title="Set up the admin console"
 	width="md"
 	description="This panel has no administrator yet. The account you make here is the super admin: it can do everything, including making the others."
 >

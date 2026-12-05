@@ -5,7 +5,7 @@
 #
 # The addresses are the two sites as browsers reach them, through the TLS
 # proxy in front (DEPLOY.md). Every secret is generated here, once: an existing
-# compose.env keeps its secrets — VARD_SECRET_KEY seals the signing keys and
+# compose.env keeps its secrets — AUTH_SECRET_KEY seals the signing keys and
 # POSTGRES_PASSWORD is the one the database was made with — and only its
 # addresses are changed.
 
@@ -35,7 +35,7 @@ set_value() {
 umask 077
 if [[ ! -f compose.env ]]; then
 	cp compose.env.example compose.env
-	set_value VARD_SECRET_KEY "$(openssl rand -base64 32)"
+	set_value AUTH_SECRET_KEY "$(openssl rand -base64 32)"
 	set_value POSTGRES_PASSWORD "$(openssl rand -hex 32)"
 	set_value POSTGRES_APP_PASSWORD "$(openssl rand -hex 32)"
 	set_value REDIS_PASSWORD "$(openssl rand -hex 32)"

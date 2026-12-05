@@ -11,10 +11,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/authreq"
-	"github.com/a1i6ek/vard/internal/crypto/jose"
-	"github.com/a1i6ek/vard/internal/model"
-	"github.com/a1i6ek/vard/internal/store"
+	"github.com/a1i6ek/auth/internal/authreq"
+	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/auth/internal/store"
 )
 
 // IDTokenAlgorithm signs an application's ID tokens unless it asks for
@@ -26,6 +26,11 @@ const IDTokenAlgorithm = jose.RS256
 // apart from an access token ("at+jwt") or a logout token signed by the same
 // keys.
 const IDTokenType = "JWT"
+
+// RefreshAccountBlocked is the error_description of the invalid_grant a
+// blocked user's refresh token gets, which an app may match to say why the
+// person was signed out.
+const RefreshAccountBlocked = "the account is blocked"
 
 type ClientAuth struct {
 	ID     string
@@ -270,6 +275,17 @@ func (s *Service) refresh(ctx context.Context, app *model.Application, p TokenPa
 
 	var again string
 	if old.RevokedAt != nil {
+		// A block ended the family: its holder has proved whose account it
+		// is, so it is told why (authreq.CannotSignIn), and its app can say
+		// so instead of only asking for a sign-in that will be refused.
+		user, err := s.store.User(ctx, old.UserID)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			return nil, err
+		}
+		if err == nil && user.IsBlocked {
+			return nil, authreq.OAuthError(authreq.ErrInvalidGrant, RefreshAccountBlocked)
+		}
+
 		if again, err = s.retried(ctx, old, now); err != nil {
 			return nil, err
 		}
@@ -587,6 +603,32 @@ type accessClaims struct {
 	SubjectClientID string   `json:"subject_client_id"`
 }
 
+// issued is when the token was issued, as finely as it says. iat is whole
+// seconds, so a token issued in the second after a revocation would read as
+// issued before it and be refused for its whole life: signing in again just
+// after a password change, say. Its jti is a UUIDv7, whose time is to the
+// millisecond and signed with the rest, so that is used when it falls in the
+// second iat names; otherwise iat's second itself, as before, so nothing
+// issued before a revocation outlives it.
+func (c accessClaims) issued() (time.Time, error) {
+	iat, err := c.IssuedAt.Int64()
+	if err != nil {
+		return time.Time{}, err
+	}
+	second := time.Unix(iat, 0)
+
+	id, err := uuid.Parse(c.JTI)
+	if err != nil || id.Version() != 7 {
+		return second, nil
+	}
+	sec, nsec := id.Time().UnixTime()
+	precise := time.Unix(sec, nsec)
+	if precise.Before(second) || !precise.Before(second.Add(time.Second)) {
+		return second, nil
+	}
+	return precise, nil
+}
+
 // revocationKeys are the keys an access token is looked up by in the
 // revocations: itself, its session, its family, and its user's grant.
 func (c accessClaims) revocationKeys() []string {
@@ -640,11 +682,11 @@ func (s *Service) verifyAccessToken(ctx context.Context, token string) (*accessC
 		return nil, nil, jose.ErrInvalid
 	}
 
-	iat, err := claims.IssuedAt.Int64()
+	issued, err := claims.issued()
 	if err != nil {
 		return nil, nil, jose.ErrInvalid
 	}
-	revoked, err := s.store.AccessTokenRevoked(ctx, claims.revocationKeys(), time.Unix(iat, 0))
+	revoked, err := s.store.AccessTokenRevoked(ctx, claims.revocationKeys(), issued)
 	if err != nil {
 		return nil, nil, err
 	}

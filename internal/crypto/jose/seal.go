@@ -182,7 +182,7 @@ func openWith(aead cipher.AEAD, sealed, context []byte) ([]byte, error) {
 	return aead.Open(nil, sealed[:size], sealed[size:], context)
 }
 
-var ErrWrongSecret = errors.New("jose: a sealed value could not be opened; is VARD_SECRET_KEY the one it was sealed with, and is it where it was sealed for?")
+var ErrWrongSecret = errors.New("jose: a sealed value could not be opened; is AUTH_SECRET_KEY the one it was sealed with, and is it where it was sealed for?")
 
 // Seal seals a private key, bound to where it will be kept.
 func (s *Sealer) Seal(where Context, key crypto.Signer) ([]byte, error) {

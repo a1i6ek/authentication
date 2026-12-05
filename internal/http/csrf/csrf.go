@@ -12,7 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/vard/internal/http/respond"
+	"github.com/a1i6ek/auth/internal/http/respond"
 )
 
 var (

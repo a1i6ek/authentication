@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/vard/internal/database/databasetest"
+	"github.com/a1i6ek/auth/internal/database/databasetest"
 )
 
 // What every request, sign-in or token asks the database, and what the panel

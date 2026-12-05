@@ -16,12 +16,12 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/a1i6ek/vard/internal/brand"
-	"github.com/a1i6ek/vard/internal/cache"
-	"github.com/a1i6ek/vard/internal/config"
+	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/auth/internal/cache"
+	"github.com/a1i6ek/auth/internal/config"
 )
 
-const Env = "VARD_TEST_REDIS"
+const Env = "AUTH_TEST_REDIS"
 
 func Open(t *testing.T) *cache.Redis {
 	t.Helper()
@@ -47,8 +47,8 @@ func Open(t *testing.T) *cache.Redis {
 		Port:      number,
 		CacheDB:   14,
 		SessionDB: 15,
-		Username:  os.Getenv("VARD_REDIS_USERNAME"),
-		Password:  os.Getenv("VARD_REDIS_PASSWORD"),
+		Username:  os.Getenv("AUTH_REDIS_USERNAME"),
+		Password:  os.Getenv("AUTH_REDIS_PASSWORD"),
 		Prefix:    brand.Slug + "_test_" + hex.EncodeToString(suffix) + ":",
 	}, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {

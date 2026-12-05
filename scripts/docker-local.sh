@@ -18,7 +18,7 @@ set_value() {
 	sed -i.bak "s|^$1=.*|$1=$2|" compose.env && rm -f compose.env.bak
 }
 
-# An existing compose.env is left alone: its VARD_SECRET_KEY is what the
+# An existing compose.env is left alone: its AUTH_SECRET_KEY is what the
 # stored signing keys are sealed with, and its POSTGRES_PASSWORD is the one
 # the database was initialised with — Postgres reads that only once, on an
 # empty data directory, so replacing it here would lock the API out.
@@ -26,11 +26,11 @@ if [[ ! -f compose.env ]]; then
 	umask 077
 	cp compose.env.example compose.env
 
-	set_value VARD_SECRET_KEY "$(openssl rand -base64 32)"
+	set_value AUTH_SECRET_KEY "$(openssl rand -base64 32)"
 	set_value POSTGRES_PASSWORD "$(openssl rand -hex 32)"
 	set_value POSTGRES_APP_PASSWORD "$(openssl rand -hex 32)"
 	# Each administrator sets up an authenticator from their profile, if at all.
-	set_value VARD_ADMIN_MFA optional
+	set_value AUTH_ADMIN_MFA optional
 
 	echo "created compose.env for http://localhost:8080 — it is gitignored"
 fi
