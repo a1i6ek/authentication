@@ -36,7 +36,7 @@ The repository is private, so the server needs to be able to read it: give it
 a deploy key of its own, without write access.
 
 ```sh
-git clone git@github.com:a1i6ek/auth.git && cd auth
+git clone git@github.com:a1i6ek/authentication.git && cd authentication
 
 # compose.env, with new secrets — back it up: AUTH_SECRET_KEY unlocks the
 # signing keys, and without it every token and session is lost.

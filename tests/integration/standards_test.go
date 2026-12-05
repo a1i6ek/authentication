@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // A pushed authorization request (RFC 9126) is sent server to server, and the

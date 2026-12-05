@@ -6,9 +6,9 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/a1i6ek/auth/internal/authreq"
-	"github.com/a1i6ek/auth/internal/model"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/authreq"
+	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 // Pushed authorization requests (RFC 9126). A client sends its authorization

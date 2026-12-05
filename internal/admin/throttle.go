@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/hex"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // Administrators' sign-ins are throttled like users', never locked (a lock is

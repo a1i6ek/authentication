@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/crypto/jose/josetest"
+	"github.com/a1i6ek/authentication/internal/crypto/jose/josetest"
 )
 
 func testKey(t *testing.T, alg, kid string) Key {

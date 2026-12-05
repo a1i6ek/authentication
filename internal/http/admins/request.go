@@ -6,9 +6,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/auth/internal/http/query"
-	"github.com/a1i6ek/auth/internal/model"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/http/query"
+	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 const targetType = "admin_user"

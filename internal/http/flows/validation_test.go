@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/http/respond"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/http/respond"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 func TestFlowRequestApplyToCreating(t *testing.T) {

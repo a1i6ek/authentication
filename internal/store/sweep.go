@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 const sweepInterval = time.Hour

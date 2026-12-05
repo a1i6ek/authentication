@@ -9,7 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/auth/internal/brand"
+	"github.com/a1i6ek/authentication/internal/brand"
 )
 
 // set runs one writer and returns the cookies it set, by name.

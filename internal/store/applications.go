@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/auth/internal/cache"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/cache"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 type ApplicationQuery struct {

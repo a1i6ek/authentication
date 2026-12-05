@@ -8,7 +8,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 func (s *Store) CreateRefreshToken(ctx context.Context, token *model.RefreshToken) error {

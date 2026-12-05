@@ -10,13 +10,13 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/authreq"
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/outbound"
-	"github.com/a1i6ek/auth/internal/signin"
-	"github.com/a1i6ek/auth/internal/signing"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/authreq"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/outbound"
+	"github.com/a1i6ek/authentication/internal/signin"
+	"github.com/a1i6ek/authentication/internal/signing"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 // A client's published keys are held for an hour, and fetched within

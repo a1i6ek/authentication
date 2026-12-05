@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/brand"
-	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/authentication/internal/brand"
+	"github.com/a1i6ek/authentication/internal/config"
 )
 
 // The tests that need a Redis name it in AUTH_TEST_REDIS, as host:port,

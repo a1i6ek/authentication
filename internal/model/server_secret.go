@@ -3,7 +3,7 @@ package model
 import (
 	"time"
 
-	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
 )
 
 // ServerSecret is a secret the installation makes for itself once and keeps

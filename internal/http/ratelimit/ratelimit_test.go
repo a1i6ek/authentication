@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/cache/cachetest"
+	"github.com/a1i6ek/authentication/internal/cache/cachetest"
 )
 
 func TestLimiterAllowsABurstThenRefills(t *testing.T) {

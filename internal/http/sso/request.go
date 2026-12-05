@@ -3,7 +3,7 @@ package sso
 import (
 	"net/http"
 
-	"github.com/a1i6ek/auth/internal/http/respond"
+	"github.com/a1i6ek/authentication/internal/http/respond"
 )
 
 // targetType is what a connection is called in the activity log.

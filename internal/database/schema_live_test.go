@@ -17,10 +17,10 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/database"
-	"github.com/a1i6ek/auth/internal/database/databasetest"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/database"
+	"github.com/a1i6ek/authentication/internal/database/databasetest"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // The migrations are written out by hand and the models are not, so nothing

@@ -10,10 +10,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/auth/internal/http/respond"
-	"github.com/a1i6ek/auth/internal/http/session"
-	"github.com/a1i6ek/auth/internal/http/signedin"
-	"github.com/a1i6ek/auth/internal/signin"
+	"github.com/a1i6ek/authentication/internal/http/respond"
+	"github.com/a1i6ek/authentication/internal/http/session"
+	"github.com/a1i6ek/authentication/internal/http/signedin"
+	"github.com/a1i6ek/authentication/internal/signin"
 )
 
 type Handler struct {

@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
 )
 
 // KeyRefetchEvery is how often a token that does not verify may make the

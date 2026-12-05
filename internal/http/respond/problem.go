@@ -6,7 +6,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/a1i6ek/auth/i18n"
+	"github.com/a1i6ek/authentication/i18n"
 )
 
 type Problem struct {

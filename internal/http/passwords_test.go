@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // The pages say how long a password must be before a form is sent; what they
