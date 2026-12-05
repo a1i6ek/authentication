@@ -1,4 +1,4 @@
-# 0007 Rotating `VARD_SECRET_KEY`
+# 0007 Rotating `AUTH_SECRET_KEY`
 
 - **Status:** Accepted (2026-11-19)
 - **Date:** 2026-11-19
@@ -6,7 +6,7 @@
 ## Context
 
 Every secret the server keeps is sealed with a key derived from
-`VARD_SECRET_KEY`:
+`AUTH_SECRET_KEY`:
 
 - the signing keys and the installation's tag key;
 - the provider secrets and the SMTP password;
@@ -22,11 +22,11 @@ under any other key nothing stored opened.
 
 **A keyring, and a command that moves every secret under the current key.**
 
-- **`VARD_SECRET_KEY` stays the current key:** what is sealed from now on is
+- **`AUTH_SECRET_KEY` stays the current key:** what is sealed from now on is
   sealed under it.
-- **`VARD_OLD_SECRET_KEYS`** lists the keys before it, comma-separated. A
+- **`AUTH_OLD_SECRET_KEYS`** lists the keys before it, comma-separated. A
   value opens under whichever key its id names, still bound to its place.
-- **`vard keys reseal`:**
+- **`auth keys reseal`:**
   - goes through every sealed column (`store.SealedColumns`) in batches, in
     key order;
   - seals each value not under the current key again;
@@ -35,8 +35,8 @@ under any other key nothing stored opened.
   It can be stopped and run again, and a second run changes nothing.
 
 - **To rotate:**
-  1. set a new `VARD_SECRET_KEY`, moving the old one into
-     `VARD_OLD_SECRET_KEYS`;
+  1. set a new `AUTH_SECRET_KEY`, moving the old one into
+     `AUTH_OLD_SECRET_KEYS`;
   2. restart;
   3. run `keys reseal`;
   4. drop the old key and restart again.
@@ -49,7 +49,7 @@ under any other key nothing stored opened.
 
 ## Alternatives rejected
 
-- **`VARD_SECRET_KEYS`, one list, the current key first** (the plan's
+- **`AUTH_SECRET_KEYS`, one list, the current key first** (the plan's
   spelling). It changes the variable every deployment, script and compose
   file already sets. And in a list where order decides which key seals,
   getting the order wrong seals new secrets under a key being retired. A
@@ -62,7 +62,7 @@ under any other key nothing stored opened.
   - a configuration to get right on every installation.
 
   The keyring above is what a KMS would plug into: its unwrapped data key
-  becomes `VARD_SECRET_KEY`.
+  becomes `AUTH_SECRET_KEY`.
 
 - **Re-sealing on read, lazily.** Values nobody reads would stay under the
   old key forever, so the old key could never be dropped.

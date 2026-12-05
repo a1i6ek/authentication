@@ -12,7 +12,7 @@ end, and how full its Postgres and Redis pools are.
 ## Decision
 
 The server keeps Prometheus metrics (`prometheus/client_golang`) in
-`internal/metrics` and serves them at `/metrics` on `VARD_METRICS_ADDR`, a
+`internal/metrics` and serves them at `/metrics` on `AUTH_METRICS_ADDR`, a
 listener apart from the API's. Empty, nothing is served.
 
 - Requests, by router, method, route pattern and status, with their
@@ -29,7 +29,7 @@ Labels hold only bounded values. A grant type the server does not know is
 
 ## Consequences
 
-- The port answers anybody who reaches it, like `VARD_ADDR`: it stays on
+- The port answers anybody who reaches it, like `AUTH_ADDR`: it stays on
   loopback, or in compose on the internal `metrics` network, which a
   Prometheus joins from outside.
 - No tracing and no OTLP: one dependency, nothing exported unless scraped.
