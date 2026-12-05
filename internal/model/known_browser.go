@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
 )
 
 // A known browser has signed in to an account before: its cookie names the

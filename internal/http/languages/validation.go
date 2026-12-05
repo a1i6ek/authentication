@@ -3,9 +3,9 @@ package languages
 import (
 	"strings"
 
-	"github.com/a1i6ek/auth/internal/http/respond"
-	"github.com/a1i6ek/auth/internal/http/validate"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/http/respond"
+	"github.com/a1i6ek/authentication/internal/http/validate"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 func (r *languageRequest) applyTo(language *model.Language) error {

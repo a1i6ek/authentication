@@ -12,16 +12,16 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/auth/internal/admin"
-	"github.com/a1i6ek/auth/internal/cache"
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/database"
-	api "github.com/a1i6ek/auth/internal/http"
-	"github.com/a1i6ek/auth/internal/http/services"
-	"github.com/a1i6ek/auth/internal/mail"
-	"github.com/a1i6ek/auth/internal/metrics"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/admin"
+	"github.com/a1i6ek/authentication/internal/cache"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/database"
+	api "github.com/a1i6ek/authentication/internal/http"
+	"github.com/a1i6ek/authentication/internal/http/services"
+	"github.com/a1i6ek/authentication/internal/mail"
+	"github.com/a1i6ek/authentication/internal/metrics"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 // App is the server, built and ready to run.

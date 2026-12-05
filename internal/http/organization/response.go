@@ -3,7 +3,7 @@ package organization
 import (
 	"time"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // organizationResponse is built by hand to keep row bookkeeping out of a

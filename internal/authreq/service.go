@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 type Service struct {

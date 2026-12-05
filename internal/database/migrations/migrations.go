@@ -7,8 +7,8 @@ package migrations
 import (
 	"github.com/pressly/goose/v3"
 
-	"github.com/a1i6ek/auth/internal/database/migrations/changelogs"
-	"github.com/a1i6ek/auth/internal/database/migrations/setup"
+	"github.com/a1i6ek/authentication/internal/database/migrations/changelogs"
+	"github.com/a1i6ek/authentication/internal/database/migrations/setup"
 )
 
 // All is the setup, then every changelog.

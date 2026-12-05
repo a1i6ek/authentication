@@ -6,16 +6,16 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/a1i6ek/auth/internal/authreq"
-	"github.com/a1i6ek/auth/internal/config"
-	"github.com/a1i6ek/auth/internal/crypto/jose"
-	"github.com/a1i6ek/auth/internal/federation"
-	"github.com/a1i6ek/auth/internal/mail"
-	"github.com/a1i6ek/auth/internal/oauth"
-	"github.com/a1i6ek/auth/internal/oidc"
-	"github.com/a1i6ek/auth/internal/signin"
-	"github.com/a1i6ek/auth/internal/signing"
-	"github.com/a1i6ek/auth/internal/store"
+	"github.com/a1i6ek/authentication/internal/authreq"
+	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/authentication/internal/federation"
+	"github.com/a1i6ek/authentication/internal/mail"
+	"github.com/a1i6ek/authentication/internal/oauth"
+	"github.com/a1i6ek/authentication/internal/oidc"
+	"github.com/a1i6ek/authentication/internal/signin"
+	"github.com/a1i6ek/authentication/internal/signing"
+	"github.com/a1i6ek/authentication/internal/store"
 )
 
 // Provider is every service the provider is made of.

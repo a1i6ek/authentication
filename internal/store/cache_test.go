@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // What the store caches goes to Redis as JSON, and a field JSON leaves out

@@ -10,7 +10,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/authentication/internal/config"
 )
 
 // rolePattern is what a runtime role's name may be, so it can be written into

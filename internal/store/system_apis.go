@@ -6,8 +6,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/auth/internal/cache"
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/cache"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 func (s *Store) EnsureSystemAPIs(ctx context.Context) error {

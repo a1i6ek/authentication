@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // These tests run two servers on one database and one Redis, the way a

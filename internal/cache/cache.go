@@ -21,8 +21,8 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/a1i6ek/auth/internal/brand"
-	"github.com/a1i6ek/auth/internal/config"
+	"github.com/a1i6ek/authentication/internal/brand"
+	"github.com/a1i6ek/authentication/internal/config"
 )
 
 const (

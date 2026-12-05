@@ -3,7 +3,7 @@ package authreq
 import (
 	"context"
 
-	"github.com/a1i6ek/auth/internal/model"
+	"github.com/a1i6ek/authentication/internal/model"
 )
 
 // PublicOrganization is what the sign-in pages show about the organisation. It

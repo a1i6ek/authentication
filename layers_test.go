@@ -84,7 +84,7 @@ var layers = map[string][]string{
 
 var walked = []string{"internal", "cmd"}
 
-const module = "github.com/a1i6ek/auth/"
+const module = "github.com/a1i6ek/authentication/"
 
 func TestEachLayerImportsOnlyWhatIsBelowIt(t *testing.T) {
 	for _, root := range walked {
