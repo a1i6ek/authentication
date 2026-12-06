@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import {
 		ApiError,
 		requiredSSO,
@@ -28,7 +30,7 @@
 	import { LIMITS } from '#lib/constants.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
 	import { legalLinks } from '#lib/utils/legal.js';
-	import { authHref, leaveTo, secondFactorHref, ssoHref } from '#lib/utils/links.js';
+	import { authHref, leaveTo, secondFactorHref, ssoHref, withMethod } from '#lib/utils/links.js';
 	import { newPasswordReady } from '#lib/utils/password.js';
 	import type { PageProps } from './$types';
 
@@ -50,8 +52,12 @@
 	);
 	const open = $derived(allowed && (offerEmail || offerPhone));
 
-	let method = $state<Method>('email');
+	/** Read from the address, so a reload stays on the same tab. */
+	// svelte-ignore state_referenced_locally
+	let method = $state<Method>(data.method);
 	const usePhone = $derived(offerPhone && (method === 'phone' || !offerEmail));
+	/** Sign-in opens on the same tab. */
+	const loginHref = $derived(authHref('/login', data.request, offerPhone ? method : undefined));
 	let phoneWaiting = $state<PhoneChallenge | null>(null);
 
 	const agreements = $derived(legalLinks(app, data.organization));
@@ -200,6 +206,7 @@
 				value={usePhone ? 'phone' : 'email'}
 				onchange={(next) => {
 					method = next;
+					void replaceState(resolve(`register${withMethod(page.url, next)}`), page.state);
 					error = '';
 				}}
 				disabled={submitting}
@@ -210,6 +217,8 @@
 			<PhoneSignIn
 				request={data.request ?? ''}
 				channels={data.login.phone_channels}
+				countries={data.login.phone_countries}
+				defaultCountry={data.login.phone_default_country}
 				offerRemember={data.login.allow_remember_me}
 				application={app}
 				organization={data.organization}
@@ -263,7 +272,7 @@
 		{#snippet below()}
 			{t('register.have_account')}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={authHref('/login', data.request)}>{t('action.sign_in')}</a>
+			<a href={loginHref}>{t('action.sign_in')}</a>
 		{/snippet}
 	</AuthCard>
 {/if}

@@ -122,7 +122,8 @@ every new case.
 - **Phone sign-in** (`signin/phone.go`) is a code by Telegram Gateway or
   the WhatsApp Cloud API, the person's pick of those set up
   (`model.PhoneSettings`, tokens sealed), with no password. A code goes to
-  any number, throttled per number and network before it is sent, and one
+  any number from the countries the panel allows (`PhoneSettings.AllowsNumber`,
+  checked before anything is sent), throttled per number and network, and one
   per number per resend wait across every sign-in; the account is looked up
   only once the code is proved, and a new number makes one under the flow's
   and the application's registration rules, checked before the code is
@@ -131,9 +132,10 @@ every new case.
   (`chk_users_contact`). Name it with `Identifier()`, ask `ContactProved()`
   for a proved way in, and send mail only where `Email != ""`. A password
   goes only with an address.
-- **Usernames** are shown, never signed in with: asked at sign-up by email
-  and by phone (`newUsername`), lower-cased by `model.NormalizeUsername`,
-  unique where set, sent as `preferred_username`.
+- **Usernames** are shown, never signed in with. Every account has one
+  (`chk_users_username`): `store.CreateUser` makes it from the address
+  (`model.UsernameBase`), with random digits where taken; sent as
+  `preferred_username`.
 - **Second factors.** A flow requiring one is met only by the account's own
   (`model.MethodSecondFactor`), checked in `sessionMeets` and again in
   `finish`; a step-up rotates the session's token in one UPDATE. `amr` says
@@ -202,7 +204,7 @@ every new case.
   `TestAllListsEveryModel`). Strings `not null;default:''`; enums carry a
   `check:chk_<table>_<column>` listing the Go constants; foreign keys have
   a deliberate `OnDelete` and an index; anything with `ExpiresAt` is swept.
-- **A migration:** the setup (`migrations/setup`, version 1, `schema/up.sql`
+- **A migration:** the setup (`migrations/setup`, version 1, `schema.go`
   and `seed.go`) is never edited once released; a change is a changelog
   (`make migrate-new`), written out, with a `down`. An index on a growing
   table is `CONCURRENTLY` via `addOutsideTransaction`. The drift test

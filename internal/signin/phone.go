@@ -79,6 +79,15 @@ func (s *Service) StartPhoneSignIn(ctx context.Context, start PhoneStart, client
 		return nil, authreq.ErrPhoneThrottled
 	}
 
+	phoneSettings, err := s.store.PhoneSettings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !phoneSettings.AllowsNumber(number) {
+		s.authreq.Record(ctx, nil, number, "user.phone_code_blocked", client, map[string]any{"reason": "country not allowed"})
+		return nil, authreq.ErrPhoneCountryNotAllowed
+	}
+
 	settings, err := s.store.OTPSettings(ctx)
 	if err != nil {
 		return nil, err

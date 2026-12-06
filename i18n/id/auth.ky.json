@@ -35,7 +35,7 @@
     "method": "Улантуу жолу",
     "method_email": "Почта",
     "method_phone": "Телефон",
-    "phone_hint": "Өлкөнүн коду менен, мисалы +996. Биз код жөнөтөбүз — сырсөз керек эмес.",
+    "phone_hint": "Ага код жөнөтөбүз — сырсөз керек эмес.",
     "phone_send_by": "Кодду {channel} аркылуу жөнөтүү",
     "phone_channel": {
       "telegram": "Telegram",

@@ -12,6 +12,7 @@
 		FieldGrid,
 		FormSection,
 		Input,
+		PhoneField,
 		SaveBar,
 		Select,
 		SwitchField,
@@ -20,6 +21,8 @@
 	} from '#lib/components/ui/index.js';
 	import { keys } from '#lib/query/index.js';
 	import { submit } from '#lib/forms.js';
+	import { countryList } from '#lib/utils/phone.js';
+	import CountryChecklist from './CountryChecklist.svelte';
 
 	type Props = {
 		settings: PhoneResponse;
@@ -37,7 +40,10 @@
 			whatsapp_enabled: phone.whatsapp_enabled,
 			whatsapp_phone_number_id: phone.whatsapp_phone_number_id,
 			whatsapp_template: phone.whatsapp_template,
-			whatsapp_language: phone.whatsapp_language
+			whatsapp_language: phone.whatsapp_language,
+			limited: phone.countries.length > 0,
+			countries: [...phone.countries],
+			default_country: phone.default_country
 		};
 	}
 
@@ -70,6 +76,27 @@
 		whatsapp_language: form.whatsapp_language.trim()
 	});
 
+	const countries = $derived(form.limited ? form.countries : []);
+	// A default the list no longer has goes with it.
+	const defaultCountry = $derived(
+		countries.length === 0 || countries.includes(form.default_country) ? form.default_country : ''
+	);
+	const countriesChanged = $derived(
+		countries.join() !== stored.countries.join() || defaultCountry !== stored.default_country
+	);
+
+	const allCountries = countryList();
+	const defaultOptions = $derived([
+		{ value: '', label: 'By the page’s language' },
+		...(countries.length > 0
+			? allCountries.filter((country) => countries.includes(country.code))
+			: allCountries
+		).map((country) => ({
+			value: country.code,
+			label: `${country.flag}  ${country.name} (${country.dial})`
+		}))
+	]);
+
 	function tokenInput(typed: string, forget: boolean, has: boolean): string | undefined {
 		if (typed.trim() !== '') return typed.trim();
 		return forget && has ? '' : undefined;
@@ -92,19 +119,21 @@
 	);
 
 	const dirty = $derived(
-		tokens.telegram_token !== undefined ||
+		countriesChanged ||
+			tokens.telegram_token !== undefined ||
 			tokens.whatsapp_token !== undefined ||
 			(Object.keys(input) as (keyof typeof input)[]).some((key) => input[key] !== stored[key])
 	);
 
 	const complete = $derived(
-		input.whatsapp_language !== '' &&
+		(!form.limited || countries.length > 0) &&
+			input.whatsapp_language !== '' &&
 			(!input.telegram_enabled || hasTelegram) &&
 			(!input.whatsapp_enabled || whatsAppComplete)
 	);
 
 	const save = submit<PhoneResponse>({
-		input: () => [{ ...input, ...tokens }],
+		input: () => [{ ...input, ...tokens, countries, default_country: defaultCountry }],
 		when: () => dirty && complete,
 		pending: (busy) => (saving = busy),
 		done: (result) => {
@@ -125,6 +154,7 @@
 	});
 
 	let testTo = $state('');
+	let testToReady = $state(false);
 	let testChannel = $state<PhoneChannel>('telegram');
 
 	const channelOptions = [
@@ -133,7 +163,7 @@
 	];
 
 	const testReady = $derived(
-		testTo.trim() !== '' && (testChannel === 'telegram' ? hasTelegram : whatsAppComplete)
+		testToReady && (testChannel === 'telegram' ? hasTelegram : whatsAppComplete)
 	);
 
 	const test = createMutation(() => ({
@@ -266,6 +296,40 @@
 	</FormSection>
 
 	<FormSection
+		title="Countries"
+		description="Whose numbers may sign in, and the country the number field starts on. A number from a country not ticked is refused before any code is sent."
+		icon="ri-earth-line"
+	>
+		{#snippet meta()}
+			{#if stored.countries.length > 0}
+				<Tag tone="neutral" small>{stored.countries.length} ticked</Tag>
+			{:else}
+				<Tag tone="neutral" small>Every country</Tag>
+			{/if}
+		{/snippet}
+
+		<SwitchField
+			label="Only some countries"
+			description="Off, a number from anywhere may sign in."
+			bind:checked={form.limited}
+		/>
+
+		{#if form.limited}
+			<CountryChecklist bind:value={form.countries} />
+			{#if countries.length === 0}
+				<p class="warning">Tick at least one country, or turn this off.</p>
+			{/if}
+		{/if}
+
+		<Select
+			label="Start the number field on"
+			bind:value={form.default_country}
+			options={defaultOptions}
+			hint="Anyone can pick another country there. By the page’s language: Kyrgyz and Russian pages start on Kyrgyzstan and Russia."
+		/>
+	</FormSection>
+
+	<FormSection
 		title="Send a test"
 		description="One code with the settings on this form, saved or not, so a channel can be tried before anybody's sign-in depends on it. A token left blank is the stored one."
 		icon="ri-chat-check-line"
@@ -273,13 +337,11 @@
 		<div class="try">
 			<Select label="Channel" bind:value={testChannel} options={channelOptions} />
 
-			<Input
+			<PhoneField
 				label="Send a test code to"
-				icon="ri-smartphone-line"
 				bind:value={testTo}
-				type="tel"
-				maxlength={32}
-				placeholder="+996 555 123 456"
+				bind:ready={testToReady}
+				defaultCountry={stored.default_country}
 			/>
 
 			<Button
@@ -308,6 +370,11 @@
 		display: flex;
 		align-items: flex-end;
 		gap: var(--space-2);
+	}
+
+	.warning {
+		color: var(--color-danger);
+		font: var(--font-body);
 	}
 
 	.try > :global(:nth-child(2)) {

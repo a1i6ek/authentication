@@ -12,6 +12,7 @@ import DeviceOrigin from './auth/DeviceOrigin.svelte';
 import LegalLinkList from './auth/LegalLinkList.svelte';
 import PhoneSignIn from './auth/PhoneSignIn.svelte';
 import MethodTabs from './auth/MethodTabs.svelte';
+import PhoneField from './ui/PhoneField.svelte';
 import PasskeyAdd from './account/PasskeyAdd.svelte';
 import PresenceCheck from './account/PresenceCheck.svelte';
 import RecoveryCodeSheet from './account/RecoveryCodeSheet.svelte';
@@ -122,6 +123,17 @@ describe('the sign-in pages are usable without seeing them', () => {
 			organization: { name: 'Acme', terms_url: 'https://acme.test/terms' } as never,
 			signUp: true,
 			onsignedin: () => {}
+		}));
+
+	it('a phone number field with every country', () =>
+		expectAccessible(PhoneField, { label: 'Phone number', value: '+996555123456' }));
+
+	it('a phone number field for one country', () =>
+		expectAccessible(PhoneField, {
+			label: 'Phone number',
+			value: '',
+			countries: ['KG'],
+			hint: 'We send a code to it.'
 		}));
 
 	it('the choice between email and phone', () =>

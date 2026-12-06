@@ -9,7 +9,7 @@ A change to the schema is a changelog: a Go file in `internal/database/migration
 numbered in order (`00004_x.go` is version 4), that registers itself from
 `init` with `add(4, upX, downX)`. `make migrate-new name=x` writes it with the
 next number. `internal/database/migrations/setup` is version 1, the whole first schema
-(`schema/up.sql` and `seed.go`), and is never touched;
+(`schema.go` and `seed.go`), and is never touched;
 `migrations.All()` hands goose the setup and every changelog.
 
 - `up` takes goose's transaction and runs statements written out in full —

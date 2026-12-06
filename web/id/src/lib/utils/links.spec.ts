@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { secondFactorHref, socialHref, ssoHref } from './links';
+import { methodOf, secondFactorHref, socialHref, ssoHref, withMethod } from './links';
+
+describe('the sign-in method in the address', () => {
+	it.each([
+		['phone', 'https://id.test/login?method=phone', 'phone'],
+		['email', 'https://id.test/login?method=email', 'email'],
+		['nothing', 'https://id.test/login', 'email'],
+		['something else', 'https://id.test/login?method=fax', 'email']
+	] as const)('reads %s', (_, address, want) => {
+		expect(methodOf(new URL(address))).toBe(want);
+	});
+
+	it('changes the method and keeps the rest of the address', () => {
+		const next = withMethod(new URL('https://id.test/login?request=abc&method=email'), 'phone');
+		expect(next).toBe('?request=abc&method=phone');
+	});
+});
 
 describe('provider start links', () => {
 	it.each([

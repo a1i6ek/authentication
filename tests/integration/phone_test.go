@@ -224,6 +224,19 @@ func TestLivePhoneSignUpAndSignInOverHTTP(t *testing.T) {
 		t.Fatalf("a number not on Telegram = %d %s, want 422 phone_undeliverable", status, refused.Code)
 	}
 
+	// Kyrgyz numbers only: a Russian one is refused before anything is sent,
+	// and a country that is none is not saved.
+	var badCountries problemBody
+	if status := super.do(http.MethodPatch, "/phone", map[string]any{"countries": []string{"KG", "ZZ"}}, &badCountries); status != http.StatusBadRequest {
+		t.Errorf("saving a country that is none = %d, want 400", status)
+	}
+	super.must(http.StatusOK, http.MethodPatch, "/phone", map[string]any{"countries": []string{"KG"}, "default_country": "KG"}, nil)
+	if status := b.account(http.MethodPost, "/login/phone", map[string]any{
+		"phone": "+79161234567", "channel": "whatsapp",
+	}, &refused); status != http.StatusForbidden || refused.Code != "phone_country_not_allowed" {
+		t.Errorf("a Russian number = %d %s, want 403 phone_country_not_allowed", status, refused.Code)
+	}
+
 	const number = "+996555123456"
 	var started struct {
 		Phone phoneChallenge `json:"phone"`

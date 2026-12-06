@@ -1190,6 +1190,10 @@ export type PhoneChannel = 'telegram' | 'whatsapp';
 export type PhoneSettings = {
 	/** The ways a code can be sent now: switched on and complete. */
 	channels: PhoneChannel[];
+	/** The countries (ISO codes, such as KG) whose numbers may sign in, in order; empty for every one. */
+	countries: string[];
+	/** The country the sign-in page's number field starts on; "" to let the page choose. */
+	default_country: string;
 	has_telegram_token: boolean;
 	has_whatsapp_token: boolean;
 	telegram_enabled: boolean;
@@ -1208,6 +1212,8 @@ export type PhoneResponse = {
 
 /** Omitted fields stay. A token left out is kept; "" clears it. */
 export type PhoneSettingsInput = {
+	countries?: string[];
+	default_country?: string;
 	telegram_enabled?: boolean;
 	telegram_token?: string;
 	whatsapp_enabled?: boolean;

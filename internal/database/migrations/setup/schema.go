@@ -1,9 +1,11 @@
--- The whole schema of version 1: every table, constraint and index, grouped
--- by what it holds, each table after those it refers to. The trigram search
--- indexes are made in setup.go, where a database without pg_trgm can go
--- without them. A later change is a changelog, and
--- TestLiveTheMigrationsMakeWhatTheModelsDescribe holds the two together.
+package setup
 
+// schemaUp is the whole schema of version 1: every table, constraint and
+// index, grouped by what it holds, each table after those it refers to. The
+// trigram search indexes are made in setup.go, where a database without
+// pg_trgm can go without them. A later change is a changelog, and
+// TestLiveTheMigrationsMakeWhatTheModelsDescribe holds the two together.
+const schemaUp = `
 -- The installation
 
 CREATE TABLE organizations (
@@ -71,6 +73,20 @@ CREATE TABLE mail_settings (
     CONSTRAINT chk_mail_settings_encryption CHECK (encryption IN ('starttls', 'tls', 'none'))
 );
 CREATE UNIQUE INDEX idx_mail_settings_one_row ON mail_settings ((true));
+
+CREATE TABLE phone_settings (
+    id                       uuid         PRIMARY KEY,
+    created_at               timestamptz  NOT NULL,
+    updated_at               timestamptz  NOT NULL,
+    telegram_enabled         boolean      NOT NULL,
+    telegram_token           bytea,
+    whatsapp_enabled         boolean      NOT NULL,
+    whatsapp_phone_number_id varchar(64)  NOT NULL DEFAULT '',
+    whatsapp_token           bytea,
+    whatsapp_template        varchar(512) NOT NULL DEFAULT '',
+    whatsapp_language        varchar(16)  NOT NULL DEFAULT ''
+);
+CREATE UNIQUE INDEX idx_phone_settings_one_row ON phone_settings ((true));
 
 CREATE TABLE otp_settings (
     id               uuid        PRIMARY KEY,
@@ -143,8 +159,11 @@ CREATE TABLE users (
     id                     uuid         PRIMARY KEY,
     created_at             timestamptz  NOT NULL,
     updated_at             timestamptz  NOT NULL,
-    email                  varchar(255) NOT NULL,
+    email                  varchar(255) NOT NULL DEFAULT '',
     is_email_verified      boolean      NOT NULL DEFAULT false,
+    phone                  varchar(20)  NOT NULL DEFAULT '',
+    is_phone_verified      boolean      NOT NULL DEFAULT false,
+    username               varchar(32)  NOT NULL DEFAULT '',
     first_name             varchar(100) NOT NULL DEFAULT '',
     last_name              varchar(100) NOT NULL DEFAULT '',
     is_active              boolean      NOT NULL,
@@ -154,9 +173,14 @@ CREATE TABLE users (
     last_login_at          timestamptz,
     agreements_accepted_at timestamptz,
     data                   jsonb,
-    CONSTRAINT chk_users_email_lower CHECK (email = lower(email))
+    CONSTRAINT chk_users_email_lower CHECK (email = lower(email)),
+    CONSTRAINT chk_users_phone_e164 CHECK (phone = '' OR phone ~ '^\+[1-9][0-9]{6,14}$'),
+    CONSTRAINT chk_users_contact CHECK (email <> '' OR phone <> ''),
+    CONSTRAINT chk_users_username CHECK (username ~ '^[a-z0-9][a-z0-9_.]{2,31}$')
 );
-CREATE UNIQUE INDEX idx_users_email ON users (email);
+CREATE UNIQUE INDEX idx_users_email ON users (email) WHERE email <> '';
+CREATE UNIQUE INDEX idx_users_phone ON users (phone) WHERE phone <> '';
+CREATE UNIQUE INDEX idx_users_username ON users (username) WHERE username <> '';
 CREATE INDEX idx_users_created ON users (created_at DESC);
 CREATE INDEX idx_users_email_prefix ON users (email text_pattern_ops);
 
@@ -255,6 +279,25 @@ CREATE TABLE login_codes (
 CREATE INDEX idx_login_codes_expires_at ON login_codes (expires_at);
 CREATE INDEX idx_login_codes_user_id ON login_codes (user_id);
 CREATE UNIQUE INDEX idx_login_codes_handle_hash ON login_codes (handle_hash);
+
+CREATE TABLE phone_codes (
+    id          uuid         PRIMARY KEY,
+    created_at  timestamptz  NOT NULL,
+    updated_at  timestamptz  NOT NULL,
+    handle_hash varchar(64)  NOT NULL,
+    code_hash   varchar(64)  NOT NULL,
+    phone       varchar(20)  NOT NULL,
+    channel     varchar(16)  NOT NULL,
+    request     varchar(64)  NOT NULL DEFAULT '',
+    remember_me boolean      NOT NULL,
+    attempts    bigint       NOT NULL,
+    sent_at     timestamptz  NOT NULL,
+    expires_at  timestamptz  NOT NULL,
+    used_at     timestamptz,
+    CONSTRAINT chk_phone_codes_channel CHECK (channel IN ('telegram', 'whatsapp'))
+);
+CREATE UNIQUE INDEX idx_phone_codes_handle_hash ON phone_codes (handle_hash);
+CREATE INDEX idx_phone_codes_expires_at ON phone_codes (expires_at);
 
 CREATE TABLE passkey_logins (
     id          uuid        PRIMARY KEY,
@@ -962,3 +1005,69 @@ CREATE INDEX idx_audit_logs_action_created ON audit_logs (action, created_at DES
 CREATE INDEX idx_audit_logs_actor_created ON audit_logs (actor_email, created_at DESC);
 CREATE INDEX idx_audit_logs_target ON audit_logs (target_type, target_id, created_at DESC);
 CREATE INDEX idx_audit_logs_api ON audit_logs ((metadata ->> 'api_id')) WHERE metadata ->> 'api_id' IS NOT NULL;
+`
+
+// schemaDown drops everything schemaUp makes, the join tables included;
+// CASCADE drops the foreign keys between them, so the order does not matter.
+const schemaDown = `
+DROP TABLE IF EXISTS
+    admin_factors,
+    admin_role_assignments,
+    admin_roles,
+    admin_sessions,
+    admin_settings,
+    admins,
+    api_introspectors,
+    api_scopes,
+    apis,
+    application_api_scopes,
+    application_apis,
+    applications,
+    audit_logs,
+    authorization_codes,
+    authorization_requests,
+    client_assertions,
+    consents,
+    device_authorizations,
+    email_verifications,
+    languages,
+    login_codes,
+    login_flows,
+    logout_deliveries,
+    mail_settings,
+    organization_logos,
+    organizations,
+    otp_settings,
+    passkey_logins,
+    password_resets,
+    pending_sign_ins,
+    phone_codes,
+    phone_settings,
+    pushed_requests,
+    refresh_tokens,
+    saml_assertions,
+    server_secrets,
+    session_applications,
+    sign_in_throttles,
+    signing_keys,
+    social_identities,
+    social_logins,
+    social_providers,
+    sso_connections,
+    sso_domain_verifications,
+    sso_identities,
+    sso_logins,
+    token_exchange_rules,
+    token_revocations,
+    translations,
+    user_factors,
+    user_fields,
+    user_recovery_codes,
+    user_role_api_scopes,
+    user_role_inherits,
+    user_role_members,
+    user_roles,
+    user_sessions,
+    users
+CASCADE;
+`

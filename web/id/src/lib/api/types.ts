@@ -39,6 +39,10 @@ export type LoginOptions = {
 	allow_sign_in: boolean;
 	/** How a code can be sent to a phone, in the order to offer them; empty without the phone step. */
 	phone_channels: PhoneChannel[];
+	/** The countries (ISO codes, such as KG) whose numbers may sign in; empty for every one. */
+	phone_countries: string[];
+	/** The country the number field starts on; "" to let the page choose. */
+	phone_default_country: string;
 	steps: LoginStep[];
 };
 

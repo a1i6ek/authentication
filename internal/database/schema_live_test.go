@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"net/url"
 	"os"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -102,56 +101,6 @@ func TestLiveTheMigrationsGoDownAndUpAgain(t *testing.T) {
 	var roles int64
 	if err := db.Table("admin_roles").Count(&roles).Error; err != nil || roles == 0 {
 		t.Errorf("up again seeded %d admin roles (%v), want the starting ones", roles, err)
-	}
-}
-
-// Accounts made before every account had a username get one: the address's
-// part before the @, bare for the first and with characters after it for
-// the rest, and "user" with them for a number alone.
-func TestLiveExistingUsersAreGivenUsernames(t *testing.T) {
-	db, _ := databasetest.Open(t)
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-
-	if err := database.MigrateDown(db, log); err != nil {
-		t.Fatalf("down to 5: %v", err)
-	}
-	for _, contact := range []string{"ada+shop@one.test", "ada@two.test", "-x@three.test", "+996555123456"} {
-		email, phone := contact, ""
-		if strings.HasPrefix(contact, "+") {
-			email, phone = "", contact
-		}
-		err := db.Exec(`INSERT INTO users (id, created_at, updated_at, email, phone, is_active, password_hash)
-			VALUES (?, now(), now(), ?, ?, true, '')`, uuid.New(), email, phone).Error
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := database.Migrate(db, log); err != nil {
-		t.Fatalf("up to 6: %v", err)
-	}
-
-	names := rows(t, db, `SELECT username FROM users`)
-	if len(names) != 4 {
-		t.Fatalf("usernames = %v", names)
-	}
-	valid := regexp.MustCompile(`^[a-z0-9][a-z0-9_.]{2,31}$`)
-	for _, name := range names {
-		if !valid.MatchString(name) {
-			t.Errorf("username %q is not one", name)
-		}
-	}
-	if !slices.Contains(names, "ada") {
-		t.Errorf("usernames = %v, want one of the two adas bare", names)
-	}
-	number := rows(t, db, `SELECT username FROM users WHERE phone <> ''`)
-	if slices.Contains(names, "user") || len(number) != 1 || !strings.HasPrefix(number[0], "user") {
-		t.Errorf("the number's username = %v, want user and characters after it", number)
-	}
-	if !slices.ContainsFunc(names, func(name string) bool { return strings.HasPrefix(name, "x") && name != "x" }) {
-		t.Errorf("usernames = %v, want -x@ made x and characters after it", names)
-	}
-	if len(slices.Compact(slices.Sorted(slices.Values(names)))) != 4 {
-		t.Errorf("usernames = %v, want each its own", names)
 	}
 }
 
@@ -395,8 +344,9 @@ func TestLiveAFreshInstallationStartsAsItsRuntimeRole(t *testing.T) {
 
 // A database a squashed history made has run changes this server does not
 // have; it is refused rather than started on, whether it is from before
-// v0.0.1 (goose_db_version, even at version 1 alone) or names a version
-// in schema_migrations that is not here.
+// v0.0.1 (goose_db_version, even at version 1 alone), names a version
+// in schema_migrations that is not here, or holds a version 1 from before
+// the phone changes were folded into the setup (no phone_settings).
 func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
@@ -407,6 +357,7 @@ func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 	}{
 		{"from before v0.0.1", "goose_db_version", "(0, true), (1, true)"},
 		{"with a version not here", "schema_migrations", "(0, true), (1, true), (99999, true)"},
+		{"a version 1 from before the phone fold", "schema_migrations", "(0, true), (1, true)"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			db, _ := databasetest.Empty(t)

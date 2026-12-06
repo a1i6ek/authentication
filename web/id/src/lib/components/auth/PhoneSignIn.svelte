@@ -11,13 +11,16 @@
 	import { LIMITS } from '#lib/constants.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
 	import { legalLinks } from '#lib/utils/legal.js';
-	import { Alert, Button, Checkbox, Form, Note, TextField } from '../ui/index.js';
+	import { Alert, Button, Checkbox, Form, Note, PhoneField, TextField } from '../ui/index.js';
 
 	type Props = {
 		/** The sign-in request, "" on the account's own page. */
 		request: string;
 		/** The ways a code can be sent, in the order offered. */
 		channels: PhoneChannel[];
+		/** The countries whose numbers may sign in; empty for every one. */
+		countries?: string[];
+		defaultCountry?: string;
 		offerRemember: boolean;
 		application: Application | null;
 		organization: Organization | null;
@@ -33,6 +36,8 @@
 	let {
 		request,
 		channels,
+		countries = [],
+		defaultCountry = '',
 		offerRemember,
 		application,
 		organization,
@@ -46,6 +51,7 @@
 
 	// svelte-ignore state_referenced_locally
 	let phone = $state(initial);
+	let phoneReady = $state(false);
 	let remember = $state(false);
 	let code = $state('');
 	let accepted = $state(false);
@@ -74,7 +80,7 @@
 	const asking = $derived(signUp || askDetails);
 	const needsConsent = $derived(asking && agreements.length > 0);
 	const detailsReady = $derived(!needsConsent || accepted);
-	const canSend = $derived(phone.trim() !== '' && !busy && (!signUp || detailsReady));
+	const canSend = $derived(phoneReady && !busy && (!signUp || detailsReady));
 	const canSubmit = $derived(code.trim() !== '' && !busy && detailsReady);
 
 	function wait(next: PhoneChallenge | null) {
@@ -254,15 +260,12 @@
 	<Form onsubmit={() => send(channels[0])}>
 		{#if error}<Alert>{error}</Alert>{/if}
 
-		<TextField
+		<PhoneField
 			label={t('field.phone')}
 			bind:value={phone}
-			type="tel"
-			name="phone"
-			autocomplete="tel"
-			inputmode="tel"
-			placeholder="+996 555 123 456"
-			maxlength={LIMITS.phone}
+			bind:ready={phoneReady}
+			{countries}
+			{defaultCountry}
 			disabled={busy}
 			hint={t('login.phone_hint')}
 		/>

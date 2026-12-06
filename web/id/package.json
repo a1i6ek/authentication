@@ -17,6 +17,7 @@
 	},
 	"dependencies": {
 		"@simplewebauthn/browser": "14.0.0",
+		"libphonenumber-js": "1.13.18",
 		"qrcode": "1.5.4",
 		"remixicon": "4.8.0",
 		"svelte-i18n": "4.0.1"

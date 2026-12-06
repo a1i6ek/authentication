@@ -26,10 +26,11 @@ hosted sign-in pages and an admin panel.
   Go, Python, JavaScript, SvelteKit, React Native, Expo, as its kind fits);
   each API's Token validation tab shows how to check its tokens.
 - **Signing in:** login flows of on/off switches, passwords, emailed codes,
-  phone numbers (a code by Telegram or WhatsApp, the person's pick; accounts
-  may have a number and no address), a username chosen at sign-up (shown,
-  never signed in with), passkeys, social providers (Google,
-  Apple, Yandex, VK, any OIDC) and enterprise SSO (OIDC, SAML 2.0).
+  phone numbers (a code by Telegram or WhatsApp, the person's pick, from
+  the countries the panel allows; accounts may have a number and no
+  address), a username made from the address (shown, never signed in
+  with), passkeys, social providers (Google, Apple, Yandex, VK, any OIDC)
+  and enterprise SSO (OIDC, SAML 2.0).
 - **Two-step verification:** authenticator apps and passkeys, optional or
   required per flow.
 - **Administration:** applications, APIs and scopes, users and roles, an

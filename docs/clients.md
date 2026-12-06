@@ -114,9 +114,10 @@ for allow:
 
 A user may have an address, a number, or both: one who signed up with a
 phone number has no `email` claim at all, rather than an empty one. Key
-users on `sub`, never on an address or number. `preferred_username` is the
-handle a user chose at sign-up (lower case; absent for accounts made by a
-social or SSO provider): show it, but never key on it.
+users on `sub`, never on an address or number. `preferred_username` is a
+unique handle made from the address at sign-up (`ada.lovelace`, or
+`ada.lovelace4821` where that was taken; `user` and digits for a number
+alone): show it, but never key on it, as an administrator may change it.
 
 ## Web application (BFF): `web`
 

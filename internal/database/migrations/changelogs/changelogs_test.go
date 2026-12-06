@@ -1,6 +1,10 @@
 package changelogs
 
 import (
+	"context"
+	"database/sql"
+	"database/sql/driver"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -33,3 +37,42 @@ func TestEachFileRegistersItsOwnNumber(t *testing.T) {
 		}
 	}
 }
+
+// The helpers every changelog calls, apart from the real ones:
+// registration, and the order All hands them to goose in.
+func TestTheHelpersRegisterAndOrderChangelogs(t *testing.T) {
+	before := all
+	t.Cleanup(func() { all = before })
+	all = nil
+
+	inTx := func(context.Context, *sql.Tx) error { return nil }
+	outside := func(context.Context, *sql.DB) error { return nil }
+
+	add(3, inTx, inTx)
+	addOutsideTransaction(2, outside, outside)
+
+	registered := All()
+	if len(registered) != 2 || registered[0].Version != 2 || registered[1].Version != 3 {
+		t.Fatalf("All() = %v, want versions 2 then 3", registered)
+	}
+}
+
+// A statement that cannot run says which changelog it was part of.
+func TestOnOneConnectionNamesWhatFailed(t *testing.T) {
+	db := sql.OpenDB(noConnection{})
+	t.Cleanup(func() { _ = db.Close() })
+
+	err := onOneConnection(context.Background(), db, "index a table")
+	if err == nil || !strings.Contains(err.Error(), "index a table") {
+		t.Errorf("= %v, want it to name what failed", err)
+	}
+}
+
+// noConnection is a driver whose every connection fails.
+type noConnection struct{}
+
+func (noConnection) Connect(context.Context) (driver.Conn, error) {
+	return nil, errors.New("no connection")
+}
+
+func (noConnection) Driver() driver.Driver { return nil }

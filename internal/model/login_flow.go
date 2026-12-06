@@ -285,6 +285,12 @@ type PublicLoginOptions struct {
 	// offer them; empty when the flow has no phone step or nothing is set up
 	// to send.
 	PhoneChannels []PhoneChannel `json:"phone_channels"`
+
+	// PhoneCountries are the regions whose numbers may sign in, empty for
+	// every one, and PhoneDefaultCountry the one the field starts on ("" to
+	// let the page choose).
+	PhoneCountries      []string `json:"phone_countries"`
+	PhoneDefaultCountry string   `json:"phone_default_country"`
 }
 
 func (f LoginFlow) PublicOptions() PublicLoginOptions {
@@ -303,6 +309,7 @@ func (f LoginFlow) PublicOptions() PublicLoginOptions {
 		AllowRememberMe:    f.AllowRememberMe,
 		AllowEmailChange:   f.AllowEmailChange,
 		PhoneChannels:      []PhoneChannel{},
+		PhoneCountries:     []string{},
 	}
 }
 

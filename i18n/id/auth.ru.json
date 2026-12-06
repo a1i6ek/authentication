@@ -35,7 +35,7 @@
     "method": "Продолжить через",
     "method_email": "Почта",
     "method_phone": "Телефон",
-    "phone_hint": "С кодом страны, например +996. Мы пришлём код — пароль не нужен.",
+    "phone_hint": "Мы отправим на него код — пароль не нужен.",
     "phone_send_by": "Отправить код в {channel}",
     "phone_channel": {
       "telegram": "Telegram",

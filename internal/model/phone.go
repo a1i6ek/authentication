@@ -135,6 +135,12 @@ type PhoneSettings struct {
 	// button, and WhatsAppLanguage the language it was approved in.
 	WhatsAppTemplate string `gorm:"column:whatsapp_template;size:512;not null;default:''" json:"whatsapp_template"`
 	WhatsAppLanguage string `gorm:"column:whatsapp_language;size:16;not null;default:''" json:"whatsapp_language"`
+
+	// Countries are the regions (ISO 3166-1 alpha-2, such as KG) whose
+	// numbers may sign in, in the order the number field lists them; empty
+	// lets every one. DefaultCountry is the one the field starts on.
+	Countries      []string `gorm:"type:jsonb;serializer:json;not null;default:'[]'" json:"countries"`
+	DefaultCountry string   `gorm:"size:2;not null;default:''" json:"default_country"`
 }
 
 func (PhoneSettings) TableName() string {
@@ -143,7 +149,22 @@ func (PhoneSettings) TableName() string {
 
 // DefaultPhoneSettings sends nothing: phone sign-in waits for a channel.
 func DefaultPhoneSettings() PhoneSettings {
-	return PhoneSettings{WhatsAppLanguage: "en"}
+	return PhoneSettings{WhatsAppLanguage: "en", Countries: []string{}}
+}
+
+// AllowedCountries are the countries whose numbers may sign in, never nil:
+// empty for every one.
+func (p PhoneSettings) AllowedCountries() []string {
+	if p.Countries == nil {
+		return []string{}
+	}
+	return p.Countries
+}
+
+// AllowsNumber says whether a number in E.164 form is from a country whose
+// numbers may sign in.
+func (p PhoneSettings) AllowsNumber(number string) bool {
+	return len(p.Countries) == 0 || slices.Contains(p.Countries, PhoneCountry(number))
 }
 
 var (
@@ -161,6 +182,25 @@ func (p PhoneSettings) Validate() error {
 	}
 	if !whatsAppLanguage.MatchString(p.WhatsAppLanguage) {
 		return fmt.Errorf("whatsapp_language must be a language code WhatsApp knows, such as en or en_US")
+	}
+
+	seen := map[string]bool{}
+	for _, country := range p.Countries {
+		if !IsPhoneCountry(country) {
+			return fmt.Errorf("countries must be region codes such as KG or RU: %q is not one", country)
+		}
+		if seen[country] {
+			return fmt.Errorf("countries lists %s twice", country)
+		}
+		seen[country] = true
+	}
+	if p.DefaultCountry != "" {
+		if !IsPhoneCountry(p.DefaultCountry) {
+			return fmt.Errorf("default_country must be a region code such as KG: %q is not one", p.DefaultCountry)
+		}
+		if len(p.Countries) > 0 && !seen[p.DefaultCountry] {
+			return fmt.Errorf("default_country must be one of the countries allowed")
+		}
 	}
 
 	if p.TelegramEnabled && len(p.TelegramToken) == 0 {
