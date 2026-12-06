@@ -63,7 +63,7 @@ func TestLoginFlowValidate(t *testing.T) {
 		{
 			name:   "a flow that asks for an address and nothing else",
 			change: func(f *LoginFlow) { f.Steps = StepList{StepIdentifier, StepTerms} },
-			want:   "a flow must ask for at least one of: password, social, phone_code",
+			want:   "a flow must ask for at least one of: email_code, password, social, phone_code",
 		},
 		{
 			name:   "a session that never ends",
@@ -155,8 +155,15 @@ func TestDefaultLoginFlowIsValid(t *testing.T) {
 	if !flow.IsDefault || !flow.IsEnabled {
 		t.Error("the default flow has to be the default, and on")
 	}
-	if !flow.Offers(StepPassword) {
-		t.Error("the default flow is the one the server already runs, which asks for a password")
+	// An emailed code first, a password instead, and the social providers
+	// beside them; sign-ups open, so a new address signs up by its code.
+	for _, step := range []LoginStep{StepEmailCode, StepPassword, StepSocial} {
+		if !flow.Offers(step) {
+			t.Errorf("the default flow does not offer %s", step)
+		}
+	}
+	if !flow.AllowRegistration {
+		t.Error("the default flow lets nobody sign up, so a new address's code makes no account")
 	}
 }
 

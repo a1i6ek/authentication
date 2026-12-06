@@ -323,10 +323,10 @@ const (
 )
 
 // sessionMeets says whether this flow would have made the session, and if
-// not, whether a second factor passed in it now would do. Sessions do not
-// record the steps they passed, so a flow with the emailed-code step is never
-// met by an existing session. The flow's lifetime runs from when the session
-// began: a step-up renews auth_time, never how long a session may last.
+// not, whether a second factor passed in it now would do. Every way in a flow
+// offers is a whole sign-in, so a session made by any of them will do. The
+// flow's lifetime runs from when the session began: a step-up renews
+// auth_time, never how long a session may last.
 func sessionMeets(flow *model.LoginFlow, session *signin.Session, now time.Time) sessionVerdict {
 	switch {
 	case !flow.AllowSignIn:
@@ -334,8 +334,6 @@ func sessionMeets(flow *model.LoginFlow, session *signin.Session, now time.Time)
 	case flow.RequireVerifiedEmail && !session.User.ContactProved():
 		return sessionSignInAgain
 	case now.Sub(session.Record.CreatedAt) > time.Duration(flow.SessionLifetimeHours)*time.Hour:
-		return sessionSignInAgain
-	case flow.Offers(model.StepEmailCode):
 		return sessionSignInAgain
 	case flow.RequireSecondFactor && !model.ProvedSecondFactor(session.Record.Methods):
 		return sessionStepUp

@@ -1,16 +1,33 @@
 <script lang="ts">
-	import { ApiError, signIn, type CodeChallenge, type SignedIn } from '#lib/api/index.js';
+	import {
+		ApiError,
+		signIn,
+		type Application,
+		type CodeChallenge,
+		type Organization,
+		type SignedIn
+	} from '#lib/api/index.js';
 	import { LIMITS } from '#lib/constants.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
-	import { Alert, Button, Form, TextField } from '../ui/index.js';
+	import { legalLinks } from '#lib/utils/legal.js';
+	import { Alert, Button, Checkbox, Form, TextField } from '../ui/index.js';
 
 	type Props = {
 		challenge: CodeChallenge;
+		/** Whose terms a new account agrees to, when the address has none yet. */
+		application?: Application | null;
+		organization?: Organization | null;
 		onsignedin: (result: SignedIn) => void;
 		onexpired: (message: string) => void;
 	};
 
-	let { challenge, onsignedin, onexpired }: Props = $props();
+	let {
+		challenge,
+		application = null,
+		organization = null,
+		onsignedin,
+		onexpired
+	}: Props = $props();
 
 	const t = useTranslator();
 
@@ -22,6 +39,12 @@
 	let notice = $state('');
 	let submitting = $state(false);
 	let resending = $state(false);
+	/** An address with no account yet: the code was right, and stays good
+	    while the terms are agreed to. */
+	let askTerms = $state(false);
+	let accepted = $state(false);
+
+	const agreements = $derived(legalLinks(application, organization));
 
 	// svelte-ignore state_referenced_locally
 	let countdown = $state(challenge.resend_after);
@@ -36,7 +59,7 @@
 		return () => clearInterval(timer);
 	});
 
-	const canSubmit = $derived(code.trim() !== '' && !submitting);
+	const canSubmit = $derived(code.trim() !== '' && !submitting && (!askTerms || accepted));
 
 	function isOver(err: unknown): boolean {
 		return (
@@ -52,17 +75,27 @@
 		submitting = true;
 
 		try {
-			onsignedin(await signIn.code({ handle: waiting.handle, code: code.trim() }));
+			onsignedin(
+				await signIn.code({ handle: waiting.handle, code: code.trim(), accept_terms: accepted })
+			);
 		} catch (err) {
 			if (isOver(err)) {
 				onexpired(messageOf(err, t));
 				return;
 			}
 
-			error = messageOf(err, t);
-			code = '';
+			// Every try counts against the code, right or not.
 			waiting = { ...waiting, attempts_left: Math.max(waiting.attempts_left - 1, 0) };
 			submitting = false;
+
+			if (err instanceof ApiError && err.code === 'terms_required') {
+				askTerms = true;
+				notice = t('login.code_new_account');
+				return;
+			}
+
+			error = messageOf(err, t);
+			code = '';
 		}
 	}
 
@@ -108,6 +141,19 @@
 		disabled={submitting}
 		hint={t('login.code_attempts_left', { count: waiting.attempts_left })}
 	/>
+
+	{#if askTerms && agreements.length > 0}
+		<Checkbox bind:checked={accepted} disabled={submitting}>
+			{t('register.consent')}
+			{#each agreements as agreement, index (agreement.key)}
+				{#if index > 0}{` ${t('register.consent_and')} `}{/if}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a href={agreement.href} target="_blank" rel="noopener noreferrer">
+					{t(agreement.key)}
+				</a>
+			{/each}
+		</Checkbox>
+	{/if}
 
 	<Button type="submit" block loading={submitting} disabled={!canSubmit}>
 		{submitting ? t('login.code_submitting') : t('login.code_submit')}

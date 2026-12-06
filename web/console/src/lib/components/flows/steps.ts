@@ -39,15 +39,16 @@ export function draftOf(flow: FlowDraft): FlowDraft {
 	};
 }
 
-/** A new flow: an email and a password, with the Social page's providers
-    beside them, and a verified address before the account is used. */
+/** A new flow: a code emailed to the address, a password instead, the
+    Social page's providers beside them, and a verified address before the
+    account is used. */
 export const NEW_FLOW: FlowDraft = {
 	name: '',
 	slug: '',
 	description: '',
 	is_default: false,
 	is_enabled: true,
-	steps: ['identifier', 'password', 'social'],
+	steps: ['identifier', 'email_code', 'password', 'social'],
 	allow_sign_in: true,
 	allow_registration: true,
 	allow_password_reset: true,
@@ -63,8 +64,8 @@ export const NEW_FLOW: FlowDraft = {
     step, never where, so a switch keeps them in this one order. */
 const ORDER: LoginStep[] = [
 	'identifier',
-	'password',
 	'email_code',
+	'password',
 	'phone_code',
 	'social',
 	'totp',
@@ -83,7 +84,7 @@ export function withStep(steps: LoginStep[], step: LoginStep, on: boolean): Logi
 	return ORDER.filter((one) => kept.has(one));
 }
 
-const PROOF_STEPS: LoginStep[] = ['password', 'social', 'phone_code'];
+const PROOF_STEPS: LoginStep[] = ['email_code', 'password', 'social', 'phone_code'];
 
 export const MAX_SESSION_HOURS = 24 * 90;
 
@@ -99,7 +100,7 @@ export function problemsOf(draft: FlowDraft): string[] {
 		problems.push('The identifier has to be lower case letters, numbers and dashes.');
 	if (!draft.steps.some((step) => PROOF_STEPS.includes(step)))
 		problems.push(
-			'Turn on passwords, phone numbers or other accounts: without one, nobody can sign in.'
+			'Turn on emailed codes, passwords, phone numbers or other accounts: without one, nobody can sign in.'
 		);
 	if (draft.require_second_factor && !draft.steps.includes('totp'))
 		problems.push('Turn on two-step verification to require it.');
@@ -137,8 +138,8 @@ export function freeSlug(wanted: string, taken: string[]): string {
 /** How people sign in under a flow, in a few words for the list. */
 export function methodsOf(steps: LoginStep[]): string[] {
 	const methods: string[] = [];
-	if (steps.includes('password')) methods.push('Password');
 	if (steps.includes('email_code')) methods.push('Emailed code');
+	if (steps.includes('password')) methods.push('Password');
 	if (steps.includes('phone_code')) methods.push('Phone number');
 	if (steps.includes('social')) methods.push('Other accounts');
 	if (steps.includes('totp')) methods.push('Two-step');

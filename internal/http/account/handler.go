@@ -251,13 +251,6 @@ func (h *Handler) signedIn(c *gin.Context, request string, result *signin.SignIn
 		return
 	}
 
-	// Held for an emailed code: no cookie is set and no session exists yet,
-	// so nothing but the code finishes this sign-in.
-	if result.Code != nil {
-		c.JSON(http.StatusOK, signedInResponse{Code: result.Code})
-		return
-	}
-
 	// Held for the user's second factor: the cookie names the sign-in, and
 	// the second-factor page finishes it.
 	if result.SecondFactorHandle != "" {
@@ -283,8 +276,34 @@ func (h *Handler) signedIn(c *gin.Context, request string, result *signin.SignIn
 	c.JSON(http.StatusOK, signedInResponse{RedirectTo: location, RecoveryCodes: result.RecoveryCodes})
 }
 
-// Code finishes a sign-in that was waiting for an emailed code, and answers
-// as the sign-in itself does: a cookie, and where to go next.
+// StartEmail sends a code to the address typed. It answers the same for an
+// address with an account and one without.
+func (h *Handler) StartEmail(c *gin.Context) {
+	var req emailRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		respond.Fail(c, respond.InvalidBody)
+		return
+	}
+	if err := req.validate(); err != nil {
+		respond.Failure(c, h.log, err, "validating an emailed-code sign-in failed")
+		return
+	}
+
+	challenge, err := h.signin.StartEmailSignIn(c.Request.Context(), signin.EmailStart{
+		Request: req.Request,
+		Email:   req.Email,
+	}, signedin.Client(c))
+	if err != nil {
+		h.fail(c, err, "starting an emailed-code sign-in failed")
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"code": challenge})
+}
+
+// Code checks the code emailed to an address, signing in to its account or
+// making one, and answers as the sign-in itself does: a cookie, and where to
+// go next.
 func (h *Handler) Code(c *gin.Context) {
 	var req codeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -296,7 +315,11 @@ func (h *Handler) Code(c *gin.Context) {
 		return
 	}
 
-	result, err := h.signin.SubmitLoginCode(c.Request.Context(), req.Handle, req.Code, signedin.Client(c))
+	result, err := h.signin.SubmitLoginCode(c.Request.Context(), signin.CodeCompletion{
+		Handle:        req.Handle,
+		Code:          req.Code,
+		AcceptedTerms: req.AcceptTerms,
+	}, signedin.Client(c))
 	if err != nil {
 		h.fail(c, err, "checking a one-time code failed")
 		return

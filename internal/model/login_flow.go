@@ -61,6 +61,9 @@ const (
 
 	StepSocial LoginStep = "social"
 
+	// StepEmailCode signs in, or up, with a code emailed to the address: no
+	// password. Where the password step is offered too, the page offers the
+	// code first and the password instead.
 	StepEmailCode LoginStep = "email_code"
 
 	// StepPhoneCode signs in, or up, with a code sent to a phone number by
@@ -113,7 +116,7 @@ var LoginStepSpecs = []LoginStepSpec{
 	{
 		Step:        StepEmailCode,
 		Label:       "Emailed code",
-		Description: "Send a one-time code to the address and ask for it.",
+		Description: "Sign in, or sign up, with a one-time code emailed to the address: no password. Offered first where passwords are offered too.",
 		Implemented: true,
 	},
 	{
@@ -152,7 +155,7 @@ func LoginStepSpecOf(step LoginStep) (LoginStepSpec, bool) {
 	return LoginStepSpec{}, false
 }
 
-var proofSteps = []LoginStep{StepPassword, StepSocial, StepPhoneCode}
+var proofSteps = []LoginStep{StepEmailCode, StepPassword, StepSocial, StepPhoneCode}
 
 const maxSessionLifetimeHours = 24 * 90
 
@@ -160,10 +163,10 @@ func DefaultLoginFlow() LoginFlow {
 	return LoginFlow{
 		Name:               "Default sign-in",
 		Slug:               "default",
-		Description:        "An email address and a password, with the registered providers beside them.",
+		Description:        "A code emailed to the address, a password instead, and the registered providers beside them.",
 		IsDefault:          true,
 		IsEnabled:          true,
-		Steps:              StepList{StepIdentifier, StepPassword, StepSocial},
+		Steps:              StepList{StepIdentifier, StepEmailCode, StepPassword, StepSocial},
 		AllowSignIn:        true,
 		AllowRegistration:  true,
 		AllowPasswordReset: true,

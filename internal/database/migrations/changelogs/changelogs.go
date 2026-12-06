@@ -2,8 +2,8 @@
 // file each, numbered in the order they run: 00002_x.go is version 2. Each
 // adds itself from its init function with add; make migrate-new name=x
 // writes the next one. A changelog that has run anywhere is never edited.
-// The history through phone sign-in was squashed into the setup (version 1)
-// before it shipped (ADR 0022).
+// The history through the emailed-code sign-in was folded into the setup
+// (version 1) before it shipped (ADRs 0022, 0023): there are none yet.
 package changelogs
 
 import (
@@ -21,6 +21,17 @@ var all []*goose.Migration
 // one transaction, so a change that fails half way leaves nothing behind.
 func add(version int64, up, down func(context.Context, *sql.Tx) error) {
 	all = append(all, goose.NewGoMigration(version, &goose.GoFunc{RunTx: up}, &goose.GoFunc{RunTx: down}))
+}
+
+// run runs statements in order in a changelog's transaction, naming the
+// change in what a failure says.
+func run(tx *sql.Tx, what string, statements ...string) error {
+	for _, statement := range statements {
+		if _, err := tx.Exec(statement); err != nil {
+			return fmt.Errorf("%s: %w", what, err)
+		}
+	}
+	return nil
 }
 
 // addOutsideTransaction registers a changelog that cannot run in a

@@ -66,11 +66,11 @@ func init() {
 
 // up{{.Name}} …
 func up{{.Name}}(_ context.Context, tx *sql.Tx) error {
-	return nil
+	return run(tx, "…")
 }
 
 // down{{.Name}} undoes it, and says what is lost.
 func down{{.Name}}(_ context.Context, tx *sql.Tx) error {
-	return nil
+	return run(tx, "…")
 }
 `))

@@ -52,7 +52,7 @@ func ParseApp(name string) (App, bool) {
 const Base = "en"
 
 // ShippedLanguage is a language whose text comes with the server: it is
-// installed everywhere (migration 6) and cannot be removed.
+// installed everywhere (the setup's seed) and cannot be removed.
 type ShippedLanguage struct {
 	Code       string
 	Name       string

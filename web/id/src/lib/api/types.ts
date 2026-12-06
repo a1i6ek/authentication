@@ -99,7 +99,6 @@ export type CodeChallenge = {
 };
 
 export type SignedIn = {
-	code?: CodeChallenge;
 	password_change_required?: boolean;
 	/** Shown once, with a first factor set up while signing in. */
 	recovery_codes?: string[];

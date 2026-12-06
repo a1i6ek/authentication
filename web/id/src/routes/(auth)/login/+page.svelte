@@ -37,6 +37,7 @@
 	import { LIMITS } from '#lib/constants.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
 	import { authHref, leaveTo, secondFactorHref, ssoHref, withMethod } from '#lib/utils/links.js';
+	import { waysIn } from '#lib/utils/ways.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -46,17 +47,7 @@
 	const app = $derived(data.application);
 
 	const flow = $derived(data.login);
-	const offerSocial = $derived(flow.steps.includes('social'));
-	const offerPassword = $derived(flow.steps.includes('password'));
-	/** A code sent to a phone number, where a channel to send it by is set up. */
-	const offerPhone = $derived(
-		flow.steps.includes('phone_code') && (flow.phone_channels ?? []).length > 0
-	);
-	/** Passkeys are added where two-step verification is offered, so that is where they sign in. */
-	const offerPasskey = $derived(flow.steps.includes('totp'));
-	const offerRegistration = $derived(
-		offerPassword && flow.allow_registration && (app === null || app.allow_registration)
-	);
+	const ways = $derived(waysIn(flow, app));
 	const closed = $derived(!flow.allow_sign_in);
 
 	// The application may already know who is signing in (login_hint).
@@ -72,10 +63,10 @@
 	    Read from the address, so a reload stays on the same tab. */
 	// svelte-ignore state_referenced_locally
 	let method = $state<Method>(data.method);
-	const usePhone = $derived(offerPhone && (method === 'phone' || !offerPassword));
+	const usePhone = $derived(ways.phone && (method === 'phone' || !ways.email));
 	/** Sign-up opens on the same tab. */
 	const registerHref = $derived(
-		authHref('/register', data.request, offerPhone ? method : undefined)
+		authHref('/register', data.request, ways.phone ? method : undefined)
 	);
 	let phoneWaiting = $state<PhoneChallenge | null>(null);
 
@@ -83,6 +74,9 @@
 	    address that is not at a single sign-on domain gets the same second
 	    step, so the page tells nothing about who has an account. */
 	let stage = $state<'identify' | 'password'>('identify');
+	/** The person asked for the password, where a code is offered first. */
+	let withPassword = $state(false);
+	const sendsCode = $derived(ways.code && !(ways.password && withPassword));
 	/** A connection that owns the address's domain without requiring itself,
 	    offered beside the password. */
 	let offeredSSO = $state<SSOConnection | null>(null);
@@ -120,13 +114,64 @@
 			}
 		}
 
+		if (sendsCode) {
+			await sendCode();
+			return;
+		}
+
 		submitting = false;
+		await showPassword();
+	}
+
+	async function showPassword() {
 		stage = 'password';
 		await tick();
 		document.getElementById('login-password')?.querySelector('input')?.focus();
 	}
 
+	/** Emails a code to the address: the same answer whether or not it has an
+	    account, which it makes once the code is typed back. */
+	async function sendCode() {
+		error = '';
+		notice = '';
+		submitting = true;
+
+		try {
+			const { code } = await signIn.emailCode({
+				request: data.request ?? '',
+				email: email.trim()
+			});
+			challenge = code;
+			password = '';
+		} catch (err) {
+			const sso = requiredSSO(err);
+			if (sso) {
+				redirecting = sso.name;
+				leaveTo(ssoHref(sso.slug, { request: data.request, next: data.next, email: email.trim() }));
+				return;
+			}
+			error = messageOf(err, t);
+		}
+		submitting = false;
+	}
+
+	/** From the code: back to the address, its password asked for. */
+	async function passwordInstead() {
+		challenge = null;
+		withPassword = true;
+		error = '';
+		await showPassword();
+	}
+
+	/** From the password: a code to the same address instead. */
+	function codeInstead() {
+		withPassword = false;
+		void sendCode();
+	}
+
 	function changeAddress() {
+		// Another address gets a code first again.
+		withPassword = false;
 		stage = 'identify';
 		password = '';
 		error = '';
@@ -136,7 +181,10 @@
 	// An application that already knows who is signing in (login_hint)
 	// skips the first step.
 	onMount(() => {
-		if (data.signInRequest?.login_hint && offerPassword && !usePhone) void identify();
+		// A code is sent only when asked for, never as the page opens.
+		if (data.signInRequest?.login_hint && !sendsCode && ways.password && !usePhone) {
+			void identify();
+		}
 	});
 
 	function switchMethod(to: Method) {
@@ -161,13 +209,6 @@
 		if (result.second_factor) {
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, with a query
 			await goto(secondFactorHref(data.request, next), { replace: true });
-			return;
-		}
-
-		if (result.code) {
-			challenge = result.code;
-			password = '';
-			submitting = false;
 			return;
 		}
 
@@ -270,7 +311,22 @@
 		title={t('login.code_title')}
 		subtitle={t('login.code_subtitle', { email: challenge.email })}
 	>
-		<CodeForm {challenge} onsignedin={signedInWithCode} onexpired={codeExpired} />
+		<CodeForm
+			{challenge}
+			application={app}
+			organization={data.organization}
+			onsignedin={signedInWithCode}
+			onexpired={codeExpired}
+		/>
+
+		<!-- The password is the other way in, offered once the code is on its
+		     way: the address is known by then. -->
+		{#if ways.password}
+			<div class="or"><span>{t('login.or')}</span></div>
+			<Button block variant="subtle" icon="ri-lock-password-line" onclick={passwordInstead}>
+				{t('login.with_password')}
+			</Button>
+		{/if}
 
 		{#snippet below()}
 			<a href={resolve('login')}>{t('login.code_back')}</a>
@@ -284,7 +340,9 @@
 			? t('login.phone_code_title', {
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
 				})
-			: t('login.title')}
+			: ways.signsUpByCode
+				? t('login.title_or_sign_up')
+				: t('login.title')}
 		subtitle={phoneWaiting
 			? t('login.phone_code_subtitle', {
 					channel: t(`login.phone_channel.${phoneWaiting.channel}`)
@@ -293,7 +351,7 @@
 				? t('login.subtitle_app', { app: app.name })
 				: t('login.subtitle_account')}
 	>
-		{#if offerPhone && offerPassword && choosing}
+		{#if ways.phone && ways.email && choosing}
 			<MethodTabs
 				value={usePhone ? 'phone' : 'email'}
 				onchange={switchMethod}
@@ -312,7 +370,7 @@
 				onsignedin={(result) => arrive(result, data.next)}
 				onwaiting={(waiting) => (phoneWaiting = waiting)}
 			/>
-		{:else if offerPassword && stage === 'identify'}
+		{:else if ways.email && stage === 'identify'}
 			<Form onsubmit={identify}>
 				{#if error}<Alert>{error}</Alert>{/if}
 				{#if notice}<Alert tone="info">{notice}</Alert>{/if}
@@ -325,7 +383,7 @@
 					bind:value={email}
 					type="email"
 					name="email"
-					autocomplete={offerPasskey ? 'username webauthn' : 'username'}
+					autocomplete={ways.passkey ? 'username webauthn' : 'username'}
 					autocapitalize="none"
 					spellcheck={false}
 					maxlength={LIMITS.email}
@@ -336,7 +394,7 @@
 					{t('login.next')}
 				</Button>
 			</Form>
-		{:else if offerPassword}
+		{:else if ways.password}
 			<Form onsubmit={submit}>
 				{#if error}<Alert>{error}</Alert>{/if}
 				{#if notice}<Alert tone="info">{notice}</Alert>{/if}
@@ -393,23 +451,31 @@
 				<Button type="submit" block loading={submitting} disabled={!canSubmit}>
 					{submitting ? t('login.submitting') : t('login.submit')}
 				</Button>
+
+				{#if ways.code}
+					<Note align="center" size="sm">
+						<Button variant="link" onclick={codeInstead} disabled={submitting}>
+							{t('login.use_code')}
+						</Button>
+					</Note>
+				{/if}
 			</Form>
 		{/if}
 
-		{#if !offerPassword && !usePhone && error}<Alert>{error}</Alert>{/if}
+		{#if !ways.email && !usePhone && error}<Alert>{error}</Alert>{/if}
 
-		{#if offerPasskey && choosing && !usePhone}
+		{#if ways.passkey && choosing && !usePhone}
 			<PasskeySignIn
 				request={data.request}
 				disabled={submitting}
 				onsignedin={(result) => arrive(result, data.next)}
 				onerror={(message) => (error = message)}
-				autofill={offerPassword}
+				autofill={ways.email}
 			/>
 		{/if}
 
 		<SocialButtons
-			providers={offerSocial && choosing ? data.socialProviders : []}
+			providers={ways.social && choosing ? data.socialProviders : []}
 			request={data.request}
 			next={data.next}
 			label={t('login.social')}
@@ -431,7 +497,7 @@
 		{/if}
 
 		{#snippet below()}
-			{#if offerRegistration && !data.expired}
+			{#if ways.signUpLink && !data.expired}
 				{t('login.no_account')}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 				<a href={registerHref}>{t('login.create_one')}</a>
@@ -462,5 +528,21 @@
 
 	.username {
 		display: none;
+	}
+
+	.or {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		color: var(--color-text-hint);
+		font: var(--font-body-sm);
+	}
+
+	.or::before,
+	.or::after {
+		flex: 1;
+		height: 1px;
+		background: var(--color-border);
+		content: '';
 	}
 </style>

@@ -119,6 +119,14 @@ every new case.
   a known browser (`model.KnownBrowser`) has its own budget. Administrators
   likewise, by username. Unknown accounts cost a dummy hash
   (`CompareDummyPassword`); failures and taken addresses answer alike.
+- **Emailed-code sign-in** (`signin/logincode.go`, step `email_code`) is a
+  way in of its own, not a check after the password; the default flow
+  offers it first, the password instead. It follows the phone sign-in's
+  rules: a code to any address, throttled per address and network, one per
+  address per resend wait (`store.CreateLoginCode`); the account is looked
+  up only once the code is proved, a new address makes one
+  (`codeRegistration`), and the code proves the address (`ProveEmail`).
+  It needs mail sending on: with it off, no code arrives.
 - **Phone sign-in** (`signin/phone.go`) is a code by Telegram Gateway or
   the WhatsApp Cloud API, the person's pick of those set up
   (`model.PhoneSettings`, tokens sealed), with no password. A code goes to
@@ -214,10 +222,11 @@ every new case.
   (`make migrate-new`), written out, with a `down`. An index on a growing
   table is `CONCURRENTLY` via `addOutsideTransaction`. The drift test
   (`TestLiveTheMigrationsMakeWhatTheModelsDescribe`) holds models and
-  migrations together. The history was squashed for v0.0.1 and goose
-  records versions in `schema_migrations`: a database with
-  `goose_db_version`, or a version not here, is refused
-  (`ErrSquashedHistory`). `/migration` walks through it.
+  migrations together. Unreleased changes were folded into the setup
+  (ADRs 0021–0023) and goose records versions in `schema_migrations`: a
+  database with `goose_db_version`, a version not here, or a version 1
+  without `login_codes.email` is refused (`ErrSquashedHistory`);
+  `make db-reset` rebuilds one. `/migration` walks through it.
 - **A metric:** a package-level vector in `internal/metrics`, labelled only
   with bounded values (a route's pattern, an action, a grant type known
   here), never an address, an id or what a caller typed. Served on

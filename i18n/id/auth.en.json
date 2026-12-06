@@ -2,6 +2,7 @@
   "login": {
     "head": "Sign in",
     "title": "Sign in",
+    "title_or_sign_up": "Sign in or sign up",
     "subtitle_app": "to continue to {app}",
     "subtitle_account": "to manage your account",
     "submit": "Continue",
@@ -27,6 +28,10 @@
     "code_label": "Code",
     "code_submit": "Continue",
     "code_submitting": "Checking…",
+    "or": "or",
+    "with_password": "Sign in with a password",
+    "use_code": "Email me a sign-in code instead",
+    "code_new_account": "This address has no account yet. Agree to the terms to create one.",
     "code_resend": "Send another code",
     "code_resend_in": "Send another code in {seconds}s",
     "code_resent": "Another code is on its way.",

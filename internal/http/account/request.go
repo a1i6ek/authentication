@@ -19,11 +19,20 @@ type registerRequest struct {
 	AcceptTerms bool   `json:"accept_terms"`
 }
 
+// emailRequest is the body of POST /account/login/email: the address to
+// send a code to.
+type emailRequest struct {
+	Request string `json:"request" validate:"max=64"`
+	Email   string `json:"email" validate:"required,email,max=255"`
+}
+
 // codeRequest is the body of POST /account/login/code: the handle the sign-in
-// was held under, and the code from the message.
+// was held under, and the code from the message; accept_terms is the box a
+// new account agrees to the terms with.
 type codeRequest struct {
-	Handle string `json:"handle" validate:"required,max=64"`
-	Code   string `json:"code" validate:"required,max=16"`
+	Handle      string `json:"handle" validate:"required,max=64"`
+	Code        string `json:"code" validate:"required,max=16"`
+	AcceptTerms bool   `json:"accept_terms"`
 }
 
 type resendRequest struct {

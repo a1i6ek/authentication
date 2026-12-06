@@ -59,43 +59,39 @@ func (s *Store) UpdateOTPSettings(ctx context.Context, change func(*model.OTPSet
 	return settings, nil
 }
 
-func (s *Store) CreateLoginCode(ctx context.Context, code *model.LoginCode) error {
-	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		// One sign-in at a time per user, so two started at once leave one
-		// live code rather than two.
-		if err := tx.Exec("SELECT pg_advisory_xact_lock(hashtext(?))", code.UserID.String()).Error; err != nil {
-			return translate(err)
+// CreateLoginCode starts a sign-in waiting for a code emailed to an
+// address. An address is sent at most one code every `resend`, however many
+// sign-ins are started for it: false when the last went too recently. Other
+// sign-ins waiting for the address stay, so starting one cannot cancel
+// somebody else's (CreatePhoneCode).
+func (s *Store) CreateLoginCode(ctx context.Context, code *model.LoginCode, resend time.Duration) (bool, error) {
+	created := false
+
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec("SELECT pg_advisory_xact_lock(hashtext(?))", "email:"+code.Email).Error; err != nil {
+			return err
 		}
 
-		// A live code's guess count carries over, so restarting the sign-in
-		// does not grant fresh guesses.
-		var prior model.LoginCode
-		err := tx.Where("user_id = ? AND used_at IS NULL AND expires_at > ?", code.UserID, code.SentAt).
-			Order("created_at DESC").First(&prior).Error
-		switch {
-		case err == nil:
-			code.Attempts = prior.Attempts
-		case !errors.Is(err, gorm.ErrRecordNotFound):
-			return translate(err)
+		var recent int64
+		err := tx.Model(&model.LoginCode{}).
+			Where("email = ? AND sent_at > ?", code.Email, code.SentAt.Add(-resend)).
+			Count(&recent).Error
+		if err != nil || recent > 0 {
+			return err
 		}
 
-		if err := tx.
-			Where("user_id = ? AND used_at IS NULL", code.UserID).
-			Delete(&model.LoginCode{}).Error; err != nil {
-			return translate(err)
-		}
+		created = true
 
-		return translate(tx.Create(code).Error)
+		return tx.Create(code).Error
 	})
+
+	return created, translate(err)
 }
 
 func (s *Store) LoginCodeByHash(ctx context.Context, hash string) (*model.LoginCode, error) {
 	var code model.LoginCode
 
-	err := translate(s.db.WithContext(ctx).
-		Preload("User").
-		Where("handle_hash = ?", hash).
-		First(&code).Error)
+	err := translate(s.db.WithContext(ctx).Where("handle_hash = ?", hash).First(&code).Error)
 	if err != nil {
 		return nil, err
 	}
@@ -149,19 +145,84 @@ func (s *Store) ConsumeLoginCode(ctx context.Context, code *model.LoginCode, now
 	return true, nil
 }
 
-func (s *Store) ResendLoginCode(ctx context.Context, code *model.LoginCode, hash string, sentAt time.Time) error {
-	// expires_at is left alone: a code asked for again and again would
-	// otherwise never expire.
-	err := translate(s.db.WithContext(ctx).Model(code).Updates(map[string]any{
-		"code_hash": hash,
-		"sent_at":   sentAt,
-	}).Error)
-	if err != nil {
-		return err
+// ResendLoginCode replaces a waiting sign-in's code, under the same rule as
+// starting one: at most one email to the address every `resend`. expires_at
+// stays, so a code asked for again and again still expires.
+func (s *Store) ResendLoginCode(ctx context.Context, code *model.LoginCode, hash string, sentAt time.Time, resend time.Duration) (bool, error) {
+	sent := false
+
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec("SELECT pg_advisory_xact_lock(hashtext(?))", "email:"+code.Email).Error; err != nil {
+			return err
+		}
+
+		var recent int64
+		err := tx.Model(&model.LoginCode{}).
+			Where("email = ? AND sent_at > ?", code.Email, sentAt.Add(-resend)).
+			Count(&recent).Error
+		if err != nil || recent > 0 {
+			return err
+		}
+
+		result := tx.Model(&model.LoginCode{}).
+			Where("id = ? AND used_at IS NULL", code.ID).
+			Updates(map[string]any{"code_hash": hash, "sent_at": sentAt})
+		if result.Error != nil {
+			return result.Error
+		}
+		sent = result.RowsAffected == 1
+
+		return nil
+	})
+	if err != nil || !sent {
+		return false, translate(err)
 	}
 
 	code.CodeHash = hash
 	code.SentAt = sentAt
+
+	return true, nil
+}
+
+// ProveEmail marks the account's address proved, by a code emailed to it,
+// and spends the verification links waiting for it, which have nothing left
+// to prove. When the account had nothing proved before (it registered with
+// a password and never followed its link), whatever was left on it before
+// goes, as with a link's first proof (clearBeforeProofIn).
+func (s *Store) ProveEmail(ctx context.Context, user *model.User, at time.Time, proved model.AuditLog) error {
+	var ended endedSessions
+
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var rows []struct {
+			IsEmailVerified bool
+			IsPhoneVerified bool
+		}
+		err := tx.Raw("SELECT is_email_verified, is_phone_verified FROM users WHERE id = ? FOR UPDATE", user.ID).Scan(&rows).Error
+		if err != nil || len(rows) == 0 || rows[0].IsEmailVerified {
+			return err
+		}
+
+		if !rows[0].IsPhoneVerified {
+			if ended, err = clearBeforeProofIn(tx, user.ID, at, proved); err != nil {
+				return err
+			}
+		}
+
+		err = tx.Model(&model.EmailVerification{}).
+			Where("user_id = ? AND new_email = '' AND used_at IS NULL", user.ID).
+			Update("used_at", at).Error
+		if err != nil {
+			return err
+		}
+
+		return tx.Model(&model.User{}).Where("id = ?", user.ID).UpdateColumn("is_email_verified", true).Error
+	})
+	if err != nil {
+		return translate(err)
+	}
+
+	user.IsEmailVerified = true
+	s.sessionsEnded(ctx, ended)
 
 	return nil
 }

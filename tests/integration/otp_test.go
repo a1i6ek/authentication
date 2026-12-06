@@ -8,9 +8,10 @@ import (
 	"testing"
 )
 
-// A login flow with the emailed code step holds a sign-in back: the password
-// alone makes no session, the code in the message does, and a code that is
-// wrong, spent or somebody else's does not.
+// An emailed code is a sign-in of its own: the address gets a code, the code
+// in the message makes the session, and a code that is wrong, spent or
+// somebody else's does not. An address with no account answers the same, and
+// its code makes one.
 func TestLiveEmailedCodeFinishesASignIn(t *testing.T) {
 	t.Parallel()
 
@@ -26,7 +27,7 @@ func TestLiveEmailedCodeFinishesASignIn(t *testing.T) {
 
 	flow := defaultFlow(t, super)
 	super.must(http.StatusOK, http.MethodPatch, "/login-flows/"+flow, map[string]any{
-		"steps": []string{"identifier", "password", "email_code"},
+		"steps": []string{"identifier", "email_code"}, "allow_registration": true,
 	}, nil)
 
 	super.must(http.StatusCreated, http.MethodPost, "/users", map[string]any{
@@ -44,14 +45,22 @@ func TestLiveEmailedCodeFinishesASignIn(t *testing.T) {
 
 	b := s.browser()
 
-	var held signedIn
+	// The password is not a way in here.
+	var refused problemBody
 	if status := b.account(http.MethodPost, "/login", map[string]string{
 		"email": "ada@example.com", "password": "ada-password-1",
+	}, &refused); status != http.StatusForbidden || refused.Code != "password_not_offered" {
+		t.Errorf("a password = %d %+v, want password_not_offered", status, refused)
+	}
+
+	var held signedIn
+	if status := b.account(http.MethodPost, "/login/email", map[string]string{
+		"email": "ada@example.com",
 	}, &held); status != http.StatusOK {
-		t.Fatalf("signing in = %d, want 200", status)
+		t.Fatalf("asking for a code = %d, want 200", status)
 	}
 	if held.Code == nil {
-		t.Fatal("the password alone finished the sign-in; the flow asks for a code")
+		t.Fatal("no code was asked for")
 	}
 	if held.Code.Handle == "" {
 		t.Fatal("the sign-in was held with no handle to come back with")
@@ -105,6 +114,30 @@ func TestLiveEmailedCodeFinishesASignIn(t *testing.T) {
 	}, &spent); status != http.StatusGone || spent.Code != "code_expired" {
 		t.Errorf("a code used twice = %d %+v, want code_expired", status, spent)
 	}
+
+	// An address nobody has: the same answer, and its code makes the account.
+	stranger := s.browser()
+	var asked signedIn
+	if status := stranger.account(http.MethodPost, "/login/email", map[string]string{
+		"email": "new@example.com",
+	}, &asked); status != http.StatusOK || asked.Code == nil {
+		t.Fatalf("asking for a code for a new address = %d %+v, want one", status, asked)
+	}
+	if status := stranger.account(http.MethodPost, "/login/code", map[string]string{
+		"handle": asked.Code.Handle, "code": codeIn(t, s.mail.wait(t, "new@example.com").Body, 4),
+	}, nil); status != http.StatusOK {
+		t.Fatalf("the new address's code = %d, want 200", status)
+	}
+	var me struct {
+		User struct {
+			Email         string `json:"email"`
+			EmailVerified bool   `json:"email_verified"`
+		} `json:"user"`
+	}
+	stranger.account(http.MethodGet, "/me", nil, &me)
+	if me.User.Email != "new@example.com" || !me.User.EmailVerified {
+		t.Errorf("the account the code made = %+v, want new@example.com, proved", me.User)
+	}
 }
 
 // A sign-in is over once the guesses run out, and the code it was waiting for
@@ -122,7 +155,7 @@ func TestLiveEmailedCodeRunsOutOfGuesses(t *testing.T) {
 
 	flow := defaultFlow(t, super)
 	super.must(http.StatusOK, http.MethodPatch, "/login-flows/"+flow, map[string]any{
-		"steps": []string{"identifier", "password", "email_code"},
+		"steps": []string{"identifier", "email_code"},
 	}, nil)
 
 	super.must(http.StatusCreated, http.MethodPost, "/users", map[string]any{
@@ -135,11 +168,9 @@ func TestLiveEmailedCodeRunsOutOfGuesses(t *testing.T) {
 		} `json:"code"`
 	}
 	b := s.browser()
-	b.account(http.MethodPost, "/login", map[string]string{
-		"email": "grace@example.com", "password": "grace-password-1",
-	}, &held)
+	b.account(http.MethodPost, "/login/email", map[string]string{"email": "grace@example.com"}, &held)
 	if held.Code == nil {
-		t.Fatal("the sign-in was not held for a code")
+		t.Fatal("no code was asked for")
 	}
 
 	code := codeIn(t, s.mail.wait(t, "grace@example.com").Body, 4)

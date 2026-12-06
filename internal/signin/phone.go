@@ -224,9 +224,9 @@ func (s *Service) SubmitPhoneCode(ctx context.Context, done PhoneCompletion, cli
 
 	// A new account is checked before the code is spent, so a box left
 	// unticked is ticked and the same code sent again.
-	var newAccount *phoneAccount
+	var account *newAccount
 	if user == nil {
-		if newAccount, err = s.phoneRegistration(ctx, flow, waiting.Request, done.AcceptedTerms); err != nil {
+		if account, err = s.codeRegistration(ctx, flow, waiting.Request, done.AcceptedTerms); err != nil {
 			return nil, err
 		}
 	}
@@ -240,7 +240,7 @@ func (s *Service) SubmitPhoneCode(ctx context.Context, done PhoneCompletion, cli
 	}
 
 	if user == nil {
-		if user, err = s.registerByPhone(ctx, waiting.Phone, newAccount, client); err != nil {
+		if user, err = s.registerByPhone(ctx, waiting.Phone, account, client); err != nil {
 			return nil, err
 		}
 	}
@@ -266,16 +266,17 @@ func (s *Service) SubmitPhoneCode(ctx context.Context, done PhoneCompletion, cli
 	return s.StartSession(ctx, user, flow, waiting.Request, methods, client, "user.login")
 }
 
-// phoneAccount is what a new account by phone gets beyond its number.
-type phoneAccount struct {
+// newAccount is what an account made by a code, emailed or sent to a phone,
+// gets beyond its address or number.
+type newAccount struct {
 	app                *model.Application
 	roles              []model.UserRole
 	agreementsAccepted bool
 }
 
-// phoneRegistration says whether a proved number with no account may make
-// one here, as Register does for an address.
-func (s *Service) phoneRegistration(ctx context.Context, flow *model.LoginFlow, request string, acceptedTerms bool) (*phoneAccount, error) {
+// codeRegistration says whether an address or number a code proved, with no
+// account, may make one here, as Register does with a password.
+func (s *Service) codeRegistration(ctx context.Context, flow *model.LoginFlow, request string, acceptedTerms bool) (*newAccount, error) {
 	var app *model.Application
 	if request != "" {
 		pending, err := s.authreq.Pending(ctx, request)
@@ -311,7 +312,7 @@ func (s *Service) phoneRegistration(ctx context.Context, flow *model.LoginFlow, 
 		return nil, err
 	}
 
-	return &phoneAccount{
+	return &newAccount{
 		app:   app,
 		roles: roles,
 		// Ticked over the organisation's own terms, the box is the
@@ -320,7 +321,7 @@ func (s *Service) phoneRegistration(ctx context.Context, flow *model.LoginFlow, 
 	}, nil
 }
 
-func (s *Service) registerByPhone(ctx context.Context, number string, account *phoneAccount, client authreq.Client) (*model.User, error) {
+func (s *Service) registerByPhone(ctx context.Context, number string, account *newAccount, client authreq.Client) (*model.User, error) {
 	user := &model.User{
 		Phone:           number,
 		IsPhoneVerified: true,

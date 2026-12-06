@@ -100,6 +100,9 @@ var (
 	ErrCodeAttemptsUsed = NewProblem("code_attempts_used")
 	ErrCodeTooSoon      = NewProblem("code_too_soon")
 
+	// ErrEmailCodeNotOffered is a flow without the emailed code.
+	ErrEmailCodeNotOffered = NewProblem("email_code_not_offered")
+
 	// Signing in with a code sent to a phone. None says whether a number
 	// has an account: a code is sent to any number either way.
 	ErrPhoneNotOffered         = NewProblem("phone_not_offered")

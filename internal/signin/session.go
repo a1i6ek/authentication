@@ -21,7 +21,6 @@ type SignInResult struct {
 	Session    *Session
 	Token      string
 	ResetToken string
-	Code       *CodeChallenge
 	// SecondFactorHandle is set when the sign-in waits for the user's second
 	// factor: no session yet, and the handle goes in a cookie.
 	SecondFactorHandle string
@@ -190,30 +189,7 @@ func (s *Service) SignIn(ctx context.Context, email, password, request string, c
 		return &SignInResult{ResetToken: token}, nil
 	}
 
-	return s.finishSignIn(ctx, user, flow, request, []string{model.AMRPassword}, client, "user.login")
-}
-
-// finishSignIn ends a password or registration sign-in, holding it for the
-// emailed code when the flow asks. Provider sign-ins call StartSession
-// directly.
-func (s *Service) finishSignIn(
-	ctx context.Context,
-	user *model.User,
-	flow *model.LoginFlow,
-	request string,
-	methods []string,
-	client authreq.Client,
-	action string,
-) (*SignInResult, error) {
-	if !flow.Offers(model.StepEmailCode) {
-		return s.StartSession(ctx, user, flow, request, methods, client, action)
-	}
-
-	if flow.RequireVerifiedEmail && !user.ContactProved() {
-		return s.StartSession(ctx, user, flow, request, methods, client, action)
-	}
-
-	return s.sendLoginCode(ctx, user, request, client)
+	return s.StartSession(ctx, user, flow, request, []string{model.AMRPassword}, client, "user.login")
 }
 
 // StartSession is where every way of signing in ends: the flow's checks, the

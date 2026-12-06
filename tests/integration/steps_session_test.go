@@ -127,13 +127,12 @@ func TestLiveAStepPageIsAnsweredOnlyByItsOwnSession(t *testing.T) {
 	}
 }
 
-// A flow with the emailed-code step meets no existing session, yet a sign-in
-// that has just passed the code goes on to the Consent page and finishes.
+// A sign-in by an emailed code goes on to the Consent page and finishes.
 func TestLiveAnEmailedCodeThenConsentFinishes(t *testing.T) {
 	t.Parallel()
 
 	f := newOAuthFixture(t)
-	f.withSteps("identifier", "password", "email_code", "consent")
+	f.withSteps("identifier", "email_code", "password", "consent")
 
 	b := f.s.browser()
 	verifier, challenge := pkce(t)
@@ -144,7 +143,7 @@ func TestLiveAnEmailedCodeThenConsentFinishes(t *testing.T) {
 			Handle string `json:"handle"`
 		} `json:"code"`
 	}
-	if status := b.account(http.MethodPost, "/login", map[string]string{"request": login, "email": adaEmail, "password": adaPassword}, &held); status != http.StatusOK || held.Code == nil {
+	if status := b.account(http.MethodPost, "/login/email", map[string]string{"request": login, "email": adaEmail}, &held); status != http.StatusOK || held.Code == nil {
 		t.Fatalf("signing in = %d %+v, want a code to be asked for", status, held)
 	}
 

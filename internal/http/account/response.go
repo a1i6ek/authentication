@@ -7,7 +7,6 @@ import (
 	"github.com/a1i6ek/authentication/internal/authreq"
 	"github.com/a1i6ek/authentication/internal/http/respond"
 	"github.com/a1i6ek/authentication/internal/oauth"
-	"github.com/a1i6ek/authentication/internal/signin"
 )
 
 var (
@@ -33,10 +32,9 @@ func newRequestResponse(pending *oauth.PendingRequest) requestResponse {
 // new password with ResetToken (temporary password), or ask for the emailed
 // Code. With none, the user is signed in and there is nowhere to go.
 type signedInResponse struct {
-	RedirectTo             string                `json:"redirect_to,omitempty"`
-	PasswordChangeRequired bool                  `json:"password_change_required,omitempty"`
-	ResetToken             string                `json:"reset_token,omitempty"`
-	Code                   *signin.CodeChallenge `json:"code,omitempty"`
+	RedirectTo             string `json:"redirect_to,omitempty"`
+	PasswordChangeRequired bool   `json:"password_change_required,omitempty"`
+	ResetToken             string `json:"reset_token,omitempty"`
 	// SecondFactor says the sign-in waits for the user's second factor, on
 	// the second-factor page; the cookie set with it names the sign-in.
 	SecondFactor bool `json:"second_factor,omitempty"`

@@ -6,13 +6,11 @@
 		ApiError,
 		requiredSSO,
 		signIn,
-		type CodeChallenge,
 		type PhoneChallenge,
 		type SignedIn
 	} from '#lib/api/index.js';
 	import {
 		AuthCard,
-		CodeForm,
 		MethodTabs,
 		PhoneSignIn,
 		SocialButtons,
@@ -71,7 +69,6 @@
 	let error = $state('');
 	let sent = $state('');
 	let submitting = $state(false);
-	let challenge = $state<CodeChallenge | null>(null);
 
 	const canSubmit = $derived(
 		email.trim() !== '' &&
@@ -121,12 +118,6 @@
 			return;
 		}
 
-		if (result.code) {
-			challenge = result.code;
-			submitting = false;
-			return;
-		}
-
 		if (result.redirect_to) {
 			leaveTo(result.redirect_to);
 			return;
@@ -151,22 +142,6 @@
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 			<a href={authHref('/login', data.request)}>{t('action.back_to_sign_in')}</a>
 		{/snippet}
-	</AuthCard>
-{:else if challenge}
-	<AuthCard
-		organization={data.organization}
-		application={app}
-		title={t('login.code_title')}
-		subtitle={t('login.code_subtitle', { email: challenge.email })}
-	>
-		<CodeForm
-			{challenge}
-			onsignedin={(result) => void arrive(result)}
-			onexpired={(message) => {
-				challenge = null;
-				error = message;
-			}}
-		/>
 	</AuthCard>
 {:else if data.expired}
 	<AuthCard organization={data.organization} title={t('login.expired_title')}>

@@ -346,7 +346,7 @@ func TestLiveAFreshInstallationStartsAsItsRuntimeRole(t *testing.T) {
 // have; it is refused rather than started on, whether it is from before
 // v0.0.1 (goose_db_version, even at version 1 alone), names a version
 // in schema_migrations that is not here, or holds a version 1 from before
-// the phone changes were folded into the setup (no phone_settings).
+// a fold into the setup: no login_codes.email (ADR 0023).
 func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
@@ -354,18 +354,23 @@ func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 		name     string
 		table    string
 		versions string
+		tables   []string
 	}{
-		{"from before v0.0.1", "goose_db_version", "(0, true), (1, true)"},
-		{"with a version not here", "schema_migrations", "(0, true), (1, true), (99999, true)"},
-		{"a version 1 from before the phone fold", "schema_migrations", "(0, true), (1, true)"},
+		{"from before v0.0.1", "goose_db_version", "(0, true), (1, true)", nil},
+		{"with a version not here", "schema_migrations", "(0, true), (1, true), (99999, true)", nil},
+		{"a version 1 from before the phone fold", "schema_migrations", "(0, true), (1, true)", nil},
+		{"a version 1 from before the emailed-code fold", "schema_migrations", "(0, true), (1, true)", []string{
+			"CREATE TABLE phone_settings (id uuid PRIMARY KEY)",
+			"CREATE TABLE login_codes (id uuid PRIMARY KEY, user_id uuid NOT NULL)",
+		}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			db, _ := databasetest.Empty(t)
-			for _, statement := range []string{
+			for _, statement := range append([]string{
 				"CREATE TABLE " + test.table + " (id serial PRIMARY KEY, version_id bigint NOT NULL, is_applied boolean NOT NULL, tstamp timestamp DEFAULT now())",
 				"INSERT INTO " + test.table + " (version_id, is_applied) VALUES " + test.versions,
 				"CREATE TABLE users (id uuid PRIMARY KEY)",
-			} {
+			}, test.tables...) {
 				if err := db.Exec(statement).Error; err != nil {
 					t.Fatal(err)
 				}

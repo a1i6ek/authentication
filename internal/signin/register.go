@@ -129,7 +129,7 @@ func (s *Service) Register(ctx context.Context, r Registration, client authreq.C
 		}
 	}
 
-	return s.finishSignIn(ctx, user, flow, r.Request, []string{model.AMRPassword}, client, "user.login")
+	return s.StartSession(ctx, user, flow, r.Request, []string{model.AMRPassword}, client, "user.login")
 }
 
 // registeredAgain answers a registration for a taken address. Where a fresh
