@@ -38,12 +38,12 @@ func TestEachFileRegistersItsOwnNumber(t *testing.T) {
 	}
 }
 
-// Between folds there are no changelogs, so the helpers every changelog
-// calls are exercised here: registration, and the order All hands them to
-// goose in.
+// The helpers every changelog calls, apart from the real ones:
+// registration, and the order All hands them to goose in.
 func TestTheHelpersRegisterAndOrderChangelogs(t *testing.T) {
 	before := all
 	t.Cleanup(func() { all = before })
+	all = nil
 
 	inTx := func(context.Context, *sql.Tx) error { return nil }
 	outside := func(context.Context, *sql.DB) error { return nil }

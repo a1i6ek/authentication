@@ -108,6 +108,9 @@ var (
 	ErrPhoneUndeliverable      = NewProblem("phone_undeliverable")
 	ErrPhoneSendFailed         = NewProblem("phone_send_failed")
 	ErrPhoneThrottled          = NewProblem("phone_throttled")
+	// ErrPhoneCountryNotAllowed is a number from a country the panel has
+	// not let sign in.
+	ErrPhoneCountryNotAllowed = NewProblem("phone_country_not_allowed")
 
 	ErrSocialUnknown            = NewProblem("social_unknown")
 	ErrSocialExpired            = NewProblem("social_expired")

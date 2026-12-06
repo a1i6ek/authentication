@@ -3,10 +3,31 @@ import type { Path } from '$app/types';
 
 export type AuthPage = '/login' | '/register' | '/forgot-password' | '/sso';
 
-export function authHref(page: AuthPage, request: string | null): string {
+export function authHref(page: AuthPage, request: string | null, method?: SignInMethod): string {
 	// resolve() reads a leading slash as a route id; a page is a plain path.
 	const path = resolve(page.slice(1) as Path);
-	return request ? `${path}?request=${encodeURIComponent(request)}` : path;
+	const query = new URLSearchParams();
+	if (request) query.set('request', request);
+	if (method) query.set('method', method);
+
+	const search = query.toString();
+	return search ? `${path}?${search}` : path;
+}
+
+/** How someone signs in or registers: kept in the address, so a reload
+    keeps the tab they were on. */
+export type SignInMethod = 'email' | 'phone';
+
+/** The method the address names; email for anything else. */
+export function methodOf(url: URL): SignInMethod {
+	return url.searchParams.get('method') === 'phone' ? 'phone' : 'email';
+}
+
+/** The address's query naming another method, every other parameter kept. */
+export function withMethod(url: { readonly search: string }, method: SignInMethod): `?${string}` {
+	const query = new URLSearchParams(url.search);
+	query.set('method', method);
+	return `?${query}`;
 }
 
 /** The second-factor page, for a sign-in that waits for one: the sign-in it finishes is named by a

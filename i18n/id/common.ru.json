@@ -53,5 +53,11 @@
   },
   "toast": {
     "region": "Уведомления"
+  },
+  "phone": {
+    "country": "Страна",
+    "country_chosen": "Страна: {country} ({dial}). Изменить",
+    "search": "Поиск страны",
+    "no_country": "Нет такой страны"
   }
 }

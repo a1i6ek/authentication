@@ -8,6 +8,8 @@ import {
 	expectAccessibleWithQueries,
 	expectDescribed
 } from '#lib/testing/a11y.js';
+import CountryChecklist from './phone/CountryChecklist.svelte';
+import PhoneField from './ui/PhoneField.svelte';
 import PhoneChannels from './phone/PhoneChannels.svelte';
 import ActivityTable from './activity/ActivityTable.svelte';
 import IntrospectorList from './apis/IntrospectorList.svelte';
@@ -403,10 +405,18 @@ describe('the panel is usable without seeing it', () => {
 					whatsapp_enabled: false,
 					whatsapp_language: 'en',
 					whatsapp_phone_number_id: '',
-					whatsapp_template: ''
+					whatsapp_template: '',
+					countries: ['KG', 'KZ'],
+					default_country: 'KG'
 				}
 			}
 		}));
+
+	it('the countries a number may be from', () =>
+		expectAccessible(CountryChecklist, { value: ['KG'] }));
+
+	it('a phone number field', () =>
+		expectAccessible(PhoneField, { label: 'Phone', value: '+996555123456' }));
 
 	it('the shape of what is loading', () => expectAccessible(Skeleton, { lines: 3 }));
 

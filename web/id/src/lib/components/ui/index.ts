@@ -22,3 +22,4 @@ export { default as Spinner } from './Spinner.svelte';
 export { default as Stack } from './Stack.svelte';
 export { default as TextField } from './TextField.svelte';
 export { default as Toaster } from './Toaster.svelte';
+export { default as PhoneField } from './PhoneField.svelte';

@@ -103,6 +103,7 @@ var problems = func() map[string]respond.Problem {
 		authreq.ErrPhoneUndeliverable.Code:          http.StatusUnprocessableEntity,
 		authreq.ErrPhoneSendFailed.Code:             http.StatusBadGateway,
 		authreq.ErrPhoneThrottled.Code:              http.StatusTooManyRequests,
+		authreq.ErrPhoneCountryNotAllowed.Code:      http.StatusForbidden,
 		authreq.ErrSignInClosed.Code:                http.StatusForbidden,
 		authreq.ErrAccountBlocked.Code:              http.StatusForbidden,
 		authreq.ErrEmailChangeNotOffered.Code:       http.StatusForbidden,

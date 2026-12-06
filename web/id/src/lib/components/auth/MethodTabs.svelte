@@ -1,5 +1,7 @@
 <script lang="ts" module>
-	export type Method = 'email' | 'phone';
+	import type { SignInMethod } from '#lib/utils/links.js';
+
+	export type Method = SignInMethod;
 </script>
 
 <script lang="ts">

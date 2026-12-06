@@ -53,5 +53,11 @@
   },
   "toast": {
     "region": "Билдирмелер"
+  },
+  "phone": {
+    "country": "Өлкө",
+    "country_chosen": "Өлкө: {country} ({dial}). Өзгөртүү",
+    "search": "Өлкөнү издөө",
+    "no_country": "Мындай өлкө жок"
   }
 }

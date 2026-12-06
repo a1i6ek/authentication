@@ -77,6 +77,7 @@
     "phone_undeliverable": "We couldn’t reach this number that way. Check the number, or choose another way to get the code.",
     "phone_send_failed": "The code could not be sent just now. Try again in a moment, or choose another way.",
     "phone_throttled": "Too many codes for this number. Wait a while, then try again.",
+    "phone_country_not_allowed": "Numbers from this country cannot sign in here. Use a number from one of the countries listed.",
     "sign_in_closed": "Sign-ins are closed right now. Try again later, or ask whoever runs this service.",
     "email_change_not_offered": "Your email cannot be changed here.",
     "browser_session_required": "Answer this in your own browser: an application cannot accept terms or allow itself on your behalf.",

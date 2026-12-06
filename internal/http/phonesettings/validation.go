@@ -2,6 +2,7 @@ package phonesettings
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -33,6 +34,15 @@ func (r *settingsRequest) merged(settings model.PhoneSettings) model.PhoneSettin
 	updated.WhatsAppPhoneNumberID = validate.Text(r.WhatsAppPhoneNumberID, settings.WhatsAppPhoneNumberID)
 	updated.WhatsAppTemplate = validate.Text(r.WhatsAppTemplate, settings.WhatsAppTemplate)
 	updated.WhatsAppLanguage = validate.Text(r.WhatsAppLanguage, settings.WhatsAppLanguage)
+	if r.Countries != nil {
+		updated.Countries = make([]string, 0, len(*r.Countries))
+		for _, country := range *r.Countries {
+			updated.Countries = append(updated.Countries, strings.ToUpper(strings.TrimSpace(country)))
+		}
+	}
+	if r.DefaultCountry != nil {
+		updated.DefaultCountry = strings.ToUpper(strings.TrimSpace(*r.DefaultCountry))
+	}
 	return updated
 }
 
@@ -86,6 +96,8 @@ func (r *settingsRequest) applyTo(settings *model.PhoneSettings, sealer *jose.Se
 		{"whatsapp_token", whatsAppChanged},
 		{"whatsapp_template", updated.WhatsAppTemplate != settings.WhatsAppTemplate},
 		{"whatsapp_language", updated.WhatsAppLanguage != settings.WhatsAppLanguage},
+		{"countries", !slices.Equal(updated.Countries, settings.Countries)},
+		{"default_country", updated.DefaultCountry != settings.DefaultCountry},
 	} {
 		if field.moved {
 			changed = append(changed, field.name)

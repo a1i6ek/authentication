@@ -16,6 +16,9 @@ type settingsRequest struct {
 	WhatsAppToken         *string `json:"whatsapp_token"`
 	WhatsAppTemplate      *string `json:"whatsapp_template"`
 	WhatsAppLanguage      *string `json:"whatsapp_language"`
+	// Countries replaces the list whole; [] lets every country.
+	Countries      *[]string `json:"countries" validate:"omitempty,max=250"`
+	DefaultCountry *string   `json:"default_country"`
 }
 
 // testRequest sends one code to a number by one channel, with the form's

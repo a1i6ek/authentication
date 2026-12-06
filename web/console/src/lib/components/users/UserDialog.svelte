@@ -16,6 +16,7 @@
 		FullscreenDialog,
 		Input,
 		PasswordInput,
+		PhoneField,
 		SwitchField,
 		Tabs,
 		notify
@@ -173,14 +174,10 @@
 								autocomplete="off"
 								placeholder="user@example.com"
 							/>
-							<Input
-								label="Phone"
-								icon="ri-smartphone-line"
-								bind:value={form.phone}
-								type="tel"
-								autocomplete="off"
-								placeholder="+996 555 123 456"
-							/>
+							<!-- Drawn again for each user: the field reads the number once. -->
+							{#key current?.id}
+								<PhoneField label="Phone" bind:value={form.phone} />
+							{/key}
 						</FieldGrid>
 
 						<Input
@@ -189,7 +186,7 @@
 							bind:value={form.username}
 							autocomplete="off"
 							maxlength={32}
-							hint="Optional. 3 to 32 letters, digits, dots and underscores; shown to applications, never signed in with."
+							hint="3 to 32 letters, digits, dots and underscores; shown to applications, never signed in with. Left empty, one is made from the email address."
 						/>
 
 						<FieldGrid>

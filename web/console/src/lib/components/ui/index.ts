@@ -67,3 +67,4 @@ export { default as Drawer } from './Drawer.svelte';
 export { default as MultiSelect } from './MultiSelect.svelte';
 export type { Delta } from './stat';
 export { default as Avatar } from './Avatar.svelte';
+export { default as PhoneField } from './PhoneField.svelte';

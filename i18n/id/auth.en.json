@@ -35,7 +35,7 @@
     "method": "Continue with",
     "method_email": "Email",
     "method_phone": "Phone",
-    "phone_hint": "With the country code, such as +996. We send a code; no password needed.",
+    "phone_hint": "We send a code to it; no password needed.",
     "phone_send_by": "Send a code by {channel}",
     "phone_channel": {
       "telegram": "Telegram",

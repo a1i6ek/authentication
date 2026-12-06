@@ -19,6 +19,12 @@ func (s *Service) LoginOptions(ctx context.Context, handle string) (model.Public
 		if options.PhoneChannels, err = s.phone.Channels(ctx); err != nil {
 			return model.PublicLoginOptions{}, err
 		}
+		settings, err := s.store.PhoneSettings(ctx)
+		if err != nil {
+			return model.PublicLoginOptions{}, err
+		}
+		options.PhoneCountries = settings.AllowedCountries()
+		options.PhoneDefaultCountry = settings.DefaultCountry
 	}
 
 	return options, nil

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 
 	import { onMount, tick } from 'svelte';
@@ -36,7 +37,7 @@
 	} from '#lib/components/ui/index.js';
 	import { LIMITS } from '#lib/constants.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
-	import { authHref, leaveTo, secondFactorHref, ssoHref } from '#lib/utils/links.js';
+	import { authHref, leaveTo, secondFactorHref, ssoHref, withMethod } from '#lib/utils/links.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -72,9 +73,15 @@
 	let submitting = $state(false);
 	let redirecting = $state('');
 	let challenge = $state<CodeChallenge | null>(null);
-	/** Email or phone, where both are offered; phone alone where it is all there is. */
-	let method = $state<Method>('email');
+	/** Email or phone, where both are offered; phone alone where it is all there is.
+	    Read from the address, so a reload stays on the same tab. */
+	// svelte-ignore state_referenced_locally
+	let method = $state<Method>(data.method);
 	const usePhone = $derived(offerPhone && (method === 'phone' || !offerPassword));
+	/** Sign-up opens on the same tab. */
+	const registerHref = $derived(
+		authHref('/register', data.request, offerPhone ? method : undefined)
+	);
 	let phoneWaiting = $state<PhoneChallenge | null>(null);
 
 	/** Identifier first: the address, then how that address signs in. Every
@@ -139,6 +146,7 @@
 
 	function switchMethod(to: Method) {
 		method = to;
+		void replaceState(resolve(`login${withMethod(page.url, to)}`), page.state);
 		error = '';
 		notice = '';
 	}
@@ -303,6 +311,8 @@
 			<PhoneSignIn
 				request={data.request ?? ''}
 				channels={flow.phone_channels}
+				countries={flow.phone_countries}
+				defaultCountry={flow.phone_default_country}
 				{offerRemember}
 				application={app}
 				organization={data.organization}
@@ -439,7 +449,7 @@
 			{#if offerRegistration && !data.expired}
 				{t('login.no_account')}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href={authHref('/register', data.request)}>{t('login.create_one')}</a>
+				<a href={registerHref}>{t('login.create_one')}</a>
 			{/if}
 		{/snippet}
 	</AuthCard>

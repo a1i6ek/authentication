@@ -298,6 +298,46 @@ func TestLivePhoneSignUpAgreesToTheApplicationsTerms(t *testing.T) {
 	}
 }
 
+// With some countries ticked, a number from another is refused before any
+// code is sent, and the sign-in page is told which countries may.
+func TestLivePhoneCountriesNotAllowedAreRefused(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	s, st, sender := phoneService(t, nil, 0)
+
+	if _, err := st.UpdatePhoneSettings(ctx, func(settings *model.PhoneSettings) (bool, error) {
+		settings.Countries = []string{"KG", "KZ"}
+		settings.DefaultCountry = "KG"
+		return true, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	options, err := s.LoginOptions(ctx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(options.PhoneCountries, []string{"KG", "KZ"}) || options.PhoneDefaultCountry != "KG" {
+		t.Errorf("options = %v, %q; want KG and KZ, starting on KG", options.PhoneCountries, options.PhoneDefaultCountry)
+	}
+
+	for _, refused := range []string{"+79161234567", "+12025550123"} {
+		_, err := s.StartPhoneSignIn(ctx, PhoneStart{Phone: refused, Channel: model.PhoneTelegram}, authreq.Client{IP: "203.0.113.9"})
+		if !errors.Is(err, authreq.ErrPhoneCountryNotAllowed) {
+			t.Errorf("a number from %s = %v, want %v", model.PhoneCountry(refused), err, authreq.ErrPhoneCountryNotAllowed)
+		}
+	}
+	if sender.count() != 0 {
+		t.Errorf("%d codes were sent to numbers not allowed", sender.count())
+	}
+
+	// +7 is Russia's and Kazakhstan's: the plan tells them apart.
+	if _, err := s.StartPhoneSignIn(ctx, PhoneStart{Phone: "+77011234567", Channel: model.PhoneTelegram}, authreq.Client{IP: "203.0.113.9"}); err != nil {
+		t.Errorf("a Kazakh number = %v, want it sent", err)
+	}
+	start(t, s, number)
+}
+
 // Wrong codes are counted; once they are used up even the right one is
 // refused.
 func TestLivePhoneCodeGuessesAreCounted(t *testing.T) {

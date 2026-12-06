@@ -217,3 +217,60 @@ func TestUsernameBase(t *testing.T) {
 		}
 	}
 }
+
+func TestPhoneCountry(t *testing.T) {
+	tests := []struct{ number, want string }{
+		{"+996555123456", "KG"},
+		{"+79161234567", "RU"},
+		{"+77011234567", "KZ"},
+		{"+12025550123", "US"},
+		{"+14165550123", "CA"},
+		{"+999123456789", ""},
+	}
+	for _, tt := range tests {
+		if got := PhoneCountry(tt.number); got != tt.want {
+			t.Errorf("PhoneCountry(%s) = %q, want %q", tt.number, got, tt.want)
+		}
+	}
+}
+
+func TestPhoneSettingsAllowNumbersFromTheirCountries(t *testing.T) {
+	every := PhoneSettings{}
+	some := PhoneSettings{Countries: []string{"KG", "KZ"}}
+
+	for _, tt := range []struct {
+		settings PhoneSettings
+		number   string
+		want     bool
+	}{
+		{every, "+79161234567", true},
+		{some, "+996555123456", true},
+		{some, "+77011234567", true},
+		{some, "+79161234567", false},
+		{some, "+999123456789", false},
+	} {
+		if got := tt.settings.AllowsNumber(tt.number); got != tt.want {
+			t.Errorf("countries %v allow %s = %v, want %v", tt.settings.Countries, tt.number, got, tt.want)
+		}
+	}
+}
+
+func TestPhoneSettingsHoldCountriesToRealOnes(t *testing.T) {
+	for _, tt := range []struct {
+		name     string
+		settings PhoneSettings
+		valid    bool
+	}{
+		{"every country", PhoneSettings{WhatsAppLanguage: "en"}, true},
+		{"some, starting on one", PhoneSettings{WhatsAppLanguage: "en", Countries: []string{"KG", "RU"}, DefaultCountry: "RU"}, true},
+		{"a default with every country", PhoneSettings{WhatsAppLanguage: "en", DefaultCountry: "KG"}, true},
+		{"no such country", PhoneSettings{WhatsAppLanguage: "en", Countries: []string{"XX"}}, false},
+		{"lower case", PhoneSettings{WhatsAppLanguage: "en", Countries: []string{"kg"}}, false},
+		{"twice", PhoneSettings{WhatsAppLanguage: "en", Countries: []string{"KG", "KG"}}, false},
+		{"a default not allowed", PhoneSettings{WhatsAppLanguage: "en", Countries: []string{"KG"}, DefaultCountry: "RU"}, false},
+	} {
+		if err := tt.settings.Validate(); (err == nil) != tt.valid {
+			t.Errorf("%s: Validate() = %v, want valid %v", tt.name, err, tt.valid)
+		}
+	}
+}
