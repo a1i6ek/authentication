@@ -58,7 +58,7 @@ flowchart LR
     browser --> id
     browser --> console
     app -- "/oauth2/token, /oauth2/userinfo" --> id
-    id -- "/oauth2, /.well-known, /api/v1/account" --> api
+    id -- "/oauth2, /.well-known, /api/v1/account, /webhooks" --> api
     console -- "/api/v1/admin" --> api
     api --> db
     api --> redis

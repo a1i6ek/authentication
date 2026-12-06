@@ -6,7 +6,7 @@ import { readChoice, setChoice } from '#lib/utils/cookies.js';
 import { safeNext } from '#lib/utils/next.js';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = async ({ cookies, depends, fetch, locals, request, url }) => {
+export const load: LayoutServerLoad = async ({ cookies, depends, fetch, locals, url }) => {
 	depends(LANGUAGE_DEPENDENCY);
 
 	const asked = url.searchParams.get('lang') ?? undefined;
@@ -17,7 +17,7 @@ export const load: LayoutServerLoad = async ({ cookies, depends, fetch, locals, 
 
 	const language = chooseLanguage(
 		asked ?? readChoice(cookies, COOKIES.language, url),
-		preferred(url.searchParams.get('ui_locales'), request.headers.get('accept-language')),
+		preferred(url.searchParams.get('ui_locales')),
 		offered.languages.map((one) => one.code),
 		offered.default
 	);

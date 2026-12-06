@@ -274,3 +274,41 @@ func TestPhoneSettingsHoldCountriesToRealOnes(t *testing.T) {
 		}
 	}
 }
+
+func TestWhatsAppLanguageForThePagesLanguage(t *testing.T) {
+	settings := PhoneSettings{
+		WhatsAppLanguage:          "en_US",
+		WhatsAppTemplateLanguages: map[string]string{"ru": "ru", "ky": "ky_KG", "pt-BR": "pt_BR"},
+	}
+	for _, tt := range []struct{ page, want string }{
+		{"ru", "ru"},
+		{"ky", "ky_KG"},
+		{"ru-KZ", "ru"},
+		{"pt-BR", "pt_BR"},
+		{"pt", "en_US"},
+		{"en", "en_US"},
+		{"", "en_US"},
+	} {
+		if got := settings.WhatsAppLanguageFor(tt.page); got != tt.want {
+			t.Errorf("WhatsAppLanguageFor(%q) = %s, want %s", tt.page, got, tt.want)
+		}
+	}
+}
+
+func TestPhoneSettingsHoldTemplateLanguagesToCodes(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		languages map[string]string
+		valid     bool
+	}{
+		{"none", nil, true},
+		{"a page language and a template language", map[string]string{"ru": "ru", "pt-BR": "pt_BR"}, true},
+		{"a page language that is no code", map[string]string{"Russian": "ru"}, false},
+		{"a template language WhatsApp does not write", map[string]string{"ru": "ru-RU"}, false},
+	} {
+		settings := PhoneSettings{WhatsAppLanguage: "en", WhatsAppTemplateLanguages: tt.languages}
+		if err := settings.Validate(); (err == nil) != tt.valid {
+			t.Errorf("%s: Validate() = %v, want valid %v", tt.name, err, tt.valid)
+		}
+	}
+}

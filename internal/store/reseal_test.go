@@ -19,19 +19,20 @@ func TestEverySealedColumnIsResealed(t *testing.T) {
 	id := uuid.New()
 	base := model.Base{ID: id}
 	want := map[string]jose.Context{
-		"server_secrets.value":            model.ServerSecret{Name: "tag"}.ValueWhere(),
-		"signing_keys.private_key":        model.SigningKey{KID: "kid-1"}.PrivateKeyWhere(),
-		"social_providers.client_secret":  model.SocialProvider{Base: base}.ClientSecretWhere(),
-		"social_providers.private_key":    model.SocialProvider{Base: base}.PrivateKeyWhere(),
-		"sso_connections.client_secret":   model.SSOConnection{Base: base}.ClientSecretWhere(),
-		"sso_connections.sp_key":          model.SSOConnection{Base: base}.SPKeyWhere(),
-		"mail_settings.password":          model.MailSettings{Base: base}.PasswordWhere(),
-		"phone_settings.telegram_token":   model.PhoneSettings{Base: base}.TelegramTokenWhere(),
-		"phone_settings.whatsapp_token":   model.PhoneSettings{Base: base}.WhatsAppTokenWhere(),
-		"user_factors.secret":             model.UserFactor{Base: base}.SecretWhere(),
-		"admin_factors.secret":            model.AdminFactor{Base: base}.SecretWhere(),
-		"refresh_tokens.successor_sealed": model.RefreshToken{Base: base}.SuccessorWhere(),
-		"sso_logins.saml_response":        model.SAMLResponseWhere("relay-hash"),
+		"server_secrets.value":               model.ServerSecret{Name: "tag"}.ValueWhere(),
+		"signing_keys.private_key":           model.SigningKey{KID: "kid-1"}.PrivateKeyWhere(),
+		"social_providers.client_secret":     model.SocialProvider{Base: base}.ClientSecretWhere(),
+		"social_providers.private_key":       model.SocialProvider{Base: base}.PrivateKeyWhere(),
+		"sso_connections.client_secret":      model.SSOConnection{Base: base}.ClientSecretWhere(),
+		"sso_connections.sp_key":             model.SSOConnection{Base: base}.SPKeyWhere(),
+		"mail_settings.password":             model.MailSettings{Base: base}.PasswordWhere(),
+		"phone_settings.telegram_token":      model.PhoneSettings{Base: base}.TelegramTokenWhere(),
+		"phone_settings.whatsapp_token":      model.PhoneSettings{Base: base}.WhatsAppTokenWhere(),
+		"phone_settings.whatsapp_app_secret": model.PhoneSettings{Base: base}.WhatsAppAppSecretWhere(),
+		"user_factors.secret":                model.UserFactor{Base: base}.SecretWhere(),
+		"admin_factors.secret":               model.AdminFactor{Base: base}.SecretWhere(),
+		"refresh_tokens.successor_sealed":    model.RefreshToken{Base: base}.SuccessorWhere(),
+		"sso_logins.saml_response":           model.SAMLResponseWhere("relay-hash"),
 	}
 	keyOf := map[string]string{
 		"server_secrets": "tag", "signing_keys": "kid-1", "sso_logins": "relay-hash",

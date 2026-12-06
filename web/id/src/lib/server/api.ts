@@ -6,7 +6,8 @@ import { API_URL } from '$app/env/private';
  * host-only and nothing is cross-origin; this server passes them on. api's routing test
  * holds every route to this list.
  */
-const API_PATHS = ['/api/v1/account', '/oauth2', '/.well-known'];
+// /webhooks is posted by other services' servers (WhatsApp's), never a browser.
+const API_PATHS = ['/api/v1/account', '/oauth2', '/.well-known', '/webhooks'];
 
 // Headers about one connection rather than the request, which a proxy does not pass on.
 const HOP_BY_HOP = [

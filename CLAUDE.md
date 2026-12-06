@@ -127,7 +127,12 @@ every new case.
   per number per resend wait across every sign-in; the account is looked up
   only once the code is proved, and a new number makes one under the flow's
   and the application's registration rules, checked before the code is
-  spent. Numbers are E.164 (`model.NormalizePhone`), shown masked.
+  spent. Numbers are E.164 (`model.NormalizePhone`), shown masked. A code
+  goes in the page's language: WhatsApp's template in the language set for
+  it (`WhatsAppLanguageFor`); Telegram writes its own, in its app's.
+  WhatsApp's webhook (`phonehook`, `/webhooks/whatsapp`) takes a post only
+  signed with the app secret (sealed), answers Meta's check only with the
+  verify token (`phone.WebhookVerifyToken`), and keeps no number.
 - **Email is optional:** an account has an address, a number, or both
   (`chk_users_contact`). Name it with `Identifier()`, ask `ContactProved()`
   for a proved way in, and send mail only where `Email != ""`. A password
@@ -235,6 +240,10 @@ every new case.
   goes in all three (`TestEveryShippedLanguageTranslatesEverything`). The
   panel and the admin API are English only. Other languages are added in the
   panel; what it saves for a shipped one is stored only where it differs.
+  A sign-in page is in the reader's pick, else an application's
+  `ui_locales`, else the panel's default; never the browser's languages,
+  which would hide the default. The server resolves the same way
+  (`pageLanguage`) for what it sends.
 - **A panel page:** a folder in `src/routes/(panel)/` with `+page.ts`
   (`requirePermission`, the typed client in `lib/api/admin.ts`), query
   options in `lib/query/`, components in `lib/components/<feature>/`, and an

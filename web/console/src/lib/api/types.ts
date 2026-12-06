@@ -1195,15 +1195,27 @@ export type PhoneSettings = {
 	/** The country the sign-in page's number field starts on; "" to let the page choose. */
 	default_country: string;
 	has_telegram_token: boolean;
+	has_whatsapp_app_secret: boolean;
 	has_whatsapp_token: boolean;
 	telegram_enabled: boolean;
+	/** Where Meta posts the webhook: the id app's address, with /webhooks/whatsapp. */
+	whatsapp_callback_url: string;
 	whatsapp_enabled: boolean;
+	whatsapp_failed_at: string | null;
+	/** The last failure Meta reported, such as "131026 Message undeliverable"; "" for none. */
+	whatsapp_failure: string;
 	/** An approved authentication template's language, such as en or en_US. */
 	whatsapp_language: string;
 	/** The sending number's id in WhatsApp Manager, not the number itself. */
 	whatsapp_phone_number_id: string;
+	/** When the webhook last reported on a message; null before the first report. */
+	whatsapp_reported_at: string | null;
 	/** An approved authentication template with a copy-code button. */
 	whatsapp_template: string;
+	/** WhatsApp's template language for each sign-in page language, such as { ru: 'ru' }; others get whatsapp_language. */
+	whatsapp_template_languages: Record<string, string>;
+	/** What Meta's dashboard is given beside the callback URL. */
+	whatsapp_verify_token: string;
 };
 
 export type PhoneResponse = {
@@ -1216,15 +1228,20 @@ export type PhoneSettingsInput = {
 	default_country?: string;
 	telegram_enabled?: boolean;
 	telegram_token?: string;
+	whatsapp_app_secret?: string;
 	whatsapp_enabled?: boolean;
 	whatsapp_language?: string;
 	whatsapp_phone_number_id?: string;
 	whatsapp_template?: string;
+	/** Replaces the map whole; a page language left "" gets whatsapp_language. */
+	whatsapp_template_languages?: Record<string, string>;
 	whatsapp_token?: string;
 };
 
 export type PhoneTestInput = PhoneSettingsInput & {
 	channel: PhoneChannel;
+	/** The sign-in page's language to try, such as ru. */
+	language?: string;
 	phone: string;
 };
 

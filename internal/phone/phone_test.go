@@ -145,6 +145,20 @@ func TestASendThatFailsSaysWhoseItIs(t *testing.T) {
 	}
 }
 
+// The addresses the services document for their APIs: Telegram's dashboard,
+// gateway.telegram.org, answers 200 with a web page, so a send to it fails
+// with nothing to say why.
+func TestTheServicesAreReachedAtTheirAPIs(t *testing.T) {
+	for _, tt := range []struct{ name, got, want string }{
+		{"telegram", TelegramGatewayURL, "https://gatewayapi.telegram.org"}, // core.telegram.org/gateway/api
+		{"whatsapp", WhatsAppAPIURL, "https://graph.facebook.com/v23.0"},
+	} {
+		if tt.got != tt.want {
+			t.Errorf("%s = %s, want %s", tt.name, tt.got, tt.want)
+		}
+	}
+}
+
 type settingsStore struct{ settings model.PhoneSettings }
 
 func (s settingsStore) PhoneSettings(context.Context) (*model.PhoneSettings, error) {

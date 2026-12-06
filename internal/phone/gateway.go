@@ -112,7 +112,7 @@ func (c Channel) Send(ctx context.Context, channel model.PhoneChannel, msg Messa
 			PhoneNumberID: c.settings.WhatsAppPhoneNumberID,
 			Token:         token,
 			Template:      c.settings.WhatsAppTemplate,
-			Language:      c.settings.WhatsAppLanguage,
+			Language:      c.settings.WhatsAppLanguageFor(msg.Language),
 			BaseURL:       c.gateway.whatsAppURL,
 			Client:        c.gateway.client,
 		}.Send(ctx, msg)

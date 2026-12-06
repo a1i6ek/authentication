@@ -38,6 +38,7 @@ import (
 	"github.com/a1i6ek/authentication/internal/http/oauth"
 	"github.com/a1i6ek/authentication/internal/http/organization"
 	"github.com/a1i6ek/authentication/internal/http/otp"
+	"github.com/a1i6ek/authentication/internal/http/phonehook"
 	"github.com/a1i6ek/authentication/internal/http/phonesettings"
 	"github.com/a1i6ek/authentication/internal/http/profile"
 	"github.com/a1i6ek/authentication/internal/http/ratelimit"
@@ -72,7 +73,7 @@ const adminPrefix = "/api/v1/admin"
 // keep a router each, because each has its own cookies, origin, HSTS and rate
 // limits: which router a request gets decides all of them at once.
 func New(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (http.Handler, error) {
-	public, err := newPublic(cfg, log, provider, shared)
+	public, err := newPublic(cfg, st, sealer, log, provider, shared)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +97,7 @@ func split(public, adminRouter http.Handler) http.Handler {
 	})
 }
 
-func newPublic(cfg config.Config, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
+func newPublic(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog.Logger, provider *services.Provider, shared *cache.Redis) (*gin.Engine, error) {
 	r, err := engine(cfg, log, "public", cfg.Issuer)
 	if err != nil {
 		return nil, err
@@ -110,6 +111,7 @@ func newPublic(cfg config.Config, log *slog.Logger, provider *services.Provider,
 		twoStep: twostep.New(twostep.Deps{SignIn: provider.SignIn, Log: log}),
 		profile: profile.New(profile.Deps{SignIn: provider.SignIn, Log: log, SecureCookies: cfg.SecureUserCookies}),
 		steps:   steps.New(steps.Deps{OAuth: provider.OAuth, Log: log}),
+		hook:    phonehook.New(phonehook.Deps{Store: st, Sealer: sealer, Log: log}),
 		limit:   ratelimit.New(cfg.RateLimit).Shared(shared.SessionDB(), "public").Middleware(),
 		tokens:  ratelimit.New(cfg.RateLimit*TokenLimitMultiple).Shared(shared.SessionDB(), "token").Middleware(),
 		csrf:    csrf.New([]string{config.Origin(cfg.AccountURL)}),
@@ -153,7 +155,7 @@ func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog
 		flows:        flows.New(flows.Deps{Store: st, Audit: recorder, Log: log}),
 		languages:    languages.New(languages.Deps{Store: st, Audit: recorder, Log: log}),
 		mail:         mailsettings.New(mailsettings.Deps{Store: st, Sealer: sealer, Audit: recorder, Log: log}),
-		phone:        phonesettings.New(phonesettings.Deps{Store: st, Sealer: sealer, Gateway: phone.NewGateway(st, sealer, cfg.Phone.TelegramURL, cfg.Phone.WhatsAppURL), Audit: recorder, Log: log}),
+		phone:        phonesettings.New(phonesettings.Deps{Store: st, Sealer: sealer, Gateway: phone.NewGateway(st, sealer, cfg.Phone.TelegramURL, cfg.Phone.WhatsAppURL), CallbackURL: cfg.AccountURL + phonehook.Path, Audit: recorder, Log: log}),
 		otp:          otp.New(otp.Deps{Store: st, Audit: recorder, Log: log}),
 		apis:         apis.New(apis.Deps{Store: st, Audit: recorder, Log: log, Issuer: cfg.Issuer}),
 		activity:     activity.New(activity.Deps{Store: st, Log: log}),
@@ -197,6 +199,7 @@ type publicHandlers struct {
 	twoStep *twostep.Handler
 	profile *profile.Handler
 	steps   *steps.Handler
+	hook    *phonehook.Handler
 	limit   gin.HandlerFunc
 	tokens  gin.HandlerFunc
 	csrf    gin.HandlerFunc
@@ -273,6 +276,12 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 	// The organisation's logo, for the sign-in pages: anyone may see it, and
 	// the path is the provider's, which puts it in their addresses.
 	r.GET(authreq.PathOrganizationLogo, h.account.OrganizationLogo)
+
+	// Meta's WhatsApp webhook: posted from Meta's servers, so outside CSRF,
+	// and not rate limited, since a busy hour's reports come from few
+	// addresses. A post is taken only with the app secret's signature.
+	r.GET(phonehook.Path, h.hook.Verify)
+	r.POST(phonehook.Path, h.hook.Receive)
 
 	// Everything under /api/v1 is called by the id app with the user's
 	// session cookie, so it only takes changes from the id app's origin.

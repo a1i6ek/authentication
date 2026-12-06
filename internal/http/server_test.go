@@ -24,7 +24,7 @@ func testEngine() *gin.Engine {
 	cfg := config.Config{Addr: ":0", AccountURL: "http://localhost:5173"}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	r, err := newPublic(cfg, log, &services.Provider{}, nil)
+	r, err := newPublic(cfg, nil, nil, log, &services.Provider{}, nil)
 	if err != nil {
 		panic(err)
 	}
@@ -257,7 +257,7 @@ func TestForwardedForIsNotTrustedByDefault(t *testing.T) {
 func TestNewRefusesABadTrustedProxy(t *testing.T) {
 	cfg := config.Config{TrustedProxies: []string{"not an address"}}
 
-	if _, err := newPublic(cfg, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil); err == nil {
+	if _, err := newPublic(cfg, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), &services.Provider{}, nil); err == nil {
 		t.Error("New() accepted a trusted proxy that is not an address")
 	}
 }

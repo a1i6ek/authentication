@@ -16,6 +16,11 @@ type settingsRequest struct {
 	WhatsAppToken         *string `json:"whatsapp_token"`
 	WhatsAppTemplate      *string `json:"whatsapp_template"`
 	WhatsAppLanguage      *string `json:"whatsapp_language"`
+	// WhatsAppAppSecret is the Meta app's secret, kept like the tokens.
+	WhatsAppAppSecret *string `json:"whatsapp_app_secret"`
+	// WhatsAppTemplateLanguages replaces the map whole; a page language with
+	// "" is left out, so it gets the template language.
+	WhatsAppTemplateLanguages *map[string]string `json:"whatsapp_template_languages"`
 	// Countries replaces the list whole; [] lets every country.
 	Countries      *[]string `json:"countries" validate:"omitempty,max=250"`
 	DefaultCountry *string   `json:"default_country"`
@@ -26,6 +31,9 @@ type settingsRequest struct {
 type testRequest struct {
 	Phone   string `json:"phone"`
 	Channel string `json:"channel"`
+	// Language is the sign-in page's language to try: WhatsApp sends in the
+	// template language set for it.
+	Language string `json:"language"`
 
 	settingsRequest
 }
