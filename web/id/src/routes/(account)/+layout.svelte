@@ -60,11 +60,11 @@
 		}
 
 		.page {
-			grid-template-columns: 13rem minmax(0, var(--content-width));
+			grid-template-columns: 11rem minmax(0, var(--content-width));
 			justify-content: center;
 			align-items: start;
-			gap: var(--space-7);
-			padding-top: var(--space-6);
+			gap: var(--space-6);
+			padding-top: var(--space-5);
 		}
 	}
 </style>

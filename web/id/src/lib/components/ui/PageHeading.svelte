@@ -14,8 +14,7 @@
 
 <style>
 	h1 {
-		font-size: var(--font-size-2xl);
-		line-height: 1.2;
+		font: var(--font-heading-lg);
 	}
 
 	p {

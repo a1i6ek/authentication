@@ -23,14 +23,14 @@
 	}
 
 	.md {
-		width: 34px;
-		height: 34px;
-		font-size: var(--font-size-md);
+		width: 32px;
+		height: 32px;
+		font-size: var(--font-size-sm);
 	}
 
 	.lg {
-		width: 64px;
-		height: 64px;
-		font-size: var(--font-size-xl);
+		width: 48px;
+		height: 48px;
+		font-size: var(--font-size-lg);
 	}
 </style>

@@ -3,9 +3,7 @@
     "trouble": "Trouble signing in?",
     "language": "Language",
     "theme": "Switch theme",
-    "logo": "{name} logo",
-    "headline": "One account for every app here.",
-    "lede": "Sign in once, and every application you use here knows it is you. Your details stay in one place, under your control."
+    "logo": "{name} logo"
   },
   "legal": {
     "terms": "Terms of service",

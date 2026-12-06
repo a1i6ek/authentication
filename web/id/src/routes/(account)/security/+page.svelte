@@ -14,6 +14,10 @@
 <Stack gap="lg">
 	<PageHeading title={t('security.title')} description={t('security.subtitle')} />
 	<PasswordForm />
-	<TwoStepPanel twoStep={data.twoStep} timezone={data.timezone} />
+	<!-- Left out where the flow offers no second step and none is set up:
+	     there is nothing to do with it. -->
+	{#if data.twoStep.offered || data.twoStep.enabled}
+		<TwoStepPanel twoStep={data.twoStep} timezone={data.timezone} />
+	{/if}
 	<SessionList sessions={data.sessions} timezone={data.timezone} />
 </Stack>
