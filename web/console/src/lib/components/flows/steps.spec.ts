@@ -12,7 +12,11 @@ describe('a flow edited with switches', () => {
 	});
 
 	it('turns a step off', () => {
-		expect(withStep(NEW_FLOW.steps, 'social', false)).toEqual(['identifier', 'password']);
+		expect(withStep(NEW_FLOW.steps, 'social', false)).toEqual([
+			'identifier',
+			'email_code',
+			'password'
+		]);
 	});
 
 	it('a new flow saves once it is named', () => {
@@ -20,16 +24,27 @@ describe('a flow edited with switches', () => {
 		expect(problemsOf({ ...NEW_FLOW, name: 'Staff', slug: 'staff' })).toEqual([]);
 	});
 
-	it('nobody could sign in without a password, a phone number or another account', () => {
+	it('nobody could sign in without a code, a password, a phone number or another account', () => {
+		const draft = {
+			...NEW_FLOW,
+			name: 'x',
+			slug: 'x',
+			steps: withStep(['identifier'], 'totp', true)
+		};
+		expect(problemsOf(draft)).toContain(
+			'Turn on emailed codes, passwords, phone numbers or other accounts: without one, nobody can sign in.'
+		);
+	});
+
+	it('a flow of emailed codes alone signs people in', () => {
 		const draft = {
 			...NEW_FLOW,
 			name: 'x',
 			slug: 'x',
 			steps: withStep(['identifier'], 'email_code', true)
 		};
-		expect(problemsOf(draft)).toContain(
-			'Turn on passwords, phone numbers or other accounts: without one, nobody can sign in.'
-		);
+		expect(problemsOf(draft)).toEqual([]);
+		expect(methodsOf(draft.steps)).toEqual(['Emailed code']);
 	});
 
 	it('a flow of phone numbers alone signs people in', () => {

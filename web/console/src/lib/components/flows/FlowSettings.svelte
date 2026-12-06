@@ -221,16 +221,18 @@
 				bind:checked={draft.allow_sign_in}
 			/>
 			<SwitchField
-				label="Password"
-				description="Sign in with an email address and a password."
-				checked={has('password')}
-				onChange={(on) => toggle('password', on)}
-			/>
-			<SwitchField
 				label="Emailed code"
-				description="Sign in with a one-time code sent to the address; set on the One-time codes page."
+				description="Sign in, or sign up, with a one-time code emailed to the address: no password. Offered first when passwords are on too; set on the One-time codes page."
 				checked={has('email_code')}
 				onChange={(on) => toggle('email_code', on)}
+			/>
+			<SwitchField
+				label="Password"
+				description={has('email_code')
+					? 'Offered instead of the emailed code: “Sign in with a password”.'
+					: 'Sign in with an email address and a password.'}
+				checked={has('password')}
+				onChange={(on) => toggle('password', on)}
 			/>
 			<SwitchField
 				label="Phone number"
@@ -254,11 +256,11 @@
 		<Panel title="New accounts" icon="ri-user-add-line">
 			<SwitchField
 				label="Allow sign-ups"
-				description={has('password') || has('phone_code')
-					? 'People can make an account themselves, with a password or a phone number.'
-					: 'Needs passwords or phone numbers: a new account is made with one.'}
+				description={has('email_code') || has('password') || has('phone_code')
+					? 'People can make an account themselves, with an emailed code, a password or a phone number.'
+					: 'Needs emailed codes, passwords or phone numbers: a new account is made with one.'}
 				bind:checked={draft.allow_registration}
-				disabled={!has('password') && !has('phone_code')}
+				disabled={!has('email_code') && !has('password') && !has('phone_code')}
 			/>
 			<SwitchField
 				label="Send a verification email on sign-up"

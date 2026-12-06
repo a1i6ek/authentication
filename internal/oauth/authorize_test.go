@@ -115,10 +115,11 @@ func TestSessionMeetsTheApplicationsFlow(t *testing.T) {
 			want:    sessionSatisfied,
 		},
 		{
-			name:    "a flow with an emailed code, which a session cannot show it typed",
-			change:  func(f *model.LoginFlow) { f.Steps = append(f.Steps, model.StepEmailCode) },
-			session: made{verified: true, age: time.Minute},
-			want:    sessionSignInAgain,
+			// The code is a way in like the password, not a check after it.
+			name:    "a flow with an emailed code, and a session made with a password",
+			change:  func(*model.LoginFlow) {},
+			session: made{verified: true, age: time.Minute, methods: password},
+			want:    sessionSatisfied,
 		},
 		{
 			name:    "a flow that requires a second factor, and a session that passed one",
@@ -135,9 +136,9 @@ func TestSessionMeetsTheApplicationsFlow(t *testing.T) {
 		{
 			// Also a session from before sessions recorded the marker: its
 			// authenticator code reads the same, so it steps up once.
-			name:    "a password and an emailed code are not a second factor",
+			name:    "an emailed code is not a second factor",
 			change:  requiring,
-			session: made{verified: true, age: time.Hour, methods: []string{model.AMRPassword, model.AMROneTimeCode}},
+			session: made{verified: true, age: time.Hour, methods: []string{model.AMROneTimeCode}},
 			want:    sessionStepUp,
 		},
 		{

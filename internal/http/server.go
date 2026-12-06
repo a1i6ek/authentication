@@ -298,6 +298,7 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 		accounts.GET("/languages/:code", h.account.LanguageText)
 		accounts.GET("/applications/:client_id", h.account.Application)
 		accounts.POST("/login", h.limit, h.account.Login)
+		accounts.POST("/login/email", h.limit, h.account.StartEmail)
 		accounts.POST("/login/code", h.limit, h.account.Code)
 		accounts.POST("/login/code/resend", h.limit, h.account.ResendCode)
 		accounts.POST("/login/phone", h.limit, h.account.StartPhone)

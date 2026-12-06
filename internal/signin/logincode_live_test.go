@@ -80,7 +80,7 @@ func TestLiveCodesTypedAtOnceAreEachCounted(t *testing.T) {
 			for i := range codesAtOnce {
 				done.Go(func() {
 					start.Wait()
-					_, results[i] = s.SubmitLoginCode(ctx, handle, tt.typed(right, i), authreq.Client{})
+					_, results[i] = s.SubmitLoginCode(ctx, CodeCompletion{Handle: handle, Code: tt.typed(right, i)}, authreq.Client{})
 				})
 			}
 			start.Done()
@@ -116,7 +116,7 @@ func TestLiveCodesTypedAtOnceAreEachCounted(t *testing.T) {
 				t.Errorf("%d wrong codes cost %d guesses, want all %d", codesAtOnce, code.Attempts, settings.MaxAttempts)
 			}
 
-			if _, err := s.SubmitLoginCode(ctx, handle, right, authreq.Client{}); err == nil {
+			if _, err := s.SubmitLoginCode(ctx, CodeCompletion{Handle: handle, Code: right}, authreq.Client{}); err == nil {
 				t.Error("the right code signed in after the guesses were used up")
 			}
 		})
@@ -147,12 +147,12 @@ func waitingSignIn(t *testing.T, st *store.Store, settings *model.OTPSettings) (
 	waiting := &model.LoginCode{
 		HandleHash: handleHash,
 		CodeHash:   codeHash,
-		UserID:     user.ID,
+		Email:      user.Email,
 		SentAt:     now,
 		ExpiresAt:  now.Add(settings.Lifetime()),
 	}
-	if err := st.CreateLoginCode(ctx, waiting); err != nil {
-		t.Fatal(err)
+	if created, err := st.CreateLoginCode(ctx, waiting, settings.Resend()); err != nil || !created {
+		t.Fatalf("waiting for a code = %t, %v", created, err)
 	}
 
 	return user, handle, code

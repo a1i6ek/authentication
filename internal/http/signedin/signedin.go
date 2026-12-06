@@ -98,6 +98,7 @@ var problems = func() map[string]respond.Problem {
 		authreq.ErrCodeExpired.Code:                 http.StatusGone,
 		authreq.ErrCodeAttemptsUsed.Code:            http.StatusGone,
 		authreq.ErrCodeTooSoon.Code:                 http.StatusTooManyRequests,
+		authreq.ErrEmailCodeNotOffered.Code:         http.StatusForbidden,
 		authreq.ErrPhoneNotOffered.Code:             http.StatusForbidden,
 		authreq.ErrPhoneChannelUnavailable.Code:     http.StatusConflict,
 		authreq.ErrPhoneUndeliverable.Code:          http.StatusUnprocessableEntity,

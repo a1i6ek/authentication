@@ -76,7 +76,7 @@ func TestFlowRequestApplyToCreating(t *testing.T) {
 		{
 			name:    "a flow that asks for nothing",
 			request: flowRequest{Name: new("Open door"), Steps: new([]model.LoginStep{"identifier"})},
-			want:    "a flow must ask for at least one of: password, social, phone_code",
+			want:    "a flow must ask for at least one of: email_code, password, social, phone_code",
 		},
 		{
 			name:    "a session that lasts a year",

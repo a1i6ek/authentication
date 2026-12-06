@@ -21,7 +21,7 @@ var addressProofStatements = []string{
 	"DELETE FROM user_recovery_codes WHERE user_id = @user",
 	"DELETE FROM consents WHERE user_id = @user",
 	"DELETE FROM pending_sign_ins WHERE user_id = @user",
-	"UPDATE login_codes SET used_at = @at WHERE user_id = @user AND used_at IS NULL",
+	"UPDATE login_codes SET used_at = @at WHERE email = (SELECT email FROM users WHERE id = @user) AND used_at IS NULL",
 	"UPDATE device_authorizations SET status = @denied WHERE user_id = @user AND used_at IS NULL",
 }
 

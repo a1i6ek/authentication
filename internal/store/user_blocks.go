@@ -15,7 +15,7 @@ import (
 var unfinishedStatements = []string{
 	"UPDATE password_resets SET used_at = @at WHERE user_id = @user AND used_at IS NULL",
 	"UPDATE email_verifications SET used_at = @at WHERE user_id = @user AND used_at IS NULL",
-	"UPDATE login_codes SET used_at = @at WHERE user_id = @user AND used_at IS NULL",
+	"UPDATE login_codes SET used_at = @at WHERE email = (SELECT email FROM users WHERE id = @user) AND used_at IS NULL",
 	"DELETE FROM pending_sign_ins WHERE user_id = @user",
 }
 

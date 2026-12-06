@@ -56,8 +56,8 @@ const VersionTable = "schema_migrations"
 
 // ErrSquashedHistory is a database migrated by a history this server no
 // longer has: the migrations before v0.0.1 kept their versions in
-// goose_db_version, and the phone changes after it were folded into the
-// setup before they shipped (ADR 0022), so goose would either run nothing
+// goose_db_version, and the changes after it were folded into the setup
+// before they shipped (ADRs 0022, 0023), so goose would either run nothing
 // on a schema it does not know or run the setup over tables that exist.
 var ErrSquashedHistory = errors.New("this database was made by migrations that have since been squashed " +
 	"into one setup, and cannot be stepped forward: back it up and start the server on a new, empty " +
@@ -65,7 +65,7 @@ var ErrSquashedHistory = errors.New("this database was made by migrations that h
 
 // refuseSquashedHistory answers ErrSquashedHistory for a database from
 // before v0.0.1, one that has applied a version no migration here has, or
-// whose version 1 is from before the phone changes were folded into it.
+// whose version 1 is from before the latest fold.
 // A new database has neither versions table, and goose's own row is 0.
 func refuseSquashedHistory(db *gorm.DB) error {
 	var before, exists bool
@@ -94,12 +94,14 @@ func refuseSquashedHistory(db *gorm.DB) error {
 		}
 	}
 
-	// A version 1 from before the phone changes were folded into the setup
-	// (ADR 0022) is version 1 still, but lacks what the setup makes today:
-	// phone_settings tells the two apart.
+	// A version 1 from before a fold is version 1 still, but lacks what the
+	// setup makes today: the emailed code's address (ADR 0023), which no
+	// earlier setup has, tells them apart.
 	if slices.Contains(applied, 1) {
 		var folded bool
-		err = db.Raw(`SELECT to_regclass('phone_settings') IS NOT NULL`).Row().Scan(&folded)
+		err = db.Raw(`SELECT EXISTS (SELECT 1 FROM information_schema.columns
+			WHERE table_schema = current_schema() AND table_name = 'login_codes' AND column_name = 'email')`).
+			Row().Scan(&folded)
 		if err != nil {
 			return err
 		}

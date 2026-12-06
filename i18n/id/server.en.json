@@ -71,6 +71,7 @@
     "code_expired": "That code has expired. Sign in again to get a new one.",
     "code_attempts_used": "Too many wrong codes. Sign in again to get a new one.",
     "code_too_soon": "Wait a moment before asking for another code.",
+    "email_code_not_offered": "Signing in with an emailed code is not available here.",
     "phone_not_offered": "Signing in with a phone number is not available here.",
     "phone_invalid": "Enter the number with its country code, starting with +, such as +996 555 123 456.",
     "phone_channel_unavailable": "Codes can’t be sent that way just now. Choose another.",

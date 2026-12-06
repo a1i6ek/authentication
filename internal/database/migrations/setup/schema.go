@@ -75,16 +75,23 @@ CREATE TABLE mail_settings (
 CREATE UNIQUE INDEX idx_mail_settings_one_row ON mail_settings ((true));
 
 CREATE TABLE phone_settings (
-    id                       uuid         PRIMARY KEY,
-    created_at               timestamptz  NOT NULL,
-    updated_at               timestamptz  NOT NULL,
-    telegram_enabled         boolean      NOT NULL,
-    telegram_token           bytea,
-    whatsapp_enabled         boolean      NOT NULL,
-    whatsapp_phone_number_id varchar(64)  NOT NULL DEFAULT '',
-    whatsapp_token           bytea,
-    whatsapp_template        varchar(512) NOT NULL DEFAULT '',
-    whatsapp_language        varchar(16)  NOT NULL DEFAULT ''
+    id                           uuid         PRIMARY KEY,
+    created_at                   timestamptz  NOT NULL,
+    updated_at                   timestamptz  NOT NULL,
+    telegram_enabled             boolean      NOT NULL,
+    telegram_token               bytea,
+    whatsapp_enabled             boolean      NOT NULL,
+    whatsapp_phone_number_id     varchar(64)  NOT NULL DEFAULT '',
+    whatsapp_token               bytea,
+    whatsapp_template            varchar(512) NOT NULL DEFAULT '',
+    whatsapp_language            varchar(16)  NOT NULL DEFAULT '',
+    whatsapp_template_languages  jsonb        NOT NULL DEFAULT '{}',
+    whatsapp_app_secret          bytea,
+    whatsapp_reported_at         timestamptz,
+    whatsapp_failure             varchar(512) NOT NULL DEFAULT '',
+    whatsapp_failed_at           timestamptz,
+    countries                    jsonb        NOT NULL DEFAULT '[]',
+    default_country              varchar(2)   NOT NULL DEFAULT ''
 );
 CREATE UNIQUE INDEX idx_phone_settings_one_row ON phone_settings ((true));
 
@@ -266,18 +273,16 @@ CREATE TABLE login_codes (
     created_at  timestamptz NOT NULL,
     updated_at  timestamptz NOT NULL,
     handle_hash varchar(64) NOT NULL,
-    code_hash   varchar(64) NOT NULL,
-    user_id     uuid        NOT NULL,
-    request     varchar(64) NOT NULL DEFAULT '',
-    remember_me boolean     NOT NULL,
-    attempts    bigint      NOT NULL,
-    sent_at     timestamptz NOT NULL,
-    expires_at  timestamptz NOT NULL,
-    used_at     timestamptz,
-    CONSTRAINT fk_login_codes_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    code_hash   varchar(64)  NOT NULL,
+    email       varchar(255) NOT NULL,
+    request     varchar(64)  NOT NULL DEFAULT '',
+    attempts    bigint       NOT NULL,
+    sent_at     timestamptz  NOT NULL,
+    expires_at  timestamptz  NOT NULL,
+    used_at     timestamptz
 );
 CREATE INDEX idx_login_codes_expires_at ON login_codes (expires_at);
-CREATE INDEX idx_login_codes_user_id ON login_codes (user_id);
+CREATE INDEX idx_login_codes_email ON login_codes (email);
 CREATE UNIQUE INDEX idx_login_codes_handle_hash ON login_codes (handle_hash);
 
 CREATE TABLE phone_codes (
@@ -289,7 +294,6 @@ CREATE TABLE phone_codes (
     phone       varchar(20)  NOT NULL,
     channel     varchar(16)  NOT NULL,
     request     varchar(64)  NOT NULL DEFAULT '',
-    remember_me boolean      NOT NULL,
     attempts    bigint       NOT NULL,
     sent_at     timestamptz  NOT NULL,
     expires_at  timestamptz  NOT NULL,
@@ -305,7 +309,6 @@ CREATE TABLE passkey_logins (
     updated_at  timestamptz NOT NULL,
     handle_hash varchar(64) NOT NULL,
     request     varchar(64) NOT NULL DEFAULT '',
-    remember_me boolean     NOT NULL,
     ceremony    text        NOT NULL,
     expires_at  timestamptz NOT NULL,
     used_at     timestamptz
@@ -826,7 +829,6 @@ CREATE TABLE pending_sign_ins (
     handle_hash             varchar(64)  NOT NULL,
     user_id                 uuid         NOT NULL,
     request                 varchar(64)  NOT NULL DEFAULT '',
-    remember_me             boolean      NOT NULL,
     methods                 jsonb,
     passkey                 text         NOT NULL DEFAULT '',
     link_connection_id      uuid,

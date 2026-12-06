@@ -74,7 +74,10 @@ export const signIn = {
 	register: (body: RegisterInput) =>
 		request<SignedIn>('/account/register', { method: 'POST', body }),
 
-	code: (body: { handle: string; code: string }) =>
+	emailCode: (body: { request: string; email: string }) =>
+		request<{ code: CodeChallenge }>('/account/login/email', { method: 'POST', body }),
+
+	code: (body: { handle: string; code: string; accept_terms: boolean }) =>
 		request<SignedIn>('/account/login/code', { method: 'POST', body }),
 
 	resendCode: (body: { handle: string }) =>

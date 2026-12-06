@@ -68,6 +68,38 @@ func TestOnOneConnectionNamesWhatFailed(t *testing.T) {
 	}
 }
 
+// A statement in a changelog's transaction that fails says which change it
+// was part of.
+func TestRunNamesWhatFailed(t *testing.T) {
+	db := sql.OpenDB(refusingConnector{})
+	t.Cleanup(func() { _ = db.Close() })
+
+	tx, err := db.Begin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = tx.Rollback() })
+
+	err = run(tx, "add a column", "ALTER TABLE users ADD COLUMN x int")
+	if err == nil || !strings.Contains(err.Error(), "add a column") {
+		t.Errorf("= %v, want it to name what failed", err)
+	}
+}
+
+// refusingConnector connects, and refuses every statement.
+type refusingConnector struct{}
+
+func (refusingConnector) Connect(context.Context) (driver.Conn, error) { return refusingConn{}, nil }
+func (refusingConnector) Driver() driver.Driver                        { return nil }
+
+type refusingConn struct{}
+
+func (refusingConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New("refused") }
+func (refusingConn) Close() error                        { return nil }
+func (refusingConn) Begin() (driver.Tx, error)           { return refusingConn{}, nil }
+func (refusingConn) Commit() error                       { return nil }
+func (refusingConn) Rollback() error                     { return nil }
+
 // noConnection is a driver whose every connection fails.
 type noConnection struct{}
 

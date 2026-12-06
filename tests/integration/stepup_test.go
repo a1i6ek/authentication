@@ -269,11 +269,11 @@ func TestLiveARequiredSecondFactorIsAskedAtSignIn(t *testing.T) {
 	t.Parallel()
 
 	f := newOAuthFixture(t)
-	f.withSteps("identifier", "password", "email_code", "totp")
+	f.withSteps("identifier", "email_code", "password", "totp")
 	vault := f.requiringApp(t)
 
-	// A password and an emailed code: no mfa in the claim, and not enough
-	// for the application that requires a second factor.
+	// An emailed code: no mfa in the claim, and not enough for the
+	// application that requires a second factor.
 	owner := f.s.browser()
 	verifier, challenge := pkce(t)
 	login := owner.visit(f.authorizeURL(challenge, nil))
@@ -282,8 +282,8 @@ func TestLiveARequiredSecondFactorIsAskedAtSignIn(t *testing.T) {
 			Handle string `json:"handle"`
 		} `json:"code"`
 	}
-	owner.account(http.MethodPost, "/login", map[string]any{
-		"request": login.Query().Get("request"), "email": adaEmail, "password": adaPassword,
+	owner.account(http.MethodPost, "/login/email", map[string]any{
+		"request": login.Query().Get("request"), "email": adaEmail,
 	}, &held)
 	if held.Code == nil {
 		t.Fatal("the shop's sign-in did not wait for an emailed code")
@@ -297,8 +297,8 @@ func TestLiveARequiredSecondFactorIsAskedAtSignIn(t *testing.T) {
 	}
 	back, _ := url.Parse(signedIn.RedirectTo)
 	shop := f.exchange(codeBack(t, back, shopRedirect), verifier)
-	if got, want := amrOf(t, shop), []string{"pwd", "otp"}; !slices.Equal(got, want) {
-		t.Errorf("a password and an emailed code: amr = %v, want %v", got, want)
+	if got, want := amrOf(t, shop), []string{"otp"}; !slices.Equal(got, want) {
+		t.Errorf("an emailed code: amr = %v, want %v", got, want)
 	}
 
 	// That session has passed no factor of the account's own, which has
