@@ -316,7 +316,7 @@ func TestLiveARequiredSecondFactorIsAskedAtSignIn(t *testing.T) {
 	var setUp struct {
 		SecondFactor bool `json:"second_factor"`
 	}
-	fresh.signInAs(adaEmail, adaPassword, page(t, at, "/login"), false, &setUp)
+	fresh.signInAs(adaEmail, adaPassword, page(t, at, "/login"), &setUp)
 	if !setUp.SecondFactor {
 		t.Error("signing in without a factor did not wait for one to be set up")
 	}

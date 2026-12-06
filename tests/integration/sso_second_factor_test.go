@@ -391,7 +391,7 @@ func TestLiveAFirstLinkStillWaitsForTheAccountsFactor(t *testing.T) {
 	const email = "ada@acme.test"
 	f.makeUser(email, adaPassword, true)
 	owner := f.s.browser()
-	if status := owner.signInAs(email, adaPassword, "", false, nil); status != http.StatusOK {
+	if status := owner.signInAs(email, adaPassword, "", nil); status != http.StatusOK {
 		t.Fatalf("Ada's own sign-in = %d", status)
 	}
 	secret, _ := addAuthenticator(t, owner)

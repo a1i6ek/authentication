@@ -83,8 +83,7 @@ type PendingSignIn struct {
 
 	// Request is the authorization request the sign-in is for, "" for the
 	// account pages.
-	Request    string `gorm:"size:64;not null;default:''"`
-	RememberMe bool   `gorm:"not null"`
+	Request string `gorm:"size:64;not null;default:''"`
 	// Methods are what the sign-in has proved so far; the second factor
 	// adds its own.
 	Methods StringList `gorm:"type:jsonb;serializer:json"`
@@ -137,9 +136,8 @@ type PasskeyLogin struct {
 
 	HandleHash string `gorm:"size:64;uniqueIndex;not null"`
 	// Request is the authorization request it is for, "" for the account pages.
-	Request    string `gorm:"size:64;not null;default:''"`
-	RememberMe bool   `gorm:"not null"`
-	Ceremony   string `gorm:"type:text;not null"`
+	Request  string `gorm:"size:64;not null;default:''"`
+	Ceremony string `gorm:"type:text;not null"`
 
 	ExpiresAt time.Time `gorm:"not null;index"`
 	UsedAt    *time.Time

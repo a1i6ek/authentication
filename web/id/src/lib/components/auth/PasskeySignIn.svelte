@@ -11,7 +11,6 @@
 
 	type Props = {
 		request: string | null;
-		remember: boolean;
 		disabled?: boolean;
 		onsignedin: (result: SignedIn) => unknown;
 		onerror: (message: string) => void;
@@ -20,14 +19,7 @@
 		autofill?: boolean;
 	};
 
-	let {
-		request,
-		remember,
-		disabled = false,
-		onsignedin,
-		onerror,
-		autofill = false
-	}: Props = $props();
+	let { request, disabled = false, onsignedin, onerror, autofill = false }: Props = $props();
 
 	const t = useTranslator();
 
@@ -47,7 +39,7 @@
 
 		let picked = false;
 		try {
-			const offer = await signIn.beginPasskey({ request: request ?? '', remember });
+			const offer = await signIn.beginPasskey({ request: request ?? '' });
 			const response = await startAuthentication({
 				optionsJSON: offer.passkey,
 				useBrowserAutofill: true
@@ -68,7 +60,7 @@
 		signingIn = true;
 
 		try {
-			const offer = await signIn.beginPasskey({ request: request ?? '', remember });
+			const offer = await signIn.beginPasskey({ request: request ?? '' });
 
 			let response;
 			try {

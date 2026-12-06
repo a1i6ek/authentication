@@ -48,7 +48,7 @@ func TestLiveAllowingADeviceAsksForTheTerms(t *testing.T) {
 	}
 
 	b := f.s.browser()
-	if status := b.signInAs(adaEmail, adaPassword, "", false, nil); status != http.StatusOK {
+	if status := b.signInAs(adaEmail, adaPassword, "", nil); status != http.StatusOK {
 		t.Fatalf("signing in = %d", status)
 	}
 

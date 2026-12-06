@@ -212,7 +212,7 @@ func (s *Service) holdSSOLink(ctx context.Context, user *model.User, flow *model
 		return nil, err
 	}
 
-	return s.signin.Hold(ctx, user, request, true, nil, identity)
+	return s.signin.Hold(ctx, user, request, nil, identity)
 }
 
 func (s *Service) ssoBlocked(ctx context.Context, user *model.User, connection *model.SSOConnection, client authreq.Client) error {

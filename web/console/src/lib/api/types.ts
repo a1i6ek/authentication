@@ -892,6 +892,7 @@ export type LoginFlow = {
 	allow_email_change: boolean;
 	allow_password_reset: boolean;
 	allow_registration: boolean;
+	/** Keep sessions after the browser closes; off, they end with it. */
 	allow_remember_me: boolean;
 	allow_sign_in: boolean;
 	applications: number;

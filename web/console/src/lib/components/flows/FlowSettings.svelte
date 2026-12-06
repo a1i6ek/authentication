@@ -245,8 +245,8 @@
 				onChange={(on) => toggle('social', on)}
 			/>
 			<SwitchField
-				label="“Stay signed in”"
-				description="Offer to keep the session after the browser closes."
+				label="Keep people signed in"
+				description="Sessions last after the browser closes, until people sign out or the session lifetime ends, as on most sites. Off: every session ends when the browser closes, for shared or kiosk computers."
 				bind:checked={draft.allow_remember_me}
 			/>
 		</Panel>

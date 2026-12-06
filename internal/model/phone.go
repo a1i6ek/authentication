@@ -90,8 +90,6 @@ type PhoneCode struct {
 
 	Request string `gorm:"size:64;not null;default:''"`
 
-	RememberMe bool `gorm:"not null"`
-
 	// Attempts is how many codes have been typed, each counted before it is
 	// compared.
 	Attempts int `gorm:"not null"`

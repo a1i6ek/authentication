@@ -35,7 +35,6 @@ export type LoginOptions = {
 	allow_email_change: boolean;
 	allow_password_reset: boolean;
 	allow_registration: boolean;
-	allow_remember_me: boolean;
 	allow_sign_in: boolean;
 	/** How a code can be sent to a phone, in the order to offer them; empty without the phone step. */
 	phone_channels: PhoneChannel[];
@@ -235,7 +234,6 @@ export type RegisterInput = {
 	accept_terms: boolean;
 	email: string;
 	password: string;
-	remember: boolean;
 	/**
 	 * The application sign-in under way; left out on the account's own sign-in page, where the
 	 * default login flow decides.

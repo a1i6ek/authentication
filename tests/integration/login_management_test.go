@@ -30,27 +30,26 @@ func TestLiveLoginSwitchesDecideWhatIsAllowed(t *testing.T) {
 		"email": "ada@example.com", "password": "ada-password-1", "confirm_password": "ada-password-1",
 	}, nil)
 
-	login := func(b *browser, remember bool) (int, problemBody) {
+	login := func(b *browser) (int, problemBody, http.Header) {
 		var out problemBody
-		status := b.account(http.MethodPost, "/login", map[string]any{
-			"email": "ada@example.com", "password": "ada-password-1", "remember": remember,
-		}, &out)
+		status, header := b.accountWith(http.MethodPost, "/login", map[string]any{
+			"email": "ada@example.com", "password": "ada-password-1",
+		}, nil, &out)
 
-		return status, out
+		return status, out, header
 	}
 
 	// Closed: nobody gets in, and the pages are told so rather than being
 	// left to ask and be refused.
 	change(map[string]any{"allow_sign_in": false})
 
-	if status, out := login(s.browser(), false); status != http.StatusForbidden || out.Code != "sign_in_closed" {
+	if status, out, _ := login(s.browser()); status != http.StatusForbidden || out.Code != "sign_in_closed" {
 		t.Errorf("signing in through a closed flow = %d %+v, want sign_in_closed", status, out)
 	}
 
 	var options struct {
 		Login struct {
 			AllowSignIn      bool `json:"allow_sign_in"`
-			AllowRememberMe  bool `json:"allow_remember_me"`
 			AllowEmailChange bool `json:"allow_email_change"`
 		} `json:"login"`
 	}
@@ -60,17 +59,29 @@ func TestLiveLoginSwitchesDecideWhatIsAllowed(t *testing.T) {
 	}
 
 	// Open again, and the switches the pages read follow.
-	change(map[string]any{"allow_sign_in": true, "allow_remember_me": true, "allow_email_change": true})
+	change(map[string]any{"allow_sign_in": true, "allow_email_change": true})
 
 	s.public("/login-options", &options)
-	if !options.Login.AllowSignIn || !options.Login.AllowRememberMe || !options.Login.AllowEmailChange {
+	if !options.Login.AllowSignIn || !options.Login.AllowEmailChange {
 		t.Errorf("login options = %+v, want every switch on", options.Login)
 	}
 
-	// Remembered or not, the session is the same; what differs is how long
-	// the browser is told to hold its cookie.
+	// Whether a session outlives the browser is the flow's to say, with
+	// nothing asked on the page: kept by default, as most sites keep a
+	// sign-in, and for the browser's lifetime with the switch off.
+	for _, keep := range []bool{false, true} {
+		change(map[string]any{"allow_remember_me": keep})
+		status, out, header := login(s.browser())
+		if status != http.StatusOK {
+			t.Fatalf("signing in = %d %+v", status, out)
+		}
+		if kept, set := persistent(header); !set || kept != keep {
+			t.Errorf("allow_remember_me %t: the cookie set %t, kept past the browser %t", keep, set, kept)
+		}
+	}
+
 	remembered := s.browser()
-	if status, out := login(remembered, true); status != http.StatusOK {
+	if status, out, _ := login(remembered); status != http.StatusOK {
 		t.Fatalf("signing in = %d %+v", status, out)
 	}
 

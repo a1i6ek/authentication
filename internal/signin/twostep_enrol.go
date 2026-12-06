@@ -146,7 +146,7 @@ func (s *Service) finishEnrolment(ctx context.Context, owner factorOwner, curren
 		result, err = s.stepUp(ctx, current, pending.Request, proved, method, client)
 	} else {
 		methods := model.WithSecondFactor(pending.Methods, proved...)
-		result, err = s.openSession(ctx, owner.user, flow, pending.Request, pending.RememberMe, methods, client, "user.login")
+		result, err = s.openSession(ctx, owner.user, flow, pending.Request, methods, client, "user.login")
 	}
 	if err != nil {
 		return nil, err
