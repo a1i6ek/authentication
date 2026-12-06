@@ -108,7 +108,6 @@ describe('the sign-in pages are usable without seeing them', () => {
 		expectAccessible(PhoneSignIn, {
 			request: '',
 			channels: ['telegram', 'whatsapp'],
-			offerRemember: true,
 			application: null,
 			organization: null,
 			onsignedin: () => {}
@@ -118,7 +117,6 @@ describe('the sign-in pages are usable without seeing them', () => {
 		expectAccessible(PhoneSignIn, {
 			request: '',
 			channels: ['telegram'],
-			offerRemember: false,
 			application: null,
 			organization: { name: 'Acme', terms_url: 'https://acme.test/terms' } as never,
 			signUp: true,

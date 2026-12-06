@@ -80,7 +80,7 @@ func TestLiveADeviceIsAllowedOnlyAsItsFlowAsks(t *testing.T) {
 	userCode, poll := f.requiringDevice(t, vault)
 
 	b := f.s.browser()
-	if status := b.signInAs(adaEmail, adaPassword, "", false, nil); status != http.StatusOK {
+	if status := b.signInAs(adaEmail, adaPassword, "", nil); status != http.StatusOK {
 		t.Fatalf("signing in = %d", status)
 	}
 
@@ -150,7 +150,7 @@ func TestLiveARefreshEndsWhenItsFlowComesToRequireASecondFactor(t *testing.T) {
 	var held struct {
 		SecondFactor bool `json:"second_factor"`
 	}
-	strong.signInAs(adaEmail, adaPassword, page(t, strong.visit(f.authorizeURL(challenge, nil)), "/login"), false, &held)
+	strong.signInAs(adaEmail, adaPassword, page(t, strong.visit(f.authorizeURL(challenge, nil)), "/login"), &held)
 	status, to := answerSecondFactor(strong, map[string]any{"code": codeAt(t, secret, totp.Step(time.Now()))})
 	if status != http.StatusOK {
 		t.Fatalf("the second factor = %d %s", status, to)
@@ -187,11 +187,11 @@ func TestLiveNotNowAnswersTheApplication(t *testing.T) {
 	vault := f.requiringApp(t)
 
 	owner := f.s.browser()
-	if status := owner.signInAs(adaEmail, adaPassword, "", false, nil); status != http.StatusOK {
+	if status := owner.signInAs(adaEmail, adaPassword, "", nil); status != http.StatusOK {
 		t.Fatalf("signing in = %d", status)
 	}
 	other := f.s.browser()
-	other.signInAs(adaEmail, adaPassword, "", false, nil)
+	other.signInAs(adaEmail, adaPassword, "", nil)
 	secret, recoveryCodes := addAuthenticator(t, owner)
 
 	_, challenge := pkce(t)
@@ -235,7 +235,7 @@ func TestLiveNotNowAnswersTheApplication(t *testing.T) {
 	// Nor does the request: the application was told no, so signing in to it
 	// afresh gives it no code after all.
 	afresh := f.s.browser()
-	afresh.signInAs(adaEmail, adaPassword, request, false, nil)
+	afresh.signInAs(adaEmail, adaPassword, request, nil)
 	if status, code := answerSecondFactor(afresh, map[string]any{"code": recoveryCodes[0]}); code != "request_expired" {
 		t.Errorf("signing in to the request that was left = %d %s, want request_expired", status, code)
 	}
@@ -256,7 +256,7 @@ func TestLiveNotNowAnswersTheApplication(t *testing.T) {
 	// A step-up for a device has no application waiting at a redirect.
 	grace := f.s.browser()
 	f.makeUser("grace@example.com", adaPassword, true)
-	grace.signInAs("grace@example.com", adaPassword, "", false, nil)
+	grace.signInAs("grace@example.com", adaPassword, "", nil)
 	userCode, poll := f.requiringDevice(t, vault)
 	_, otherPoll := f.requiringDevice(t, vault)
 	grace.account(http.MethodPost, "/step-up", map[string]any{"user_code": userCode}, nil)
@@ -284,7 +284,7 @@ func TestLiveNotNowEndsASetup(t *testing.T) {
 	vault := f.requiringApp(t)
 
 	b := f.s.browser()
-	b.signInAs(adaEmail, adaPassword, "", false, nil)
+	b.signInAs(adaEmail, adaPassword, "", nil)
 	_, challenge := pkce(t)
 	page(t, b.visit(vault.authorizeURL(challenge, nil)), "/second-factor")
 	waiting := b.cookieOf(session.SecondFactorCookie, "/")
@@ -326,7 +326,7 @@ func TestLiveTwoSetupsAtOnceKeepOneFactor(t *testing.T) {
 			var held struct {
 				SecondFactor bool `json:"second_factor"`
 			}
-			b.signInAs(email, adaPassword, page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login"), false, &held)
+			b.signInAs(email, adaPassword, page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login"), &held)
 			if !held.SecondFactor {
 				t.Fatal("the sign-in did not wait for a factor to be set up")
 			}
@@ -397,7 +397,7 @@ func TestLiveADeviceStepUpNeedsAProvedAddress(t *testing.T) {
 	const email = "unproved@example.com"
 	f.makeUser(email, adaPassword, false)
 	b := f.s.browser()
-	if status := b.signInAs(email, adaPassword, "", false, nil); status != http.StatusOK {
+	if status := b.signInAs(email, adaPassword, "", nil); status != http.StatusOK {
 		t.Fatalf("signing in = %d", status)
 	}
 

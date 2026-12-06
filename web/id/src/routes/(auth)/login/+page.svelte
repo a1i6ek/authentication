@@ -28,7 +28,6 @@
 	import {
 		Alert,
 		Button,
-		Checkbox,
 		Form,
 		Note,
 		PageTitle,
@@ -59,15 +58,11 @@
 		offerPassword && flow.allow_registration && (app === null || app.allow_registration)
 	);
 	const closed = $derived(!flow.allow_sign_in);
-	const offerRemember = $derived(flow.allow_remember_me);
 
 	// The application may already know who is signing in (login_hint).
 	// svelte-ignore state_referenced_locally
 	let email = $state(data.signInRequest?.login_hint ?? '');
 	let password = $state('');
-	/** "Stay signed in": off by default, because the machine somebody is
-	    signing in on is not known to be theirs. */
-	let remember = $state(false);
 	let error = $state('');
 	let notice = $state('');
 	let submitting = $state(false);
@@ -220,8 +215,7 @@
 			const result = await signIn.login({
 				request: data.request ?? '',
 				email: email.trim(),
-				password,
-				remember
+				password
 			});
 
 			await arrive(result, next);
@@ -313,7 +307,6 @@
 				channels={flow.phone_channels}
 				countries={flow.phone_countries}
 				defaultCountry={flow.phone_default_country}
-				{offerRemember}
 				application={app}
 				organization={data.organization}
 				onsignedin={(result) => arrive(result, data.next)}
@@ -397,13 +390,6 @@
 					/>
 				</div>
 
-				{#if offerRemember}
-					<Checkbox bind:checked={remember} disabled={submitting}>
-						{t('login.remember')}
-						<span class="aside">{t('login.remember_hint')}</span>
-					</Checkbox>
-				{/if}
-
 				<Button type="submit" block loading={submitting} disabled={!canSubmit}>
 					{submitting ? t('login.submitting') : t('login.submit')}
 				</Button>
@@ -415,7 +401,6 @@
 		{#if offerPasskey && choosing && !usePhone}
 			<PasskeySignIn
 				request={data.request}
-				{remember}
 				disabled={submitting}
 				onsignedin={(result) => arrive(result, data.next)}
 				onerror={(message) => (error = message)}
@@ -456,12 +441,6 @@
 {/if}
 
 <style>
-	.aside {
-		display: block;
-		color: var(--color-text-hint);
-		font-size: var(--font-size-md);
-	}
-
 	.identity {
 		display: flex;
 		align-items: center;

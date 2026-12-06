@@ -18,7 +18,8 @@ type UserSession struct {
 	Methods   StringList `gorm:"type:jsonb;serializer:json"`
 	ExpiresAt time.Time  `gorm:"not null;index"`
 	// RememberMe is whether the cookie was kept past the browser's closing
-	// ("stay signed in"), so a step-up writes its new cookie the same way.
+	// (the flow's AllowRememberMe when it began), so a step-up writes its
+	// new cookie the same way.
 	RememberMe bool `gorm:"not null"`
 	RevokedAt  *time.Time
 	IP         string `gorm:"size:45;not null;default:''"`

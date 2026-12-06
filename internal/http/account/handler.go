@@ -208,7 +208,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	result, err := h.signin.SignIn(c.Request.Context(), req.Email, req.Password, req.Request, req.Remember, signedin.Client(c))
+	result, err := h.signin.SignIn(c.Request.Context(), req.Email, req.Password, req.Request, signedin.Client(c))
 	if err != nil {
 		h.fail(c, err, "signing a user in failed")
 		return
@@ -236,7 +236,6 @@ func (h *Handler) Register(c *gin.Context) {
 		FirstName:     req.FirstName,
 		LastName:      req.LastName,
 		AcceptedTerms: req.AcceptTerms,
-		Remember:      req.Remember,
 	}, signedin.Client(c))
 	if err != nil {
 		h.fail(c, err, "registering a user failed")
@@ -342,10 +341,9 @@ func (h *Handler) StartPhone(c *gin.Context) {
 	}
 
 	challenge, err := h.signin.StartPhoneSignIn(c.Request.Context(), signin.PhoneStart{
-		Request:  req.Request,
-		Phone:    req.Phone,
-		Channel:  model.PhoneChannel(req.Channel),
-		Remember: req.Remember,
+		Request: req.Request,
+		Phone:   req.Phone,
+		Channel: model.PhoneChannel(req.Channel),
 	}, signedin.Client(c))
 	if err != nil {
 		h.fail(c, err, "starting a phone sign-in failed")
@@ -810,7 +808,7 @@ func (h *Handler) BeginPasskey(c *gin.Context) {
 		return
 	}
 
-	offer, err := h.signin.BeginPasskeySignIn(c.Request.Context(), req.Request, req.Remember)
+	offer, err := h.signin.BeginPasskeySignIn(c.Request.Context(), req.Request)
 	if err != nil {
 		h.fail(c, err, "starting a passkey sign-in failed")
 		return

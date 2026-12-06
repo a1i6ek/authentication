@@ -102,7 +102,7 @@ func (s *Service) BlockedSession(ctx context.Context, token string) (bool, error
 	return user.IsBlocked, nil
 }
 
-func (s *Service) SignIn(ctx context.Context, email, password, request string, remember bool, client authreq.Client) (*SignInResult, error) {
+func (s *Service) SignIn(ctx context.Context, email, password, request string, client authreq.Client) (*SignInResult, error) {
 	// Domains that must use SSO are refused before any password check,
 	// revealing nothing about the account.
 	if err := s.SSORequiredFor(ctx, email); err != nil {
@@ -190,7 +190,7 @@ func (s *Service) SignIn(ctx context.Context, email, password, request string, r
 		return &SignInResult{ResetToken: token}, nil
 	}
 
-	return s.finishSignIn(ctx, user, flow, request, remember, []string{model.AMRPassword}, client, "user.login")
+	return s.finishSignIn(ctx, user, flow, request, []string{model.AMRPassword}, client, "user.login")
 }
 
 // finishSignIn ends a password or registration sign-in, holding it for the
@@ -201,20 +201,19 @@ func (s *Service) finishSignIn(
 	user *model.User,
 	flow *model.LoginFlow,
 	request string,
-	remember bool,
 	methods []string,
 	client authreq.Client,
 	action string,
 ) (*SignInResult, error) {
 	if !flow.Offers(model.StepEmailCode) {
-		return s.StartSession(ctx, user, flow, request, remember, methods, client, action)
+		return s.StartSession(ctx, user, flow, request, methods, client, action)
 	}
 
 	if flow.RequireVerifiedEmail && !user.ContactProved() {
-		return s.StartSession(ctx, user, flow, request, remember, methods, client, action)
+		return s.StartSession(ctx, user, flow, request, methods, client, action)
 	}
 
-	return s.sendLoginCode(ctx, user, request, remember, client)
+	return s.sendLoginCode(ctx, user, request, client)
 }
 
 // StartSession is where every way of signing in ends: the flow's checks, the
@@ -225,7 +224,6 @@ func (s *Service) StartSession(
 	user *model.User,
 	flow *model.LoginFlow,
 	request string,
-	remember bool,
 	methods []string,
 	client authreq.Client,
 	action string,
@@ -234,16 +232,16 @@ func (s *Service) StartSession(
 		return nil, err
 	}
 
-	held, err := s.holdForSecondFactor(ctx, user, request, remember, methods)
+	held, err := s.holdForSecondFactor(ctx, user, request, methods)
 	if err != nil || held != nil {
 		return held, err
 	}
 
 	if flow.RequireSecondFactor {
-		return s.holdForEnrolment(ctx, user, request, remember, methods, client)
+		return s.holdForEnrolment(ctx, user, request, methods, client)
 	}
 
-	return s.openSession(ctx, user, flow, request, remember, methods, client, action)
+	return s.openSession(ctx, user, flow, request, methods, client, action)
 }
 
 // StartFederatedSession is StartSession for single sign-on. What the provider
@@ -275,14 +273,14 @@ func (s *Service) StartFederatedSession(
 			s.ssoSecondFactorFellBack(ctx, user, connection, person, client)
 		}
 
-		held, err := s.holdForSecondFactor(ctx, user, request, true, methods)
+		held, err := s.holdForSecondFactor(ctx, user, request, methods)
 		if err != nil || held != nil {
 			return held, err
 		}
-		return s.holdForEnrolment(ctx, user, request, true, methods, client)
+		return s.holdForEnrolment(ctx, user, request, methods, client)
 	}
 
-	return s.openSession(ctx, user, flow, request, true, methods, client, "user.login")
+	return s.openSession(ctx, user, flow, request, methods, client, "user.login")
 }
 
 // ssoSecondFactorFellBack records a sign-in whose provider was trusted for
@@ -326,7 +324,6 @@ func (s *Service) openSession(
 	user *model.User,
 	flow *model.LoginFlow,
 	request string,
-	remember bool,
 	methods []string,
 	client authreq.Client,
 	action string,
@@ -347,9 +344,11 @@ func (s *Service) openSession(
 		AuthenticatedAt: now,
 		Methods:         methods,
 		ExpiresAt:       now.Add(time.Duration(flow.SessionLifetimeHours) * time.Hour),
-		RememberMe:      remember && flow.AllowRememberMe,
-		IP:              client.IP,
-		UserAgent:       model.Truncate(client.UserAgent, 255),
+		// Kept past the browser's closing, as most sites keep a sign-in,
+		// unless the flow ends sessions with the browser.
+		RememberMe: flow.AllowRememberMe,
+		IP:         client.IP,
+		UserAgent:  model.Truncate(client.UserAgent, 255),
 	}
 	if err := s.store.CreateUserSession(ctx, &record); err != nil {
 		return nil, err

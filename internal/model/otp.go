@@ -83,8 +83,6 @@ type LoginCode struct {
 
 	Request string `gorm:"size:64;not null;default:''"`
 
-	RememberMe bool `gorm:"not null"`
-
 	// Attempts is how many codes have been typed: every one is counted before
 	// it is compared, the right one included.
 	Attempts int `gorm:"not null"`

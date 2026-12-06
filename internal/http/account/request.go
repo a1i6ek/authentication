@@ -8,9 +8,6 @@ type loginRequest struct {
 	Request  string `json:"request" validate:"max=64"`
 	Email    string `json:"email" validate:"required,max=255"`
 	Password string `json:"password" validate:"required,max=128"`
-	// Remember is the "stay signed in" box. A flow that does not offer it
-	// ignores whatever is sent.
-	Remember bool `json:"remember"`
 }
 
 type registerRequest struct {
@@ -20,7 +17,6 @@ type registerRequest struct {
 	FirstName   string `json:"first_name" validate:"max=100"`
 	LastName    string `json:"last_name" validate:"max=100"`
 	AcceptTerms bool   `json:"accept_terms"`
-	Remember    bool   `json:"remember"`
 }
 
 // codeRequest is the body of POST /account/login/code: the handle the sign-in
@@ -37,10 +33,9 @@ type resendRequest struct {
 // phoneRequest is the body of POST /account/login/phone: the number typed,
 // and the channel picked to send its code by.
 type phoneRequest struct {
-	Request  string `json:"request" validate:"max=64"`
-	Phone    string `json:"phone" validate:"required,max=32"`
-	Channel  string `json:"channel" validate:"required,max=16"`
-	Remember bool   `json:"remember"`
+	Request string `json:"request" validate:"max=64"`
+	Phone   string `json:"phone" validate:"required,max=32"`
+	Channel string `json:"channel" validate:"required,max=16"`
 }
 
 // phoneCodeRequest is the code sent to the number, typed back; accept_terms
@@ -103,8 +98,7 @@ type secondFactorRequest struct {
 // passkeyStartRequest starts a sign-in with a passkey alone, for the sign-in
 // under way when there is one.
 type passkeyStartRequest struct {
-	Request  string `json:"request" validate:"max=64"`
-	Remember bool   `json:"remember"`
+	Request string `json:"request" validate:"max=64"`
 }
 
 // passkeyFinishRequest is the browser's answer, with the handle it was given.

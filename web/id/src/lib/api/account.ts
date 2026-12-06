@@ -68,7 +68,7 @@ export const signIn = {
 			{ fetch }
 		),
 
-	login: (body: { request: string; email: string; password: string; remember: boolean }) =>
+	login: (body: { request: string; email: string; password: string }) =>
 		request<SignedIn>('/account/login', { method: 'POST', body }),
 
 	register: (body: RegisterInput) =>
@@ -80,7 +80,7 @@ export const signIn = {
 	resendCode: (body: { handle: string }) =>
 		request<{ code: CodeChallenge }>('/account/login/code/resend', { method: 'POST', body }),
 
-	phone: (body: { request: string; phone: string; channel: PhoneChannel; remember: boolean }) =>
+	phone: (body: { request: string; phone: string; channel: PhoneChannel }) =>
 		request<{ phone: PhoneChallenge }>('/account/login/phone', { method: 'POST', body }),
 
 	phoneCode: (body: { handle: string; code: string; accept_terms: boolean }) =>
@@ -110,7 +110,7 @@ export const signIn = {
 	answerAgreements: (body: StepAnswer) =>
 		request<{ redirect_to: string }>('/account/agreements', { method: 'POST', body }),
 
-	beginPasskey: (body: { request: string; remember: boolean }) =>
+	beginPasskey: (body: { request: string }) =>
 		request<{ handle: string; passkey: PublicKeyCredentialRequestOptionsJSON }>(
 			'/account/login/passkey',
 			{ method: 'POST', body }

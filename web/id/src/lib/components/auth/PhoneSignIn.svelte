@@ -21,7 +21,6 @@
 		/** The countries whose numbers may sign in; empty for every one. */
 		countries?: string[];
 		defaultCountry?: string;
-		offerRemember: boolean;
 		application: Application | null;
 		organization: Organization | null;
 		/** The number the application already knows, if any. */
@@ -38,7 +37,6 @@
 		channels,
 		countries = [],
 		defaultCountry = '',
-		offerRemember,
 		application,
 		organization,
 		initial = '',
@@ -52,7 +50,6 @@
 	// svelte-ignore state_referenced_locally
 	let phone = $state(initial);
 	let phoneReady = $state(false);
-	let remember = $state(false);
 	let code = $state('');
 	let accepted = $state(false);
 	/** Signing in, a number with no account yet asks for the terms once its code is right. */
@@ -113,8 +110,7 @@
 			const { phone: next } = await signIn.phone({
 				request,
 				phone: phone.trim(),
-				channel,
-				remember
+				channel
 			});
 			wait(next);
 		} catch (err) {
@@ -272,13 +268,6 @@
 
 		{#if signUp}{@render details()}{/if}
 
-		{#if offerRemember}
-			<Checkbox bind:checked={remember} disabled={busy}>
-				{t('login.remember')}
-				<span class="aside">{t('login.remember_hint')}</span>
-			</Checkbox>
-		{/if}
-
 		<div class="channels">
 			{#each channels as channel, index (channel)}
 				<Button
@@ -324,12 +313,6 @@
 		flex-wrap: wrap;
 		justify-content: center;
 		gap: var(--space-1) var(--space-3);
-		font-size: var(--font-size-md);
-	}
-
-	.aside {
-		display: block;
-		color: var(--color-text-hint);
 		font-size: var(--font-size-md);
 	}
 </style>

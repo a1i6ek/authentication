@@ -210,7 +210,7 @@ func (s *Service) startSocialSession(
 	request string,
 	client authreq.Client,
 ) (*signin.SignInResult, error) {
-	result, err := s.signin.StartSession(ctx, user, flow, request, true, nil, client, "user.login")
+	result, err := s.signin.StartSession(ctx, user, flow, request, nil, client, "user.login")
 	if err != nil {
 		return nil, err
 	}

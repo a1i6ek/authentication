@@ -15,6 +15,15 @@ func (f *oauthFixture) withSteps(steps ...string) {
 	}, nil)
 }
 
+// keepSessions says whether the default flow keeps sessions past the
+// browser's closing.
+func (f *oauthFixture) keepSessions(keep bool) {
+	f.s.t.Helper()
+	f.super.must(http.StatusOK, http.MethodPatch, "/login-flows/"+defaultFlow(f.s.t, f.super), map[string]any{
+		"allow_remember_me": keep,
+	}, nil)
+}
+
 // allowUnverifiedAddresses lets the default flow sign in an address nobody
 // has proved, as an installation from before that was the default keeps
 // doing until an administrator turns it on.

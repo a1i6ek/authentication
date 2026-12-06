@@ -32,7 +32,7 @@ type PasskeyOffer struct {
 	Passkey *protocol.PublicKeyCredentialRequestOptions `json:"passkey"`
 }
 
-func (s *Service) BeginPasskeySignIn(ctx context.Context, request string, remember bool) (*PasskeyOffer, error) {
+func (s *Service) BeginPasskeySignIn(ctx context.Context, request string) (*PasskeyOffer, error) {
 	flow, err := s.FlowFor(ctx, request)
 	if err != nil {
 		return nil, err
@@ -59,7 +59,6 @@ func (s *Service) BeginPasskeySignIn(ctx context.Context, request string, rememb
 	login := model.PasskeyLogin{
 		HandleHash: hash,
 		Request:    request,
-		RememberMe: remember,
 		Ceremony:   string(encoded),
 		ExpiresAt:  s.now().Add(model.PasskeyLoginLifetime),
 	}
@@ -159,5 +158,5 @@ func (s *Service) FinishPasskeySignIn(ctx context.Context, handle string, respon
 	// the device, and the passkey is one of the account's own factors; what
 	// kind of key it is, its flags say.
 	methods := model.WithSecondFactor(nil, answerAMR(parsed)...)
-	return s.openSession(ctx, user, flow, login.Request, login.RememberMe, methods, client, "user.login")
+	return s.openSession(ctx, user, flow, login.Request, methods, client, "user.login")
 }

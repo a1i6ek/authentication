@@ -49,8 +49,6 @@
     "phone_new_account": "This number has no account yet. Agree to the terms to create one.",
     "closed_title": "Sign-ins are closed",
     "closed_body": "Nobody can sign in at the moment. Try again later, or ask whoever runs this service.",
-    "remember": "Stay signed in",
-    "remember_hint": "Leave this off on a shared computer.",
     "passkey": "Sign in with a passkey",
     "passkey_cancelled": "No passkey was used. Try again, or sign in another way.",
     "next": "Continue",

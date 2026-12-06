@@ -91,8 +91,7 @@
 				request: data.request ?? '',
 				email: email.trim(),
 				password,
-				accept_terms: accepted,
-				remember: data.login.allow_remember_me
+				accept_terms: accepted
 			});
 
 			await arrive(result);
@@ -219,7 +218,6 @@
 				channels={data.login.phone_channels}
 				countries={data.login.phone_countries}
 				defaultCountry={data.login.phone_default_country}
-				offerRemember={data.login.allow_remember_me}
 				application={app}
 				organization={data.organization}
 				signUp

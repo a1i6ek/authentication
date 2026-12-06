@@ -42,10 +42,9 @@ type PhoneChallenge struct {
 
 // PhoneStart is what the page sends to start a phone sign-in.
 type PhoneStart struct {
-	Request  string
-	Phone    string
-	Channel  model.PhoneChannel
-	Remember bool
+	Request string
+	Phone   string
+	Channel model.PhoneChannel
 }
 
 func (s *Service) StartPhoneSignIn(ctx context.Context, start PhoneStart, client authreq.Client) (*PhoneChallenge, error) {
@@ -104,7 +103,6 @@ func (s *Service) StartPhoneSignIn(ctx context.Context, start PhoneStart, client
 		Phone:      number,
 		Channel:    start.Channel,
 		Request:    start.Request,
-		RememberMe: start.Remember,
 		SentAt:     now,
 		ExpiresAt:  now.Add(settings.Lifetime()),
 	}
@@ -265,7 +263,7 @@ func (s *Service) SubmitPhoneCode(ctx context.Context, done PhoneCompletion, cli
 	}
 
 	methods := []string{model.AMROneTimeCode}
-	return s.StartSession(ctx, user, flow, waiting.Request, waiting.RememberMe, methods, client, "user.login")
+	return s.StartSession(ctx, user, flow, waiting.Request, methods, client, "user.login")
 }
 
 // phoneAccount is what a new account by phone gets beyond its number.

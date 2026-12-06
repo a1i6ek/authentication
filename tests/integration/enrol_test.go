@@ -72,10 +72,10 @@ func (b *browser) accountWith(method, path string, body any, header http.Header,
 
 // signInAs signs b in with a password, for the sign-in under way named by
 // request ("" for none), and decodes the answer.
-func (b *browser) signInAs(email, password, request string, remember bool, out any) int {
+func (b *browser) signInAs(email, password, request string, out any) int {
 	b.t.Helper()
 	return b.account(http.MethodPost, "/login", map[string]any{
-		"request": request, "email": email, "password": password, "remember": remember,
+		"request": request, "email": email, "password": password,
 	}, out)
 }
 
@@ -147,7 +147,7 @@ func TestLiveARequiredSecondFactorIsSetUpWhileSigningIn(t *testing.T) {
 	var waiting struct {
 		SecondFactor bool `json:"second_factor"`
 	}
-	b.signInAs(adaEmail, adaPassword, page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login"), false, &waiting)
+	b.signInAs(adaEmail, adaPassword, page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login"), &waiting)
 	if !waiting.SecondFactor {
 		t.Fatal("the sign-in did not wait for a factor to be set up")
 	}
@@ -242,7 +242,7 @@ func TestLiveARequiredSecondFactorIsSetUpWhileSigningIn(t *testing.T) {
 	// The next sign-in asks for that factor, and offers nothing to set up.
 	again := f.s.browser()
 	_, challenge = pkce(t)
-	again.signInAs(adaEmail, adaPassword, page(t, again.visit(vault.authorizeURL(challenge, nil)), "/login"), false, nil)
+	again.signInAs(adaEmail, adaPassword, page(t, again.visit(vault.authorizeURL(challenge, nil)), "/login"), nil)
 	again.account(http.MethodGet, "/login/second-factor", nil, &offer)
 	if offer.SecondFactor.Enrol {
 		t.Error("a sign-in by an account with a factor offered to set another up")
@@ -266,7 +266,7 @@ func TestLiveAPasskeyCanBeSetUpWhileSigningIn(t *testing.T) {
 
 	b := f.s.browser()
 	verifier, challenge := pkce(t)
-	b.signInAs(adaEmail, adaPassword, page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login"), false, nil)
+	b.signInAs(adaEmail, adaPassword, page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login"), nil)
 
 	key := newVirtualKey(t)
 	var begun struct {
@@ -311,19 +311,20 @@ func TestLiveASignedInPersonSetsUpAFactorInTheirSession(t *testing.T) {
 			email = "hopper@example.com"
 		}
 		f.makeUser(email, adaPassword, true)
+		f.keepSessions(remember)
 
 		owner := f.s.browser()
 		verifier, challenge := pkce(t)
 		var first struct {
 			RedirectTo string `json:"redirect_to"`
 		}
-		owner.signInAs(email, adaPassword, page(t, owner.visit(f.authorizeURL(challenge, nil)), "/login"), remember, &first)
+		owner.signInAs(email, adaPassword, page(t, owner.visit(f.authorizeURL(challenge, nil)), "/login"), &first)
 		back, _ := url.Parse(first.RedirectTo)
 		shop := f.exchange(codeBack(t, back, shopRedirect), verifier)
 		_, shopClaims := f.verifyJWT(shop.str("id_token"))
 
 		other := f.s.browser()
-		other.signInAs(email, adaPassword, "", false, nil)
+		other.signInAs(email, adaPassword, "", nil)
 
 		verifier, challenge = pkce(t)
 		page(t, owner.visit(vault.authorizeURL(challenge, nil)), "/second-factor")
@@ -380,8 +381,9 @@ func TestLiveASignedInPersonSetsUpAFactorInTheirSession(t *testing.T) {
 	}
 }
 
-// A step-up from a session made with "stay signed in" keeps its new cookie
-// as long; one made without, for the browser's lifetime.
+// A step-up from a session kept past the browser's closing keeps its new
+// cookie as long; one made while the flow ended sessions with the browser,
+// for the browser's lifetime, whatever the flow says by then.
 func TestLiveAStepUpKeepsStaySignedIn(t *testing.T) {
 	t.Parallel()
 
@@ -390,11 +392,13 @@ func TestLiveAStepUpKeepsStaySignedIn(t *testing.T) {
 	vault := f.requiringApp(t)
 
 	sessions := map[bool]*browser{true: f.s.browser(), false: f.s.browser()}
-	for remember, b := range sessions {
-		if status := b.signInAs(adaEmail, adaPassword, "", remember, nil); status != http.StatusOK {
+	for _, remember := range []bool{true, false} {
+		f.keepSessions(remember)
+		if status := sessions[remember].signInAs(adaEmail, adaPassword, "", nil); status != http.StatusOK {
 			t.Fatalf("signing in = %d", status)
 		}
 	}
+	f.keepSessions(true)
 	_, codes := addAuthenticator(t, sessions[true])
 
 	for i, remember := range []bool{true, false} {
@@ -433,7 +437,7 @@ func TestLiveSettingUpAFactorNeedsAProvedAddress(t *testing.T) {
 	_, challenge := pkce(t)
 	request := page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login")
 	var problem problemBody
-	if status := b.signInAs(email, adaPassword, request, false, fresh(&problem)); status != http.StatusForbidden || problem.Code != "email_not_verified" {
+	if status := b.signInAs(email, adaPassword, request, fresh(&problem)); status != http.StatusForbidden || problem.Code != "email_not_verified" {
 		t.Fatalf("signing in at an unproved address = %d %s, want email_not_verified", status, problem.Code)
 	}
 	link := linkIn(t, f.s.mail.waitFor(t, email, "/verify-email").Body, "/verify-email")
@@ -451,7 +455,7 @@ func TestLiveSettingUpAFactorNeedsAProvedAddress(t *testing.T) {
 	// requiring application sends the browser to sign in again, which sends
 	// the email, rather than to set a factor up.
 	signedIn := f.s.browser()
-	if status := signedIn.signInAs(email, adaPassword, "", false, nil); status != http.StatusOK {
+	if status := signedIn.signInAs(email, adaPassword, "", nil); status != http.StatusOK {
 		t.Fatalf("signing in to the account page = %d", status)
 	}
 	page(t, signedIn.visit(vault.authorizeURL(challenge, nil)), "/login")
@@ -468,7 +472,7 @@ func TestLiveEveryNewFactorIsMailedToTheAccount(t *testing.T) {
 	f.withSteps("identifier", "password", "totp")
 
 	owner := f.s.browser()
-	if status := owner.signInAs(adaEmail, adaPassword, "", false, nil); status != http.StatusOK {
+	if status := owner.signInAs(adaEmail, adaPassword, "", nil); status != http.StatusOK {
 		t.Fatalf("signing in = %d", status)
 	}
 
@@ -509,7 +513,7 @@ func TestLiveSetupWhileSigningInOnlyWhereAFactorIsRequired(t *testing.T) {
 	// nothing to set up.
 	addAuthenticator(t, b)
 	held := f.s.browser()
-	held.signInAs(adaEmail, adaPassword, page(t, held.visit(f.authorizeURL(challenge, nil)), "/login"), false, nil)
+	held.signInAs(adaEmail, adaPassword, page(t, held.visit(f.authorizeURL(challenge, nil)), "/login"), nil)
 	if status := held.account(http.MethodPost, "/login/second-factor/authenticator", nil, fresh(&problem)); problem.Code != "two_step_not_offered" {
 		t.Errorf("setup in a sign-in through a flow that only offers a factor = %d %s, want two_step_not_offered", status, problem.Code)
 	}
@@ -548,7 +552,7 @@ func TestLiveSetupWhileSigningInRefusesWhatItCannotTrust(t *testing.T) {
 		var held struct {
 			SecondFactor bool `json:"second_factor"`
 		}
-		b.signInAs(adaEmail, adaPassword, page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login"), false, &held)
+		b.signInAs(adaEmail, adaPassword, page(t, b.visit(vault.authorizeURL(challenge, nil)), "/login"), &held)
 		if !held.SecondFactor {
 			t.Fatal("the sign-in did not wait for a factor to be set up")
 		}
@@ -603,7 +607,7 @@ func TestLiveTwoStepIsOfferedWhereAFlowInUseHasIt(t *testing.T) {
 	f.withSteps("identifier", "password")
 
 	owner := f.s.browser()
-	if status := owner.signInAs(adaEmail, adaPassword, "", false, nil); status != http.StatusOK {
+	if status := owner.signInAs(adaEmail, adaPassword, "", nil); status != http.StatusOK {
 		t.Fatalf("signing in = %d", status)
 	}
 	offered := func() bool {

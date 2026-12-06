@@ -27,6 +27,9 @@ type LoginFlow struct {
 
 	AllowPasswordReset bool `gorm:"not null" json:"allow_password_reset"`
 
+	// AllowRememberMe keeps every session past the browser's closing, as most
+	// sites keep a sign-in, until it is signed out or its lifetime ends. Off,
+	// a session ends with the browser: for shared and kiosk computers.
 	AllowRememberMe bool `gorm:"not null" json:"allow_remember_me"`
 
 	VerifyEmailOnRegister bool `gorm:"not null" json:"verify_email_on_register"`
@@ -275,9 +278,6 @@ type PublicLoginOptions struct {
 	AllowRegistration  bool `json:"allow_registration"`
 	AllowPasswordReset bool `json:"allow_password_reset"`
 
-	// AllowRememberMe puts "stay signed in" beside the password.
-	AllowRememberMe bool `json:"allow_remember_me"`
-
 	// AllowEmailChange offers "change" beside the address on the account page.
 	AllowEmailChange bool `json:"allow_email_change"`
 
@@ -306,7 +306,6 @@ func (f LoginFlow) PublicOptions() PublicLoginOptions {
 		AllowSignIn:        f.AllowSignIn,
 		AllowRegistration:  f.AllowRegistration,
 		AllowPasswordReset: f.AllowPasswordReset,
-		AllowRememberMe:    f.AllowRememberMe,
 		AllowEmailChange:   f.AllowEmailChange,
 		PhoneChannels:      []PhoneChannel{},
 		PhoneCountries:     []string{},

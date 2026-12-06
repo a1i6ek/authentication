@@ -49,7 +49,6 @@ func (s *Service) sendLoginCode(
 	ctx context.Context,
 	user *model.User,
 	request string,
-	remember bool,
 	client authreq.Client,
 ) (*SignInResult, error) {
 	settings, err := s.store.OTPSettings(ctx)
@@ -73,7 +72,6 @@ func (s *Service) sendLoginCode(
 		CodeHash:   codeHash,
 		UserID:     user.ID,
 		Request:    request,
-		RememberMe: remember,
 		SentAt:     now,
 		ExpiresAt:  now.Add(settings.Lifetime()),
 	}
@@ -140,7 +138,7 @@ func (s *Service) SubmitLoginCode(ctx context.Context, handle, typed string, cli
 
 	// An emailed code only ever follows a password (finishSignIn).
 	methods := []string{model.AMRPassword, model.AMROneTimeCode}
-	return s.StartSession(ctx, user, flow, waiting.code.Request, waiting.code.RememberMe, methods, client, "user.login")
+	return s.StartSession(ctx, user, flow, waiting.code.Request, methods, client, "user.login")
 }
 
 func (s *Service) ResendLoginCode(ctx context.Context, handle string, client authreq.Client) (*CodeChallenge, error) {

@@ -109,26 +109,26 @@ type AuthenticatorSetup struct {
 
 // holdForSecondFactor keeps a sign-in waiting when the user has a second
 // factor, and returns nil when they have none.
-func (s *Service) holdForSecondFactor(ctx context.Context, user *model.User, request string, remember bool, methods []string) (*SignInResult, error) {
-	return s.Hold(ctx, user, request, remember, methods, nil)
+func (s *Service) holdForSecondFactor(ctx context.Context, user *model.User, request string, methods []string) (*SignInResult, error) {
+	return s.Hold(ctx, user, request, methods, nil)
 }
 
 // Hold is holdForSecondFactor with, for a first single sign-on link, the
 // identity to link once the factor is answered.
-func (s *Service) Hold(ctx context.Context, user *model.User, request string, remember bool, methods []string, link *model.SSOIdentity) (*SignInResult, error) {
+func (s *Service) Hold(ctx context.Context, user *model.User, request string, methods []string, link *model.SSOIdentity) (*SignInResult, error) {
 	has, err := s.store.HasUserFactor(ctx, user.ID)
 	if err != nil || !has {
 		return nil, err
 	}
 
-	return s.keepWaiting(ctx, user, request, remember, methods, link)
+	return s.keepWaiting(ctx, user, request, methods, link)
 }
 
 // holdForEnrolment keeps a sign-in waiting while a person without a second
 // factor sets one up, for a flow that requires one. Only at a proved
 // address: otherwise the verification email goes first, since whoever
 // registered an address nobody proved may not be its owner.
-func (s *Service) holdForEnrolment(ctx context.Context, user *model.User, request string, remember bool, methods []string, client authreq.Client) (*SignInResult, error) {
+func (s *Service) holdForEnrolment(ctx context.Context, user *model.User, request string, methods []string, client authreq.Client) (*SignInResult, error) {
 	if !user.IsEmailVerified {
 		if err := s.SendVerification(ctx, user, request, client); err != nil {
 			return nil, err
@@ -138,10 +138,10 @@ func (s *Service) holdForEnrolment(ctx context.Context, user *model.User, reques
 		return nil, authreq.ErrEmailNotVerified
 	}
 
-	return s.keepWaiting(ctx, user, request, remember, methods, nil)
+	return s.keepWaiting(ctx, user, request, methods, nil)
 }
 
-func (s *Service) keepWaiting(ctx context.Context, user *model.User, request string, remember bool, methods []string, link *model.SSOIdentity) (*SignInResult, error) {
+func (s *Service) keepWaiting(ctx context.Context, user *model.User, request string, methods []string, link *model.SSOIdentity) (*SignInResult, error) {
 	handle, hash, err := model.NewSecret()
 	if err != nil {
 		return nil, err
@@ -151,7 +151,6 @@ func (s *Service) keepWaiting(ctx context.Context, user *model.User, request str
 		HandleHash: hash,
 		UserID:     user.ID,
 		Request:    request,
-		RememberMe: remember,
 		Methods:    methods,
 		ExpiresAt:  s.now().Add(model.PendingSignInLifetime),
 	}
@@ -164,7 +163,7 @@ func (s *Service) keepWaiting(ctx context.Context, user *model.User, request str
 		return nil, err
 	}
 
-	return &SignInResult{SecondFactorHandle: handle, Request: request, Remember: remember}, nil
+	return &SignInResult{SecondFactorHandle: handle, Request: request}, nil
 }
 
 // HoldStepUp sends a signed-in browser to pass a second factor in the
@@ -413,14 +412,14 @@ func (s *Service) SubmitSecondFactor(ctx context.Context, handle string, current
 	}
 
 	methods := model.WithSecondFactor(pending.Methods, proved...)
-	return s.openSession(ctx, user, flow, pending.Request, pending.RememberMe, methods, client, "user.login")
+	return s.openSession(ctx, user, flow, pending.Request, methods, client, "user.login")
 }
 
 // stepUp adds a second factor to the session the browser has, under a new
 // token: a cookie seen before the factor is worth nothing after it. The
 // session keeps its id, so nothing issued in it ends, and its expiry, so a
 // step-up never makes it last longer. The new cookie is kept as the old one
-// was: past the browser's closing only if the session was "stay signed in".
+// was: past the browser's closing only if the session's was.
 func (s *Service) stepUp(ctx context.Context, current *Session, request string, proved []string, method string, client authreq.Client) (*SignInResult, error) {
 	token, hash, err := model.NewSecret()
 	if err != nil {
