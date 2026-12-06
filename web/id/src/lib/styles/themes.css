@@ -206,17 +206,8 @@
 	   sign-in step takes, the account's reading width and its bars. */
 	--app-radius: var(--ds-radius-xlarge);
 	--app-inset: 12px;
-	--auth-width: 26rem;
-
-	/* The sign-in pages' brand panel, beside the form from 56rem. */
-	--auth-panel-width: 34rem;
-	--auth-panel-surface: var(--ds-background-brand-bold);
-	--auth-panel-text: var(--ds-text-inverse);
-	--auth-panel-hint: color-mix(in srgb, var(--ds-text-inverse) 78%, transparent);
-	--auth-panel-line: color-mix(in srgb, var(--ds-text-inverse) 22%, transparent);
-	--auth-panel-glow: color-mix(in srgb, var(--ds-text-inverse) 10%, transparent);
-	--font-display: var(--font-weight-semibold) 32px / 40px var(--font-family-sans);
-	--account-width: 64rem;
+	--auth-width: 25rem;
+	--account-width: 60rem;
 	--content-width: 44rem;
 	--bar-height: 56px;
 	--tab-bar-height: 60px;

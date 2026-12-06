@@ -3,7 +3,7 @@
 	import { account, type TwoStep } from '#lib/api/index.js';
 	import { messageOf, useTranslator } from '#lib/i18n/index.js';
 	import { notify } from '#lib/state/toast.svelte.js';
-	import { Badge, Button, ItemList, ItemRow, Note, Panel } from '../ui/index.js';
+	import { Badge, Button, ItemList, ItemRow, Panel } from '../ui/index.js';
 	import AuthenticatorSetup from './AuthenticatorSetup.svelte';
 	import FactorRow from './FactorRow.svelte';
 	import PasskeyAdd from './PasskeyAdd.svelte';
@@ -119,78 +119,74 @@
 		<RecoveryCodeSheet codes={shown} ondone={() => (shown = [])} />
 	{/if}
 
-	{#if !twoStep.offered && !twoStep.enabled}
-		<Note size="sm">{t('security.two_step_not_offered')}</Note>
-	{:else}
-		<ItemList>
-			{#if twoStep.authenticator}
-				<FactorRow
-					factor={twoStep.authenticator}
-					icon="ri-smartphone-line"
-					name={t('security.authenticator_title')}
-					asksPassword={twoStep.asks_password}
-					{timezone}
-				/>
-			{:else if twoStep.offered}
-				<ItemRow
-					icon="ri-smartphone-line"
-					detail={t('security.authenticator_description')}
-					below={open === 'authenticator' ? authenticatorSetup : undefined}
-				>
-					{#snippet title()}{t('security.authenticator_title')}{/snippet}
-					{#snippet actions()}
-						{#if open !== 'authenticator'}
-							<Button variant="subtle" size="sm" onclick={() => start('authenticator')}>
-								{t('security.authenticator_set_up')}
-							</Button>
-						{/if}
-					{/snippet}
-				</ItemRow>
-			{/if}
+	<ItemList>
+		{#if twoStep.authenticator}
+			<FactorRow
+				factor={twoStep.authenticator}
+				icon="ri-smartphone-line"
+				name={t('security.authenticator_title')}
+				asksPassword={twoStep.asks_password}
+				{timezone}
+			/>
+		{:else if twoStep.offered}
+			<ItemRow
+				icon="ri-smartphone-line"
+				detail={t('security.authenticator_description')}
+				below={open === 'authenticator' ? authenticatorSetup : undefined}
+			>
+				{#snippet title()}{t('security.authenticator_title')}{/snippet}
+				{#snippet actions()}
+					{#if open !== 'authenticator'}
+						<Button variant="subtle" size="sm" onclick={() => start('authenticator')}>
+							{t('security.authenticator_set_up')}
+						</Button>
+					{/if}
+				{/snippet}
+			</ItemRow>
+		{/if}
 
-			{#each twoStep.passkeys as passkey (passkey.id)}
-				<FactorRow
-					factor={passkey}
-					icon="ri-fingerprint-line"
-					name={passkey.label || t('security.passkey_unnamed')}
-					asksPassword={twoStep.asks_password}
-					{timezone}
-				/>
-			{/each}
+		{#each twoStep.passkeys as passkey (passkey.id)}
+			<FactorRow
+				factor={passkey}
+				icon="ri-fingerprint-line"
+				name={passkey.label || t('security.passkey_unnamed')}
+				asksPassword={twoStep.asks_password}
+				{timezone}
+			/>
+		{/each}
 
-			{#if twoStep.offered}
-				<ItemRow
-					icon="ri-fingerprint-line"
-					detail={t('security.passkeys_description')}
-					below={open === 'passkey' ? passkeyAdd : undefined}
-				>
-					{#snippet title()}{t('security.passkeys_title')}{/snippet}
-					{#snippet actions()}
-						{#if open !== 'passkey'}
-							<Button variant="subtle" size="sm" onclick={() => start('passkey')}>
-								{t('security.passkey_add')}
-							</Button>
-						{/if}
-					{/snippet}
-				</ItemRow>
-			{/if}
+		{#if twoStep.offered}
+			<ItemRow
+				icon="ri-fingerprint-line"
+				detail={t('security.passkeys_description')}
+				below={open === 'passkey' ? passkeyAdd : undefined}
+			>
+				{#snippet title()}{t('security.passkeys_title')}{/snippet}
+				{#snippet actions()}
+					{#if open !== 'passkey'}
+						<Button variant="subtle" size="sm" onclick={() => start('passkey')}>
+							{t('security.passkey_add')}
+						</Button>
+					{/if}
+				{/snippet}
+			</ItemRow>
+		{/if}
 
-			{#if twoStep.enabled}
-				<ItemRow
-					icon="ri-key-line"
-					detail={t('security.recovery_left', { count: twoStep.recovery_codes_left })}
-					below={open === 'codes' ? codesCheck : undefined}
-				>
-					{#snippet title()}{t('security.recovery_title')}{/snippet}
-					{#snippet actions()}
-						{#if open !== 'codes'}
-							<Button variant="subtle" size="sm" onclick={() => (open = 'codes')}>
-								{t('security.recovery_new')}
-							</Button>
-						{/if}
-					{/snippet}
-				</ItemRow>
-			{/if}
-		</ItemList>
-	{/if}
+		{#if twoStep.enabled}
+			<ItemRow
+				icon="ri-key-line"
+				detail={t('security.recovery_left', { count: twoStep.recovery_codes_left })}
+				below={open === 'codes' ? codesCheck : undefined}
+			>
+				{#snippet title()}{t('security.recovery_title')}{/snippet}
+				{#snippet actions()}
+					{#if open !== 'codes'}
+						<Button variant="subtle" size="sm" onclick={() => (open = 'codes')}>
+							{t('security.recovery_new')}
+						</Button>
+					{/if}
+				{/snippet}
+			</ItemRow>
+		{/if}
+	</ItemList>
 </Panel>

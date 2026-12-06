@@ -73,35 +73,35 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: var(--space-2);
+		gap: var(--space-1);
 		margin-bottom: var(--space-5);
 	}
 
 	h1 {
-		font: var(--font-display);
-		letter-spacing: -0.02em;
+		font: var(--font-heading-xl);
+		letter-spacing: -0.01em;
 	}
 
 	.marked h1 {
-		margin-top: var(--space-3);
+		margin-top: var(--space-2);
 	}
 
 	.subtitle {
 		color: var(--color-text-hint);
-		font-size: var(--font-size-lg);
-		line-height: 1.45;
+		font: var(--font-body);
 		overflow-wrap: anywhere;
 	}
 
 	.body {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-4);
+		gap: var(--space-3);
 	}
 
 	.below {
-		margin-top: var(--space-5);
+		margin-top: var(--space-4);
 		color: var(--color-text-hint);
+		font: var(--font-body);
 	}
 
 	.below :global(a) {
@@ -111,9 +111,9 @@
 	.legal {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-4);
-		margin-top: var(--space-4);
-		font-size: var(--font-size-md);
+		gap: var(--space-1) var(--space-3);
+		margin-top: var(--space-3);
+		font: var(--font-body-sm);
 	}
 
 	.legal a {
@@ -124,13 +124,18 @@
 		color: var(--color-text);
 	}
 
+	/* From a tablet up: a card, centred, on the sunken page. */
 	@media (min-width: 40rem) {
 		.card {
-			padding: var(--space-6);
+			padding: var(--space-6) var(--space-5);
 			border: 1px solid var(--color-border);
 			border-radius: var(--app-radius);
 			background: var(--color-surface);
-			box-shadow: var(--ds-shadow-raised);
+		}
+
+		header {
+			align-items: center;
+			text-align: center;
 		}
 
 		.below {
@@ -139,22 +144,6 @@
 
 		.legal {
 			justify-content: center;
-		}
-	}
-
-	/* Beside the brand panel the form stands on the page itself. */
-	@media (min-width: 56rem) {
-		.card {
-			padding: 0;
-			border: 0;
-			background: none;
-			box-shadow: none;
-		}
-
-		.below,
-		.legal {
-			justify-content: flex-start;
-			text-align: start;
 		}
 	}
 </style>

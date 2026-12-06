@@ -54,7 +54,7 @@
 	.intro {
 		display: flex;
 		align-items: center;
-		gap: var(--space-4);
+		gap: var(--space-3);
 	}
 
 	.who {
@@ -66,8 +66,7 @@
 
 	h1 {
 		margin: 0;
-		font-size: var(--font-size-2xl);
-		line-height: 1.2;
+		font: var(--font-heading-lg);
 		overflow-wrap: anywhere;
 	}
 

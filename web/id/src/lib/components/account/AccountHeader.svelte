@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { signIn, type Organization, type PublicLanguage, type User } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
-	import { displayName, identifierOf } from '#lib/utils/format.js';
+	import { displayName } from '#lib/utils/format.js';
 	import { Brand, LanguagePicker, ThemeToggle } from '../layout/index.js';
 	import { Avatar, Button } from '../ui/index.js';
 
@@ -41,13 +41,7 @@
 		<div class="end">
 			<LanguagePicker {languages} current={language} />
 			<ThemeToggle />
-			<div class="who">
-				<Avatar {user} />
-				<span class="text">
-					<strong>{displayName(user)}</strong>
-					{#if displayName(user) !== identifierOf(user)}<span>{identifierOf(user)}</span>{/if}
-				</span>
-			</div>
+			<span class="who" title={displayName(user)}><Avatar {user} /></span>
 			<Button
 				variant="subtle"
 				size="sm"
@@ -100,38 +94,14 @@
 		min-width: 0;
 	}
 
+	/* Who is signed in is the avatar; the profile says the rest. */
 	.who {
 		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-width: 0;
 		padding: 0 var(--space-1);
 	}
 
-	/* On a phone the avatar says who is signed in; the name and address
-	   join it once there is room. */
-	.text,
 	.signout {
 		display: none;
-	}
-
-	.text {
-		flex-direction: column;
-		min-width: 0;
-		max-width: 14rem;
-		line-height: 1.25;
-	}
-
-	.text strong,
-	.text span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.text span {
-		color: var(--color-text-hint);
-		font-size: var(--font-size-md);
 	}
 
 	@media (min-width: 40rem) {
@@ -145,12 +115,6 @@
 
 		.signout {
 			display: inline;
-		}
-	}
-
-	@media (min-width: 56rem) {
-		.text {
-			display: flex;
 		}
 	}
 </style>
