@@ -33,6 +33,10 @@ func (p PhoneSettings) WhatsAppTokenWhere() jose.Context {
 	return jose.Bind("phone_settings", "whatsapp_token", p.ID)
 }
 
+func (p PhoneSettings) WhatsAppAppSecretWhere() jose.Context {
+	return jose.Bind("phone_settings", "whatsapp_app_secret", p.ID)
+}
+
 // SuccessorWhere is where a replaced refresh token keeps its successor:
 // bound to the replaced token's row, so a sealed value from anywhere else
 // put there does not open as a refresh token.

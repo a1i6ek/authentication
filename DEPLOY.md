@@ -43,7 +43,9 @@ git clone git@github.com:a1i6ek/authentication.git && cd authentication
 make docker-env public=https://id.example.com admin=https://admin.example.com
 $EDITOR compose.env          # your company (AUTH_ORGANIZATION_*), mail server
                              # (AUTH_SMTP_*) and phone channels (AUTH_TELEGRAM_*,
-                             # AUTH_WHATSAPP_*); the console takes over each once saved there
+                             # AUTH_WHATSAPP_*); the console takes over each once saved there.
+                             # WhatsApp's webhook is https://id.example.com/webhooks/whatsapp:
+                             # its verify token and app secret are on the console's Phone page
 
 make docker-up               # build and start; waits until everything is healthy
 ```

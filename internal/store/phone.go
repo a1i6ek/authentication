@@ -39,6 +39,30 @@ func (s *Store) UpdatePhoneSettings(ctx context.Context, change func(*model.Phon
 	return updateSettings(ctx, s, model.DefaultPhoneSettings, change)
 }
 
+// RecordWhatsAppReport notes that Meta's webhook reported at `at`, and the
+// failure it reported where there was one. Only these columns are written:
+// updated_at stays, since it says whether the panel has saved the settings
+// (Base.Saved). No row, nothing to note: nothing has been sent.
+func (s *Store) RecordWhatsAppReport(ctx context.Context, at time.Time, failure string) error {
+	columns := map[string]any{"whatsapp_reported_at": at}
+	if failure != "" {
+		columns["whatsapp_failure"] = firstRunes(failure, 512)
+		columns["whatsapp_failed_at"] = at
+	}
+
+	oldest := s.db.Model(&model.PhoneSettings{}).Select("id").Order("created_at").Limit(1)
+	return translate(s.db.WithContext(ctx).Model(&model.PhoneSettings{}).Where("id = (?)", oldest).UpdateColumns(columns).Error)
+}
+
+// firstRunes is at most n characters of text, never half of one.
+func firstRunes(text string, n int) string {
+	runes := []rune(text)
+	if len(runes) <= n {
+		return text
+	}
+	return string(runes[:n])
+}
+
 // UserByPhone finds the account with a number. A number is in E.164 form
 // already (model.NormalizePhone); no number finds nobody.
 func (s *Store) UserByPhone(ctx context.Context, phone string) (*model.User, error) {

@@ -39,6 +39,19 @@ func (s *Service) Languages(ctx context.Context) ([]PublicLanguage, string, erro
 	return languages, fallback.Code, nil
 }
 
+// pageLanguage is the language the sign-in page is shown in for a reader
+// whose choice is code: theirs where it is offered, else the default the
+// panel sets, as the id app picks it. "" only when the database cannot say.
+func (s *Service) pageLanguage(ctx context.Context, code string) string {
+	if language, err := s.store.Language(ctx, code); err == nil && language.IsEnabled {
+		return language.Code
+	}
+	if language, err := s.store.DefaultLanguage(ctx); err == nil {
+		return language.Code
+	}
+	return ""
+}
+
 // textIn is the sign-in pages' text in the language code names, or the
 // default when it is not offered, or the shipped English when the database
 // cannot say.

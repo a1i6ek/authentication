@@ -135,6 +135,20 @@ type PhoneSettings struct {
 	// button, and WhatsAppLanguage the language it was approved in.
 	WhatsAppTemplate string `gorm:"column:whatsapp_template;size:512;not null;default:''" json:"whatsapp_template"`
 	WhatsAppLanguage string `gorm:"column:whatsapp_language;size:16;not null;default:''" json:"whatsapp_language"`
+	// WhatsAppTemplateLanguages are the template's language for a sign-in
+	// page's language, such as ru for Russian pages: a code goes in the
+	// language of the page it was asked for on. A page language not listed
+	// gets WhatsAppLanguage.
+	WhatsAppTemplateLanguages map[string]string `gorm:"column:whatsapp_template_languages;type:jsonb;serializer:json;not null;default:'{}'" json:"whatsapp_template_languages"`
+	// WhatsAppAppSecret is the Meta app's secret, sealed. Meta signs every
+	// webhook with it (X-Hub-Signature-256); without it none is taken.
+	WhatsAppAppSecret []byte `gorm:"column:whatsapp_app_secret;type:bytea" json:"-"`
+	// WhatsAppReportedAt is when Meta's webhook last reported on a message,
+	// and WhatsAppFailure the last failure it reported, at WhatsAppFailedAt.
+	// Written by the webhook alone (store.RecordWhatsAppReport).
+	WhatsAppReportedAt *time.Time `gorm:"column:whatsapp_reported_at" json:"-"`
+	WhatsAppFailure    string     `gorm:"column:whatsapp_failure;size:512;not null;default:''" json:"-"`
+	WhatsAppFailedAt   *time.Time `gorm:"column:whatsapp_failed_at" json:"-"`
 
 	// Countries are the regions (ISO 3166-1 alpha-2, such as KG) whose
 	// numbers may sign in, in the order the number field lists them; empty
@@ -149,7 +163,7 @@ func (PhoneSettings) TableName() string {
 
 // DefaultPhoneSettings sends nothing: phone sign-in waits for a channel.
 func DefaultPhoneSettings() PhoneSettings {
-	return PhoneSettings{WhatsAppLanguage: "en", Countries: []string{}}
+	return PhoneSettings{WhatsAppLanguage: "en", WhatsAppTemplateLanguages: map[string]string{}, Countries: []string{}}
 }
 
 // AllowedCountries are the countries whose numbers may sign in, never nil:
@@ -159,6 +173,21 @@ func (p PhoneSettings) AllowedCountries() []string {
 		return []string{}
 	}
 	return p.Countries
+}
+
+// WhatsAppLanguageFor is the template language for a code asked for on a
+// page in pageLanguage: the one set for it, else for its base language (ru
+// for ru-KZ), else WhatsAppLanguage.
+func (p PhoneSettings) WhatsAppLanguageFor(pageLanguage string) string {
+	if language, set := p.WhatsAppTemplateLanguages[pageLanguage]; set {
+		return language
+	}
+	if base, _, found := strings.Cut(pageLanguage, "-"); found {
+		if language, set := p.WhatsAppTemplateLanguages[base]; set {
+			return language
+		}
+	}
+	return p.WhatsAppLanguage
 }
 
 // AllowsNumber says whether a number in E.164 form is from a country whose
@@ -182,6 +211,18 @@ func (p PhoneSettings) Validate() error {
 	}
 	if !whatsAppLanguage.MatchString(p.WhatsAppLanguage) {
 		return fmt.Errorf("whatsapp_language must be a language code WhatsApp knows, such as en or en_US")
+	}
+
+	if len(p.WhatsAppTemplateLanguages) > 50 {
+		return fmt.Errorf("whatsapp_template_languages holds at most 50 languages")
+	}
+	for page, language := range p.WhatsAppTemplateLanguages {
+		if !languageCodePattern.MatchString(page) {
+			return fmt.Errorf("whatsapp_template_languages: %q is not a page language such as ru", page)
+		}
+		if !whatsAppLanguage.MatchString(language) {
+			return fmt.Errorf("whatsapp_template_languages: %q is not a language WhatsApp knows, such as ru or en_US", language)
+		}
 	}
 
 	seen := map[string]bool{}

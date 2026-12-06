@@ -42,6 +42,9 @@ var (
 	Mail = counter("mail_total",
 		"Mail handed to the SMTP server, by outcome: sent or failed.",
 		"outcome")
+	PhoneReports = counter("phone_reports_total",
+		"Reports on codes sent, by channel and status: sent, delivered, read, failed or other.",
+		"channel", "status")
 	LogoutDeliveries = counter("logout_deliveries_total",
 		"Back-channel logout notices posted, by outcome: delivered, retrying or abandoned.",
 		"outcome")

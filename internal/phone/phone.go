@@ -17,10 +17,12 @@ import (
 	"github.com/a1i6ek/authentication/internal/model"
 )
 
-// The services' own addresses. Configuration may point elsewhere only for
-// tests (AUTH_TELEGRAM_GATEWAY_URL, AUTH_WHATSAPP_API_URL).
+// The services' own API addresses. Configuration may point elsewhere only
+// for tests (AUTH_TELEGRAM_GATEWAY_URL, AUTH_WHATSAPP_API_URL). Telegram's
+// API is gatewayapi.telegram.org; gateway.telegram.org is the account's
+// dashboard, where the token comes from, and answers with web pages.
 const (
-	TelegramGatewayURL = "https://gateway.telegram.org"
+	TelegramGatewayURL = "https://gatewayapi.telegram.org"
 	WhatsAppAPIURL     = "https://graph.facebook.com/v23.0"
 )
 
@@ -36,6 +38,10 @@ type Message struct {
 	// TTL is how long the code works, for a service that can remove the
 	// message once it no longer does.
 	TTL time.Duration
+	// Language is the sign-in page's, which picks WhatsApp's template
+	// language (PhoneSettings.WhatsAppLanguageFor). Telegram's gateway takes
+	// none: it writes in the language of the reader's Telegram app.
+	Language string
 }
 
 // ErrUndeliverable is a number the channel cannot reach: not on Telegram, or
@@ -194,7 +200,7 @@ func post(ctx context.Context, client *http.Client, url, token string, body, ans
 		return res.StatusCode, err
 	}
 	if err := json.Unmarshal(read, answer); err != nil {
-		return res.StatusCode, fmt.Errorf("status %d, and an answer that is not JSON", res.StatusCode)
+		return res.StatusCode, fmt.Errorf("status %d, and an answer that is not JSON (%s)", res.StatusCode, res.Header.Get("Content-Type"))
 	}
 
 	return res.StatusCode, nil

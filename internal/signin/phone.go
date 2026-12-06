@@ -79,13 +79,8 @@ func (s *Service) StartPhoneSignIn(ctx context.Context, start PhoneStart, client
 		return nil, authreq.ErrPhoneThrottled
 	}
 
-	phoneSettings, err := s.store.PhoneSettings(ctx)
-	if err != nil {
+	if err := s.countryAllowed(ctx, number, client); err != nil {
 		return nil, err
-	}
-	if !phoneSettings.AllowsNumber(number) {
-		s.authreq.Record(ctx, nil, number, "user.phone_code_blocked", client, map[string]any{"reason": "country not allowed"})
-		return nil, authreq.ErrPhoneCountryNotAllowed
 	}
 
 	settings, err := s.store.OTPSettings(ctx)
@@ -142,6 +137,10 @@ func (s *Service) ResendPhoneCode(ctx context.Context, handle string, channel mo
 
 	channels, err := s.phoneChannels(ctx, channel)
 	if err != nil {
+		return nil, err
+	}
+	// The countries may have narrowed since the first code went.
+	if err := s.countryAllowed(ctx, waiting.Phone, client); err != nil {
 		return nil, err
 	}
 
@@ -369,6 +368,20 @@ func (s *Service) phoneChannels(ctx context.Context, channel model.PhoneChannel)
 	return channels, nil
 }
 
+// countryAllowed refuses a number from a country the panel has not let sign
+// in, before anything is sent to it.
+func (s *Service) countryAllowed(ctx context.Context, number string, client authreq.Client) error {
+	settings, err := s.store.PhoneSettings(ctx)
+	if err != nil {
+		return err
+	}
+	if !settings.AllowsNumber(number) {
+		s.authreq.Record(ctx, nil, number, "user.phone_code_blocked", client, map[string]any{"reason": "country not allowed"})
+		return authreq.ErrPhoneCountryNotAllowed
+	}
+	return nil
+}
+
 // sendPhoneCode sends while the person waits, so a number the channel
 // cannot reach is said at once and the other channel can be picked.
 func (s *Service) sendPhoneCode(ctx context.Context, waiting model.PhoneCode, code string, client authreq.Client) error {
@@ -376,6 +389,8 @@ func (s *Service) sendPhoneCode(ctx context.Context, waiting model.PhoneCode, co
 		To:   waiting.Phone,
 		Code: code,
 		TTL:  waiting.ExpiresAt.Sub(waiting.SentAt),
+		// The page's language, so the code reads like the page it was asked on.
+		Language: s.pageLanguage(ctx, client.Language),
 	})
 
 	var failure *phone.Failure

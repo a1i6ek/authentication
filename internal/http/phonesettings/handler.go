@@ -22,22 +22,38 @@ type Handler struct {
 	store   *store.Store
 	sealer  *jose.Sealer
 	gateway *phone.Gateway
-	audit   audit.Recorder
-	log     *slog.Logger
+	// callbackURL is where Meta posts the WhatsApp webhook.
+	callbackURL string
+	audit       audit.Recorder
+	log         *slog.Logger
 }
 
 // Deps are what the handler is built from. Gateway sends the test code, by
-// the addresses configuration gives.
+// the addresses configuration gives; CallbackURL is where Meta posts the
+// WhatsApp webhook.
 type Deps struct {
-	Store   *store.Store
-	Sealer  *jose.Sealer
-	Gateway *phone.Gateway
-	Audit   audit.Recorder
-	Log     *slog.Logger
+	Store       *store.Store
+	Sealer      *jose.Sealer
+	Gateway     *phone.Gateway
+	CallbackURL string
+	Audit       audit.Recorder
+	Log         *slog.Logger
 }
 
 func New(deps Deps) *Handler {
-	return &Handler{store: deps.Store, sealer: deps.Sealer, gateway: deps.Gateway, audit: deps.Audit, log: deps.Log}
+	return &Handler{
+		store:       deps.Store,
+		sealer:      deps.Sealer,
+		gateway:     deps.Gateway,
+		callbackURL: deps.CallbackURL,
+		audit:       deps.Audit,
+		log:         deps.Log,
+	}
+}
+
+// hook is what Meta's dashboard is given for the WhatsApp webhook.
+func (h *Handler) hook() webhook {
+	return webhook{callbackURL: h.callbackURL, verifyToken: phone.WebhookVerifyToken(h.sealer)}
 }
 
 // Get returns the phone settings, without their tokens.
@@ -48,7 +64,7 @@ func (h *Handler) Get(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, newResponse(*settings))
+	c.JSON(http.StatusOK, newResponse(*settings, h.hook()))
 }
 
 // Update changes the settings; omitted fields stay, tokens included.
@@ -75,7 +91,7 @@ func (h *Handler) Update(c *gin.Context) {
 		h.audit.RecordWith(c, "phone.settings_updated", targetType, targetID, map[string]any{"fields": changed})
 	}
 
-	c.JSON(http.StatusOK, newResponse(*settings))
+	c.JSON(http.StatusOK, newResponse(*settings, h.hook()))
 }
 
 // testCodeLifetime is what the test message says its code lasts; nothing
@@ -143,7 +159,7 @@ func (h *Handler) Test(c *gin.Context) {
 	}
 
 	err = h.gateway.With(trying, &phone.Tokens{Telegram: req.TelegramToken, WhatsApp: req.WhatsAppToken}).
-		Send(c.Request.Context(), channel, phone.Message{To: to, Code: code, TTL: testCodeLifetime})
+		Send(c.Request.Context(), channel, phone.Message{To: to, Code: code, TTL: testCodeLifetime, Language: req.Language})
 	masked := model.MaskPhone(to)
 	if err != nil {
 		// What the service said is the point of the test, so it is given

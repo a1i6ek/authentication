@@ -130,12 +130,13 @@ export function useTranslator(): Translate {
 }
 
 /** The languages an application asked for (OpenID Connect `ui_locales`,
- *  space-separated, most wanted first) ahead of the browser's: a reader's
- *  own choice still comes before both. */
-export function preferred(uiLocales: string | null, accepted: string | null): string | null {
+ *  space-separated, most wanted first), as chooseLanguage reads them. The
+ *  browser's own languages are not asked: nearly every browser lists
+ *  English, which would hide the default the panel sets. A reader's own
+ *  choice still comes first, and the picker is on every page. */
+export function preferred(uiLocales: string | null): string | null {
 	const asked = (uiLocales ?? '').trim().split(/\s+/).filter(Boolean);
-	const all = [...asked, ...(accepted ? [accepted] : [])].join(', ');
-	return all === '' ? null : all;
+	return asked.length === 0 ? null : asked.join(', ');
 }
 
 export function chooseLanguage(

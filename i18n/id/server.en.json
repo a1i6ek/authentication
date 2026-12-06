@@ -96,6 +96,8 @@
     "account_scope_missing": "This access token needs the {scope} scope.",
     "organization_logo_not_found": "There is no logo.",
     "step_up_required": "This application asks for two-step verification in this session first.",
-    "agreements_required": "Accept the terms to allow this device."
+    "agreements_required": "Accept the terms to allow this device.",
+    "webhook_not_verified": "The webhook's verify token does not match.",
+    "webhook_signature_invalid": "The webhook is not signed with the app's secret."
   }
 }

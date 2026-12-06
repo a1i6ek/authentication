@@ -407,9 +407,31 @@ describe('the panel is usable without seeing it', () => {
 					whatsapp_phone_number_id: '',
 					whatsapp_template: '',
 					countries: ['KG', 'KZ'],
-					default_country: 'KG'
+					default_country: 'KG',
+					has_whatsapp_app_secret: true,
+					whatsapp_callback_url: 'https://id.example.com/webhooks/whatsapp',
+					whatsapp_verify_token: 'b0RCkJm2p3xQ9vTtq1Hk3uK8Zr5Yw2Nn4Lc7Ae6Sd1F',
+					whatsapp_reported_at: '2026-12-07T10:00:00Z',
+					whatsapp_failure: '131026 Message undeliverable',
+					whatsapp_failed_at: '2026-12-07T10:00:00Z',
+					whatsapp_template_languages: { ru: 'ru' }
 				}
-			}
+			},
+			languages: [
+				{ code: 'en', name: 'English', is_default: true },
+				{ code: 'ru', name: 'Russian', is_default: false }
+			].map((language) => ({
+				...language,
+				apps: ['id' as const],
+				base: false,
+				built_in: true,
+				coverage: {},
+				is_enabled: true,
+				missing: {},
+				native_name: language.name,
+				position: 0,
+				updated_at: '2026-12-07T10:00:00Z'
+			}))
 		}));
 
 	it('the countries a number may be from', () =>

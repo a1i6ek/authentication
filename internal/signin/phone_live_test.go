@@ -332,10 +332,27 @@ func TestLivePhoneCountriesNotAllowedAreRefused(t *testing.T) {
 	}
 
 	// +7 is Russia's and Kazakhstan's: the plan tells them apart.
-	if _, err := s.StartPhoneSignIn(ctx, PhoneStart{Phone: "+77011234567", Channel: model.PhoneTelegram}, authreq.Client{IP: "203.0.113.9"}); err != nil {
-		t.Errorf("a Kazakh number = %v, want it sent", err)
+	kazakh, err := s.StartPhoneSignIn(ctx, PhoneStart{Phone: "+77011234567", Channel: model.PhoneTelegram}, authreq.Client{IP: "203.0.113.9"})
+	if err != nil {
+		t.Fatalf("a Kazakh number = %v, want it sent", err)
 	}
 	start(t, s, number)
+
+	// Narrowed while a code waits: no other goes to a country now left out.
+	if _, err := st.UpdatePhoneSettings(ctx, func(settings *model.PhoneSettings) (bool, error) {
+		settings.Countries = []string{"KG"}
+		settings.DefaultCountry = "KG"
+		return true, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	sent := sender.count()
+	if _, err := s.ResendPhoneCode(ctx, kazakh.Handle, model.PhoneTelegram, authreq.Client{IP: "203.0.113.9"}); !errors.Is(err, authreq.ErrPhoneCountryNotAllowed) {
+		t.Errorf("resending to a country left out = %v, want %v", err, authreq.ErrPhoneCountryNotAllowed)
+	}
+	if sender.count() != sent {
+		t.Error("a code was resent to a country left out")
+	}
 }
 
 // Wrong codes are counted; once they are used up even the right one is

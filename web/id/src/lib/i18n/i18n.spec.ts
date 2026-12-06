@@ -5,16 +5,18 @@ import { chooseLanguage, messageOf, preferred, translator } from './index';
 
 const offered = ['en', 'de', 'ru'];
 
-describe("preferred: an application's ui_locales ahead of the browser's", () => {
+describe("preferred: an application's ui_locales, then the panel's default", () => {
 	it('takes the first ui_locales language offered', () =>
-		expect(chooseLanguage(undefined, preferred('fr ru', 'de'), offered, 'en')).toBe('ru'));
-	it('falls back to the browser when none is offered', () =>
-		expect(chooseLanguage(undefined, preferred('fr ja', 'de'), offered, 'en')).toBe('de'));
+		expect(chooseLanguage(undefined, preferred('fr ru'), offered, 'en')).toBe('ru'));
+	it("falls back to the panel's default when none is offered", () =>
+		expect(chooseLanguage(undefined, preferred('fr ja'), offered, 'ru')).toBe('ru'));
 	it('matches a regional tag by its language', () =>
-		expect(chooseLanguage(undefined, preferred('de-AT', null), offered, 'en')).toBe('de'));
+		expect(chooseLanguage(undefined, preferred('de-AT'), offered, 'en')).toBe('de'));
 	it("leaves the reader's own choice first", () =>
-		expect(chooseLanguage('en', preferred('ru', 'de'), offered, 'en')).toBe('en'));
-	it('is nothing when neither says anything', () => expect(preferred(null, null)).toBeNull());
+		expect(chooseLanguage('en', preferred('ru'), offered, 'en')).toBe('en'));
+	it("is the panel's default when no application asks", () =>
+		expect(chooseLanguage(undefined, preferred(null), offered, 'ru')).toBe('ru'));
+	it('is nothing when no application asks', () => expect(preferred(null)).toBeNull());
 });
 
 describe('chooseLanguage', () => {

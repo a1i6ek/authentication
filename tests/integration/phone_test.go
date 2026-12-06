@@ -1,13 +1,20 @@
 package integration
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/a1i6ek/authentication/internal/brand"
 	"github.com/a1i6ek/authentication/internal/config"
 )
 
@@ -100,8 +107,19 @@ func (f *fakeChannels) telegramCode(t *testing.T, to string) string {
 }
 
 // whatsAppCode is the code in the last template sent, checked to be the one
-// configured, in the body and on the copy-code button alike.
+// configured, in English, in the body and on the copy-code button alike.
 func (f *fakeChannels) whatsAppCode(t *testing.T, to string) string {
+	t.Helper()
+	code, language := f.whatsAppTemplate(t, to)
+	if language != "en_US" {
+		t.Fatalf("the template was sent in %s, want en_US", language)
+	}
+	return code
+}
+
+// whatsAppTemplate is the code in the last template sent, and the language
+// it was sent in.
+func (f *fakeChannels) whatsAppTemplate(t *testing.T, to string) (string, string) {
 	t.Helper()
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -130,14 +148,14 @@ func (f *fakeChannels) whatsAppCode(t *testing.T, to string) string {
 	if err := json.Unmarshal(encoded, &template); err != nil {
 		t.Fatal(err)
 	}
-	if template.Name != "sign_in_code" || template.Language.Code != "en_US" || len(template.Components) != 2 {
-		t.Fatalf("template = %+v, want sign_in_code in en_US with a body and a button", template)
+	if template.Name != "sign_in_code" || len(template.Components) != 2 {
+		t.Fatalf("template = %+v, want sign_in_code with a body and a button", template)
 	}
 	code := template.Components[0].Parameters[0].Text
 	if button := template.Components[1]; button.SubType != "url" || button.Parameters[0].Text != code {
 		t.Fatalf("the button carries %+v, want the code %s", button, code)
 	}
-	return code
+	return code, template.Language.Code
 }
 
 type phoneChallenge struct {
@@ -315,5 +333,169 @@ func TestLivePhoneSignUpAndSignInOverHTTP(t *testing.T) {
 	}
 	if status := other.account(http.MethodGet, "/me", nil, &me); status != http.StatusOK || me.User.Phone != number {
 		t.Fatalf("the second browser = %d %+v, want the same account", status, me.User)
+	}
+}
+
+// Meta's webhook: its check of the callback URL is answered only with our
+// verify token, a post is taken only when signed with the app's secret, and
+// a failure it reports is shown on the Phone page.
+func TestLiveWhatsAppWebhookTakesOnlySignedReports(t *testing.T) {
+	t.Parallel()
+
+	s := newLiveServer(t)
+	super := s.superAdmin()
+
+	var page struct {
+		Phone struct {
+			CallbackURL  string  `json:"whatsapp_callback_url"`
+			VerifyToken  string  `json:"whatsapp_verify_token"`
+			HasAppSecret bool    `json:"has_whatsapp_app_secret"`
+			ReportedAt   *string `json:"whatsapp_reported_at"`
+			Failure      string  `json:"whatsapp_failure"`
+		} `json:"phone"`
+	}
+	super.must(http.StatusOK, http.MethodGet, "/phone", nil, &page)
+	if !strings.HasSuffix(page.Phone.CallbackURL, "/webhooks/whatsapp") || len(page.Phone.VerifyToken) < 40 {
+		t.Fatalf("the Phone page shows callback %q and verify token %q", page.Phone.CallbackURL, page.Phone.VerifyToken)
+	}
+	hook := s.root + "/webhooks/whatsapp"
+
+	verify := func(token, challenge string) (int, string) {
+		query := url.Values{"hub.mode": {"subscribe"}, "hub.verify_token": {token}, "hub.challenge": {challenge}}
+		res, err := http.Get(hook + "?" + query.Encode())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		body, _ := io.ReadAll(res.Body)
+		return res.StatusCode, string(body)
+	}
+	if status, body := verify(page.Phone.VerifyToken, "1158201444"); status != http.StatusOK || body != "1158201444" {
+		t.Errorf("Meta's check with our token = %d %q, want its challenge back", status, body)
+	}
+	for _, tt := range []struct{ name, token, challenge string }{
+		{"another token", "not-ours", "1158201444"},
+		{"a challenge that is not a number", page.Phone.VerifyToken, "<script>"},
+	} {
+		if status, _ := verify(tt.token, tt.challenge); status != http.StatusForbidden {
+			t.Errorf("%s = %d, want 403", tt.name, status)
+		}
+	}
+
+	const secret = "meta-app-secret"
+	super.must(http.StatusOK, http.MethodPatch, "/phone", map[string]any{
+		"whatsapp_phone_number_id": fakeNumberID, "whatsapp_app_secret": secret,
+	}, &page)
+	if !page.Phone.HasAppSecret {
+		t.Fatal("the app secret was not kept")
+	}
+	if encoded, _ := json.Marshal(page); strings.Contains(string(encoded), secret) {
+		t.Fatal("the Phone page was sent the app secret back")
+	}
+
+	report := `{"object":"whatsapp_business_account","entry":[{"id":"waba","changes":[{"field":"messages","value":{
+		"metadata":{"phone_number_id":"` + fakeNumberID + `"},
+		"statuses":[{"id":"wamid.1","status":"failed","timestamp":"1796600060","recipient_id":"996555123456",
+		"errors":[{"code":131026,"title":"Message undeliverable"}]}]}}]}]}`
+	post := func(signature string) int {
+		req, _ := http.NewRequest(http.MethodPost, hook, strings.NewReader(report))
+		req.Header.Set("Content-Type", "application/json")
+		if signature != "" {
+			req.Header.Set("X-Hub-Signature-256", signature)
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		return res.StatusCode
+	}
+	signed := func(key string) string {
+		mac := hmac.New(sha256.New, []byte(key))
+		mac.Write([]byte(report))
+		return "sha256=" + hex.EncodeToString(mac.Sum(nil))
+	}
+
+	for name, signature := range map[string]string{"unsigned": "", "signed by another secret": signed("another")} {
+		if status := post(signature); status != http.StatusUnauthorized {
+			t.Errorf("a post %s = %d, want 401", name, status)
+		}
+	}
+	super.must(http.StatusOK, http.MethodGet, "/phone", nil, &page)
+	if page.Phone.ReportedAt != nil {
+		t.Fatal("a report not signed was noted")
+	}
+
+	if status := post(signed(secret)); status != http.StatusOK {
+		t.Fatalf("a signed post = %d, want 200", status)
+	}
+	super.must(http.StatusOK, http.MethodGet, "/phone", nil, &page)
+	if page.Phone.ReportedAt == nil || page.Phone.Failure != "131026 Message undeliverable" {
+		t.Errorf("after a signed failure, the Phone page shows %v %q", page.Phone.ReportedAt, page.Phone.Failure)
+	}
+}
+
+// A code goes in the sign-in page's language: WhatsApp's template in the
+// language set for it, else the template language. The page's language is
+// the reader's choice where it is offered, else the panel's default.
+func TestLivePhoneCodesGoInThePagesLanguage(t *testing.T) {
+	t.Parallel()
+
+	fake := newFakeChannels(t)
+	s := newLiveServerWith(t, func(cfg *config.Config) {
+		cfg.Phone.WhatsAppURL = fake.whatsappURL
+	})
+	super := s.superAdmin()
+
+	var bad problemBody
+	if status := super.do(http.MethodPatch, "/phone", map[string]any{
+		"whatsapp_template_languages": map[string]string{"ru": "Russian"},
+	}, &bad); status != http.StatusBadRequest {
+		t.Errorf("a template language WhatsApp does not know = %d, want 400", status)
+	}
+	super.must(http.StatusOK, http.MethodPatch, "/phone", map[string]any{
+		"whatsapp_enabled": true, "whatsapp_phone_number_id": fakeNumberID, "whatsapp_token": fakeWhatsAppToken,
+		"whatsapp_template": "sign_in_code", "whatsapp_language": "en_US",
+		"whatsapp_template_languages": map[string]string{"ru": "ru", "ky": "ky_KG", "en": ""},
+	}, nil)
+	super.must(http.StatusOK, http.MethodPatch, "/login-flows/"+defaultFlow(t, super), map[string]any{
+		"steps": []string{"identifier", "password", "phone_code"}, "allow_registration": true,
+	}, nil)
+
+	for i, tt := range []struct{ page, want string }{
+		{"ru", "ru"},
+		{"ky", "ky_KG"},
+		{"pt", "en_US"}, // not offered: the page is in the default, and so is the code
+		{"en", "en_US"},
+		{"", "en_US"}, // English is the default here
+	} {
+		b := s.browser()
+		if tt.page != "" {
+			b.setCookie(brand.LanguageCookie, "/", tt.page)
+		}
+		number := fmt.Sprintf("+99655510000%d", i)
+		if status := b.account(http.MethodPost, "/login/phone", map[string]any{"phone": number, "channel": "whatsapp"}, nil); status != http.StatusOK {
+			t.Fatalf("a %q page asking for a code = %d", tt.page, status)
+		}
+		if _, language := fake.whatsAppTemplate(t, number); language != tt.want {
+			t.Errorf("a code asked for on a %q page went in %s, want %s", tt.page, language, tt.want)
+		}
+	}
+
+	// With no choice made, the page is in the panel's default, and so is the code.
+	super.must(http.StatusOK, http.MethodPatch, "/languages/ru", map[string]any{"is_default": true}, nil)
+	if status := s.browser().account(http.MethodPost, "/login/phone", map[string]any{"phone": "+996555100008", "channel": "whatsapp"}, nil); status != http.StatusOK {
+		t.Fatalf("asking for a code with no language chosen = %d", status)
+	}
+	if _, language := fake.whatsAppTemplate(t, "+996555100008"); language != "ru" {
+		t.Errorf("with Russian the default and nothing chosen, the code went in %s, want ru", language)
+	}
+
+	// The Phone page's test tries a page language before anybody depends on it.
+	super.must(http.StatusOK, http.MethodPost, "/phone/test", map[string]any{
+		"channel": "whatsapp", "phone": "+996555100009", "language": "ky",
+	}, nil)
+	if _, language := fake.whatsAppTemplate(t, "+996555100009"); language != "ky_KG" {
+		t.Errorf("a test for Kyrgyz pages went in %s, want ky_KG", language)
 	}
 }

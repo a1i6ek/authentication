@@ -1,6 +1,7 @@
 package phonesettings
 
 import (
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -40,6 +41,14 @@ func (r *settingsRequest) merged(settings model.PhoneSettings) model.PhoneSettin
 			updated.Countries = append(updated.Countries, strings.ToUpper(strings.TrimSpace(country)))
 		}
 	}
+	if r.WhatsAppTemplateLanguages != nil {
+		updated.WhatsAppTemplateLanguages = map[string]string{}
+		for page, language := range *r.WhatsAppTemplateLanguages {
+			if language = strings.TrimSpace(language); language != "" {
+				updated.WhatsAppTemplateLanguages[strings.TrimSpace(page)] = language
+			}
+		}
+	}
 	if r.DefaultCountry != nil {
 		updated.DefaultCountry = strings.ToUpper(strings.TrimSpace(*r.DefaultCountry))
 	}
@@ -47,7 +56,7 @@ func (r *settingsRequest) merged(settings model.PhoneSettings) model.PhoneSettin
 }
 
 func (r *settingsRequest) tokensValid() error {
-	for _, token := range []*string{r.TelegramToken, r.WhatsAppToken} {
+	for _, token := range []*string{r.TelegramToken, r.WhatsAppToken, r.WhatsAppAppSecret} {
 		if token != nil && (len(*token) > maxToken || strings.ContainsAny(*token, " \r\n\t")) {
 			return respond.Invalid("a token is one line without spaces, at most 1024 characters")
 		}
@@ -80,6 +89,11 @@ func (r *settingsRequest) applyTo(settings *model.PhoneSettings, sealer *jose.Se
 		return nil, err
 	}
 
+	appSecretChanged, err := seal(r.WhatsAppAppSecret, &updated.WhatsAppAppSecret, settings.WhatsAppAppSecret, sealer, updated.WhatsAppAppSecretWhere())
+	if err != nil {
+		return nil, err
+	}
+
 	if err := updated.Validate(); err != nil {
 		return nil, respond.Invalid(err.Error())
 	}
@@ -96,6 +110,8 @@ func (r *settingsRequest) applyTo(settings *model.PhoneSettings, sealer *jose.Se
 		{"whatsapp_token", whatsAppChanged},
 		{"whatsapp_template", updated.WhatsAppTemplate != settings.WhatsAppTemplate},
 		{"whatsapp_language", updated.WhatsAppLanguage != settings.WhatsAppLanguage},
+		{"whatsapp_app_secret", appSecretChanged},
+		{"whatsapp_template_languages", !maps.Equal(updated.WhatsAppTemplateLanguages, settings.WhatsAppTemplateLanguages)},
 		{"countries", !slices.Equal(updated.Countries, settings.Countries)},
 		{"default_country", updated.DefaultCountry != settings.DefaultCountry},
 	} {
