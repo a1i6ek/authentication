@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // received is what a fake service was sent.

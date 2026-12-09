@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // Store is where the Phone page's settings are kept.

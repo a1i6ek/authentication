@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
 #
-# Dump the stack's database into backups (make db-backup), keeping the
-# newest $KEEP dumps (14 by default). Safe while the stack serves: pg_dump
-# reads one consistent snapshot.
+# Dump the database .env names into backups (make db-backup), keeping the
+# newest $KEEP dumps (14 by default). Safe while the server runs: pg_dump
+# reads one consistent snapshot. It connects as the schema owner
+# (ID_DB_MIGRATE_DSN) when .env names one, else as ID_DB_DSN.
 #
-# Restore one into a stopped API with:
-#   docker compose -f compose.yaml --env-file compose.env stop api
-#   docker compose -f compose.yaml --env-file compose.env exec -T postgres \
-#     pg_restore -U auth -d auth --clean --if-exists <backups/auth-….dump
-#   docker compose -f compose.yaml --env-file compose.env start api
+# Restore one with the API stopped:
+#   docker compose stop api
+#   pg_restore -d "<the owner's DSN>" --clean --if-exists backups/id-….dump
+#   docker compose start api
 #
 # A dump holds every user and every sealed secret: keep it as carefully as
-# compose.env, and away from this machine too.
+# .env, and away from this machine too.
 
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-need docker "https://docs.docker.com/engine/install"
+need pg_dump "install the PostgreSQL client tools"
+load_env
+
+dsn="${ID_DB_MIGRATE_DSN:-${ID_DB_DSN:-}}"
+[[ -n $dsn ]] || die "neither ID_DB_MIGRATE_DSN nor ID_DB_DSN is set in .env"
 
 keep="${KEEP:-14}"
 [[ $keep =~ ^[1-9][0-9]*$ ]] || die "KEEP must be a whole number of dumps, at least 1"
@@ -24,19 +28,18 @@ keep="${KEEP:-14}"
 umask 077
 mkdir -p backups
 
-dump="backups/auth-$(date -u +%Y%m%dT%H%M%SZ).dump"
+dump="backups/id-$(date -u +%Y%m%dT%H%M%SZ).dump"
 partial="$dump.partial"
 
 # Written under another name first, so an interrupted dump is never mistaken
 # for a whole one, nor counted among those kept.
-docker compose -f compose.yaml --env-file compose.env exec -T postgres \
-	pg_dump -U auth -d auth --format=custom --no-owner >"$partial"
+pg_dump --dbname="$dsn" --format=custom --no-owner >"$partial"
 mv "$partial" "$dump"
 
 echo "==> $dump ($(du -h "$dump" | cut -f1))"
 
 # The oldest beyond $keep go.
-ls -1t backups/auth-*.dump | tail -n +"$((keep + 1))" | while IFS= read -r old; do
+ls -1t backups/id-*.dump | tail -n +"$((keep + 1))" | while IFS= read -r old; do
 	rm -f -- "$old"
 	echo "    removed $old"
 done

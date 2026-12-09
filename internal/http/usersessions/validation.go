@@ -3,7 +3,7 @@ package usersessions
 import (
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 func (r listRequest) query(limit int) store.SessionQuery {

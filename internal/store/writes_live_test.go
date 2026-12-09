@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/authentication/internal/database/databasetest"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/database/databasetest"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // A write that spans tables happens whole or not at all: a user whose role

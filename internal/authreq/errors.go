@@ -3,7 +3,7 @@ package authreq
 import (
 	"net/http"
 
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 const (

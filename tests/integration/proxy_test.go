@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/id/internal/config"
 )
 
 // These tests put a reverse proxy in front of the server, as a deployment

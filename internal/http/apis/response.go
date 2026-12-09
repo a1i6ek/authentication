@@ -6,8 +6,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 type scopeResponse struct {

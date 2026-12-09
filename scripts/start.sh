@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Run the whole stack: the Auth API and the id and console apps. Each app
+# Run the whole stack: the ID API and the id and console apps. Each app
 # renders its pages and passes its API paths on to the API
 # (src/hooks.server.ts), so the browser talks to one origin per app:
 #
@@ -9,9 +9,9 @@
 #
 #   scripts/start.sh dev   the apps as Vite dev servers, with hot reload
 #   scripts/start.sh prod  the API and the apps built, and run as they are
-#                          deployed: bin/auth and `node build`
+#                          deployed: bin/id and `node build`
 #
-# The production stack in containers runs with `make docker-local`.
+# The production containers are docker-compose.yml, on a server (DEPLOY.md).
 #
 # The API logs to this terminal; the apps log to .logs/<name>.log.
 # Ctrl-C stops everything.
@@ -31,23 +31,23 @@ need bun "https://bun.sh"
 # servers, on this machine, are the one proxy it trusts: they send it the
 # caller's address.
 #
-# AUTH_PUBLIC_ID_URL, from the command line, is where browsers and phones reach
+# ID_PUBLIC_ID_URL, from the command line, is where browsers and phones reach
 # the sign-in app instead, through a tunnel to port 5173 (ngrok, say): it is
 # then the issuer, the sign-in app's origin, and a host its dev server takes.
-id_url="${AUTH_PUBLIC_ID_URL:-http://localhost:5173}"
+id_url="${ID_PUBLIC_ID_URL:-http://localhost:5173}"
 id_url="${id_url%/}"
 host_of() { local rest="${1#*://}"; rest="${rest%%/*}"; echo "${rest%%:*}"; }
-export AUTH_ISSUER="$id_url"
-export AUTH_ACCOUNT_URL="$id_url"
-export AUTH_ADMIN_URL=http://localhost:5174
-export AUTH_TRUSTED_PROXIES=127.0.0.1/32,::1/128
+export ID_ISSUER="$id_url"
+export ID_ACCOUNT_URL="$id_url"
+export ID_ADMIN_URL=http://localhost:5174
+export ID_TRUSTED_PROXIES=127.0.0.1/32,::1/128
 load_env
 
 # One port serves every API, the admin API included, and only the apps' servers
 # call it: whatever interface .env names, it stays on this machine.
-api_port="${AUTH_ADDR:-:8080}" api_port="${api_port##*:}"
-export AUTH_ADDR="127.0.0.1:$api_port"
-export API_URL="http://$AUTH_ADDR"
+api_port="${ID_ADDR:-:8080}" api_port="${api_port##*:}"
+export ID_ADDR="127.0.0.1:$api_port"
+export API_URL="http://$ID_ADDR"
 
 # name  port
 apps=(
@@ -85,7 +85,7 @@ ready() {
 
 echo "==> building ($mode)"
 if [[ $mode == prod ]]; then
-	go build -trimpath -o bin/auth ./cmd/auth
+	go build -trimpath -o bin/id ./cmd/id
 	for app in "${apps[@]}"; do
 		read -r name port _ <<<"$app"
 		# The app's own address is built into it (vite.config.ts).
@@ -97,7 +97,7 @@ if [[ $mode == prod ]]; then
 		}
 	done
 else
-	go build -o bin/auth ./cmd/auth
+	go build -o bin/id ./cmd/id
 fi
 
 for app in "${apps[@]}"; do
@@ -119,7 +119,7 @@ for app in "${apps[@]}"; do
 	pids+=($!)
 done
 
-echo "==> Auth ($mode) — open http://localhost:5174/login — logs in .logs/"
-bin/auth &
+echo "==> ID ($mode) — open http://localhost:5174/login — logs in .logs/"
+bin/id &
 pids+=($!)
 wait $!

@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/authentication/internal/metrics"
+	"github.com/a1i6ek/id/internal/metrics"
 )
 
 // Observe counts and times each request by its route's pattern, never its

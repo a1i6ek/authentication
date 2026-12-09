@@ -9,8 +9,8 @@ import (
 
 	"github.com/crewjam/saml"
 
-	"github.com/a1i6ek/authentication/internal/crypto/totp"
-	"github.com/a1i6ek/authentication/internal/http/session"
+	"github.com/a1i6ek/id/internal/crypto/totp"
+	"github.com/a1i6ek/id/internal/http/session"
 )
 
 // knownCookiePath is where the known-browser cookie is kept over plain http.

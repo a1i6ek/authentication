@@ -13,12 +13,12 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/authentication/internal/http/audit"
-	"github.com/a1i6ek/authentication/internal/http/respond"
-	"github.com/a1i6ek/authentication/internal/http/session"
-	"github.com/a1i6ek/authentication/internal/http/validate"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/http/audit"
+	"github.com/a1i6ek/id/internal/http/respond"
+	"github.com/a1i6ek/id/internal/http/session"
+	"github.com/a1i6ek/id/internal/http/validate"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 type Handler struct {

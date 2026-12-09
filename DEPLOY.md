@@ -1,34 +1,61 @@
-# Deploying Auth on a server
+# Deploying ID on a server
 
-One machine running Docker. The stack speaks plain HTTP; TLS and routing are
-the infrastructure's, in front of it.
+One Linux machine. Docker runs the API and the two apps
+(`docker-compose.yml`); Postgres, Redis, nginx and Prometheus are the
+server's own, installed and run however you like.
 
 ```
-infrastructure ─▶ 127.0.0.1:3000  id       ─┐
-               └▶ 127.0.0.1:3001  console  ─┤ edge network
-                                   api ─────┘ (and out: mail, SSO, logout)
-                                    │
-                      postgres, redis   data network (internal, no way out)
+internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id       ─┐
+                       └─▶ 127.0.0.1:3001  console  ─┴▶ 127.0.0.1:8080  api
+                                                                   │
+                         Postgres, Redis on the host (localhost) ◀─┘
+                         Prometheus scrapes 127.0.0.1:9464
 ```
 
-- **Published:** only the two apps, on loopback. Postgres, Redis and the API
-  publish nothing; the apps cannot reach Postgres or Redis.
-- **The API runs as `auth_app`**, a database role that reads and writes rows
-  and nothing more; it migrates as `auth`, the owner, and makes `auth_app`
-  (with `POSTGRES_APP_PASSWORD`) on its first start.
-- **The API believes only the two apps** about who is calling
-  (`AUTH_TRUSTED_PROXIES`, their fixed addresses).
+- **Host networking.** Every container is on the host's network, so the API
+  reaches Postgres and Redis at `localhost` as `.env` says, and nginx reaches
+  the apps on loopback. Docker publishes nothing.
+- **Everything binds to 127.0.0.1.** The compose file fixes the API at
+  `127.0.0.1:8080`, whatever `.env` says: that port carries the admin API and
+  must never be reachable from outside (ADR 0016). Only nginx listens on the
+  internet.
+- **The API believes only the apps** about who is calling
+  (`ID_TRUSTED_PROXIES`, fixed to loopback), and the apps believe only
+  nginx's `X-Real-IP`.
 - **Containers** run as unprivileged users with no capabilities, read-only
-  filesystems (the apps and the API), `no-new-privileges`, memory and process
-  limits, and capped logs.
+  filesystems, `no-new-privileges`, memory and process limits, and capped
+  logs.
 
 ## What you need
 
-- A Linux server with Docker Engine and the Compose plugin, and git.
-- Two DNS names pointing at it: one for the sign-in pages (the issuer, such as
-  `id.example.com`) and one for the panel (`admin.example.com`).
+- Docker Engine with the Compose plugin, and git.
+- PostgreSQL 14+ and, optionally, Redis 6.2+, both listening on localhost.
+- nginx, with certificates for two names: the sign-in pages (the issuer,
+  such as `id.example.com`) and the panel (`admin.example.com`).
 - A firewall that lets in 22, 80 and 443 only:
   `sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable`.
+
+## The database
+
+A database, an owner that migrates it, and a role the server runs as, which
+reads and writes rows and nothing more. The server makes that role itself on
+its first start, from `ID_DB_DSN`, when it migrates as the owner:
+
+```sql
+-- openssl rand -hex 32 for each password. CREATEROLE lets the server make
+-- id_app; without it, make id_app here (LOGIN PASSWORD '…') instead.
+CREATE ROLE id LOGIN CREATEROLE PASSWORD '…';
+CREATE DATABASE id OWNER id;
+```
+
+```sh
+ID_DB_MIGRATE_DSN=postgres://id:…@localhost:5432/id?sslmode=disable
+ID_DB_DSN=postgres://id_app:…@localhost:5432/id?sslmode=disable
+```
+
+Use hex passwords: a `/` or `+` makes the URL unparseable. Give Redis a
+password (`requirepass`) and set `ID_REDIS_PASSWORD`; leave
+`ID_REDIS_HOST` empty to run without it.
 
 ## First deployment
 
@@ -36,34 +63,65 @@ The repository is private, so the server needs to be able to read it: give it
 a deploy key of its own, without write access.
 
 ```sh
-git clone git@github.com:a1i6ek/authentication.git && cd authentication
-
-# compose.env, with new secrets — back it up: AUTH_SECRET_KEY unlocks the
-# signing keys, and without it every token and session is lost.
-make docker-env public=https://id.example.com admin=https://admin.example.com
-$EDITOR compose.env          # your company (AUTH_ORGANIZATION_*), mail server
-                             # (AUTH_SMTP_*) and phone channels (AUTH_TELEGRAM_*,
-                             # AUTH_WHATSAPP_*); the console takes over each once saved there.
-                             # WhatsApp's webhook is https://id.example.com/webhooks/whatsapp:
-                             # its verify token and app secret are on the console's Phone page
-
-make docker-up               # build and start; waits until everything is healthy
+git clone git@github.com:a1i6ek/id.git && cd id
+cp .env.example .env && chmod 600 .env
+$EDITOR .env
+docker compose up -d --build --wait   # or: make docker-up
 ```
 
-Route `PUBLIC_URL` to `ID_PUBLISH` and `ADMIN_URL` to `CONSOLE_PUBLISH`,
-then open
-`https://admin.example.com/new-super-admin` and make the first administrator
-straight away: until someone has, whoever opens that page first can.
-Every administrator sets up an authenticator app at their first sign-in:
-`compose.env` says `AUTH_ADMIN_MFA=required`, which a super admin can change
-later in Administrators › Two-factor sign-in.
+`.env` is the one file of settings: Docker builds the apps with the
+addresses in it and hands the rest to the API. `.env.example` explains each
+one. On a server set at least:
+
+| Setting                                      | To                                                    |
+| -------------------------------------------- | ----------------------------------------------------- |
+| `ID_ISSUER`                                | `https://id.example.com`                              |
+| `ID_ADMIN_URL`                             | `https://admin.example.com`                           |
+| `ID_SECRET_KEY`                            | `openssl rand -base64 32` — back it up, keep it forever |
+| `ID_DB_DSN`, `ID_DB_MIGRATE_DSN`         | as above                                              |
+| `ID_REDIS_HOST`, `ID_REDIS_PASSWORD`     | your Redis, or an empty host for none                 |
+| `ID_ADMIN_MFA`                             | `required`                                            |
+| `ID_ORGANIZATION_*`, `ID_SMTP_*`, phone  | your company, mail server and phone channels; the console takes over each once saved there |
+
+`ID_SECRET_KEY` unlocks the signing keys and every sealed secret: without
+it every token and session is lost. The addresses are built into the apps,
+so after changing `ID_ISSUER` or `ID_ADMIN_URL` rebuild
+(`docker compose up -d --build`).
+
+Then open `https://admin.example.com/new-super-admin` and make the first
+administrator straight away: until someone has, whoever opens that page
+first can.
 
 The server refuses to start on plain http addresses other than localhost.
-`AUTH_ALLOW_INSECURE_HTTP` lets plain http through for a test setup, with a
+`ID_ALLOW_INSECURE_HTTP` lets plain http through for a test setup, with a
 warning at every start; never set it on a real server. It never lets a weak
-`AUTH_SECRET_KEY` through: a key of hex digits alone under 64 characters, or
-any other key under 43 characters or with fewer than 16 distinct characters,
-always stops the server.
+`ID_SECRET_KEY` through.
+
+## nginx
+
+One server block per site. The apps require `X-Real-IP`: it is how they,
+the activity log and the rate limit know the caller.
+
+```nginx
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name id.example.com;            # admin.example.com: port 3001
+    ssl_certificate     /etc/letsencrypt/live/id.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/id.example.com/privkey.pem;
+    client_max_body_size 1m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+WhatsApp's webhook is `https://id.example.com/webhooks/whatsapp`; its verify
+token and app secret are on the console's Phone page.
 
 ## Updating
 
@@ -73,13 +131,43 @@ make db-backup               # first, always
 make docker-up               # rebuilds what changed, migrates the database on start
 ```
 
+### From Auth: `compose.yaml` and `AUTH_` settings
+
+The project is now named ID, and the stack no longer runs Postgres or Redis.
+Before pulling, dump the old database, then restore it into the server's own:
+
+```sh
+docker compose -f compose.yaml --env-file compose.env exec -T postgres \
+  pg_dump -U auth -d auth --format=custom --no-owner >auth.dump
+docker compose -f compose.yaml --env-file compose.env down
+git pull
+pg_restore -d "postgres://id:…@localhost:5432/id" --no-owner --no-acl auth.dump
+```
+
+Then write `.env` from `compose.env`. Every setting is renamed from `AUTH_`
+to `ID_` (`sed 's/^AUTH_/ID_/'`); `PUBLIC_URL` is `ID_ISSUER` and
+`ADMIN_URL` is `ID_ADMIN_URL`. Keep the secret key exactly. Point nginx at
+3000 and 3001, with `X-Real-IP`.
+
+What the rename changes for those already using it:
+
+- **Everyone signs in again**, once: the cookies are named `id_…`.
+- **The system APIs are `urn:id:admin-api` and `urn:id:account-api`**; the
+  server renames them on start. An application asking for `resource=urn:auth:…`
+  has to ask for the new name.
+- **Metrics are `id_…`**, not `auth_…`: update Prometheus' rules and
+  dashboards.
+- **Redis keys start `id:`**; the old ones expire on their own.
+- **An SSO domain still being proved** needs its TXT record at
+  `_id-challenge.<domain>`. Proved domains stay proved.
+
 ### From a version before 2026-12-02
 
 - **The API has one port** (ADR 0016), 8080, and the admin API is on it. Never
   publish it. A firewall rule on 8081 protects nothing now, and a proxy sent
-  straight to the API must refuse `/api/v1/admin`. Remove `AUTH_ADMIN_ADDR`,
+  straight to the API must refuse `/api/v1/admin`. Remove `ID_ADMIN_ADDR`,
   which does nothing: the server warns while it is set.
-- **Outside containers, `AUTH_ADDR` is `127.0.0.1:8080` by default.** If it is
+- **Outside containers, `ID_ADDR` is `127.0.0.1:8080` by default.** If it is
   set to `:8080`, change it. If the apps run on another machine, set it to an
   internal address.
 - **The API does not describe itself any more** (ADR 0018):
@@ -97,37 +185,39 @@ What changed in each release before then is in the git history.
 
 ### A weak secret key
 
-The server refuses to start with a weak `AUTH_SECRET_KEY`, whatever else is set: a
+The server refuses to start with a weak `ID_SECRET_KEY`, whatever else is set: a
 key made only of hex digits needs at least 64 characters, and any other key at
 least 43 characters and 16 distinct ones. A key made with `openssl rand -base64
-32` (what `make docker-env` writes) or `openssl rand -hex 32` passes. The key
+32` (as `.env.example` says) or `openssl rand -hex 32` passes. The key
 cannot be changed: under a new one nothing stored opens, so an installation
 with a weak key starts again with a fresh database.
 
 ## Rotating the secret key
 
-`AUTH_SECRET_KEY` seals every stored secret. To replace it, say after a
+`ID_SECRET_KEY` seals every stored secret. To replace it, say after a
 suspected leak (ADR 0007):
 
 1. `make db-backup`.
-2. In `compose.env`, move the current key into `AUTH_OLD_SECRET_KEYS` and set
-   a new `AUTH_SECRET_KEY` (`openssl rand -base64 32`).
+2. In `.env`, move the current key into `ID_OLD_SECRET_KEYS` and set a new
+   `ID_SECRET_KEY` (`openssl rand -base64 32`).
 3. `make docker-up`: the server seals new secrets under the new key and still
    opens the old ones.
-4. `docker compose exec api /app/auth keys reseal`: it seals every stored secret
+4. `docker compose exec api /app/id keys reseal`: it seals every stored secret
    again under the new key, in batches, and says how many in each table. It
    can be stopped and run again.
-5. Empty `AUTH_OLD_SECRET_KEYS` and `make docker-up` again. The old key opens
+5. Empty `ID_OLD_SECRET_KEYS` and `make docker-up` again. The old key opens
    nothing any more.
 
 ## Backups
 
-`make db-backup` writes `backups/auth-<time>.dump` and keeps the newest
-14 (`KEEP=30 make db-backup` for more). Run it from cron, and copy the dumps
-off the machine: they hold every user and every sealed secret.
+`make db-backup` runs `pg_dump` against the database in `.env` (as
+`ID_DB_MIGRATE_DSN` when set) and writes `backups/id-<time>.dump`,
+keeping the newest 14 (`KEEP=30 make db-backup` for more). Run it from cron,
+and copy the dumps off the machine: they hold every user and every sealed
+secret.
 
 ```
-15 3 * * * cd /srv/auth && make db-backup >>/var/log/auth-backup.log 2>&1
+15 3 * * * cd /srv/id && make db-backup >>/var/log/id-backup.log 2>&1
 ```
 
 Restoring is in the comment at the top of `scripts/db-backup.sh`.
@@ -140,14 +230,5 @@ make docker-logs service=api           # the API's log
 curl -sI https://id.example.com/.well-known/openid-configuration   # 200, with HSTS
 ```
 
-Prometheus scrapes the API at `api:9464/metrics` from the internal
-`auth_metrics` network: run it in a compose project of its own that joins
-that network as external. Nothing publishes the port.
-
-## Settings
-
-Everything is in `compose.env`; `compose.env.example` explains each. The ones
-a server must not just change: `AUTH_SECRET_KEY`, which seals every stored
-secret (rotate it as below), and `POSTGRES_PASSWORD` and
-`POSTGRES_APP_PASSWORD`, which the database and `auth_app` were made with. `ID_PUBLISH` and
-`CONSOLE_PUBLISH` stay on loopback: Docker opens a published port past ufw.
+Prometheus scrapes `127.0.0.1:9464/metrics` (`ID_METRICS_ADDR`), on this
+machine only.

@@ -11,13 +11,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
-	"github.com/a1i6ek/authentication/internal/federation"
-	"github.com/a1i6ek/authentication/internal/http/respond"
-	"github.com/a1i6ek/authentication/internal/http/session"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/oauth"
-	"github.com/a1i6ek/authentication/internal/signin"
+	"github.com/a1i6ek/id/internal/authreq"
+	"github.com/a1i6ek/id/internal/federation"
+	"github.com/a1i6ek/id/internal/http/respond"
+	"github.com/a1i6ek/id/internal/http/session"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/oauth"
+	"github.com/a1i6ek/id/internal/signin"
 )
 
 const sessionKey = "user_session"

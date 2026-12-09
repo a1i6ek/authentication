@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/http/respond"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/http/respond"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // stored is the organisation a request in these tests is applied to.

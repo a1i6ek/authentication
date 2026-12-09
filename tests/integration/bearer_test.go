@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // formPost posts a form to a provider endpoint as a client: HTTP Basic when

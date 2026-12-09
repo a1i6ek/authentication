@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/metrics"
+	"github.com/a1i6ek/id/internal/metrics"
 	"github.com/redis/go-redis/v9"
 )
 

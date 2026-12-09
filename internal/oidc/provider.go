@@ -4,9 +4,9 @@ import (
 	"context"
 	"slices"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/oauth"
+	"github.com/a1i6ek/id/internal/authreq"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/oauth"
 )
 
 // Discovery is the OpenID Connect Discovery 1.0 document.
@@ -53,7 +53,7 @@ type Discovery struct {
 	RegistrationEndpoint string `json:"registration_endpoint"`
 
 	// RFC 9126 §5: whether every client must push its requests
-	// (AUTH_REQUIRE_PAR); each application may require it of itself too.
+	// (ID_REQUIRE_PAR); each application may require it of itself too.
 	RequirePushedAuthorizationRequests bool `json:"require_pushed_authorization_requests"`
 
 	// The organisation's terms and privacy links (op_tos_uri, op_policy_uri),

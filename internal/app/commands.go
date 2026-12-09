@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/a1i6ek/authentication/internal/config"
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/database"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/database"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 // Migrate applies, rolls back, lists (each line to report) or resets the
@@ -70,8 +70,8 @@ func CreateFirstAdmin(ctx context.Context, cfg config.Config, log *slog.Logger, 
 	return store.New(db).CreateFirstAdmin(ctx, created)
 }
 
-// Reseal seals every sealed value again under AUTH_SECRET_KEY, opening each
-// with whichever of it and AUTH_OLD_SECRET_KEYS sealed it, and reports how
+// Reseal seals every sealed value again under ID_SECRET_KEY, opening each
+// with whichever of it and ID_OLD_SECRET_KEYS sealed it, and reports how
 // many it changed in each column. It may be stopped and run again; once it
 // has run through, the old keys open nothing any more and may be dropped.
 func Reseal(ctx context.Context, cfg config.Config, log *slog.Logger, report func(string)) error {

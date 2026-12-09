@@ -22,10 +22,10 @@ import (
 	"github.com/crewjam/saml/xmlenc"
 	dsig "github.com/russellhaering/goxmldsig"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/signin"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/signin"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 func ParseSAMLMetadata(metadata []byte) (*saml.EntityDescriptor, error) {

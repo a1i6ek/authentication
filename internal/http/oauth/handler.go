@@ -11,17 +11,17 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
-	"github.com/a1i6ek/authentication/internal/brand"
-	"github.com/a1i6ek/authentication/internal/federation"
-	"github.com/a1i6ek/authentication/internal/http/respond"
-	"github.com/a1i6ek/authentication/internal/http/session"
-	"github.com/a1i6ek/authentication/internal/metrics"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/oauth"
-	"github.com/a1i6ek/authentication/internal/oidc"
-	"github.com/a1i6ek/authentication/internal/signin"
-	"github.com/a1i6ek/authentication/internal/signing"
+	"github.com/a1i6ek/id/internal/authreq"
+	"github.com/a1i6ek/id/internal/brand"
+	"github.com/a1i6ek/id/internal/federation"
+	"github.com/a1i6ek/id/internal/http/respond"
+	"github.com/a1i6ek/id/internal/http/session"
+	"github.com/a1i6ek/id/internal/metrics"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/oauth"
+	"github.com/a1i6ek/id/internal/oidc"
+	"github.com/a1i6ek/id/internal/signin"
+	"github.com/a1i6ek/id/internal/signing"
 )
 
 type Handler struct {

@@ -13,18 +13,18 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/authentication/internal/admin"
-	"github.com/a1i6ek/authentication/internal/brand"
-	"github.com/a1i6ek/authentication/internal/cache"
-	"github.com/a1i6ek/authentication/internal/config"
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/database"
-	api "github.com/a1i6ek/authentication/internal/http"
-	"github.com/a1i6ek/authentication/internal/http/services"
-	"github.com/a1i6ek/authentication/internal/mail"
-	"github.com/a1i6ek/authentication/internal/metrics"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/admin"
+	"github.com/a1i6ek/id/internal/brand"
+	"github.com/a1i6ek/id/internal/cache"
+	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/database"
+	api "github.com/a1i6ek/id/internal/http"
+	"github.com/a1i6ek/id/internal/http/services"
+	"github.com/a1i6ek/id/internal/mail"
+	"github.com/a1i6ek/id/internal/metrics"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 // App is the server, built and ready to run.
@@ -45,10 +45,10 @@ type App struct {
 // it opened is closed again if a later step fails.
 func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err error) {
 	// Each plain http address would have stopped the server without
-	// AUTH_ALLOW_INSECURE_HTTP; said on every start, so a test setup's
+	// ID_ALLOW_INSECURE_HTTP; said on every start, so a test setup's
 	// escape never quietly reaches production.
 	for _, reason := range cfg.Insecure {
-		log.Warn("INSECURE: serving plain http because AUTH_ALLOW_INSECURE_HTTP=true; passwords and sessions cross the network in the clear — never in production", "reason", reason)
+		log.Warn("INSECURE: serving plain http because ID_ALLOW_INSECURE_HTTP=true; passwords and sessions cross the network in the clear — never in production", "reason", reason)
 	}
 
 	for _, setting := range cfg.Ignored {
@@ -119,7 +119,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 
 	mailer := mail.New(mail.FromStore(a.store, sealer), log)
 
-	// Load or create signing keys before serving, so a wrong AUTH_SECRET_KEY
+	// Load or create signing keys before serving, so a wrong ID_SECRET_KEY
 	// stops startup here.
 	a.provider, err = services.New(ctx, cfg, a.store, sealer, mailer, log)
 	if err != nil {
@@ -160,7 +160,7 @@ func seed(ctx context.Context, log *slog.Logger, cfg config.Config, st *store.St
 }
 
 // seedOrganization gives the organisation the details configured
-// (AUTH_ORGANIZATION_*), each one set replacing the setup's, until it is saved
+// (ID_ORGANIZATION_*), each one set replacing the setup's, until it is saved
 // in the console.
 func seedOrganization(ctx context.Context, log *slog.Logger, st *store.Store, cfg config.Organization) error {
 	if !cfg.IsSet() {
@@ -200,7 +200,7 @@ func seedOrganization(ctx context.Context, log *slog.Logger, st *store.Store, cf
 }
 
 // seedMailSettings gives the mail server the settings configured
-// (AUTH_SMTP_*) until they are saved in the console.
+// (ID_SMTP_*) until they are saved in the console.
 func seedMailSettings(ctx context.Context, log *slog.Logger, st *store.Store, sealer *jose.Sealer, cfg config.Mail) error {
 	decides, err := st.SeedMailSettings(ctx, func(settings *model.MailSettings) error {
 		configured, password := mail.Seed(cfg)

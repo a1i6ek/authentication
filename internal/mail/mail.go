@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/metrics"
+	"github.com/a1i6ek/id/internal/metrics"
 )
 
 type Message struct {

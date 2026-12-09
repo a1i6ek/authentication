@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 func (s *Store) UserFields(ctx context.Context) ([]model.UserField, error) {

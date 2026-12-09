@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/database/databasetest"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/database/databasetest"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 // testStore is a store on a throwaway database of its own.

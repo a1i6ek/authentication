@@ -8,8 +8,8 @@ import (
 
 	"github.com/crewjam/saml"
 
-	"github.com/a1i6ek/authentication/internal/federation"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/federation"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // connectionResponse is a connection as the panel shows it: settings without

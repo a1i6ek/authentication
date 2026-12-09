@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Registers the examples with a running Auth, through its admin panel's
+# Registers the examples with a running ID, through its admin panel's
 # address, and writes each app's .env. For a development server: it signs in
 # with an administrator's email and password, which a server requiring a
 # second factor for administrators refuses — register them in the console

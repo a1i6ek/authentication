@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/crypto/totp"
+	"github.com/a1i6ek/id/internal/crypto/totp"
 )
 
 // A single sign-on connection that links to existing accounts takes over

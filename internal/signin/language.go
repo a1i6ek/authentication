@@ -3,9 +3,9 @@ package signin
 import (
 	"context"
 
-	"github.com/a1i6ek/authentication/i18n"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/i18n"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 // PublicLanguage is one language in the picker: its code and its English and

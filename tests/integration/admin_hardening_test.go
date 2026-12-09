@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/brand"
+	"github.com/a1i6ek/id/internal/brand"
 )
 
 // adminCookie is the administrator's session cookie this client holds.

@@ -9,8 +9,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/a1i6ek/authentication/internal/cache"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/cache"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 func scopesByName(db *gorm.DB) *gorm.DB {

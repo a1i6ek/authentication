@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/http/respond"
+	"github.com/a1i6ek/id/internal/http/respond"
 )
 
 // TestRoleRequestValidate covers the name a role is checked for by, which is

@@ -13,12 +13,12 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/metrics"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/oauth"
-	"github.com/a1i6ek/authentication/internal/outbound"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/metrics"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/oauth"
+	"github.com/a1i6ek/id/internal/outbound"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 // OpenID Connect Back-Channel Logout 1.0.

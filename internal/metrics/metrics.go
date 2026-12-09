@@ -1,5 +1,5 @@
 // Package metrics is what the server counts for Prometheus, served apart
-// from the API on AUTH_METRICS_ADDR. Labels hold only bounded values — a
+// from the API on ID_METRICS_ADDR. Labels hold only bounded values — a
 // route's pattern, a method, an action's name — never an address, an id or
 // anything a caller typed.
 package metrics
@@ -12,7 +12,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/a1i6ek/authentication/internal/brand"
+	"github.com/a1i6ek/id/internal/brand"
 )
 
 // Registry holds every metric here, with the Go runtime's and the process's.

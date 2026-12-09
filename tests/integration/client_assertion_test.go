@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // clientKey is a key a private_key_jwt client holds; its public half is what

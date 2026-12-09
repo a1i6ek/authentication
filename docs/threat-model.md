@@ -1,6 +1,6 @@
 # Threat model
 
-What Auth protects, where trust changes hands, who attacks it, and which rule
+What ID protects, where trust changes hands, who attacks it, and which rule
 answers each threat. The rules are the **Security invariants** in
 `CLAUDE.md`; each one named here is quoted by its opening words, so it can
 be found there. A threat with no invariant is listed under
@@ -13,7 +13,7 @@ updates it.
 
 | Asset                                                                     | Where it lives                                                                     | Harm if lost                                                                    |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `AUTH_SECRET_KEY`                                                         | The API's environment                                                              | Opens every sealed value: provider secrets, SMTP password, TOTP seeds, tag key. |
+| `ID_SECRET_KEY`                                                         | The API's environment                                                              | Opens every sealed value: provider secrets, SMTP password, TOTP seeds, tag key. |
 | Token signing keys                                                        | Postgres, sealed (`signing_keys`)                                                  | Anyone can mint ID and access tokens for any user and any application.          |
 | Users' passwords                                                          | Postgres, Argon2id                                                                 | Account takeover here and, through reuse, elsewhere.                            |
 | Second factors: TOTP seeds, recovery codes, passkey credentials           | Postgres; seeds sealed, recovery codes keyed hashes, passkeys public keys          | A stolen password becomes enough.                                               |
@@ -49,14 +49,14 @@ updates it.
    only to say the caller's address, and only through `ADDRESS_HEADER` when it
    is configured.
 3. **The apps to the API.** The API believes `X-Forwarded-For` only from the
-   apps' own addresses (`AUTH_TRUSTED_PROXIES`: loopback in development, the
-   two containers' fixed addresses in `compose.yaml`). The app drops whatever
+   apps' own addresses (`ID_TRUSTED_PROXIES`: loopback, in development and in
+   `docker-compose.yml` alike, where every container is on the host's network). The app drops whatever
    the client sent in that header. Only the paths in each app's `API_PATHS`
    cross, so the admin API, on the same port as the rest, is reached only
    through the console. The port itself is on loopback unless configured
    otherwise, and is never published (ADR 0016).
-4. **The API to its data.** Postgres and Redis sit on an internal network the
-   apps are not on. The API runs as a role that may only read and write rows.
+4. **The API to its data.** Postgres and Redis listen on the server's
+   loopback, each behind its own password, which only the API is given. The API runs as a role that may only read and write rows.
    Redis holds nothing that is not also in Postgres, and no session, code or
    token is ever read from it.
 5. **The API to the outside.** Every URL an administrator or user supplies
@@ -77,7 +77,7 @@ updates it.
 | **A8** An administrator without full power | Use the panel within their role, and try to go beyond it.                                          |
 | **A9** Someone with a database copy        | Read a backup or a replica: every row, but not the API's environment.                              |
 
-Out of scope: an attacker with the API's environment (`AUTH_SECRET_KEY`) or
+Out of scope: an attacker with the API's environment (`ID_SECRET_KEY`) or
 code execution on the API, who owns the server; a compromised user device or
 browser; denial of service by volume, which is the infrastructure's to absorb.
 

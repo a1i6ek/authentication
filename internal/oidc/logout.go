@@ -7,11 +7,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/oauth"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/authreq"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/oauth"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 type LogoutParams struct {

@@ -3,7 +3,7 @@ package cache
 import (
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/a1i6ek/authentication/internal/brand"
+	"github.com/a1i6ek/id/internal/brand"
 )
 
 // Collector reports both databases' connection pools, read as Prometheus

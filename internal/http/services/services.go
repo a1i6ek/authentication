@@ -6,16 +6,16 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
-	"github.com/a1i6ek/authentication/internal/config"
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/federation"
-	"github.com/a1i6ek/authentication/internal/mail"
-	"github.com/a1i6ek/authentication/internal/oauth"
-	"github.com/a1i6ek/authentication/internal/oidc"
-	"github.com/a1i6ek/authentication/internal/signin"
-	"github.com/a1i6ek/authentication/internal/signing"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/authreq"
+	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/federation"
+	"github.com/a1i6ek/id/internal/mail"
+	"github.com/a1i6ek/id/internal/oauth"
+	"github.com/a1i6ek/id/internal/oidc"
+	"github.com/a1i6ek/id/internal/signin"
+	"github.com/a1i6ek/id/internal/signing"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 // Provider is every service the provider is made of.
@@ -29,7 +29,7 @@ type Provider struct {
 }
 
 // New loads or makes the installation's keys before anything else, so a
-// wrong AUTH_SECRET_KEY stops startup here.
+// wrong ID_SECRET_KEY stops startup here.
 func New(ctx context.Context, cfg config.Config, st *store.Store, sealer *jose.Sealer, mailer mail.Sender, log *slog.Logger) (*Provider, error) {
 	keys, err := signing.New(ctx, st, sealer, cfg.KeyRotation, log)
 	if err != nil {

@@ -150,7 +150,7 @@ browser a cookie of its own.
 sequenceDiagram
     participant B as Browser
     participant W as Web app (server)
-    participant V as Auth
+    participant V as ID
     W->>V: POST /oauth2/par (assertion, PKCE challenge)
     V-->>W: request_uri
     W->>B: 302 /oauth2/authorize?request_uri=…
@@ -186,7 +186,7 @@ A browser application with no backend. It has no credential.
 ```mermaid
 sequenceDiagram
     participant S as SPA (browser)
-    participant V as Auth
+    participant V as ID
     participant A as API
     S->>V: /oauth2/authorize (PKCE)
     V-->>S: redirect with code
@@ -222,7 +222,7 @@ view (RFC 8252).
 sequenceDiagram
     participant M as Mobile app
     participant SB as System browser
-    participant V as Auth
+    participant V as ID
     M->>SB: open /oauth2/authorize (PKCE)
     SB->>V: sign in
     V-->>SB: redirect to the claimed link or scheme
@@ -233,10 +233,10 @@ sequenceDiagram
 
 ### The person's own account, from the app
 
-An app can show and change the signed-in person's account through Auth's
-Account API (`urn:auth:account-api`, a system API under APIs): allow the
+An app can show and change the signed-in person's account through ID's
+Account API (`urn:id:account-api`, a system API under APIs): allow the
 application its `account.read` (and `account.write`) scopes, ask for
-`resource=urn:auth:account-api` with them, and call `ISSUER/api/v1/account`
+`resource=urn:id:account-api` with them, and call `ISSUER/api/v1/account`
 with the access token as `Authorization: Bearer`.
 
 | Call                                    | Scope           | What                                                                                                       |
@@ -280,7 +280,7 @@ No credential. Choose one of two ways.
 sequenceDiagram
     participant D as Device
     participant P as Person's phone
-    participant V as Auth
+    participant V as ID
     D->>V: POST /oauth2/device_authorization
     V-->>D: device_code, user_code, verification_uri
     D-->>P: "go to … and enter ABCD-EFGH"
@@ -336,7 +336,7 @@ service, a job, an agent (ADR 0012, 0013).
 ```mermaid
 sequenceDiagram
     participant S as Server
-    participant V as Auth
+    participant V as ID
     participant A as API
     S->>V: POST /oauth2/token (client_credentials, resource; signed assertion)
     V-->>S: access token for that API (15 minutes)
@@ -385,7 +385,7 @@ tokens it is handed, and the scopes it may carry.
 sequenceDiagram
     participant S as SPA
     participant A as Orders API
-    participant V as Auth
+    participant V as ID
     participant R as Reports API
     S->>A: Authorization: Bearer <Ada's token>
     A->>V: POST /oauth2/token (token-exchange, subject_token, resource=Reports)

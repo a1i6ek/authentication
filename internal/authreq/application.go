@@ -3,7 +3,7 @@ package authreq
 import (
 	"context"
 
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // PublicApplication is what anyone may know about an application: what its

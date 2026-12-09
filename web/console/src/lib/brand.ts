@@ -15,7 +15,7 @@ export const BRAND = {
 	name: 'Admin console',
 
 	/** What the names below are built from: lower-case letters and digits, as the server's. */
-	slug: 'auth',
+	slug: 'id',
 
 	/** Imported, so Vite builds it into the app and the URL works in production. */
 	favicon

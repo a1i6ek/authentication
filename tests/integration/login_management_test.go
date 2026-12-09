@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/mail"
+	"github.com/a1i6ek/id/internal/mail"
 )
 
 // The switches a login flow carries decide what a sign-in allows, and the

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Checks that each running example's API takes an Auth access token for the
+# Checks that each running example's API takes an access token from ID for the
 # Orders API with its scope, and refuses everything else. It makes two
-# service clients for the check (one allowed the scope, one not), asks Auth
+# service clients for the check (one allowed the scope, one not), asks ID
 # for their tokens, calls every API, and deletes the clients again.
 #
 #   ADMIN_URL=http://localhost:5174 ISSUER=http://localhost:5173 \
@@ -54,7 +54,7 @@ service() {
 	credentials="$(jq -r '.application.client_id + ":" + .client_secret' <<<"$made_app")"
 }
 
-# token CLIENT:SECRET [AUDIENCE]: an access token for the API, from Auth's token
+# token CLIENT:SECRET [AUDIENCE]: an access token for the API, from ID's token
 # endpoint. A service names the scopes it wants: only an API's default scopes
 # come unasked.
 token() {
@@ -72,14 +72,14 @@ service "Examples check (allowed)" "[\"$scope_id\"]"
 allowed="$(token "$credentials")"
 service "Examples check (no scope)" '[]'
 unscoped="$(token "$credentials")"
-# Another API with a scope of the same name: its tokens are Auth's, signed and
+# Another API with a scope of the same name: its tokens are ID's, signed and
 # scoped, but name another audience.
 other="$(admin POST /apis "$(jq -n --arg scope "$API_SCOPE" '{name: "Examples check (another API)", identifier: "https://another.example.com", enforce_roles: false, signing_algorithm: "RS256", scopes: [{name: $scope}]}')")"
 other_api="$(jq -r .api.id <<<"$other")"
 service "Examples check (another API)" "$(jq -c '[.api.scopes[].id]' <<<"$other")" "$other_api"
 elsewhere="$(token "$credentials" https://another.example.com)"
-[[ -n "$allowed" && -n "$unscoped" && -n "$elsewhere" ]] || { echo "Auth gave no token" >&2; exit 1; }
-# A token whose signature is not Auth's: the allowed one with its last characters changed.
+[[ -n "$allowed" && -n "$unscoped" && -n "$elsewhere" ]] || { echo "ID gave no token" >&2; exit 1; }
+# A token whose signature is not ID's: the allowed one with its last characters changed.
 forged="${allowed%?????}AAAAA"
 
 failures=0
@@ -97,9 +97,9 @@ expect() {
 
 for base in "${APIS[@]}"; do
 	echo "$base/api/orders"
-	expect 200 "$base" "an Auth token with $API_SCOPE" -H "Authorization: Bearer $allowed"
-	expect 403 "$base" "an Auth token without $API_SCOPE" -H "Authorization: Bearer $unscoped"
-	expect 401 "$base" "an Auth token for another API" -H "Authorization: Bearer $elsewhere"
+	expect 200 "$base" "a token from ID with $API_SCOPE" -H "Authorization: Bearer $allowed"
+	expect 403 "$base" "a token from ID without $API_SCOPE" -H "Authorization: Bearer $unscoped"
+	expect 401 "$base" "a token from ID for another API" -H "Authorization: Bearer $elsewhere"
 	expect 401 "$base" "no token"
 	expect 401 "$base" "a forged token" -H "Authorization: Bearer $forged"
 	expect 401 "$base" "the token under another scheme" -H "Authorization: DPoP $allowed"
@@ -109,4 +109,4 @@ if ((failures > 0)); then
 	echo "$failures check(s) failed"
 	exit 1
 fi
-echo "Every API took Auth's token and refused the rest."
+echo "Every API took ID's token and refused the rest."

@@ -3,10 +3,10 @@ package account
 import (
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/http/apitypes"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/oauth"
-	"github.com/a1i6ek/authentication/internal/signin"
+	"github.com/a1i6ek/id/internal/http/apitypes"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/oauth"
+	"github.com/a1i6ek/id/internal/signin"
 )
 
 // Each answer has the fields of its type in web/id's types.ts.

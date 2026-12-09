@@ -1,4 +1,4 @@
-# Auth — run `make` for the list of targets.
+# ID — run `make` for the list of targets.
 
 SHELL         := bash
 .SHELLFLAGS   := -eu -o pipefail -c
@@ -13,7 +13,9 @@ GO_DIRS := cmd internal i18n tests layers_test.go
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 # The end-to-end tests borrow the console's Prettier and TypeScript, with
 # settings of their own.
-COMPOSE := docker compose -f compose.yaml --env-file compose.env
+
+# docker-compose.yml, with the server's .env beside it.
+COMPOSE := docker compose
 
 # $(call each-app,command): run the command in every app, stopping at the
 # first that fails.
@@ -22,7 +24,7 @@ each-app = for app in $(APPS); do echo "==> web/$$app"; (cd web/$$app && $(1)) |
 .PHONY: help setup deps tidy dev start run build build-api build-web \
 	fmt lint lint-go lint-web test test-go test-web test-integration bench vuln audit check check-examples ci \
 	migrate-up migrate-down migrate-status migrate-new db-create db-reset db-psql \
-	docker-up docker-local docker-env db-backup docker-down docker-reset docker-logs docker-build docker-ps docker-config \
+	docker-up db-backup docker-down docker-logs docker-build docker-ps docker-config \
 	clean
 
 help: ## Show this help
@@ -49,14 +51,14 @@ start: ## Start the API and both apps from production builds — `make start env
 	@scripts/start.sh $(or $(env),prod)
 
 run: ## Start only the API — :8080
-	go run ./cmd/auth
+	go run ./cmd/id
 
 ## Build
 
 build: build-api build-web ## Build the API and both apps
 
-build-api: ## Build the API into bin/auth
-	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o bin/auth ./cmd/auth
+build-api: ## Build the API into bin/id
+	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o bin/id ./cmd/id
 
 build-web: ## Build both apps into web/*/build (run each with `node build`)
 	@$(call each-app,bun install --frozen-lockfile && bun run build)
@@ -90,10 +92,10 @@ test-web: ## Run the apps' unit tests only
 
 test-integration: ## Run the TestLive… tests against Postgres and Redis (throwaway databases)
 	@. scripts/lib.sh && load_env && \
-		dsn="$${AUTH_TEST_DB_DSN:-$${DB_URL:-$$AUTH_DB_DSN}}" && \
-		{ [[ -n "$$dsn" ]] || { echo "test-integration: no database to test against: set AUTH_DB_DSN in .env, or AUTH_TEST_DB_DSN" >&2; exit 1; }; } && \
-		AUTH_TEST_DB_DSN="$$dsn" \
-		AUTH_TEST_REDIS="$${AUTH_TEST_REDIS:-$${AUTH_REDIS_HOST:+$$AUTH_REDIS_HOST:$${AUTH_REDIS_PORT:-6379}}}" \
+		dsn="$${ID_TEST_DB_DSN:-$${DB_URL:-$$ID_DB_DSN}}" && \
+		{ [[ -n "$$dsn" ]] || { echo "test-integration: no database to test against: set ID_DB_DSN in .env, or ID_TEST_DB_DSN" >&2; exit 1; }; } && \
+		ID_TEST_DB_DSN="$$dsn" \
+		ID_TEST_REDIS="$${ID_TEST_REDIS:-$${ID_REDIS_HOST:+$$ID_REDIS_HOST:$${ID_REDIS_PORT:-6379}}}" \
 		go test -count=1 -parallel 8 -run Live ./internal/... ./tests/...
 
 check-examples: ## Build and type-check examples/ (Go, Spring Boot, SvelteKit, Expo, Flutter); downloads their dependencies
@@ -140,17 +142,17 @@ ci: check test-integration docker-config vuln audit ## Everything a CI run would
 ## Database
 
 migrate-up: ## Apply pending migrations
-	go run ./cmd/auth migrate up
+	go run ./cmd/id migrate up
 
 migrate-down: ## Roll back the newest migration
-	go run ./cmd/auth migrate down
+	go run ./cmd/id migrate down
 
 migrate-status: ## Show which migrations have run
-	go run ./cmd/auth migrate status
+	go run ./cmd/id migrate status
 
 migrate-new: ## Create a migration — make migrate-new name=add_x
 	@[[ -n "$(name)" ]] || { echo "usage: make migrate-new name=add_x"; exit 1; }
-	go run ./cmd/auth migrate new $(name)
+	go run ./cmd/id migrate new $(name)
 
 db-create: ## Create the database in .env if it is missing
 	@scripts/db.sh create
@@ -161,27 +163,17 @@ db-reset: ## Take every migration down and up again: a new installation (asks fi
 db-psql: ## Open psql on the database in .env
 	@scripts/db.sh psql
 
-## Docker (compose.yaml, with compose.env)
+## Docker (docker-compose.yml, with .env; DEPLOY.md)
 
-docker-up: ## Build and start the stack in the background, as compose.env says
+docker-up: ## Build and start the API and both apps in the background, as .env says
 	VERSION=$(VERSION) $(COMPOSE) build --pull
 	VERSION=$(VERSION) $(COMPOSE) up -d --wait
 
-docker-local: ## Start the stack on this machine — http://localhost:8080, :8081 (writes compose.env)
-	@VERSION=$(VERSION) scripts/docker-local.sh
-
-docker-env: ## Make compose.env for a server — make docker-env public=https://id.example.com admin=https://admin.example.com
-	@[[ -n "$(public)" && -n "$(admin)" ]] || { echo 'usage: make docker-env public=https://id.example.com admin=https://admin.example.com'; exit 1; }
-	@scripts/docker-env.sh "$(public)" "$(admin)"
-
-db-backup: ## Dump the stack's database into backups/, keeping the newest 14 (KEEP=n)
+db-backup: ## Dump the database in .env into backups/, keeping the newest 14 (KEEP=n)
 	@scripts/db-backup.sh
 
-docker-down: ## Stop the stack, keeping its data
+docker-down: ## Stop the containers
 	$(COMPOSE) down
-
-docker-reset: ## Stop the stack and delete its data
-	$(COMPOSE) down -v
 
 docker-logs: ## Follow the logs — every service, or one: make docker-logs service=api
 	$(COMPOSE) logs -f $(service)
@@ -189,9 +181,8 @@ docker-logs: ## Follow the logs — every service, or one: make docker-logs serv
 docker-build: ## Build the images
 	VERSION=$(VERSION) $(COMPOSE) build
 
-docker-ps: ## Show the stack's containers and their health
+docker-ps: ## Show the containers and their health
 	$(COMPOSE) ps
 
-docker-config: ## Validate compose.yaml, with placeholders for what compose.env would say
-	@PUBLIC_URL=http://localhost:8080 ADMIN_URL=http://localhost:8081 AUTH_SECRET_KEY=x \
-		POSTGRES_PASSWORD=x POSTGRES_APP_PASSWORD=x REDIS_PASSWORD=x docker compose -f compose.yaml --env-file /dev/null config -q && echo "compose.yaml is valid"
+docker-config: ## Validate docker-compose.yml, with .env.example for .env
+	@docker compose --env-file .env.example config -q --no-env-resolution && echo "docker-compose.yml is valid"

@@ -12,7 +12,7 @@ import (
 
 	"github.com/go-playground/validator/v10"
 
-	"github.com/a1i6ek/authentication/internal/http/respond"
+	"github.com/a1i6ek/id/internal/http/respond"
 )
 
 // instance is shared: building one is expensive, and it is safe to use from

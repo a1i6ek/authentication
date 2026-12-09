@@ -1,17 +1,17 @@
-# Auth examples
+# ID examples
 
-Five applications that sign people in with Auth: three web apps (Go, Spring
+Five applications that sign people in with ID: three web apps (Go, Spring
 Boot, SvelteKit) that also serve an API taking its access tokens, and two
 mobile apps (Flutter, React Native with Expo) that call those APIs.
 
-- **A web application** (Auth profile `web`): it signs people in with the
+- **A web application** (ID profile `web`): it signs people in with the
   authorization code flow, PKCE (S256) and its client secret, and keeps the
   tokens on its own server, never in the browser.
-- **An API**: `GET /api/orders` takes only an Auth access token for the Orders
+- **An API**: `GET /api/orders` takes only an access token from ID for the Orders
   API (`https://orders.example.com`) that carries `orders:read`. It checks
-  the signature against Auth's keys, `typ` `at+jwt` (so an ID token is
+  the signature against ID's keys, `typ` `at+jwt` (so an ID token is
   refused), the issuer, the audience, the expiry, then the scope.
-- **A mobile app** (Auth profile `native`): it signs people in through the
+- **A mobile app** (ID profile `native`): it signs people in through the
   system browser with PKCE and no client secret (an app cannot keep one),
   comes back to its own private-use scheme, keeps the tokens in the Keychain
   or Keystore, and calls an API with the access token.
@@ -42,15 +42,15 @@ them (Flutter only where the Flutter SDK is installed).
 
 ### The whole picture
 
-Every app signs people in at Auth and gets an access token for the Orders
+Every app signs people in at ID and gets an access token for the Orders
 API. The three web apps each serve that API too; the two mobile apps call
-the Go app's. Every API checks tokens itself, with Auth's public keys.
+the Go app's. Every API checks tokens itself, with ID's public keys.
 
 ```mermaid
 flowchart LR
     person([Person])
 
-    subgraph auth [Auth]
+    subgraph auth [ID]
         signin[Sign-in pages<br/>the issuer]
         token[Token endpoint]
         jwks[Public keys<br/>/.well-known/jwks.json]
@@ -98,8 +98,8 @@ process, and only on `localhost`.
 sequenceDiagram
     actor P as Person (browser)
     participant G as go-app :4000
-    participant V as Auth (issuer)
-    participant K as Auth JWKS
+    participant V as ID (issuer)
+    participant K as ID's JWKS
 
     P->>G: GET /login
     G->>G: new state, nonce and PKCE verifier,<br/>a transaction in Redis behind the go_tx cookie
@@ -128,7 +128,7 @@ sequenceDiagram
     G->>G: end the session, clear the cookie
     G-->>P: 303 to /oauth2/logout?id_token_hint&post_logout_redirect_uri
     P->>V: GET /oauth2/logout
-    V-->>P: Auth session ended, 302 back to http://localhost:4000/
+    V-->>P: ID session ended, 302 back to http://localhost:4000/
 ```
 
 ### spring-app: Spring Boot, Spring Security
@@ -138,7 +138,7 @@ server, everything else signs people in with `oauth2Login`. Spring keeps the
 tokens in the person's HTTP session, which Spring Session keeps in Redis (the
 `SESSION` cookie), each attribute sealed with `SESSION_KEY`. Sign-out is a
 POST with the CSRF token that revokes the refresh token first; refreshes take
-a per-session lock in Redis. The API takes bearer tokens only (Auth issues
+a per-session lock in Redis. The API takes bearer tokens only (ID issues
 no others, ADR 0014): a token bound to a key (a `cnf` claim) is refused,
 never read as a bearer one.
 
@@ -147,14 +147,14 @@ sequenceDiagram
     actor P as Person (browser)
     participant W as Web chain<br/>oauth2Login
     participant A as API chain /api/**<br/>resource server
-    participant V as Auth (issuer)
+    participant V as ID (issuer)
 
     Note over W,V: at start-up: discovery from ISSUER/.well-known/openid-configuration
     P->>W: GET / (not signed in)
-    W-->>P: 302 to /oauth2/authorization/auth
-    P->>W: GET /oauth2/authorization/auth
+    W-->>P: 302 to /oauth2/authorization/id
+    P->>W: GET /oauth2/authorization/id
     W->>W: state, nonce and PKCE verifier in the HTTP session<br/>(withPkce, plus resource=https://orders.example.com)
-    W-->>P: 302 to Auth /oauth2/authorize
+    W-->>P: 302 to ID /oauth2/authorize
     P->>V: sign in
     V-->>P: 302 to http://localhost:4100/callback?code&state
     P->>W: GET /callback
@@ -171,8 +171,8 @@ sequenceDiagram
 
     P->>W: POST /logout (with the CSRF token)
     W->>V: POST /oauth2/revoke (the refresh token)
-    W-->>P: OidcClientInitiatedLogoutSuccessHandler:<br/>302 to Auth /oauth2/logout?id_token_hint
-    P->>V: Auth session ended
+    W-->>P: OidcClientInitiatedLogoutSuccessHandler:<br/>302 to ID /oauth2/logout?id_token_hint
+    P->>V: ID session ended
     V-->>P: 302 back to http://localhost:4100/
 ```
 
@@ -192,11 +192,11 @@ sequenceDiagram
     participant C as /callback<br/>+server.ts
     participant H as hooks.server.ts<br/>and / +page.server.ts
     participant API as /api/orders<br/>+server.ts
-    participant V as Auth (issuer)
+    participant V as ID (issuer)
 
     P->>L: GET /login
     L->>L: PKCE verifier, state, nonce<br/>in sk_pkce, sk_state, sk_nonce cookies
-    L-->>P: 302 to Auth /oauth2/authorize (redirect external)
+    L-->>P: 302 to ID /oauth2/authorize (redirect external)
     P->>V: sign in
     V-->>P: 302 to http://localhost:4200/callback?code&state
     P->>C: GET /callback
@@ -214,7 +214,7 @@ sequenceDiagram
     H-->>P: page: who signed in, and the API's answer
 
     P->>C: POST /logout (form)
-    Note over P,V: the session is ended here, then at Auth<br/>(end session URL with id_token_hint), and the browser comes back to /
+    Note over P,V: the session is ended here, then at ID<br/>(end session URL with id_token_hint), and the browser comes back to /
 ```
 
 ### flutter_app: Flutter, flutter_appauth
@@ -228,7 +228,7 @@ sequenceDiagram
     actor P as Person (phone)
     participant F as flutter_app
     participant B as System browser
-    participant V as Auth (issuer)
+    participant V as ID (issuer)
     participant S as Keychain / Keystore
     participant G as go-app /api/orders
 
@@ -248,7 +248,7 @@ sequenceDiagram
     P->>F: tap Sign out
     F->>V: POST /oauth2/revoke (the refresh token, client_id, no secret)
     F->>B: endSession: /oauth2/logout?id_token_hint
-    B->>V: Auth session ended
+    B->>V: ID session ended
     V-->>B: back to com.example.ordersflutter:/callback
     F->>S: delete the tokens
 ```
@@ -264,7 +264,7 @@ sequenceDiagram
     actor P as Person (phone)
     participant E as expo-app
     participant B as System browser<br/>(expo-web-browser)
-    participant V as Auth (issuer)
+    participant V as ID (issuer)
     participant S as SecureStore
     participant G as go-app /api/orders
 
@@ -284,7 +284,7 @@ sequenceDiagram
     P->>E: tap Sign out
     E->>V: revokeAsync (the refresh token, when there is one)
     E->>B: openAuthSessionAsync: /oauth2/logout?id_token_hint
-    B->>V: Auth session ended
+    B->>V: ID session ended
     E->>S: delete the tokens
 ```
 
@@ -299,9 +299,9 @@ flowchart TD
     scheme -- no, or another scheme --> u1[401]
     scheme -- yes --> typ{typ is at+jwt?}
     typ -- no: an ID token --> u2[401]
-    typ -- yes --> sig{signed by an Auth key<br/>from its JWKS?}
+    typ -- yes --> sig{signed by one of ID's keys<br/>from its JWKS?}
     sig -- no: forged --> u3[401]
-    sig -- yes --> claims{issuer is Auth,<br/>audience is the Orders API,<br/>not expired?}
+    sig -- yes --> claims{issuer is ID,<br/>audience is the Orders API,<br/>not expired?}
     claims -- no: another API's token --> u4[401]
     claims -- yes --> scope{scope holds orders:read?}
     scope -- no --> f[403]
@@ -310,7 +310,7 @@ flowchart TD
 
 ## 1. Register them
 
-You need a running Auth: its sign-in app's address is the **issuer**
+You need a running ID: its sign-in app's address is the **issuer**
 (`http://localhost:5173` under `make dev`), and its panel's address the
 **admin URL** (`http://localhost:5174`).
 
@@ -356,7 +356,7 @@ cd sveltekit-app && npm install && npm run dev   # http://localhost:4200
 ```
 
 Open each, sign in, and the page shows who you are and what its API
-answered. Signing out ends the app's session and Auth's, then comes back.
+answered. Signing out ends the app's session and ID's, then comes back.
 
 ### The mobile apps
 
@@ -415,11 +415,11 @@ Every app asks for `offline_access`, so it gets a refresh token: the
 register script allows it on each application and on the Orders API. Each
 app refreshes one request at a time (a lock in Redis for the web apps, one
 shared refresh in flight for the mobile ones) and keeps the rotated refresh
-token: sending the old one twice would look like a stolen token, and Auth
+token: sending the old one twice would look like a stolen token, and ID
 would end the whole family.
 
 If Spring Boot cannot reach the issuer on `localhost` while the others can,
-the Auth dev server is listening on IPv6 (`[::1]`) only and Java is trying
+the ID dev server is listening on IPv6 (`[::1]`) only and Java is trying
 IPv4: run it with `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv6Addresses=true`.
 
 ## 3. Check the APIs
@@ -431,7 +431,7 @@ ADMIN_URL=http://localhost:5174 ISSUER=http://localhost:5173 \
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=… ./check.sh
 ```
 
-It makes short-lived service clients, asks Auth for their tokens, and calls
+It makes short-lived service clients, asks ID for their tokens, and calls
 every API: a token with `orders:read` must get 200; one without the scope
 403; one for another API, a forged one, none at all, or one sent under
 another scheme, 401. It deletes what it made.
@@ -443,7 +443,7 @@ another scheme, 401. It deletes what it made.
   machine: a released app talks https only.
 
 - Serve every app over https, and set `BASE_URL` (and the redirect URI in
-  Auth) to the https address; cookies are then sent `Secure`.
+  ID) to the https address; cookies are then sent `Secure`.
 - Keep the client secret in your secret store, not a file; rotate it under
   the application's Credentials.
 - Set `REDIS_URL` and `SESSION_KEY` (`openssl rand -base64 32`) for every

@@ -9,13 +9,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
+	"github.com/a1i6ek/id/internal/authreq"
 )
 
 // A new password may be checked against the passwords known from breaches,
 // with the Pwned Passwords range API: only the first five hex characters of
 // its SHA-1 leave the server (k-anonymity), and the answer lists every
-// suffix sharing them. It is off unless AUTH_PWNED_PASSWORDS_URL names the
+// suffix sharing them. It is off unless ID_PWNED_PASSWORDS_URL names the
 // API, and an API that does not answer in time lets the password through:
 // the check is advice, never a way to stop people setting one.
 

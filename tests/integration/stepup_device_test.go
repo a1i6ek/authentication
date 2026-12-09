@@ -11,9 +11,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/a1i6ek/authentication/internal/crypto/totp"
-	"github.com/a1i6ek/authentication/internal/http/session"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/crypto/totp"
+	"github.com/a1i6ek/id/internal/http/session"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // A device, a refresh and leaving a second factor for later, each held to the

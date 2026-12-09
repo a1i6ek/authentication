@@ -1,4 +1,4 @@
-# Auth
+# ID
 
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with
 hosted sign-in pages and an admin panel.
@@ -46,7 +46,7 @@ flowchart LR
     browser([Browser])
     app([Your application])
 
-    subgraph Auth
+    subgraph ID
         id["web/id<br/>sign-in & account"]
         console["web/console<br/>admin panel"]
         api["API (Go)<br/>:8080"]
@@ -79,7 +79,7 @@ sequenceDiagram
     autonumber
     participant U as Person
     participant A as Application
-    participant V as Auth
+    participant V as ID
     U->>A: Open the application
     A->>V: /oauth2/authorize (client_id, redirect_uri, scope, state, code_challenge)
     V->>U: Sign-in page (address, password or passkey, two-step, consent)
@@ -115,8 +115,8 @@ make dev     # the API and both apps, with hot reload
 | http://localhost:5174 | The admin panel: create the first admin |
 | http://localhost:5173 | Sign-in pages and the account           |
 
-`make docker-local` runs the production stack on ports 8080 (id) and 8081
-(console). `make` lists every target.
+On a server, `docker-compose.yml` runs the API and both apps on the host's
+network, beside your own Postgres, Redis and nginx (`DEPLOY.md`). `make` lists every target.
 
 ## Docs and endpoints
 
@@ -154,18 +154,18 @@ documents each. The essentials:
 
 | Variable               | Purpose                                                          |
 | ---------------------- | ---------------------------------------------------------------- |
-| `AUTH_SECRET_KEY`      | Seals keys and secrets at rest. **Back it up.**                  |
-| `AUTH_DB_DSN`          | PostgreSQL                                                       |
-| `AUTH_ISSUER`          | The id app's public URL, the issuer                              |
-| `AUTH_ADMIN_URL`       | The console's public URL                                         |
-| `AUTH_REDIS_HOST`      | Redis; empty runs without (`AUTH_REDIS_TLS` for managed ones)    |
-| `AUTH_METRICS_ADDR`    | Prometheus's `/metrics`, on a listener of its own; empty is off  |
-| `AUTH_TRUSTED_PROXIES` | The apps' servers, the only callers trusted to say who calls     |
-| `AUTH_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |
-| `AUTH_ORGANIZATION_*`  | Your company: name, support contacts, terms, privacy, time zone  |
-| `AUTH_SMTP_*`          | The mail server, and the sender address                          |
-| `AUTH_TELEGRAM_*`      | Telegram Gateway, for sign-in codes sent to phones               |
-| `AUTH_WHATSAPP_*`      | The WhatsApp Cloud API, likewise                                 |
+| `ID_SECRET_KEY`      | Seals keys and secrets at rest. **Back it up.**                  |
+| `ID_DB_DSN`          | PostgreSQL                                                       |
+| `ID_ISSUER`          | The id app's public URL, the issuer                              |
+| `ID_ADMIN_URL`       | The console's public URL                                         |
+| `ID_REDIS_HOST`      | Redis; empty runs without (`ID_REDIS_TLS` for managed ones)    |
+| `ID_METRICS_ADDR`    | Prometheus's `/metrics`, on a listener of its own; empty is off  |
+| `ID_TRUSTED_PROXIES` | The apps' servers, the only callers trusted to say who calls     |
+| `ID_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |
+| `ID_ORGANIZATION_*`  | Your company: name, support contacts, terms, privacy, time zone  |
+| `ID_SMTP_*`          | The mail server, and the sender address                          |
+| `ID_TELEGRAM_*`      | Telegram Gateway, for sign-in codes sent to phones               |
+| `ID_WHATSAPP_*`      | The WhatsApp Cloud API, likewise                                 |
 
 Your company's details, mail server and phone channels are applied at every
 start until an administrator saves them in the console (Settings, Mail,
@@ -184,7 +184,7 @@ company's name: the project has none of its own to show.
 | `make db-reset`         | A fresh local database (asks first)                |
 
 ```
-cmd/auth/          the binary: serve, migrate, admin create, keys reseal
+cmd/id/            the binary: serve, migrate, admin create, keys reseal
 internal/
   model/           the concepts and their rules
   store/           every query; database, cache, mail, signing, outbound

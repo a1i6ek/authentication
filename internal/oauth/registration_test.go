@@ -3,7 +3,7 @@ package oauth
 import (
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // A registering client never names its profile: it is read from what the
