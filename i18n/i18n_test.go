@@ -115,21 +115,21 @@ func TestKeysAreNestedAndLowerCase(t *testing.T) {
 	}
 }
 
-// The admin API's text is the console's errors and nothing else (the panel
+// The admin API's text is the admin panel's errors and nothing else (the panel
 // keeps its own), and it is not translated in the panel.
-func TestConsoleTextIsTheAdminAPIsErrors(t *testing.T) {
-	keys := Keys(Console)
+func TestAdminTextIsTheAdminAPIsErrors(t *testing.T) {
+	keys := Keys(Admin)
 	if len(keys) == 0 {
-		t.Fatal("i18n/console has no keys: the admin API has no English to answer with")
+		t.Fatal("i18n/admin has no keys: the admin API has no English to answer with")
 	}
 
 	for _, key := range keys {
 		if !strings.HasPrefix(key, "error.") {
-			t.Errorf("console holds %q: it is the admin API's error sentences and nothing else", key)
+			t.Errorf("admin holds %q: it is the admin API's error sentences and nothing else", key)
 		}
 	}
 
-	if slices.Contains(Apps, Console) {
+	if slices.Contains(Apps, Admin) {
 		t.Error("the admin API's text is offered for translation in the panel: it ships translated")
 	}
 }
@@ -241,7 +241,7 @@ func TestParseApp(t *testing.T) {
 		ok   bool
 	}{
 		{name: "the sign-in pages", app: "id", ok: true},
-		{name: "the panel, which is not translated", app: "console"},
+		{name: "the panel, which is not translated", app: "admin"},
 		{name: "a path", app: "../id"},
 	}
 

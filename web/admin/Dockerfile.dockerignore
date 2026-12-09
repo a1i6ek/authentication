@@ -1,0 +1,7 @@
+*
+!web/admin
+web/admin/node_modules
+web/admin/build
+web/admin/.svelte-kit
+web/admin/.env
+web/admin/.env.*

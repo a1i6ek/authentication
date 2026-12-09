@@ -16,8 +16,8 @@ import (
 
 // The apps whose types answers are held to.
 const (
-	Console = "console"
-	ID      = "id"
+	Admin = "admin"
+	ID    = "id"
 )
 
 // Match fails the test when the app's type `name` and the JSON that `value`

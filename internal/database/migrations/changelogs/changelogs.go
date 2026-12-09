@@ -3,7 +3,7 @@
 // adds itself from its init function with add; make migrate-new name=x
 // writes the next one. A changelog that has run anywhere is never edited.
 // The history through the emailed-code sign-in was folded into the setup
-// (version 1) before it shipped (ADRs 0022, 0023): there are none yet.
+// (version 1) before it shipped (ADRs 0022, 0023).
 package changelogs
 
 import (

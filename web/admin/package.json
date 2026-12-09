@@ -1,5 +1,5 @@
 {
-	"name": "console",
+	"name": "admin",
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
@@ -54,6 +54,6 @@
 	},
 	"overrides": {
 		"esbuild": "^0.28.2",
-		"minimatch": "11.0.9"
+		"minimatch": "11.0.12"
 	}
 }

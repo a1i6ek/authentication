@@ -73,7 +73,7 @@
 <ConfirmDialog
 	bind:open={confirmingSignOut}
 	title="Sign out?"
-	description="You will need to sign in again to manage the console."
+	description="You will need to sign in again to manage the admin panel."
 	tone="danger"
 	icon="ri-logout-box-r-line"
 	confirmLabel="Sign out"

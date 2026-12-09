@@ -19,7 +19,7 @@ import (
 )
 
 // A company that copies the project names itself and its mail server in its
-// configuration: the server starts with them, refuses details the console
+// configuration: the server starts with them, refuses details the admin panel
 // would refuse, and sends mail under the company's name when the sender has
 // none of its own.
 func TestLiveTheCompanyAndItsMailComeFromConfiguration(t *testing.T) {
@@ -109,7 +109,7 @@ func mailPassword(t *testing.T, st *store.Store) []byte {
 	return settings.Password
 }
 
-// The phone channels come from configuration until the console saves them:
+// The phone channels come from configuration until the admin panel saves them:
 // a channel with everything it needs is switched on, its token sealed to its
 // own column, and a start with the same token leaves the row alone.
 func TestLiveThePhoneChannelsComeFromConfiguration(t *testing.T) {

@@ -6,7 +6,7 @@ server's own, installed and run however you like.
 
 ```
 internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id       ─┐
-                       └─▶ 127.0.0.1:3001  console  ─┴▶ 127.0.0.1:8080  api
+                       └─▶ 127.0.0.1:3001  admin    ─┴▶ 127.0.0.1:8080  api
                                                                    │
                          Postgres, Redis on the host (localhost) ◀─┘
                          Prometheus scrapes 127.0.0.1:9464
@@ -73,15 +73,15 @@ docker compose up -d --build --wait   # or: make docker-up
 addresses in it and hands the rest to the API. `.env.example` explains each
 one. On a server set at least:
 
-| Setting                                      | To                                                    |
-| -------------------------------------------- | ----------------------------------------------------- |
-| `ID_ISSUER`                                | `https://id.example.com`                              |
-| `ID_ADMIN_URL`                             | `https://admin.example.com`                           |
-| `ID_SECRET_KEY`                            | `openssl rand -base64 32` — back it up, keep it forever |
-| `ID_DB_DSN`, `ID_DB_MIGRATE_DSN`         | as above                                              |
-| `ID_REDIS_HOST`, `ID_REDIS_PASSWORD`     | your Redis, or an empty host for none                 |
-| `ID_ADMIN_MFA`                             | `required`                                            |
-| `ID_ORGANIZATION_*`, `ID_SMTP_*`, phone  | your company, mail server and phone channels; the console takes over each once saved there |
+| Setting                                 | To                                                                                             |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `ID_ISSUER`                             | `https://id.example.com`                                                                       |
+| `ID_ADMIN_URL`                          | `https://admin.example.com`                                                                    |
+| `ID_SECRET_KEY`                         | `openssl rand -base64 32` — back it up, keep it forever                                        |
+| `ID_DB_DSN`, `ID_DB_MIGRATE_DSN`        | as above                                                                                       |
+| `ID_REDIS_HOST`, `ID_REDIS_PASSWORD`    | your Redis, or an empty host for none                                                          |
+| `ID_ADMIN_MFA`                          | `required`                                                                                     |
+| `ID_ORGANIZATION_*`, `ID_SMTP_*`, phone | your company, mail server and phone channels; the admin panel takes over each once saved there |
 
 `ID_SECRET_KEY` unlocks the signing keys and every sealed secret: without
 it every token and session is lost. The addresses are built into the apps,
@@ -121,7 +121,7 @@ server {
 ```
 
 WhatsApp's webhook is `https://id.example.com/webhooks/whatsapp`; its verify
-token and app secret are on the console's Phone page.
+token and app secret are on the admin panel's Phone page.
 
 ## Updating
 
@@ -158,6 +158,8 @@ What the rename changes for those already using it:
 - **Metrics are `id_…`**, not `auth_…`: update Prometheus' rules and
   dashboards.
 - **Redis keys start `id:`**; the old ones expire on their own.
+- **The console is the admin app** (`web/admin`, image `id-admin`, compose
+  service `admin`); its saved translations move over when the server migrates.
 - **An SSO domain still being proved** needs its TXT record at
   `_id-challenge.<domain>`. Proved domains stay proved.
 

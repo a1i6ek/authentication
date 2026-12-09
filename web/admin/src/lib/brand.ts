@@ -1,5 +1,5 @@
 /**
- * The console's brand: its fallback name and mark, its favicon, and every name it builds from the
+ * The admin panel's brand: its fallback name and mark, its favicon, and every name it builds from the
  * slug. The sign-in pages keep their own (web/id/src/lib/brand.ts) and the server its own
  * (internal/brand); internal/brand's tests hold the three to the same slug and to the cookie names
  * the server reads back.
@@ -12,7 +12,7 @@ import favicon from '#lib/assets/favicon.svg';
 
 export const BRAND = {
 	/** What the panel calls itself before it knows the organisation: its sign-in and setup. */
-	name: 'Admin console',
+	name: 'Admin panel',
 
 	/** What the names below are built from: lower-case letters and digits, as the server's. */
 	slug: 'id',

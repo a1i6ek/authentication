@@ -1,5 +1,5 @@
 // Package i18n is the text that ships: the sign-in pages' (id/) in the
-// Shipped languages, and the admin API's problems (console/) in English
+// Shipped languages, and the admin API's problems (admin/) in English
 // alone, as the panel is. A go-i18n Catalog
 // that formats any language's text. More languages are added from the panel,
 // which may also change the shipped text: what is stored comes first. English
@@ -21,7 +21,7 @@ import (
 	"golang.org/x/text/language"
 )
 
-//go:embed id/*.json console/*.json
+//go:embed id/*.json admin/*.json
 var files embed.FS
 
 type App string
@@ -29,14 +29,14 @@ type App string
 const (
 	// ID is the sign-in pages: the one app a language is translated for.
 	ID App = "id"
-	// Console is the admin API's English; the panel itself is not translated.
-	Console App = "console"
+	// Admin is the admin API's English; the panel itself is not translated.
+	Admin App = "admin"
 )
 
 // Apps are the apps a language added in the panel is translated for.
 var Apps = []App{ID}
 
-var catalogued = []App{ID, Console}
+var catalogued = []App{ID, Admin}
 
 func ParseApp(name string) (App, bool) {
 	for _, app := range Apps {
@@ -69,7 +69,7 @@ var Shipped = []ShippedLanguage{
 // shippedFor are the languages an app's text ships in: the panel, and so the
 // admin API, is English only.
 func shippedFor(app App) []ShippedLanguage {
-	if app == Console {
+	if app == Admin {
 		return Shipped[:1]
 	}
 	return Shipped

@@ -35,7 +35,7 @@ it:
    share one Redis, each reads the other's cached rows — an organisation
    whose id is not in its own database, say — and saves go wrong.
 
-3. The panel against it, from `web/console` — its server renders the pages
+3. The panel against it, from `web/admin` — its server renders the pages
    and passes `/api/v1/admin` on to `API_URL`, so the browser calls the API
    on the panel's own origin:
    `API_URL=http://127.0.0.1:8090 ./node_modules/.bin/vite dev --port 5184 --strictPort`

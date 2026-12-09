@@ -5,7 +5,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
-	// id 5173, console 5174. Under `make dev` the browser opens these: the dev
+	// id 5173, admin 5174. Under `make dev` the browser opens these: the dev
 	// server renders the pages, and src/hooks.server.ts passes the API's paths
 	// on to the API, as the built server does in production.
 	//

@@ -6,7 +6,7 @@ that whatever else is edited. This guide is the path for each.
 
 Making one takes its kind, a name and, for one that signs people in, a
 callback URL (ADR 0013): the server gives it its profile's grants, scopes,
-lifetimes and way of proving itself (`model.NewApplication`). The console
+lifetimes and way of proving itself (`model.NewApplication`). The admin panel
 then shows what to copy: its client ID, a secret (once) or a key file to
 download, the issuer and discovery URL. Through the admin API it is
 `POST /api/v1/admin/applications` with `profile`, `name` and
@@ -37,7 +37,7 @@ token or device endpoint: one per request, and its `aud` is exactly that.
 
 ## Quickstarts
 
-The console writes working code for each application and API from what is
+The admin panel writes working code for each application and API from what is
 registered: its issuer, client ID, redirect URI, scopes and the API it
 calls. A secret is never in it; the code reads `CLIENT_SECRET` from the
 environment.
@@ -296,8 +296,8 @@ sequenceDiagram
 A backend calling APIs as itself, with no user: your payment or admin
 service, a job, an agent (ADR 0012, 0013).
 
-- **Register:** profile `machine` ("Server or service" in the console) and
-  a name. The console makes an ES256 key pair in the browser, registers its
+- **Register:** profile `machine` ("Server or service" in the admin panel) and
+  a name. The admin panel makes an ES256 key pair in the browser, registers its
   public half and has you download the private half as a file: the server
   never sees it. Then give it the APIs it calls and their scopes (API
   access).
@@ -331,7 +331,7 @@ service, a job, an agent (ADR 0012, 0013).
 - **The admin API's own client, `admin-cli`, is one of these.** It is made
   with no key: generate or register one, and give it admin API scopes.
   Tokens come from the issuer (the sign-in app's address); the admin API
-  answers on the console's, at `/api/v1/admin`.
+  answers on the admin panel's, at `/api/v1/admin`.
 
 ```mermaid
 sequenceDiagram

@@ -1,4 +1,4 @@
 package auth
 
-// SetupPage is where the console sets up its first administrator.
+// SetupPage is where the admin panel sets up its first administrator.
 const SetupPage = "/new-super-admin"

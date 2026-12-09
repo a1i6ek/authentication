@@ -72,7 +72,7 @@ func TestLiveCookieAPIsRefuseOtherOrigins(t *testing.T) {
 			map[string]string{"Content-Type": "application/json", "Origin": testAccountURL}, http.StatusUnauthorized},
 		{"the id app's origin on the admin API", s.root + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
 			map[string]string{"Content-Type": "application/json", "Origin": testAccountURL}, http.StatusForbidden},
-		{"the console itself", s.root + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
+		{"the admin panel itself", s.root + "/api/v1/admin/auth/login", `{"username":"root@example.com","password":"root-password-1"}`,
 			map[string]string{"Content-Type": "application/json", "Origin": "http://admin.test"}, http.StatusOK},
 	}
 

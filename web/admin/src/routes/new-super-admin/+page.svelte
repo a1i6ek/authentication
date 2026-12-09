@@ -46,7 +46,7 @@
 <svelte:head><title>{pageTitle('Set up')}</title></svelte:head>
 
 <GateShell
-	title="Set up the admin console"
+	title="Set up the admin panel"
 	width="md"
 	description="This panel has no administrator yet. The account you make here is the super admin: it can do everything, including making the others."
 >

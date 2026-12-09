@@ -16,7 +16,7 @@
 	// draws the first letter of its name.
 	const logo = $derived(organizationApi.logoUrl(organization.logo_version));
 
-	const label = $derived(`${organization.name}, admin console`);
+	const label = $derived(`${organization.name}, admin panel`);
 </script>
 
 <header class:mini={shell.collapsed}>
