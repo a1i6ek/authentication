@@ -8,7 +8,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // APIIntrospector is an application with whether it may introspect an API's

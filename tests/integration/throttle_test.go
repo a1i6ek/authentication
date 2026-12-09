@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/config"
-	"github.com/a1i6ek/authentication/internal/crypto/totp"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/crypto/totp"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // Users' sign-ins are throttled, not locked: past a few failures each attempt

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/crypto/jose"
 )
 
 // A known-browser cookie names the browser only for the account and purpose

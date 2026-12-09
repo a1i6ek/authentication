@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/authentication/internal/brand"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/brand"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // UserCookie carries a user's own session for single sign-on. It is

@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // Whatever ends at expires_at is deleted once it has: a model given an

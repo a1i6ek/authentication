@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/id/internal/config"
 )
 
 // The time zone and the server-side limits are added by hand rather than

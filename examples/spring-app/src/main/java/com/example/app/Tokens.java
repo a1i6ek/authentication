@@ -55,7 +55,7 @@ public class Tokens implements LogoutHandler {
                 if (attempt >= 50) throw new IllegalStateException("another refresh of this session did not finish");
                 Thread.sleep(100);
             }
-            OAuth2AuthorizedClient client = manager.authorize(OAuth2AuthorizeRequest.withClientRegistrationId("auth")
+            OAuth2AuthorizedClient client = manager.authorize(OAuth2AuthorizeRequest.withClientRegistrationId("id")
                 .principal(user)
                 .attribute(HttpServletRequest.class.getName(), request)
                 .attribute(HttpServletResponse.class.getName(), response)
@@ -75,7 +75,7 @@ public class Tokens implements LogoutHandler {
     @Override
     public void logout(HttpServletRequest request, HttpServletResponse response, Authentication user) {
         if (user == null) return;
-        OAuth2AuthorizedClient client = clients.loadAuthorizedClient("auth", user, request);
+        OAuth2AuthorizedClient client = clients.loadAuthorizedClient("id", user, request);
         if (client == null || client.getRefreshToken() == null) return;
         var registration = client.getClientRegistration();
         Object endpoint = registration.getProviderDetails().getConfigurationMetadata().get("revocation_endpoint");
@@ -95,7 +95,7 @@ public class Tokens implements LogoutHandler {
         } catch (Exception e) {
             log.warn("revoking the refresh token: {}", e.getMessage());
         } finally {
-            clients.removeAuthorizedClient("auth", user, request, response);
+            clients.removeAuthorizedClient("id", user, request, response);
         }
     }
 }

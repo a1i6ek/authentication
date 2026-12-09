@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/a1i6ek/authentication/internal/http/respond"
+	"github.com/a1i6ek/id/internal/http/respond"
 )
 
 // MaxBodyBytes caps every request body. The largest legitimate body (a language

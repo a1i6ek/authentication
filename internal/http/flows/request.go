@@ -1,6 +1,6 @@
 package flows
 
-import "github.com/a1i6ek/authentication/internal/model"
+import "github.com/a1i6ek/id/internal/model"
 
 // targetType is what a flow is called in the activity log.
 const targetType = "login_flow"

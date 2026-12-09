@@ -3,8 +3,8 @@ package signin
 import (
 	"context"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/authreq"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // LinkSSOIdentity links a provider's identity to an account, and records it

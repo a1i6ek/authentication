@@ -10,12 +10,12 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/authentication/internal/config"
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
-	"github.com/a1i6ek/authentication/internal/database/databasetest"
-	"github.com/a1i6ek/authentication/internal/mail"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/database/databasetest"
+	"github.com/a1i6ek/id/internal/mail"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 // A company that copies the project names itself and its mail server in its
@@ -92,8 +92,8 @@ func TestLiveTheCompanyAndItsMailComeFromConfiguration(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			err := seed(ctx, log, config.Config{Organization: tt.company, Mail: server}, st, sealer)
-			if err == nil || !strings.Contains(err.Error(), "AUTH_ORGANIZATION_") || !strings.Contains(err.Error(), tt.want) {
-				t.Errorf("seed = %v, want it refused, naming AUTH_ORGANIZATION_* and %s", err, tt.want)
+			if err == nil || !strings.Contains(err.Error(), "ID_ORGANIZATION_") || !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("seed = %v, want it refused, naming ID_ORGANIZATION_* and %s", err, tt.want)
 			}
 		})
 	}

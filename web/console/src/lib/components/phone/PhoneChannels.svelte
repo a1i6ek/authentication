@@ -419,8 +419,8 @@
 
 		{#if !callbackReachable}
 			<Alert tone="warning">
-				Meta posts only to a public https address. Set AUTH_ACCOUNT_URL to where the sign-in pages
-				are served on the internet, such as https://id.example.com.
+				Meta posts only to a public https address. Set ID_ACCOUNT_URL to where the sign-in pages are
+				served on the internet, such as https://id.example.com.
 			</Alert>
 		{/if}
 

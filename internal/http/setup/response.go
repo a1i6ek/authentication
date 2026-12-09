@@ -1,6 +1,6 @@
 package setup
 
-import "github.com/a1i6ek/authentication/internal/model"
+import "github.com/a1i6ek/id/internal/model"
 
 // statusResponse says whether the panel still needs an administrator.
 type statusResponse struct {

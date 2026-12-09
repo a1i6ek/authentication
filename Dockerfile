@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 #
-# The Auth API server. Build context: the repository root.
+# The ID API server. Build context: the repository root.
 #
-#   docker build -t auth-api .
+#   docker build -t id-api .
 #
 # A static binary on Alpine, run as an unprivileged user with nothing else in
 # the image it could use: no compiler, no sources, no shell tools beyond
@@ -21,19 +21,19 @@ COPY internal ./internal
 COPY i18n ./i18n
 ARG VERSION=dev
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
-	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/auth ./cmd/auth
+	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/id ./cmd/id
 
 FROM alpine:3.22
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="auth-api" \
+LABEL org.opencontainers.image.title="id-api" \
 	org.opencontainers.image.version="${VERSION}" \
-	org.opencontainers.image.source="https://github.com/a1i6ek/authentication"
-RUN apk add --no-cache ca-certificates tzdata && adduser -D -H -u 10001 auth
+	org.opencontainers.image.source="https://github.com/a1i6ek/id"
+RUN apk add --no-cache ca-certificates tzdata && adduser -D -H -u 10001 id
 WORKDIR /app
-COPY --from=build /out/auth ./auth
+COPY --from=build /out/id ./id
 USER 10001:10001
-ENV GIN_MODE=release AUTH_ADDR=:8080
+ENV GIN_MODE=release ID_ADDR=:8080
 # Every API, the admin API included: never published; only the apps reach it.
-# 9464 is /metrics, when AUTH_METRICS_ADDR asks for it: only a scraper.
+# 9464 is /metrics, when ID_METRICS_ADDR asks for it: only a scraper.
 EXPOSE 8080 9464
-ENTRYPOINT ["/app/auth"]
+ENTRYPOINT ["/app/id"]

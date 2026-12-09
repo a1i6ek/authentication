@@ -3,7 +3,7 @@ package phonesettings
 import (
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // settingsResponse is built by hand so a token never leaves; only whether one

@@ -26,7 +26,7 @@ func (AdminSettings) TableName() string {
 
 // DefaultAdminSettings is what is read before the settings are seeded: a
 // second factor required, as a fresh installation is seeded with unless
-// AUTH_ADMIN_MFA says otherwise.
+// ID_ADMIN_MFA says otherwise.
 func DefaultAdminSettings() AdminSettings {
 	return AdminSettings{RequireMFA: true, IdleTimeoutMinutes: DefaultAdminIdleTimeout}
 }

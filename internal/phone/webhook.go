@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/crypto/jose"
 )
 
 // WebhookVerifyToken is what Meta must send back when the webhook's callback

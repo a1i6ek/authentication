@@ -3,17 +3,18 @@
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with two
 SvelteKit apps. `README.md` is the overview for people: keep it true.
 
-| App           | `make dev`            | `make docker-local`   | What                       |
-| ------------- | --------------------- | --------------------- | -------------------------- |
-| `web/id`      | http://localhost:5173 | http://localhost:8080 | Sign-in pages and accounts |
-| `web/console` | http://localhost:5174 | http://localhost:8081 | The admin panel            |
+| App           | `make dev`            | `docker-compose.yml` | What                       |
+| ------------- | --------------------- | -------------------- | -------------------------- |
+| `web/id`      | http://localhost:5173 | 127.0.0.1:3000       | Sign-in pages and accounts |
+| `web/console` | http://localhost:5174 | 127.0.0.1:3001       | The admin panel            |
 
 One Go binary serves every API on `:8080`: `/api/v1/admin` has its own router,
 everything else the public one (ADR 0016). Never publish that port. Each app is
 a SvelteKit Node server that renders its pages and passes its `API_PATHS`
 (`src/lib/server/api.ts`) on to `API_URL`, so each app is one origin and the
 browser never reaches the API. Postgres holds everything; Redis is an optional
-cache.
+cache. In production both, and nginx, are the server's own; the containers
+are on the host's network and bind to loopback (`DEPLOY.md`).
 
 ## Commands
 
@@ -26,7 +27,7 @@ cache.
 | Everything, locally | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
 | The example apps    | `make check-examples` (builds and type-checks `examples/`)                |
 | Migrations          | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
-| Production stack    | `make docker-local`; a server: `DEPLOY.md`                                |
+| Production          | `docker-compose.yml` (API and apps, host network, `.env`): `DEPLOY.md`    |
 
 Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 `/migration`.
@@ -34,7 +35,7 @@ Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 ## Layout
 
 ```
-cmd/auth/             serve, migrate, admin create, keys reseal; calls internal/app
+cmd/id/               serve, migrate, admin create, keys reseal; calls internal/app
 internal/             layered, each importing only what is left of it
                       (layers_test.go; a new folder goes in its layerOf):
   model/                one file per table, every model in model.All()
@@ -46,7 +47,7 @@ internal/             layered, each importing only what is left of it
   signin/               the sign-in use cases
   oauth/                the token protocol; oidc/ and federation/ on top,
                         neither importing the other; admin/ is the panel's
-  metrics/              Prometheus: every counter, served on AUTH_METRICS_ADDR
+  metrics/              Prometheus: every counter, served on ID_METRICS_ADDR
   crypto/               jose, totp, recovery: primitives that know nothing of
                         the server; brand/ and config/ sit beside them
   http/                 server.go (New, both route tables) and one package per
@@ -77,7 +78,7 @@ every new case.
   passwords, TOTP seeds and keys are sealed with `jose.Sealer`, bound to
   table, column and row (`SealFor(model.X.YWhere(), …)`; a new sealed column
   gets its `…Where` in `model/sealed.go` and joins `store.SealedColumns`).
-  `AUTH_OLD_SECRET_KEYS` open what older keys sealed until `keys reseal`
+  `ID_OLD_SECRET_KEYS` open what older keys sealed until `keys reseal`
   (ADR 0007). Short codes and throttle keys are keyed hashes (`Sealer.Tag`).
   Nothing keeps a token it hands out, except a just-replaced refresh token's
   successor for the reuse grace.
@@ -169,7 +170,7 @@ every new case.
 - **One port, two routers** (ADR 0016). `http.New` sends `/api/v1/admin` to
   the admin router and the rest to the public one; each keeps its own cookies,
   CSRF origin, HSTS and rate limits. `web/id` never passes `/api/v1/admin` on.
-  `AUTH_ADDR` is loopback by default.
+  `ID_ADDR` is loopback by default.
 - **No other site calls cookie APIs.** CORS opens only the provider
   endpoints, without credentials. CSRF takes state changes only as JSON from
   the app's own origin. `web/id` turns SvelteKit's origin check off for the
@@ -230,7 +231,7 @@ every new case.
 - **A metric:** a package-level vector in `internal/metrics`, labelled only
   with bounded values (a route's pattern, an action, a grant type known
   here), never an address, an id or what a caller typed. Served on
-  `AUTH_METRICS_ADDR`, apart from the API (ADR 0020).
+  `ID_METRICS_ADDR`, apart from the API (ADR 0020).
 - **A permission:** `model/admin_permission.go`, `session.Can`, and
   `AdminPermissionName` in the console's `types.ts`.
 - **An activity entry:** `audit.Record`, then its sentence and icon in the
@@ -241,7 +242,7 @@ every new case.
   Everything works with no Redis.
 - **A setting people sign in under:** a singleton row seeded from
   configuration, owned by the panel after. The organisation
-  (`AUTH_ORGANIZATION_*`) and the mail server (`AUTH_SMTP_*`) follow the
+  (`ID_ORGANIZATION_*`) and the mail server (`ID_SMTP_*`) follow the
   configuration at every start until the panel first saves them
   (`store.seedSettings`, `Base.Saved`).
 - **A language:** the sign-in pages and emails ship in English, Russian and
@@ -269,7 +270,7 @@ every new case.
   right with any number (`Осталось попыток: {count}`).
 - **Names:** people see the organisation's name, set in the console
   (Settings), never a product name. Identifiers (cookies, the Redis prefix,
-  URNs, `AUTH_` settings) are built from the slug in the brands
+  URNs, `ID_` settings) are built from the slug in the brands
   (`internal/brand`, each app's `brand.ts`), which `brand_test.go` holds to
   the same value.
 - **Styles:** plain CSS in each app's `src/lib/styles`; colours, spacing,
@@ -292,20 +293,20 @@ every new case.
 - **Names** are spelled out; identifiers in American spelling.
 - **Tests** are table-driven and named for what they prove. Live tests are
   `TestLive…`, start with `t.Parallel()`, and skip without
-  `AUTH_TEST_DB_DSN`. New components join the app's `a11y.spec.ts`.
+  `ID_TEST_DB_DSN`. New components join the app's `a11y.spec.ts`.
 - **Formatting** is enforced: gofmt and each app's Prettier (a hook runs
   them on every write).
 
 ## Gotchas
 
-- **Never read `.env` or `compose.env`.** `.env.example` documents them.
-- **Do not restart a running stack** (8080, 8081, 5173, 5174): `/preview`
+- **Never read `.env`.** `.env.example` documents it.
+- **Do not restart a running stack** (8080, 5173, 5174): `/preview`
   runs one on spare ports.
 - **Never edit a migration that has run anywhere.**
 - **The browser opens the apps' ports only**; a path reaches the API only if
   it is in that app's `API_PATHS` (`TestEveryRouteIsReachableThroughItsApp`).
 - **The API trusts only the apps' servers** to name the caller
-  (`AUTH_TRUSTED_PROXIES`).
+  (`ID_TRUSTED_PROXIES`).
 - **Scripts and the server read `.env` alike**
   (`TestTheScriptsReadDotEnvLikeTheServer`): change both or neither.
 - **Postgres ends** statements past 15 s and idle transactions past 60 s; the

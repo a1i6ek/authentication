@@ -13,15 +13,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/brand"
-	"github.com/a1i6ek/authentication/internal/config"
+	"github.com/a1i6ek/id/internal/brand"
+	"github.com/a1i6ek/id/internal/config"
 )
 
-// The tests that need a Redis name it in AUTH_TEST_REDIS, as host:port,
+// The tests that need a Redis name it in ID_TEST_REDIS, as host:port,
 // and skip without it, the way the database tests do with
-// AUTH_TEST_DB_DSN. Each runs under a prefix of its own and removes its
+// ID_TEST_DB_DSN. Each runs under a prefix of its own and removes its
 // keys afterwards, so they can share a Redis with a running server.
-const testRedisEnv = "AUTH_TEST_REDIS"
+const testRedisEnv = "ID_TEST_REDIS"
 
 func liveRedis(t *testing.T) *Redis {
 	t.Helper()

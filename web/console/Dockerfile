@@ -2,19 +2,19 @@
 #
 # The panel (web/console) as a Node server. Build context: the repository root.
 #
-#   docker build -f web/console/Dockerfile -t auth-console .
+#   docker build -f web/console/Dockerfile -t id-console .
 #
 # The context is the repository, as for the API and the sign-in pages, so
-# compose.yaml builds every image the same way.
+# docker-compose.yml builds every image the same way.
 #
-# Runtime settings, all from compose.yaml: API_URL (the API inside the
-# network), PORT (3000), and adapter-node's own — ADDRESS_HEADER, which header
+# Runtime settings, all from docker-compose.yml: API_URL (the API on the
+# host's loopback), HOST and PORT, and adapter-node's own — ADDRESS_HEADER, which header
 # names the caller once a proxy is in front, and BODY_SIZE_LIMIT.
 
 # Bun at the version the lockfile was written with: --frozen-lockfile then
 # installs exactly what it says, hoisted into node_modules (bunfig.toml).
 FROM oven/bun:1.4.2-alpine AS build
-# Where browsers reach the app (compose.yaml passes ADMIN_URL): it is built
+# Where browsers reach the app (docker-compose.yml passes ID_ADMIN_URL): it is built
 # into the app, which adapter-node no longer reads at run time.
 ARG ORIGIN
 WORKDIR /src/web/console
@@ -27,9 +27,9 @@ RUN ORIGIN="${ORIGIN}" bun run build \
 
 FROM node:24-alpine
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="auth-console" \
+LABEL org.opencontainers.image.title="id-console" \
 	org.opencontainers.image.version="${VERSION}" \
-	org.opencontainers.image.source="https://github.com/a1i6ek/authentication"
+	org.opencontainers.image.source="https://github.com/a1i6ek/id"
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY --from=build --chown=root:root /src/web/console/package.json ./

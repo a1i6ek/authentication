@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/a1i6ek/authentication/internal/crypto/jose"
+	"github.com/a1i6ek/id/internal/crypto/jose"
 )
 
 // Count is how many codes are handed out at once.

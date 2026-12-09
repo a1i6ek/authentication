@@ -6,12 +6,12 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
-	"github.com/a1i6ek/authentication/internal/config"
-	"github.com/a1i6ek/authentication/internal/outbound"
-	"github.com/a1i6ek/authentication/internal/signin"
-	"github.com/a1i6ek/authentication/internal/signing"
-	"github.com/a1i6ek/authentication/internal/store"
+	"github.com/a1i6ek/id/internal/authreq"
+	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/outbound"
+	"github.com/a1i6ek/id/internal/signin"
+	"github.com/a1i6ek/id/internal/signing"
+	"github.com/a1i6ek/id/internal/store"
 )
 
 type Service struct {
@@ -23,7 +23,7 @@ type Service struct {
 
 	backchannel *backchannelLogout
 
-	// requirePushed is AUTH_REQUIRE_PAR, which discovery publishes.
+	// requirePushed is ID_REQUIRE_PAR, which discovery publishes.
 	requirePushed bool
 
 	authreq *authreq.Service

@@ -12,13 +12,13 @@ import (
 const (
 	// Name is what a person reads where no organisation name is known yet:
 	// logs, the default mail sender, passkey prompts.
-	Name = "Auth"
+	Name = "ID"
 
 	// Slug is what identifiers are built from: lower-case letters and digits,
 	// so it is a valid cookie, Redis, URN, Postgres and environment name.
-	Slug = "auth"
+	Slug = "id"
 
-	EnvPrefix = "AUTH_"
+	EnvPrefix = "ID_"
 )
 
 // HostPrefix starts a cookie's name over https: the browser then holds it to

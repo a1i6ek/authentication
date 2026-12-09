@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/brand"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/brand"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // originPost sends a form to a provider endpoint as a browser on origin would,

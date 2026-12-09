@@ -1,0 +1,103 @@
+# Production: the API and the two apps, and nothing else. Postgres, Redis,
+# nginx and Prometheus run on the server itself (DEPLOY.md).
+#
+#   cp .env.example .env && $EDITOR .env
+#   docker compose up -d --build --wait
+#
+# Every service is on the host's network, so each reaches Postgres and Redis
+# at localhost as .env names them, and nginx reaches the apps on loopback:
+#
+#   nginx ─▶ 127.0.0.1:3000  id       ─┐
+#        └▶ 127.0.0.1:3001  console  ─┴▶ 127.0.0.1:8080  api ─▶ Postgres, Redis
+#
+# Everything binds to 127.0.0.1 alone: only nginx is on the internet.
+
+name: id
+
+x-service: &service
+  restart: unless-stopped
+  network_mode: host
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  # The images run as an unprivileged user, need no capability and write
+  # nowhere but /tmp.
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  # Capped, so a server that logs each sign-in cannot fill the disk.
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+  deploy: { resources: { limits: { memory: 512m, pids: 256 } } }
+
+x-app-environment: &app-environment
+  API_URL: http://127.0.0.1:8080
+  HOST: 127.0.0.1
+  # The caller's address, as nginx sets it (proxy_set_header X-Real-IP).
+  ADDRESS_HEADER: x-real-ip
+  # The API's own limit (middleware.MaxBodyBytes).
+  BODY_SIZE_LIMIT: 1M
+
+services:
+  api:
+    <<: *service
+    image: id-api:${VERSION:-dev}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args: { VERSION: "${VERSION:-dev}" }
+    env_file: .env
+    environment:
+      # Fixed by this layout, whatever .env says: the API never leaves
+      # loopback, and believes only the apps beside it about the caller.
+      ID_ADDR: 127.0.0.1:8080
+      ID_TRUSTED_PROXIES: 127.0.0.1/32,::1/128
+    healthcheck:
+      # Ready only while its database answers.
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/readyz"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 6
+    # Requests under way get 15s to finish (internal/app/serve.go).
+    stop_grace_period: 20s
+
+  # The sign-in pages, the provider and the account API.
+  id:
+    <<: *service
+    image: id-web:${VERSION:-dev}
+    build:
+      context: .
+      dockerfile: web/id/Dockerfile
+      args: { VERSION: "${VERSION:-dev}", ORIGIN: "${ID_ISSUER}" }
+    environment:
+      <<: *app-environment
+      PORT: 3000
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/robots.txt"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 6
+
+  # The panel and the admin API.
+  console:
+    <<: *service
+    image: id-console:${VERSION:-dev}
+    build:
+      context: .
+      dockerfile: web/console/Dockerfile
+      args: { VERSION: "${VERSION:-dev}", ORIGIN: "${ID_ADMIN_URL}" }
+    environment:
+      <<: *app-environment
+      PORT: 3001
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3001/robots.txt"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 6

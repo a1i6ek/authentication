@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/a1i6ek/authentication/internal/oauth"
+	"github.com/a1i6ek/id/internal/oauth"
 )
 
 type problemAnswer struct {

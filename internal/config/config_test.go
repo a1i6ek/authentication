@@ -8,17 +8,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/brand"
+	"github.com/a1i6ek/id/internal/brand"
 )
 
-// clearEnv unsets every AUTH_ variable for the duration of the test, so a
+// clearEnv unsets every ID_ variable for the duration of the test, so a
 // developer's own environment cannot change the result. Viper treats an empty
 // variable as unset.
 func clearEnv(t *testing.T) {
 	t.Helper()
 
 	for _, entry := range os.Environ() {
-		if name, _, found := strings.Cut(entry, "="); found && strings.HasPrefix(name, "AUTH_") {
+		if name, _, found := strings.Cut(entry, "="); found && strings.HasPrefix(name, "ID_") {
 			t.Setenv(name, "")
 		}
 	}
@@ -40,14 +40,14 @@ func writeEnv(t *testing.T, contents string) {
 
 func TestLoadReadsEnvFile(t *testing.T) {
 	writeEnv(t, `
-AUTH_ADDR=:9000
-AUTH_DB_DSN=postgres://user:pw@localhost:5432/mydb
-AUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
-AUTH_ISSUER=https://auth.example.com/
-AUTH_DB_LOG_QUERIES=true
-AUTH_DB_MIGRATE=false
-AUTH_SECURE_COOKIES=true
-AUTH_TRUSTED_PROXIES=10.0.0.1, 192.168.0.0/16
+ID_ADDR=:9000
+ID_DB_DSN=postgres://user:pw@localhost:5432/mydb
+ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
+ID_ISSUER=https://auth.example.com/
+ID_DB_LOG_QUERIES=true
+ID_DB_MIGRATE=false
+ID_SECURE_COOKIES=true
+ID_TRUSTED_PROXIES=10.0.0.1, 192.168.0.0/16
 `)
 
 	cfg, err := Load()
@@ -56,7 +56,7 @@ AUTH_TRUSTED_PROXIES=10.0.0.1, 192.168.0.0/16
 	}
 
 	if !cfg.SecureUserCookies || !cfg.SecureAdminCookies {
-		t.Error("AUTH_SECURE_COOKIES=true did not turn both cookies secure")
+		t.Error("ID_SECURE_COOKIES=true did not turn both cookies secure")
 	}
 	if len(cfg.TrustedProxies) != 2 || cfg.TrustedProxies[1] != "192.168.0.0/16" {
 		t.Errorf("TrustedProxies = %v, want both, trimmed", cfg.TrustedProxies)
@@ -81,7 +81,7 @@ AUTH_TRUSTED_PROXIES=10.0.0.1, 192.168.0.0/16
 }
 
 func TestLoadUsesDefaults(t *testing.T) {
-	writeEnv(t, "AUTH_DB_DSN=postgres://u:p@localhost:5432/db\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n")
+	writeEnv(t, "ID_DB_DSN=postgres://u:p@localhost:5432/db\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n")
 
 	cfg, err := Load()
 	if err != nil {
@@ -115,7 +115,7 @@ func TestLoadUsesDefaults(t *testing.T) {
 		t.Error("cookies are secure on the http defaults, which a browser would not send back")
 	}
 	// A fresh installation leaves the second factor to each administrator;
-	// AUTH_ADMIN_MFA=required makes every one set it up.
+	// ID_ADMIN_MFA=required makes every one set it up.
 	if cfg.AdminMFARequired {
 		t.Error("AdminMFARequired = true, want two-factor sign-in optional by default")
 	}
@@ -130,11 +130,11 @@ func TestLoadUsesDefaults(t *testing.T) {
 	}
 }
 
-// The company and its mail server come from AUTH_ORGANIZATION_* and
-// AUTH_SMTP_*, trimmed; unset, nothing is said of the company and mail is from
+// The company and its mail server come from ID_ORGANIZATION_* and
+// ID_SMTP_*, trimmed; unset, nothing is said of the company and mail is from
 // no-reply@localhost under the organisation's own name.
 func TestLoadReadsTheCompanyAndItsMail(t *testing.T) {
-	const base = "AUTH_DB_DSN=postgres://u:p@localhost:5432/db\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
+	const base = "ID_DB_DSN=postgres://u:p@localhost:5432/db\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
 
 	tests := []struct {
 		name         string
@@ -149,17 +149,17 @@ func TestLoadReadsTheCompanyAndItsMail(t *testing.T) {
 		},
 		{
 			name: "everything set",
-			env: base + `AUTH_ORGANIZATION_NAME= Acme Inc
-AUTH_ORGANIZATION_SUPPORT_EMAIL=help@acme.example
-AUTH_ORGANIZATION_SUPPORT_PHONE=+996 555 123456
-AUTH_ORGANIZATION_TERMS_URL=https://acme.example/terms
-AUTH_ORGANIZATION_PRIVACY_URL=https://acme.example/privacy
-AUTH_ORGANIZATION_TIMEZONE=Asia/Bishkek
-AUTH_SMTP_HOST=smtp.acme.example
-AUTH_SMTP_PORT=465
-AUTH_SMTP_USERNAME=mailer
-AUTH_SMTP_PASSWORD=hunter22
-AUTH_SMTP_FROM=Acme <no-reply@acme.example>
+			env: base + `ID_ORGANIZATION_NAME= Acme Inc
+ID_ORGANIZATION_SUPPORT_EMAIL=help@acme.example
+ID_ORGANIZATION_SUPPORT_PHONE=+996 555 123456
+ID_ORGANIZATION_TERMS_URL=https://acme.example/terms
+ID_ORGANIZATION_PRIVACY_URL=https://acme.example/privacy
+ID_ORGANIZATION_TIMEZONE=Asia/Bishkek
+ID_SMTP_HOST=smtp.acme.example
+ID_SMTP_PORT=465
+ID_SMTP_USERNAME=mailer
+ID_SMTP_PASSWORD=hunter22
+ID_SMTP_FROM=Acme <no-reply@acme.example>
 `,
 			organization: Organization{
 				Name: "Acme Inc", SupportEmail: "help@acme.example", SupportPhone: "+996 555 123456",
@@ -191,10 +191,10 @@ AUTH_SMTP_FROM=Acme <no-reply@acme.example>
 	}
 }
 
-// The phone channels come from AUTH_TELEGRAM_* and AUTH_WHATSAPP_*, trimmed;
+// The phone channels come from ID_TELEGRAM_* and ID_WHATSAPP_*, trimmed;
 // a stand-in's address is refused where it would carry a token in the clear.
 func TestLoadReadsThePhoneChannels(t *testing.T) {
-	const base = "AUTH_DB_DSN=postgres://u:p@localhost:5432/db\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
+	const base = "ID_DB_DSN=postgres://u:p@localhost:5432/db\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
 
 	tests := []struct {
 		name  string
@@ -205,11 +205,11 @@ func TestLoadReadsThePhoneChannels(t *testing.T) {
 		{name: "nothing set", env: base, phone: Phone{WhatsAppLanguage: "en"}},
 		{
 			name: "both channels",
-			env: base + `AUTH_TELEGRAM_GATEWAY_TOKEN= AAEAAAAA-gateway
-AUTH_WHATSAPP_PHONE_NUMBER_ID=106540352242922
-AUTH_WHATSAPP_ACCESS_TOKEN=EAAG-cloud
-AUTH_WHATSAPP_TEMPLATE=sign_in_code
-AUTH_WHATSAPP_TEMPLATE_LANGUAGE=ru
+			env: base + `ID_TELEGRAM_GATEWAY_TOKEN= AAEAAAAA-gateway
+ID_WHATSAPP_PHONE_NUMBER_ID=106540352242922
+ID_WHATSAPP_ACCESS_TOKEN=EAAG-cloud
+ID_WHATSAPP_TEMPLATE=sign_in_code
+ID_WHATSAPP_TEMPLATE_LANGUAGE=ru
 `,
 			phone: Phone{
 				TelegramToken: "AAEAAAAA-gateway", WhatsAppPhoneNumberID: "106540352242922", WhatsAppToken: "EAAG-cloud",
@@ -218,18 +218,18 @@ AUTH_WHATSAPP_TEMPLATE_LANGUAGE=ru
 		},
 		{
 			name:  "stand-ins on this machine",
-			env:   base + "AUTH_TELEGRAM_GATEWAY_URL=http://127.0.0.1:9911/\nAUTH_WHATSAPP_API_URL=http://localhost:9912\n",
+			env:   base + "ID_TELEGRAM_GATEWAY_URL=http://127.0.0.1:9911/\nID_WHATSAPP_API_URL=http://localhost:9912\n",
 			phone: Phone{WhatsAppLanguage: "en", TelegramURL: "http://127.0.0.1:9911", WhatsAppURL: "http://localhost:9912"},
 		},
 		{
 			name: "a stand-in elsewhere over plain http",
-			env:  base + "AUTH_TELEGRAM_GATEWAY_URL=http://gateway.example.com\n",
-			err:  "AUTH_TELEGRAM_GATEWAY_URL",
+			env:  base + "ID_TELEGRAM_GATEWAY_URL=http://gateway.example.com\n",
+			err:  "ID_TELEGRAM_GATEWAY_URL",
 		},
 		{
 			name: "a stand-in that is no URL",
-			env:  base + "AUTH_WHATSAPP_API_URL=graph.facebook.com\n",
-			err:  "AUTH_WHATSAPP_API_URL",
+			env:  base + "ID_WHATSAPP_API_URL=graph.facebook.com\n",
+			err:  "ID_WHATSAPP_API_URL",
 		},
 	}
 
@@ -260,30 +260,30 @@ AUTH_WHATSAPP_TEMPLATE_LANGUAGE=ru
 // What would leave the server unable to reach its database, or sweeping the
 // activity log backwards, stops it at startup.
 func TestLoadRefusesLimitsThatCannotWork(t *testing.T) {
-	const base = "AUTH_DB_DSN=postgres://localhost/x\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
+	const base = "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
 
 	tests := []struct {
 		name    string
 		env     string
 		wantErr bool
 	}{
-		{name: "an activity log kept forever", env: base + "AUTH_AUDIT_RETENTION_DAYS=0\n"},
-		{name: "a retention that is negative", env: base + "AUTH_AUDIT_RETENTION_DAYS=-1\n", wantErr: true},
-		{name: "one connection", env: base + "AUTH_DB_MAX_CONNS=1\n"},
-		{name: "no connections at all", env: base + "AUTH_DB_MAX_CONNS=0\n", wantErr: true},
-		{name: "a log level in any case", env: base + "AUTH_LOG_LEVEL=Debug\n"},
-		{name: "a log level slog does not have", env: base + "AUTH_LOG_LEVEL=verbose\n", wantErr: true},
+		{name: "an activity log kept forever", env: base + "ID_AUDIT_RETENTION_DAYS=0\n"},
+		{name: "a retention that is negative", env: base + "ID_AUDIT_RETENTION_DAYS=-1\n", wantErr: true},
+		{name: "one connection", env: base + "ID_DB_MAX_CONNS=1\n"},
+		{name: "no connections at all", env: base + "ID_DB_MAX_CONNS=0\n", wantErr: true},
+		{name: "a log level in any case", env: base + "ID_LOG_LEVEL=Debug\n"},
+		{name: "a log level slog does not have", env: base + "ID_LOG_LEVEL=verbose\n", wantErr: true},
 		// The keys before the current one still open what they sealed, weak or
 		// not: a weak old key is exactly what an installation moves away from.
-		{name: "older secret keys", env: base + "AUTH_OLD_SECRET_KEYS=old-key-one, a-weak-one\n"},
-		{name: "the current key among the older ones", env: base + "AUTH_OLD_SECRET_KEYS=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n", wantErr: true},
+		{name: "older secret keys", env: base + "ID_OLD_SECRET_KEYS=old-key-one, a-weak-one\n"},
+		{name: "the current key among the older ones", env: base + "ID_OLD_SECRET_KEYS=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n", wantErr: true},
 		// Passkeys are bound to the sign-in pages' host or a domain above it.
-		{name: "passkeys on the sign-in host", env: base + "AUTH_ISSUER=https://id.example.com\nAUTH_PASSKEY_RP_ID=id.example.com\n"},
-		{name: "passkeys on the domain above it", env: base + "AUTH_ISSUER=https://id.example.com\nAUTH_PASSKEY_RP_ID=Example.com\n"},
-		{name: "passkeys on an unrelated domain", env: base + "AUTH_ISSUER=https://id.example.com\nAUTH_PASSKEY_RP_ID=example.org\n", wantErr: true},
-		{name: "passkeys on a sibling host", env: base + "AUTH_ISSUER=https://id.example.com\nAUTH_PASSKEY_RP_ID=app.example.com\n", wantErr: true},
-		{name: "passkeys on a public suffix", env: base + "AUTH_ISSUER=https://id.example.co.uk\nAUTH_PASSKEY_RP_ID=co.uk\n", wantErr: true},
-		{name: "passkeys on a top-level domain", env: base + "AUTH_ISSUER=https://id.example.com\nAUTH_PASSKEY_RP_ID=com\n", wantErr: true},
+		{name: "passkeys on the sign-in host", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=id.example.com\n"},
+		{name: "passkeys on the domain above it", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=Example.com\n"},
+		{name: "passkeys on an unrelated domain", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=example.org\n", wantErr: true},
+		{name: "passkeys on a sibling host", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=app.example.com\n", wantErr: true},
+		{name: "passkeys on a public suffix", env: base + "ID_ISSUER=https://id.example.co.uk\nID_PASSKEY_RP_ID=co.uk\n", wantErr: true},
+		{name: "passkeys on a top-level domain", env: base + "ID_ISSUER=https://id.example.com\nID_PASSKEY_RP_ID=com\n", wantErr: true},
 	}
 
 	for _, tt := range tests {
@@ -300,8 +300,8 @@ func TestLoadRefusesLimitsThatCannotWork(t *testing.T) {
 // The environment has to win over .env, or a container could not change a
 // single setting without rewriting the file.
 func TestEnvironmentOverridesEnvFile(t *testing.T) {
-	writeEnv(t, "AUTH_ADDR=:8080\nAUTH_DB_DSN=postgres://u:p@localhost:5432/from_file\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n")
-	t.Setenv("AUTH_ADDR", ":7777")
+	writeEnv(t, "ID_ADDR=:8080\nID_DB_DSN=postgres://u:p@localhost:5432/from_file\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n")
+	t.Setenv("ID_ADDR", ":7777")
 
 	cfg, err := Load()
 	if err != nil {
@@ -316,14 +316,14 @@ func TestEnvironmentOverridesEnvFile(t *testing.T) {
 // The secret key encrypts the signing keys, so a missing or short one has to
 // stop the server rather than fall back to something guessable.
 func TestLoadFailsWithoutSecretKey(t *testing.T) {
-	writeEnv(t, "AUTH_DB_DSN=postgres://u:p@localhost:5432/db\n")
+	writeEnv(t, "ID_DB_DSN=postgres://u:p@localhost:5432/db\n")
 	if _, err := Load(); err == nil {
-		t.Fatal("want an error when AUTH_SECRET_KEY is missing, got none")
+		t.Fatal("want an error when ID_SECRET_KEY is missing, got none")
 	}
 
-	writeEnv(t, "AUTH_DB_DSN=postgres://u:p@localhost:5432/db\nAUTH_SECRET_KEY=short\n")
+	writeEnv(t, "ID_DB_DSN=postgres://u:p@localhost:5432/db\nID_SECRET_KEY=short\n")
 	if _, err := Load(); err == nil {
-		t.Fatal("want an error when AUTH_SECRET_KEY is too short, got none")
+		t.Fatal("want an error when ID_SECRET_KEY is too short, got none")
 	}
 }
 
@@ -331,10 +331,10 @@ func TestLoadFailsWithoutSecretKey(t *testing.T) {
 // the account app defaults to the issuer's origin.
 func TestLoadDerivesFromPublicURLs(t *testing.T) {
 	writeEnv(t, `
-AUTH_DB_DSN=postgres://u:p@localhost:5432/db
-AUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
-AUTH_ISSUER=https://id.mywebsite.com
-AUTH_ADMIN_URL=https://admin-id.mywebsite.com
+ID_DB_DSN=postgres://u:p@localhost:5432/db
+ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
+ID_ISSUER=https://id.mywebsite.com
+ID_ADMIN_URL=https://admin-id.mywebsite.com
 `)
 
 	cfg, err := Load()
@@ -357,10 +357,10 @@ AUTH_ADMIN_URL=https://admin-id.mywebsite.com
 // sessions are not marked Secure.
 func TestLoadKeepsCookiesPlainOnHTTP(t *testing.T) {
 	writeEnv(t, `
-AUTH_DB_DSN=postgres://u:p@localhost:5432/db
-AUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
-AUTH_ISSUER=http://localhost:5173
-AUTH_ADMIN_URL=http://localhost:5174
+ID_DB_DSN=postgres://u:p@localhost:5432/db
+ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
+ID_ISSUER=http://localhost:5173
+ID_ADMIN_URL=http://localhost:5174
 `)
 
 	cfg, err := Load()
@@ -380,12 +380,12 @@ func TestLoadSaysTheAdminAddressIsIgnored(t *testing.T) {
 		name, env string
 		want      int
 	}{
-		{"set", "AUTH_ADMIN_ADDR=:8081\n", 1},
-		{"empty", "AUTH_ADMIN_ADDR=\n", 0},
+		{"set", "ID_ADMIN_ADDR=:8081\n", 1},
+		{"empty", "ID_ADMIN_ADDR=\n", 0},
 		{"not set", "", 0},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			writeEnv(t, "AUTH_DB_DSN=postgres://u:p@localhost:5432/db\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"+tt.env)
+			writeEnv(t, "ID_DB_DSN=postgres://u:p@localhost:5432/db\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"+tt.env)
 
 			cfg, err := Load()
 			if err != nil {
@@ -399,10 +399,10 @@ func TestLoadSaysTheAdminAddressIsIgnored(t *testing.T) {
 }
 
 func TestLoadFailsWithoutDSN(t *testing.T) {
-	writeEnv(t, "AUTH_ADDR=:8080\n")
+	writeEnv(t, "ID_ADDR=:8080\n")
 
 	if _, err := Load(); err == nil {
-		t.Fatal("want an error when AUTH_DB_DSN is missing, got none")
+		t.Fatal("want an error when ID_DB_DSN is missing, got none")
 	}
 }
 
@@ -411,8 +411,8 @@ func TestLoadFailsWithoutDSN(t *testing.T) {
 func TestLoadWithoutEnvFile(t *testing.T) {
 	clearEnv(t)
 	t.Chdir(t.TempDir())
-	t.Setenv("AUTH_DB_DSN", "postgres://u:p@localhost:5432/db")
-	t.Setenv("AUTH_SECRET_KEY", "xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=")
+	t.Setenv("ID_DB_DSN", "postgres://u:p@localhost:5432/db")
+	t.Setenv("ID_SECRET_KEY", "xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=")
 
 	cfg, err := Load()
 	if err != nil {
@@ -426,7 +426,7 @@ func TestLoadWithoutEnvFile(t *testing.T) {
 // Redis is optional: without a host every read goes to the database, which
 // is how the integration tests and a bare checkout run.
 func TestLoadRedis(t *testing.T) {
-	const base = "AUTH_DB_DSN=postgres://localhost/x\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
+	const base = "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
 
 	tests := []struct {
 		name    string
@@ -441,23 +441,23 @@ func TestLoadRedis(t *testing.T) {
 		},
 		{
 			name: "everything named",
-			env: base + "AUTH_REDIS_HOST=localhost\nAUTH_REDIS_PORT=6380\nAUTH_REDIS_USERNAME=app\n" +
-				"AUTH_REDIS_PASSWORD=pw\nAUTH_REDIS_TLS=true\nAUTH_REDIS_CACHE_DB=3\nAUTH_REDIS_SESSION_DB=4\nAUTH_REDIS_PREFIX=staging:\n",
+			env: base + "ID_REDIS_HOST=localhost\nID_REDIS_PORT=6380\nID_REDIS_USERNAME=app\n" +
+				"ID_REDIS_PASSWORD=pw\nID_REDIS_TLS=true\nID_REDIS_CACHE_DB=3\nID_REDIS_SESSION_DB=4\nID_REDIS_PREFIX=staging:\n",
 			want: Redis{Host: "localhost", Port: 6380, Username: "app", Password: "pw", TLS: true, CacheDB: 3, SessionDB: 4, Prefix: "staging:"},
 		},
 		{
 			name:    "a port that is not one",
-			env:     base + "AUTH_REDIS_HOST=localhost\nAUTH_REDIS_PORT=70000\n",
+			env:     base + "ID_REDIS_HOST=localhost\nID_REDIS_PORT=70000\n",
 			wantErr: true,
 		},
 		{
 			name:    "a database before the first",
-			env:     base + "AUTH_REDIS_HOST=localhost\nAUTH_REDIS_CACHE_DB=-1\n",
+			env:     base + "ID_REDIS_HOST=localhost\nID_REDIS_CACHE_DB=-1\n",
 			wantErr: true,
 		},
 		{
 			name:    "one database for the cache and the sessions",
-			env:     base + "AUTH_REDIS_HOST=localhost\nAUTH_REDIS_CACHE_DB=2\nAUTH_REDIS_SESSION_DB=2\n",
+			env:     base + "ID_REDIS_HOST=localhost\nID_REDIS_CACHE_DB=2\nID_REDIS_SESSION_DB=2\n",
 			wantErr: true,
 		},
 	}
@@ -488,12 +488,12 @@ func TestLoadRedis(t *testing.T) {
 
 // What would put a production server on plain http, send its session
 // cookies without Secure, or seal its secrets under a guessable key stops it
-// at startup. AUTH_ALLOW_INSECURE_HTTP lets a test setup's plain http through,
+// at startup. ID_ALLOW_INSECURE_HTTP lets a test setup's plain http through,
 // said out loud, and nothing else.
 func TestLoadRefusesInsecureProductionSettings(t *testing.T) {
-	const base = "AUTH_DB_DSN=postgres://localhost/x\nAUTH_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
-	const escape = "AUTH_ALLOW_INSECURE_HTTP=true\n"
-	const httpsSite = "AUTH_ISSUER=https://id.example.com\nAUTH_ADMIN_URL=https://admin.example.com\n"
+	const base = "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"
+	const escape = "ID_ALLOW_INSECURE_HTTP=true\n"
+	const httpsSite = "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=https://admin.example.com\n"
 
 	tests := []struct {
 		name         string
@@ -502,56 +502,56 @@ func TestLoadRefusesInsecureProductionSettings(t *testing.T) {
 		wantInsecure int
 	}{
 		{name: "https everywhere", env: base + httpsSite},
-		{name: "an http issuer on a public host", env: base + "AUTH_ISSUER=http://id.example.com\n", wantErr: "AUTH_ISSUER"},
-		{name: "an http account URL on a public host", env: base + httpsSite + "AUTH_ACCOUNT_URL=http://account.example.com\n", wantErr: "AUTH_ACCOUNT_URL"},
-		{name: "an http admin URL on a private address", env: base + "AUTH_ADMIN_URL=http://10.0.0.5:8081\n", wantErr: "AUTH_ADMIN_URL"},
-		{name: "localhost", env: base + "AUTH_ISSUER=http://localhost:5173\nAUTH_ADMIN_URL=http://localhost:5174\n"},
-		{name: "a name under .localhost", env: base + "AUTH_ISSUER=http://id.example.localhost\nAUTH_ADMIN_URL=http://admin.example.localhost\n"},
-		{name: "localhost in capitals", env: base + "AUTH_ISSUER=http://LOCALHOST:5173\n"},
-		{name: "127.0.0.1", env: base + "AUTH_ISSUER=http://127.0.0.1:5173\n"},
-		{name: "anywhere in 127.0.0.0/8", env: base + "AUTH_ISSUER=http://127.8.9.10\n"},
-		{name: "::1", env: base + "AUTH_ISSUER=http://[::1]:5173\nAUTH_ADMIN_URL=http://[::1]:5174\n"},
-		{name: "a name that only starts like localhost", env: base + "AUTH_ISSUER=http://localhost.example.com\n", wantErr: "AUTH_ISSUER"},
+		{name: "an http issuer on a public host", env: base + "ID_ISSUER=http://id.example.com\n", wantErr: "ID_ISSUER"},
+		{name: "an http account URL on a public host", env: base + httpsSite + "ID_ACCOUNT_URL=http://account.example.com\n", wantErr: "ID_ACCOUNT_URL"},
+		{name: "an http admin URL on a private address", env: base + "ID_ADMIN_URL=http://10.0.0.5:8081\n", wantErr: "ID_ADMIN_URL"},
+		{name: "localhost", env: base + "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5174\n"},
+		{name: "a name under .localhost", env: base + "ID_ISSUER=http://id.example.localhost\nID_ADMIN_URL=http://admin.example.localhost\n"},
+		{name: "localhost in capitals", env: base + "ID_ISSUER=http://LOCALHOST:5173\n"},
+		{name: "127.0.0.1", env: base + "ID_ISSUER=http://127.0.0.1:5173\n"},
+		{name: "anywhere in 127.0.0.0/8", env: base + "ID_ISSUER=http://127.8.9.10\n"},
+		{name: "::1", env: base + "ID_ISSUER=http://[::1]:5173\nID_ADMIN_URL=http://[::1]:5174\n"},
+		{name: "a name that only starts like localhost", env: base + "ID_ISSUER=http://localhost.example.com\n", wantErr: "ID_ISSUER"},
 		{
 			name:         "the escape, for a test setup on a public host",
-			env:          base + escape + "AUTH_ISSUER=http://id.test\nAUTH_ADMIN_URL=http://admin.test\n",
+			env:          base + escape + "ID_ISSUER=http://id.test\nID_ADMIN_URL=http://admin.test\n",
 			wantInsecure: 3,
 		},
-		{name: "secure cookies turned on over http", env: base + "AUTH_SECURE_COOKIES=true\n"},
-		{name: "secure cookies turned off over https", env: base + httpsSite + "AUTH_SECURE_COOKIES=false\n", wantErr: "AUTH_SECURE_COOKIES"},
+		{name: "secure cookies turned on over http", env: base + "ID_SECURE_COOKIES=true\n"},
+		{name: "secure cookies turned off over https", env: base + httpsSite + "ID_SECURE_COOKIES=false\n", wantErr: "ID_SECURE_COOKIES"},
 		{
 			name:    "secure cookies turned off with only the admin URL https",
-			env:     base + "AUTH_ADMIN_URL=https://admin.example.com\nAUTH_SECURE_COOKIES=false\n",
-			wantErr: "AUTH_SECURE_COOKIES",
+			env:     base + "ID_ADMIN_URL=https://admin.example.com\nID_SECURE_COOKIES=false\n",
+			wantErr: "ID_SECURE_COOKIES",
 		},
 		{
 			name:    "secure cookies turned off over https even with the escape",
-			env:     base + escape + httpsSite + "AUTH_SECURE_COOKIES=false\n",
-			wantErr: "AUTH_SECURE_COOKIES",
+			env:     base + escape + httpsSite + "ID_SECURE_COOKIES=false\n",
+			wantErr: "ID_SECURE_COOKIES",
 		},
 		{
 			name:    "a weak key",
-			env:     "AUTH_DB_DSN=postgres://localhost/x\nAUTH_SECRET_KEY=0123456789abcdef0123456789abcdef\n",
-			wantErr: "AUTH_SECRET_KEY",
+			env:     "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=0123456789abcdef0123456789abcdef\n",
+			wantErr: "ID_SECRET_KEY",
 		},
 		{
 			name:    "a weak key with the escape, which is for http alone",
-			env:     "AUTH_DB_DSN=postgres://localhost/x\nAUTH_SECRET_KEY=0123456789abcdef0123456789abcdef\n" + escape,
-			wantErr: "AUTH_SECRET_KEY",
+			env:     "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=0123456789abcdef0123456789abcdef\n" + escape,
+			wantErr: "ID_SECRET_KEY",
 		},
 		{
 			name: "a 64-digit hex key missing one digit",
-			env:  "AUTH_DB_DSN=postgres://localhost/x\nAUTH_SECRET_KEY=" + strings.Repeat("0123456789abcde", 5)[:64] + "\n",
+			env:  "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=" + strings.Repeat("0123456789abcde", 5)[:64] + "\n",
 		},
 		{
 			name:    "a 32-digit hex key",
-			env:     "AUTH_DB_DSN=postgres://localhost/x\nAUTH_SECRET_KEY=0123456789abcdef0123456789abcdef\n",
-			wantErr: "AUTH_SECRET_KEY",
+			env:     "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=0123456789abcdef0123456789abcdef\n",
+			wantErr: "ID_SECRET_KEY",
 		},
 		{
 			name:    "a long key with too few distinct characters",
-			env:     "AUTH_DB_DSN=postgres://localhost/x\nAUTH_SECRET_KEY=xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\n",
-			wantErr: "AUTH_SECRET_KEY",
+			env:     "ID_DB_DSN=postgres://localhost/x\nID_SECRET_KEY=xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\n",
+			wantErr: "ID_SECRET_KEY",
 		},
 	}
 

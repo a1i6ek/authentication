@@ -1,4 +1,4 @@
-module github.com/a1i6ek/authentication
+module github.com/a1i6ek/id
 
 go 1.27.4
 

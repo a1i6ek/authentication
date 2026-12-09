@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/crypto/totp"
+	"github.com/a1i6ek/id/internal/crypto/totp"
 )
 
 // A session that the application's flow would not have made, such as one

@@ -3,7 +3,7 @@ package steps
 import (
 	"strings"
 
-	"github.com/a1i6ek/authentication/internal/http/validate"
+	"github.com/a1i6ek/id/internal/http/validate"
 )
 
 func (r *stepRequest) validate() error {

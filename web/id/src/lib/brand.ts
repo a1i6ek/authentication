@@ -12,7 +12,7 @@ import favicon from '#lib/assets/favicon.svg';
 export const BRAND = {
 	/** What the names below are built from, and the recovery codes' file name: lower-case letters
 	    and digits, as the server's. */
-	slug: 'auth',
+	slug: 'id',
 
 	/** The mark drawn where there is no logo: a Remix Icon class. */
 	icon: 'ri-shield-keyhole-line',

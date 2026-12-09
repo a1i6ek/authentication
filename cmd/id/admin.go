@@ -13,9 +13,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/a1i6ek/authentication/internal/app"
-	"github.com/a1i6ek/authentication/internal/config"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/app"
+	"github.com/a1i6ek/id/internal/config"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // adminCommand sets the panel up from the command line, for an installation

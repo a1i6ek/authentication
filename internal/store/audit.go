@@ -10,8 +10,8 @@ import (
 	"golang.org/x/sync/errgroup"
 	"gorm.io/gorm"
 
-	"github.com/a1i6ek/authentication/internal/cache"
-	"github.com/a1i6ek/authentication/internal/model"
+	"github.com/a1i6ek/id/internal/cache"
+	"github.com/a1i6ek/id/internal/model"
 )
 
 // WriteAudit adds a line to the activity log, first fitting outside input to

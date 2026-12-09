@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
-	"github.com/a1i6ek/authentication/internal/model"
-	"github.com/a1i6ek/authentication/internal/signin"
+	"github.com/a1i6ek/id/internal/authreq"
+	"github.com/a1i6ek/id/internal/model"
+	"github.com/a1i6ek/id/internal/signin"
 )
 
 // A session made by one flow is accepted at /oauth2/authorize for an

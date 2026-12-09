@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/a1i6ek/authentication/internal/authreq"
+	"github.com/a1i6ek/id/internal/authreq"
 )
 
 func invalidRequest(description string) error {

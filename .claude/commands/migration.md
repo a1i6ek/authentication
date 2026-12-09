@@ -33,7 +33,7 @@ next number. `internal/database/migrations/setup` is version 1, the whole first 
   `onOneConnection` (`changelogs.go`), which lifts the statement timeout for that
   connection alone. Drop the index `CONCURRENTLY IF EXISTS` first: a build
   that fails leaves an INVALID one behind.
-- The server's connections end a statement after `AUTH_DB_STATEMENT_TIMEOUT`
+- The server's connections end a statement after `ID_DB_STATEMENT_TIMEOUT`
   (15 s). A step that may take longer on a large database starts with
   `SET LOCAL statement_timeout = 0` in its transaction.
 - Never edit a migration that has already run anywhere.
