@@ -3,11 +3,11 @@
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with
 hosted sign-in pages and an admin panel.
 
-| Part          | What it is                                      |
-| ------------- | ----------------------------------------------- |
-| API (Go)      | The provider, the account API and the admin API |
-| `web/id`      | Sign-in pages and each person's own account     |
-| `web/console` | The admin panel                                 |
+| Part        | What it is                                      |
+| ----------- | ----------------------------------------------- |
+| API (Go)    | The provider, the account API and the admin API |
+| `web/id`    | Sign-in pages and each person's own account     |
+| `web/admin` | The admin panel                                 |
 
 ## Features
 
@@ -19,7 +19,7 @@ hosted sign-in pages and an admin panel.
 - **Client profiles:** web, SPA, mobile, desktop and server, each limited to
   what it may use (`docs/clients.md`). An application is made from its
   kind, a name and a callback URL; the server decides the rest. A server
-  signs with a key the console makes for it, or uses a client secret;
+  signs with a key the admin panel makes for it, or uses a client secret;
   browser apps are held to their allowed origins.
 - **Ready-made setup:** each application's Connect tab gives its endpoints,
   configuration and a quickstart made from its own settings (Spring Boot,
@@ -48,7 +48,7 @@ flowchart LR
 
     subgraph ID
         id["web/id<br/>sign-in & account"]
-        console["web/console<br/>admin panel"]
+        admin["web/admin<br/>admin panel"]
         api["API (Go)<br/>:8080"]
     end
 
@@ -57,10 +57,10 @@ flowchart LR
     idp([Social & SSO providers])
 
     browser --> id
-    browser --> console
+    browser --> admin
     app -- "/oauth2/token, /oauth2/userinfo" --> id
     id -- "/oauth2, /.well-known, /api/v1/account, /webhooks" --> api
-    console -- "/api/v1/admin" --> api
+    admin -- "/api/v1/admin" --> api
     api --> db
     api --> redis
     api -- "guarded client" --> idp
@@ -152,13 +152,13 @@ OAuth endpoints answer with RFC 6749's `error`.
 Settings are environment variables, read from `.env`; `.env.example`
 documents each. The essentials:
 
-| Variable               | Purpose                                                          |
-| ---------------------- | ---------------------------------------------------------------- |
+| Variable             | Purpose                                                          |
+| -------------------- | ---------------------------------------------------------------- |
 | `ID_SECRET_KEY`      | Seals keys and secrets at rest. **Back it up.**                  |
 | `ID_DB_DSN`          | PostgreSQL                                                       |
 | `ID_ISSUER`          | The id app's public URL, the issuer                              |
-| `ID_ADMIN_URL`       | The console's public URL                                         |
-| `ID_REDIS_HOST`      | Redis; empty runs without (`ID_REDIS_TLS` for managed ones)    |
+| `ID_ADMIN_URL`       | The admin panel's public URL                                     |
+| `ID_REDIS_HOST`      | Redis; empty runs without (`ID_REDIS_TLS` for managed ones)      |
 | `ID_METRICS_ADDR`    | Prometheus's `/metrics`, on a listener of its own; empty is off  |
 | `ID_TRUSTED_PROXIES` | The apps' servers, the only callers trusted to say who calls     |
 | `ID_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |
@@ -168,8 +168,8 @@ documents each. The essentials:
 | `ID_WHATSAPP_*`      | The WhatsApp Cloud API, likewise                                 |
 
 Your company's details, mail server and phone channels are applied at every
-start until an administrator saves them in the console (Settings, Mail,
-Phone); from then on the console's values stand. People only ever see your
+start until an administrator saves them in the admin panel (Settings, Mail,
+Phone); from then on the admin panel's values stand. People only ever see your
 company's name: the project has none of its own to show.
 
 ## Development
@@ -198,7 +198,7 @@ internal/
   http/            the routes and one package per subject
   app/             builds and runs it all
 i18n/              the text that ships: sign-in pages in en, ru, ky; the admin API in en
-web/id, web/console  the two apps
+web/id, web/admin  the two apps
 tests/integration/   the whole server over HTTP
 ```
 
@@ -210,9 +210,9 @@ tests/integration/   the whole server over HTTP
   variable file per alphabet. Type is set by roles (`--font-heading-xl`
   24/32 to `--font-heading-xs` 12/16, semibold; `--font-body` 14/20 and
   `--font-body-sm` 12/16, regular).
-- **Design system (console):** the Atlassian Design System's tokens from
+- **Design system (admin):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
-  (`ads.css` and `ADS-LICENSE` in `web/console/src/lib/styles`; `web/id`
+  (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`; `web/id`
   uses the same tokens for now). Tokens and specs only: no Atlassian logos,
   fonts or code.
 - **Icons:** [Remix Icon](https://remixicon.com) 4.8.0, Apache License 2.0;

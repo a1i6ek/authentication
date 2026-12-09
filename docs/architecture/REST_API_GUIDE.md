@@ -9,9 +9,9 @@ in step.
 The binary listens once, on `ID_ADDR` (`127.0.0.1:8080` by default), and
 `http.New` picks a router by path (ADR 0016):
 
-| Router | Paths             | Serves                                                                         |
-| ------ | ----------------- | ------------------------------------------------------------------------------ |
-| admin  | `/api/v1/admin/…` | the console's admin API                                                        |
+| Router | Paths             | Serves                                                                        |
+| ------ | ----------------- | ----------------------------------------------------------------------------- |
+| admin  | `/api/v1/admin/…` | the admin panel's API                                                         |
 | public | everything else   | OAuth 2.0 / OpenID Connect protocol endpoints, the account API, health checks |
 
 A path exists on exactly one of them — that is decided only in

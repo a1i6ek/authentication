@@ -81,7 +81,7 @@ type Config struct {
 
 	// Organization, Mail and Phone seed the organisation's, the mail
 	// server's and the phone channels' settings, until an administrator saves
-	// those in the console.
+	// those in the admin panel.
 	Organization Organization
 	Mail         Mail
 	Phone        Phone
@@ -145,9 +145,9 @@ const (
 	minSecretKeyDistinct   = 16
 )
 
-// Organization is the company the sign-in pages, mail and console speak
+// Organization is the company the sign-in pages, mail and admin panel speak
 // for. Each field set here fills the organisation's settings until an
-// administrator first saves them in the console.
+// administrator first saves them in the admin panel.
 type Organization struct {
 	Name         string
 	SupportEmail string

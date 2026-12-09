@@ -41,6 +41,6 @@ scripts/db.sh create
 go run ./cmd/id migrate up
 
 # The apps' dependencies.
-for app in console id; do (cd "web/$app" && bun install --frozen-lockfile); done
+for app in admin id; do (cd "web/$app" && bun install --frozen-lockfile); done
 
 echo "Ready. Start everything with: make dev"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Run the whole stack: the ID API and the id and console apps. Each app
+# Run the whole stack: the ID API and the id and admin apps. Each app
 # renders its pages and passes its API paths on to the API
 # (src/hooks.server.ts), so the browser talks to one origin per app:
 #
@@ -52,7 +52,7 @@ export API_URL="http://$ID_ADDR"
 # name  port
 apps=(
 	"id      5173"
-	"console 5174"
+	"admin 5174"
 )
 
 logs="$root/.logs"

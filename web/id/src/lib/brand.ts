@@ -1,11 +1,11 @@
 /**
  * The sign-in pages' brand: their fallback mark, their favicon, and every name they build from the
- * slug. The console keeps its own (web/console/src/lib/brand.ts) and the server its own
+ * slug. The admin panel keeps its own (web/admin/src/lib/brand.ts) and the server its own
  * (internal/brand); internal/brand's tests hold the three to the same slug and to the cookie names
  * the server reads back.
  *
  * What people read is the organisation's: its name, logo, terms and privacy links, which an
- * administrator sets in the console. These pages never name a product.
+ * administrator sets in the admin panel. These pages never name a product.
  */
 import favicon from '#lib/assets/favicon.svg';
 

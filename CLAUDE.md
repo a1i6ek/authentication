@@ -3,10 +3,10 @@
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with two
 SvelteKit apps. `README.md` is the overview for people: keep it true.
 
-| App           | `make dev`            | `docker-compose.yml` | What                       |
-| ------------- | --------------------- | -------------------- | -------------------------- |
-| `web/id`      | http://localhost:5173 | 127.0.0.1:3000       | Sign-in pages and accounts |
-| `web/console` | http://localhost:5174 | 127.0.0.1:3001       | The admin panel            |
+| App         | `make dev`            | `docker-compose.yml` | What                       |
+| ----------- | --------------------- | -------------------- | -------------------------- |
+| `web/id`    | http://localhost:5173 | 127.0.0.1:3000       | Sign-in pages and accounts |
+| `web/admin` | http://localhost:5174 | 127.0.0.1:3001       | The admin panel            |
 
 One Go binary serves every API on `:8080`: `/api/v1/admin` has its own router,
 everything else the public one (ADR 0016). Never publish that port. Each app is
@@ -58,7 +58,7 @@ tests/integration/    the whole server over HTTP (TestLive…)
 examples/             Go, Spring Boot, SvelteKit, Flutter and Expo apps
                       signing in and taking tokens; each its own project,
                       outside `make check` (`make check-examples`)
-i18n/                 the text that ships: id/ (sign-in, en/ru/ky), console/ (problems, en)
+i18n/                 the text that ships: id/ (sign-in, en/ru/ky), admin/ (problems, en)
 web/<app>/            an independent SvelteKit app each; nothing shared
 docs/                 clients.md, threat-model.md, adr/ (never rewritten)
 ```
@@ -233,9 +233,9 @@ every new case.
   here), never an address, an id or what a caller typed. Served on
   `ID_METRICS_ADDR`, apart from the API (ADR 0020).
 - **A permission:** `model/admin_permission.go`, `session.Can`, and
-  `AdminPermissionName` in the console's `types.ts`.
+  `AdminPermissionName` in the admin panel's `types.ts`.
 - **An activity entry:** `audit.Record`, then its sentence and icon in the
-  console's `activity/actions.ts`; who may see its target in `maySeeName`.
+  admin panel's `activity/actions.ts`; who may see its target in `maySeeName`.
 - **A cached read:** only in the store, `cached(...)` for what every request
   reads and almost nothing changes; every write `forget`s its group. Never
   users, sessions, codes or tokens. `cache.Overview` alone ages out (30 s).
@@ -268,14 +268,14 @@ every new case.
   `i18n/id/*.json`); the panel is English in the markup, showing the API's
   sentence for errors. Sentences have no plural forms: write them to read
   right with any number (`Осталось попыток: {count}`).
-- **Names:** people see the organisation's name, set in the console
+- **Names:** people see the organisation's name, set in the admin panel
   (Settings), never a product name. Identifiers (cookies, the Redis prefix,
   URNs, `ID_` settings) are built from the slug in the brands
   (`internal/brand`, each app's `brand.ts`), which `brand_test.go` holds to
   the same value.
 - **Styles:** plain CSS in each app's `src/lib/styles`; colours, spacing,
   radii, type and shadows only from tokens (Stylelint). Each app has its
-  own design system. The console's is the Atlassian Design System's:
+  own design system. The admin panel's is the Atlassian Design System's:
   `ads.css` holds its `--ds-*` tokens (generated, never edited),
   `themes.css` maps the panel's names onto them (page #fff light, #0f0f0f
   dark), and buttons (`.control`), fields, checkboxes, toggles, tabs,

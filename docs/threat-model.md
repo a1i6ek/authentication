@@ -13,7 +13,7 @@ updates it.
 
 | Asset                                                                     | Where it lives                                                                     | Harm if lost                                                                    |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `ID_SECRET_KEY`                                                         | The API's environment                                                              | Opens every sealed value: provider secrets, SMTP password, TOTP seeds, tag key. |
+| `ID_SECRET_KEY`                                                           | The API's environment                                                              | Opens every sealed value: provider secrets, SMTP password, TOTP seeds, tag key. |
 | Token signing keys                                                        | Postgres, sealed (`signing_keys`)                                                  | Anyone can mint ID and access tokens for any user and any application.          |
 | Users' passwords                                                          | Postgres, Argon2id                                                                 | Account takeover here and, through reuse, elsewhere.                            |
 | Second factors: TOTP seeds, recovery codes, passkey credentials           | Postgres; seeds sealed, recovery codes keyed hashes, passkeys public keys          | A stolen password becomes enough.                                               |
@@ -28,7 +28,7 @@ updates it.
 ## Trust boundaries
 
 ```
- Browser ──(1)──▶ Infrastructure (TLS, routing) ──(2)──▶ web/id, web/console (SvelteKit)
+ Browser ──(1)──▶ Infrastructure (TLS, routing) ──(2)──▶ web/id, web/admin (SvelteKit)
                                                               │
                                                              (3) API_PATHS only, X-Forwarded-For set by the app
                                                               ▼
@@ -53,7 +53,7 @@ updates it.
    `docker-compose.yml` alike, where every container is on the host's network). The app drops whatever
    the client sent in that header. Only the paths in each app's `API_PATHS`
    cross, so the admin API, on the same port as the rest, is reached only
-   through the console. The port itself is on loopback unless configured
+   through the admin panel. The port itself is on loopback unless configured
    otherwise, and is never published (ADR 0016).
 4. **The API to its data.** Postgres and Redis listen on the server's
    loopback, each behind its own password, which only the API is given. The API runs as a role that may only read and write rows.

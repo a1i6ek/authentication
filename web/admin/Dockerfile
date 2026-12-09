@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 #
-# The panel (web/console) as a Node server. Build context: the repository root.
+# The panel (web/admin) as a Node server. Build context: the repository root.
 #
-#   docker build -f web/console/Dockerfile -t id-console .
+#   docker build -f web/admin/Dockerfile -t id-admin .
 #
 # The context is the repository, as for the API and the sign-in pages, so
 # docker-compose.yml builds every image the same way.
@@ -17,24 +17,24 @@ FROM oven/bun:1.4.2-alpine AS build
 # Where browsers reach the app (docker-compose.yml passes ID_ADMIN_URL): it is built
 # into the app, which adapter-node no longer reads at run time.
 ARG ORIGIN
-WORKDIR /src/web/console
-COPY web/console/package.json web/console/bun.lock web/console/bunfig.toml ./
+WORKDIR /src/web/admin
+COPY web/admin/package.json web/admin/bun.lock web/admin/bunfig.toml ./
 RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --ignore-scripts
-COPY web/console /src/web/console
+COPY web/admin /src/web/admin
 RUN ORIGIN="${ORIGIN}" bun run build \
 	&& rm -rf node_modules \
 	&& bun install --frozen-lockfile --production --ignore-scripts
 
 FROM node:24-alpine
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="id-console" \
+LABEL org.opencontainers.image.title="id-admin" \
 	org.opencontainers.image.version="${VERSION}" \
 	org.opencontainers.image.source="https://github.com/a1i6ek/id"
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
-COPY --from=build --chown=root:root /src/web/console/package.json ./
-COPY --from=build --chown=root:root /src/web/console/node_modules ./node_modules
-COPY --from=build --chown=root:root /src/web/console/build ./build
+COPY --from=build --chown=root:root /src/web/admin/package.json ./
+COPY --from=build --chown=root:root /src/web/admin/node_modules ./node_modules
+COPY --from=build --chown=root:root /src/web/admin/build ./build
 # The files belong to root and the server runs as node, so it can read its
 # code and change none of it.
 USER node

@@ -19,8 +19,8 @@ func TestThePagesKnowThePasswordLengths(t *testing.T) {
 	}{
 		{"../../web/id/src/lib/constants.ts", `passwordMin: (\d+)`, model.MinUserPasswordLength},
 		{"../../web/id/src/lib/constants.ts", `passwordMax: (\d+)`, model.MaxPasswordLength},
-		{"../../web/console/src/lib/constants.ts", `MIN_ADMIN_PASSWORD = (\d+)`, model.MinAdminPasswordLength},
-		{"../../web/console/src/lib/constants.ts", `MIN_USER_PASSWORD = (\d+)`, model.MinUserPasswordLength},
+		{"../../web/admin/src/lib/constants.ts", `MIN_ADMIN_PASSWORD = (\d+)`, model.MinAdminPasswordLength},
+		{"../../web/admin/src/lib/constants.ts", `MIN_USER_PASSWORD = (\d+)`, model.MinUserPasswordLength},
 	}
 
 	for _, c := range cases {

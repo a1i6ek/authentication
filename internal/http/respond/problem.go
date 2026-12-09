@@ -17,8 +17,8 @@ type Problem struct {
 
 var (
 	Public = []i18n.App{i18n.ID}
-	Admin  = []i18n.App{i18n.Console}
-	Both   = []i18n.App{i18n.ID, i18n.Console}
+	Admin  = []i18n.App{i18n.Admin}
+	Both   = []i18n.App{i18n.ID, i18n.Admin}
 )
 
 var (

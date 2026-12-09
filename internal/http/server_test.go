@@ -86,7 +86,7 @@ func testHandler(t *testing.T, issuer, adminURL string) http.Handler {
 const adminPath = "/api/v1/admin/me"
 
 func TestOneHandlerServesBothAPIs(t *testing.T) {
-	h := testHandler(t, "http://id.test", "http://console.test")
+	h := testHandler(t, "http://id.test", "http://admin.test")
 
 	// The admin API asks for a session, which a path with no route does not.
 	for path, want := range map[string]int{"/healthz": http.StatusOK, adminPath: http.StatusUnauthorized} {
@@ -98,11 +98,11 @@ func TestOneHandlerServesBothAPIs(t *testing.T) {
 
 // Sharing a port, each site still takes changes from its own origin only.
 func TestEachSiteTakesChangesFromItsOwnOriginOnly(t *testing.T) {
-	h := testHandler(t, "http://id.test", "http://console.test")
+	h := testHandler(t, "http://id.test", "http://admin.test")
 
 	for _, tt := range []struct{ name, path, origin string }{
 		{"the sign-in pages' origin on the admin API", "/api/v1/admin/auth/login", "http://id.test"},
-		{"the console's origin on the account API", "/api/v1/account/login", "http://console.test"},
+		{"the admin panel's origin on the account API", "/api/v1/account/login", "http://admin.test"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			w := do(h, http.MethodPost, tt.path, map[string]string{"Origin": tt.origin})
@@ -119,15 +119,15 @@ func TestEachSiteHasItsOwnHSTS(t *testing.T) {
 		issuer, adminURL  string
 		onPublic, onAdmin bool
 	}{
-		{"http://id.test", "https://console.test", false, true},
-		{"https://id.test", "http://console.test", true, false},
+		{"http://id.test", "https://admin.test", false, true},
+		{"https://id.test", "http://admin.test", true, false},
 	} {
 		h := testHandler(t, tt.issuer, tt.adminURL)
 
 		for path, want := range map[string]bool{"/healthz": tt.onPublic, adminPath: tt.onAdmin} {
 			got := do(h, http.MethodGet, path, nil).Header().Get("Strict-Transport-Security") != ""
 			if got != want {
-				t.Errorf("issuer %s, console %s: HSTS on %s = %v, want %v", tt.issuer, tt.adminURL, path, got, want)
+				t.Errorf("issuer %s, admin panel %s: HSTS on %s = %v, want %v", tt.issuer, tt.adminURL, path, got, want)
 			}
 		}
 	}
@@ -136,7 +136,7 @@ func TestEachSiteHasItsOwnHSTS(t *testing.T) {
 // The id app passes on whatever starts with its paths, and the API decodes an
 // escaped slash the app did not: no such path may climb to the admin API.
 func TestNoPathOfTheIDAppReachesTheAdminAPI(t *testing.T) {
-	h := testHandler(t, "http://id.test", "http://console.test")
+	h := testHandler(t, "http://id.test", "http://admin.test")
 
 	for _, path := range []string{
 		"/api/v1/account/..%2fadmin/me",

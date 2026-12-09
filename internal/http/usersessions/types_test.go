@@ -6,8 +6,8 @@ import (
 	"github.com/a1i6ek/id/internal/http/apitypes"
 )
 
-// Each answer has the fields of its type in web/console's types.ts.
+// Each answer has the fields of its type in web/admin's types.ts.
 func TestAnswersMatchTheAppsTypes(t *testing.T) {
-	apitypes.Match(t, apitypes.Console, "UserSessionRecord", sessionResponse{})
-	apitypes.Match(t, apitypes.Console, "UserSessionPage", listResponse{})
+	apitypes.Match(t, apitypes.Admin, "UserSessionRecord", sessionResponse{})
+	apitypes.Match(t, apitypes.Admin, "UserSessionPage", listResponse{})
 }

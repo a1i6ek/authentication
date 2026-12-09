@@ -394,3 +394,34 @@ func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 		})
 	}
 }
+
+// The panel was called the console: text saved for it under that name is
+// the admin app's after the rename, and the console's again going back.
+func TestLiveThePanelsTranslationsMoveToTheAdminApp(t *testing.T) {
+	db, _ := databasetest.Open(t)
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+
+	if err := database.MigrateDown(db, log); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Exec(`INSERT INTO translations (id, created_at, updated_at, language_id, app, messages)
+		SELECT ?, now(), now(), id, 'console', '{}' FROM languages WHERE code = 'en'`, uuid.New()).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	apps := func() []string {
+		return rows(t, db, `SELECT app FROM translations ORDER BY app`)
+	}
+	if err := database.Migrate(db, log); err != nil {
+		t.Fatal(err)
+	}
+	if got := apps(); !slices.Equal(got, []string{"admin"}) {
+		t.Errorf("after up: %v, want [admin]", got)
+	}
+	if err := database.MigrateDown(db, log); err != nil {
+		t.Fatal(err)
+	}
+	if got := apps(); !slices.Equal(got, []string{"console"}) {
+		t.Errorf("after down: %v, want [console]", got)
+	}
+}

@@ -138,7 +138,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 
 // seed makes the singleton rows a fresh installation starts from, each from
 // the configuration. The organisation and the mail server follow the
-// configuration until an administrator saves them in the console; the rest
+// configuration until an administrator saves them in the admin panel; the rest
 // are made once and left alone.
 func seed(ctx context.Context, log *slog.Logger, cfg config.Config, st *store.Store, sealer *jose.Sealer) error {
 	if err := st.EnsureAdminSettings(ctx, cfg.AdminMFARequired); err != nil {
@@ -161,7 +161,7 @@ func seed(ctx context.Context, log *slog.Logger, cfg config.Config, st *store.St
 
 // seedOrganization gives the organisation the details configured
 // (ID_ORGANIZATION_*), each one set replacing the setup's, until it is saved
-// in the console.
+// in the admin panel.
 func seedOrganization(ctx context.Context, log *slog.Logger, st *store.Store, cfg config.Organization) error {
 	if !cfg.IsSet() {
 		return nil
@@ -194,13 +194,13 @@ func seedOrganization(ctx context.Context, log *slog.Logger, st *store.Store, cf
 	}
 
 	if !decides {
-		log.Info("the organization was saved in the console, so its settings there stand over " + brand.EnvPrefix + "ORGANIZATION_*")
+		log.Info("the organization was saved in the admin panel, so its settings there stand over " + brand.EnvPrefix + "ORGANIZATION_*")
 	}
 	return nil
 }
 
 // seedMailSettings gives the mail server the settings configured
-// (ID_SMTP_*) until they are saved in the console.
+// (ID_SMTP_*) until they are saved in the admin panel.
 func seedMailSettings(ctx context.Context, log *slog.Logger, st *store.Store, sealer *jose.Sealer, cfg config.Mail) error {
 	decides, err := st.SeedMailSettings(ctx, func(settings *model.MailSettings) error {
 		configured, password := mail.Seed(cfg)
@@ -234,7 +234,7 @@ func seedMailSettings(ctx context.Context, log *slog.Logger, st *store.Store, se
 	}
 
 	if !decides && cfg.Host != "" {
-		log.Info("the mail settings were saved in the console, so they stand over " + brand.EnvPrefix + "SMTP_*")
+		log.Info("the mail settings were saved in the admin panel, so they stand over " + brand.EnvPrefix + "SMTP_*")
 	}
 	return nil
 }
@@ -286,7 +286,7 @@ func seedPhoneSettings(ctx context.Context, log *slog.Logger, st *store.Store, s
 	}
 
 	if !decides && cfg.IsSet() {
-		log.Info("the phone settings were saved in the console, so they stand over " + brand.EnvPrefix + "TELEGRAM_* and " + brand.EnvPrefix + "WHATSAPP_*")
+		log.Info("the phone settings were saved in the admin panel, so they stand over " + brand.EnvPrefix + "TELEGRAM_* and " + brand.EnvPrefix + "WHATSAPP_*")
 	}
 	return nil
 }

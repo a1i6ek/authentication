@@ -20,15 +20,15 @@ The home page of each web app calls its own API with the signed-in person's
 access token, so one page shows both working. All three APIs accept the same
 audience, so a token from any of the five works at all three.
 
-| App             | Runs on                  | Sign-in                                 | API check                                 |
-| --------------- | ------------------------ | --------------------------------------- | ----------------------------------------- |
-| `go-app`        | http://localhost:4000    | `golang.org/x/oauth2`, `go-oidc`        | `go-oidc` verifier, audience = the API    |
-| `spring-app`    | http://localhost:4100    | Spring Security `oauth2Login`           | Spring Security resource server, `at+jwt` |
-| `sveltekit-app` | http://localhost:4200    | `openid-client` in server routes        | `jose` in a server route                  |
-| `flutter_app`   | iOS or Android           | `flutter_appauth` (AppAuth)             | calls the Go app's API                    |
-| `expo-app`      | iOS or Android           | `expo-auth-session`                     | calls the Go app's API                    |
+| App             | Runs on               | Sign-in                          | API check                                 |
+| --------------- | --------------------- | -------------------------------- | ----------------------------------------- |
+| `go-app`        | http://localhost:4000 | `golang.org/x/oauth2`, `go-oidc` | `go-oidc` verifier, audience = the API    |
+| `spring-app`    | http://localhost:4100 | Spring Security `oauth2Login`    | Spring Security resource server, `at+jwt` |
+| `sveltekit-app` | http://localhost:4200 | `openid-client` in server routes | `jose` in a server route                  |
+| `flutter_app`   | iOS or Android        | `flutter_appauth` (AppAuth)      | calls the Go app's API                    |
+| `expo-app`      | iOS or Android        | `expo-auth-session`              | calls the Go app's API                    |
 
-The web apps are made from the console's own quickstarts (each application's
+The web apps are made from the admin panel's own quickstarts (each application's
 Connect tab and the API's Token validation tab), filled out into whole apps.
 The Spring Boot app builds with Maven (`pom.xml`) through the Maven Wrapper,
 which fetches Maven 3.9.16 on first run and checks its SHA-256, so nothing
@@ -77,10 +77,10 @@ flowchart LR
 
 Two kinds of token go to two places:
 
-| Token        | Audience                        | Who reads it                     | What for                      |
-| ------------ | ------------------------------- | -------------------------------- | ----------------------------- |
-| ID token     | the app's client ID             | the app that signed in           | who signed in (email, name)   |
-| Access token | `https://orders.example.com`    | any of the three `/api/orders`   | permission: `orders:read`     |
+| Token        | Audience                     | Who reads it                   | What for                    |
+| ------------ | ---------------------------- | ------------------------------ | --------------------------- |
+| ID token     | the app's client ID          | the app that signed in         | who signed in (email, name) |
+| Access token | `https://orders.example.com` | any of the three `/api/orders` | permission: `orders:read`   |
 
 An API refuses an ID token (its `typ` is `JWT`, not `at+jwt`) and a token for
 another audience, so neither can be used in place of the other.
@@ -328,9 +328,9 @@ mobile ones allowed that scope, a person to sign in as (`demo@example.com` /
 `demo-password-1`), and writes each app's settings: `.env` for the web apps
 and Expo, `config.json` for Flutter.
 
-**Or in the console**, by hand:
+**Or in the admin panel**, by hand:
 
-1. APIs → New API: name *Orders API*, identifier `https://orders.example.com`,
+1. APIs → New API: name _Orders API_, identifier `https://orders.example.com`,
    a scope `orders:read`. Under Advanced, turn role-based access off (or give
    your users a role granting the scope).
 2. Applications → New application → Web application, once per app: callback

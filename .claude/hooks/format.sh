@@ -26,7 +26,7 @@ case "$file" in
 	command -v gofmt >/dev/null && gofmt -w "$file"
 	;;
 "$root"/web/*.svelte | "$root"/web/*.ts | "$root"/web/*.js | "$root"/web/*.css | "$root"/web/*.scss | "$root"/web/*.json | "$root"/web/*.md)
-	# Each app (web/console, web/id) has its own Prettier and configuration.
+	# Each app (web/admin, web/id) has its own Prettier and configuration.
 	app="${file#"$root"/web/}"
 	app="$root/web/${app%%/*}"
 	if [[ -x $app/node_modules/.bin/prettier ]]; then

@@ -6,12 +6,12 @@ SHELL         := bash
 .DELETE_ON_ERROR:
 MAKEFLAGS     += --no-print-directory
 
-APPS    := console id
+APPS    := admin id
 # Not ./...: that walks into web/*/node_modules.
 PKGS    := . ./cmd/... ./internal/... ./i18n/... ./tests/...
 GO_DIRS := cmd internal i18n tests layers_test.go
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-# The end-to-end tests borrow the console's Prettier and TypeScript, with
+# The end-to-end tests borrow the admin panel's Prettier and TypeScript, with
 # settings of their own.
 
 # docker-compose.yml, with the server's .env beside it.

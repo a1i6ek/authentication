@@ -2,7 +2,7 @@
 # Registers the examples with a running ID, through its admin panel's
 # address, and writes each app's .env. For a development server: it signs in
 # with an administrator's email and password, which a server requiring a
-# second factor for administrators refuses — register them in the console
+# second factor for administrators refuses — register them in the admin panel
 # then (README.md).
 #
 #   ADMIN_URL=http://localhost:5174 ISSUER=http://localhost:5173 \

@@ -633,7 +633,7 @@ describe('a field tells a screen reader what its hint says', () => {
 					: machine,
 				secret: tt.secret,
 				access: tt.access,
-				adminApiUrl: 'https://console.example.com/api/v1/admin'
+				adminApiUrl: 'https://admin.example.com/api/v1/admin'
 			})
 		);
 	}

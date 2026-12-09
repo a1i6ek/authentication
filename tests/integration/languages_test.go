@@ -82,7 +82,7 @@ func TestLiveLanguages(t *testing.T) {
 	// The panel is written in English, in its own markup, so no language is
 	// translated for it and none is counted against it.
 	for _, language := range list.Languages {
-		if _, counted := language.Coverage["console"]; counted {
+		if _, counted := language.Coverage["admin"]; counted {
 			t.Errorf("%s is counted against the panel: %+v", language.Code, language.Coverage)
 		}
 	}
@@ -99,11 +99,11 @@ func TestLiveLanguages(t *testing.T) {
 
 	// The panel is shown in English only: a language an installation adds is a
 	// sign-in language and nothing more.
-	if _, counted := created.Language.Coverage["console"]; counted {
+	if _, counted := created.Language.Coverage["admin"]; counted {
 		t.Error("de was counted against the panel, which is not shown in it")
 	}
-	super.must(http.StatusNotFound, http.MethodGet, "/languages/de/translations/console", nil, nil)
-	super.must(http.StatusNotFound, http.MethodPut, "/languages/de/translations/console", map[string]any{
+	super.must(http.StatusNotFound, http.MethodGet, "/languages/de/translations/admin", nil, nil)
+	super.must(http.StatusNotFound, http.MethodPut, "/languages/de/translations/admin", map[string]any{
 		"messages": map[string]string{"nav.languages": "Sprachen"},
 	}, nil)
 
@@ -222,10 +222,10 @@ func TestLiveLanguages(t *testing.T) {
 
 	// The sign-in pages are the only app a language is translated for, so the
 	// panel is neither counted nor writable through this.
-	if _, counted := created.Language.Coverage["console"]; counted {
+	if _, counted := created.Language.Coverage["admin"]; counted {
 		t.Errorf("the panel is counted as translated: %+v", created.Language.Coverage)
 	}
-	super.must(http.StatusNotFound, http.MethodPut, "/languages/en-GB/translations/console", map[string]any{
+	super.must(http.StatusNotFound, http.MethodPut, "/languages/en-GB/translations/admin", map[string]any{
 		"messages": map[string]string{"error.unknown": "…"},
 	}, nil)
 }

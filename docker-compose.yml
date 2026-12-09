@@ -8,7 +8,7 @@
 # at localhost as .env names them, and nginx reaches the apps on loopback:
 #
 #   nginx ─▶ 127.0.0.1:3000  id       ─┐
-#        └▶ 127.0.0.1:3001  console  ─┴▶ 127.0.0.1:8080  api ─▶ Postgres, Redis
+#        └▶ 127.0.0.1:3001  admin    ─┴▶ 127.0.0.1:8080  api ─▶ Postgres, Redis
 #
 # Everything binds to 127.0.0.1 alone: only nginx is on the internet.
 
@@ -83,12 +83,12 @@ services:
       retries: 6
 
   # The panel and the admin API.
-  console:
+  admin:
     <<: *service
-    image: id-console:${VERSION:-dev}
+    image: id-admin:${VERSION:-dev}
     build:
       context: .
-      dockerfile: web/console/Dockerfile
+      dockerfile: web/admin/Dockerfile
       args: { VERSION: "${VERSION:-dev}", ORIGIN: "${ID_ADMIN_URL}" }
     environment:
       <<: *app-environment

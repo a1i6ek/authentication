@@ -171,9 +171,9 @@ func newAdmin(cfg config.Config, st *store.Store, sealer *jose.Sealer, log *slog
 // as: by its address, which tells one installation from another.
 func adminIssuer(adminURL string) string {
 	if host := strings.TrimPrefix(strings.TrimPrefix(config.Origin(adminURL), "https://"), "http://"); host != "" {
-		return "Admin console (" + host + ")"
+		return "Admin panel (" + host + ")"
 	}
-	return "Admin console"
+	return "Admin panel"
 }
 
 // engine is a site's router, named in its metrics; site is where browsers
@@ -349,8 +349,8 @@ func registerPublicRoutes(r *gin.Engine, h publicHandlers) {
 }
 
 func registerAdminRoutes(r *gin.Engine, service *auth.Service, provider *services.Provider, log *slog.Logger, h adminHandlers) {
-	// Everything here is called by the console with the administrator's session
-	// cookie, so it only takes changes from the console's origin.
+	// Everything here is called by the admin panel with the administrator's session
+	// cookie, so it only takes changes from the admin panel's origin.
 	v1 := r.Group("/api/v1", h.csrf)
 	{
 		// Setup and sign-in cannot require a session. Setup is refused once any
