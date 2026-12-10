@@ -107,8 +107,8 @@ Needs Go 1.27.4+, PostgreSQL 14+, [Bun](https://bun.sh), Node.js 24+ and,
 optionally, Redis 6.2+.
 
 ```sh
-make setup         # .env.dev with a secret key, the database, dependencies
-make start-local   # the API and the apps, with hot reload; sign-in codes are 000000
+make setup   # .env with MODE=dev and a secret key; the database; dependencies
+make dev     # the API and the apps, with hot reload; sign-in codes are 000000
 ```
 
 | Open                  | What                                    |
@@ -122,16 +122,16 @@ network, beside your own Postgres, Redis and nginx (`DEPLOY.md`). `make` lists e
 
 ## Docs and endpoints
 
-| Where                                  | What                                                                   |
-| -------------------------------------- | ---------------------------------------------------------------------- |
-| `/.well-known/openid-configuration`    | Discovery: every endpoint and what it supports                         |
-| `/.well-known/jwks.json`               | The public signing keys                                                |
-| `web/docs` (`make start-local`, :5175) | Tokens, sessions, registration, roles and every endpoint, in en and ru |
-| `docs/clients.md`                      | Integrating each kind of application                                   |
-| `examples/`                            | Go, Spring Boot, SvelteKit, Flutter, Expo apps                         |
-| `docs/threat-model.md`                 | What is protected, and how                                             |
-| `docs/adr/`                            | Why things are the way they are                                        |
-| `DEPLOY.md`                            | A server, from DNS to backups                                          |
+| Where                               | What                                                                   |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| `/.well-known/openid-configuration` | Discovery: every endpoint and what it supports                         |
+| `/.well-known/jwks.json`            | The public signing keys                                                |
+| `web/docs` (`make dev`, :5175)      | Tokens, sessions, registration, roles and every endpoint, in en and ru |
+| `docs/clients.md`                   | Integrating each kind of application                                   |
+| `examples/`                         | Go, Spring Boot, SvelteKit, Flutter, Expo apps                         |
+| `docs/threat-model.md`              | What is protected, and how                                             |
+| `docs/adr/`                         | Why things are the way they are                                        |
+| `DEPLOY.md`                         | A server, from DNS to backups                                          |
 
 The provider's endpoints, on the id origin:
 
@@ -152,18 +152,11 @@ OAuth endpoints answer with RFC 6749's `error`.
 
 ## Configuration
 
-Settings are environment variables, read from a profile's file
-(`ID_ENV_FILE`; the make targets pick it): `.env.dev` on a developer's
-machine, `.env.prod` on the server, both written by `scripts/env.sh` from
-`.env.example`, which documents each setting.
-
-| Profile                         | Where                    | Settings    | Mode                                                   |
-| ------------------------------- | ------------------------ | ----------- | ------------------------------------------------------ |
-| `make start-local` (`make dev`) | this machine, hot reload | `.env.dev`  | development: every sign-in code is `000000`, none sent |
-| `make start-dev`                | this machine, Docker     | `.env.dev`  | development                                            |
-| `make start-prod`               | the server, Docker       | `.env.prod` | production: everything as it is                        |
-
-Development mode (`ID_ENV=development`) is refused unless every address is
+Settings are environment variables, read from one file, `.env`;
+`.env.example` documents each one. `MODE` is the mode: `MODE=dev` on this
+machine (`make setup` writes it), where every emailed and phone sign-in
+code is `000000` and none is sent; `MODE=prod` on the server, which
+`docker-compose.yml` always runs. `dev` is refused unless every address is
 on this machine. The essentials:
 
 | Variable             | Purpose                                                          |
@@ -190,7 +183,7 @@ company's name: the project has none of its own to show.
 
 | Command                 | Does                                               |
 | ----------------------- | -------------------------------------------------- |
-| `make start-local`      | Everything, with hot reload; logs in `.logs/`      |
+| `make dev`              | Everything, with hot reload; logs in `.logs/`      |
 | `make check`            | Lint, type-check and unit tests, Go and the apps   |
 | `make test-integration` | The live tests against Postgres (and Redis if set) |
 | `make fmt`              | Formats everything                                 |

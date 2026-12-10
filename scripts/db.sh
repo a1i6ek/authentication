@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# The database named by ID_DB_DSN (the settings file: ID_ENV_FILE, else .env), or by DB_URL when set.
+# The database named by ID_DB_DSN (.env), or by DB_URL when set.
 #
 #   scripts/db.sh create    create it if it is missing
 #   scripts/db.sh reset     every migration down and up again: a new installation (asks first)
@@ -13,7 +13,7 @@ need psql "install the PostgreSQL client tools"
 load_env
 
 url="${DB_URL:-${ID_DB_DSN:-}}"
-[[ -n $url ]] || die "set ID_DB_DSN in ${ID_ENV_FILE:-.env}, or pass DB_URL"
+[[ -n $url ]] || die "set ID_DB_DSN in .env, or pass DB_URL"
 name="$(sed -E 's|.*/([^/?]+)(\?.*)?$|\1|' <<<"$url")"
 server="$(sed -E 's|/[^/?]+(\?.*)?$|/postgres\1|' <<<"$url")" # creating needs another database
 

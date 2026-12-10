@@ -5,7 +5,7 @@ SvelteKit apps people use and a third documenting the API. `README.md` is the
 overview for people: keep it true; `web/docs` is the API's manual: keep it
 true as well (Documentation, below).
 
-| App         | `make start-local`    | `docker-compose.yml` | What                       |
+| App         | `make dev`            | `docker-compose.yml` | What                       |
 | ----------- | --------------------- | -------------------- | -------------------------- |
 | `web/id`    | http://localhost:5173 | 127.0.0.1:3000       | Sign-in pages and accounts |
 | `web/admin` | http://localhost:5174 | 127.0.0.1:3001       | The admin panel            |
@@ -24,16 +24,14 @@ are on the host's network and bind to loopback (`DEPLOY.md`).
 
 | What                | Command                                                                   |
 | ------------------- | ------------------------------------------------------------------------- |
-| Run, this machine   | `make start-local` (`make dev`; hot reload, `.env.dev`, logs in `.logs/`) |
-| The same, in Docker | `make start-dev` (`.env.dev`, :3000 and :3001)                            |
+| Run, this machine   | `make dev` (hot reload, `.env`, logs in `.logs/`)                         |
 | Lint and unit tests | `make check` (`lint` + `test`, each also `-go` / `-web`)                  |
 | Format              | `make fmt` (`lint` only reports)                                          |
 | Live tests          | `make test-integration` (every `TestLive…`, throwaway databases)          |
 | Everything, locally | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
 | The example apps    | `make check-examples` (builds and type-checks `examples/`)                |
 | Migrations          | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
-| Production          | `make start-prod` (Docker, `.env.prod`): `DEPLOY.md`                      |
-| Settings files      | `make env-dev`, `make env-prod` (`scripts/env.sh`, from `.env.example`)   |
+| Production          | `make docker-up` (`docker-compose.yml`, `.env`): `DEPLOY.md`              |
 
 Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 `/migration`.
@@ -125,13 +123,13 @@ every new case.
 - **Bearer tokens only** (ADR 0014): no DPoP. Only the `Bearer` scheme is a
   token, to the session and CSRF alike. A token naming a key (`cnf`) is
   refused in `verifyAccessToken`; registering for bound tokens is refused.
-- **Development mode** (`ID_ENV=development`, `config.Development`) makes
+- **Development mode** (`MODE=dev` in `.env`, `config.Development`) makes
   every emailed and phone sign-in code zeros (`model.DevelopmentOTP`), sends
   none (`phone.Development`, `mailCode` logs it) and drops the resend wait
   (`signin.otpSettings`); the codes stay single use, counted and throttled.
   `config.Load` refuses it unless the issuer, account and admin URLs are all
-  loopback, and the server warns at every start. Production is the default,
-  and `docker-compose.prod.yml` fixes it. Nothing else may depend on the
+  loopback, and the server warns at every start. `MODE=prod` is the default,
+  and `docker-compose.yml` fixes it. Nothing else may depend on the
   mode: a new relaxation is a security change, with its test.
 - **Sign-in is throttled, never locked**, counted before it is checked
   (`ReserveSignIn`) against the network and a keyed hash of the address typed;
@@ -341,7 +339,7 @@ same change**, in both languages:
   The app mark (`favicon.svg`) is the browser's icon only, never drawn in a
   page, in the brand colours (`#1868db`, `#669df1` dark). The sign-in
   pages' cards keep each application's own mark. Identifiers (cookies, the Redis prefix,
-  URNs, `ID_` settings) are built from the slug in the brands
+  URNs, `ID_` settings, every one but `MODE`) are built from the slug in the brands
   (`internal/brand`, each app's `brand.ts`), which `brand_test.go` holds to
   the same value.
 - **Styles:** plain CSS in each app's `src/lib/styles`; colours, spacing,
@@ -373,8 +371,8 @@ same change**, in both languages:
 
 ## Gotchas
 
-- **Never read `.env`, `.env.dev` or `.env.prod`.** `.env.example` documents
-  them; `scripts/env.sh` writes the profiles' files from it.
+- **Never read `.env`.** `.env.example` documents it; there is one settings
+  file and one compose file (`docker-compose.yml`, production only).
 - **Do not restart a running stack** (8080, 5173, 5174): `/preview`
   runs one on spare ports.
 - **Never edit a migration that has run anywhere.**
@@ -382,15 +380,8 @@ same change**, in both languages:
   it is in that app's `API_PATHS` (`TestEveryRouteIsReachableThroughItsApp`).
 - **The API trusts only the apps' servers** to name the caller
   (`ID_TRUSTED_PROXIES`).
-- **Scripts and the server read the same settings file**, the one
-  `ID_ENV_FILE` names, else `.env` (`config.EnvFile`, `load_env`; the
-  Makefile picks `.env.dev`, then `.env.prod`), and parse it alike
-  (`TestTheScriptsReadDotEnvLikeTheServer`,
-  `TestTheScriptsReadTheFileIDEnvFileNames`): change both or neither.
-- **Profiles:** `docker-compose.yml` with `docker-compose.dev.yml` or
-  `docker-compose.prod.yml` over it, always through `scripts/compose.sh`
-  (`profile=dev` for the `docker-*` targets). The images are the same; only
-  the settings and the mode differ.
+- **Scripts and the server read `.env` alike** (`load_env`, viper):
+  change both or neither (`TestTheScriptsReadDotEnvLikeTheServer`).
 - **Postgres ends** statements past 15 s and idle transactions past 60 s; the
   runtime role has no DDL.
 - **Each app's address is built in** (`ORIGIN` at build time).

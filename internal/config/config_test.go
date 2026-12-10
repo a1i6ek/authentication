@@ -22,6 +22,7 @@ func clearEnv(t *testing.T) {
 			t.Setenv(name, "")
 		}
 	}
+	t.Setenv(modeSetting, "")
 }
 
 // writeEnv puts a .env in a temporary directory and makes it the working
@@ -615,8 +616,8 @@ ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Environment != Production || cfg.Development() {
-		t.Errorf("Environment = %q, want production", cfg.Environment)
+	if cfg.Mode != Production || cfg.Development() {
+		t.Errorf("Mode = %q, want prod", cfg.Mode)
 	}
 }
 
@@ -626,7 +627,7 @@ func TestLoadAllowsDevelopmentOnlyOnThisMachine(t *testing.T) {
 	const base = `
 ID_DB_DSN=postgres://localhost/id
 ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
-ID_ENV=development
+MODE=dev
 `
 	tests := []struct {
 		name    string
@@ -662,30 +663,62 @@ ID_ENV=development
 	}
 }
 
-func TestLoadRefusesAnUnknownEnvironment(t *testing.T) {
-	writeEnv(t, `
+// MODE is dev or prod, in any case; anything else, the old ID_ENV's words
+// included, stops the server rather than guessing.
+func TestLoadReadsTheMode(t *testing.T) {
+	const base = `
 ID_DB_DSN=postgres://localhost/id
 ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
-ID_ENV=staging
-`)
+`
+	tests := []struct {
+		line    string
+		want    Mode
+		refused bool
+	}{
+		{"MODE=dev", Development, false},
+		{"MODE=prod", Production, false},
+		{"MODE= PROD ", Production, false},
+		{"", Production, false},
+		{"MODE=development", "", true},
+		{"MODE=production", "", true},
+		{"MODE=staging", "", true},
+	}
+	for _, test := range tests {
+		t.Run(test.line, func(t *testing.T) {
+			writeEnv(t, base+test.line+"\n")
 
-	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "ID_ENV") {
-		t.Errorf("Load() error = %v, want one naming ID_ENV", err)
+			cfg, err := Load()
+			if test.refused {
+				if err == nil || !strings.Contains(err.Error(), "MODE") {
+					t.Errorf("Load() error = %v, want one naming MODE", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Mode != test.want {
+				t.Errorf("Mode = %q, want %q", cfg.Mode, test.want)
+			}
+		})
 	}
 }
 
-func TestLoadReadsTheFileIDEnvFileNames(t *testing.T) {
-	writeEnv(t, "ID_DB_DSN=postgres://localhost/from-dot-env\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n")
-	if err := os.WriteFile(".env.dev", []byte("ID_DB_DSN=postgres://localhost/from-env-dev\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("ID_ENV_FILE", ".env.dev")
+// The environment wins over .env, as for every setting: docker-compose.yml
+// fixes MODE=prod whatever the file says.
+func TestTheEnvironmentDecidesTheMode(t *testing.T) {
+	writeEnv(t, `
+ID_DB_DSN=postgres://localhost/id
+ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
+MODE=dev
+`)
+	t.Setenv(modeSetting, "prod")
 
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.DB.DSN != "postgres://localhost/from-env-dev" {
-		t.Errorf("DSN = %q, want the one in .env.dev", cfg.DB.DSN)
+	if cfg.Development() {
+		t.Error("Development() = true, want the environment's prod")
 	}
 }

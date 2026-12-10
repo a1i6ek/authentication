@@ -52,7 +52,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 	}
 
 	if cfg.Development() {
-		log.Warn("DEVELOPMENT: every emailed and phone sign-in code is zeros (000000) and none is sent — never in production", "env", cfg.Environment)
+		log.Warn("DEVELOPMENT: every emailed and phone sign-in code is zeros (000000) and none is sent — never in production", "mode", cfg.Mode)
 	}
 
 	for _, setting := range cfg.Ignored {

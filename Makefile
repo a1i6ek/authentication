@@ -14,20 +14,14 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 # The end-to-end tests borrow the admin panel's Prettier and TypeScript, with
 # settings of their own.
 
-# The settings file every target reads (scripts/lib.sh, the server): the one
-# named, else .env.dev on a developer's machine, .env.prod on the server, and
-# .env from before the profiles. `make migrate-up ID_ENV_FILE=.env.prod`.
-export ID_ENV_FILE ?= $(firstword $(wildcard .env.dev .env.prod) .env)
-
-# The docker-* targets' profile: prod (the server) or dev (this machine).
-profile ?= prod
-COMPOSE := scripts/compose.sh $(profile)
+# docker-compose.yml, with the server's .env beside it.
+COMPOSE := docker compose
 
 # $(call each-app,command): run the command in every app, stopping at the
 # first that fails.
 each-app = for app in $(APPS); do echo "==> web/$$app"; (cd web/$$app && $(1)) || exit 1; done
 
-.PHONY: help setup env-dev env-prod deps tidy dev start start-local start-dev start-prod run build build-api build-web \
+.PHONY: help setup deps tidy dev start run build build-api build-web \
 	fmt lint lint-go lint-web test test-go test-web test-integration bench vuln audit check check-examples ci \
 	migrate-up migrate-down migrate-status migrate-new db-create db-reset db-psql \
 	docker-up db-backup docker-down docker-logs docker-build docker-ps docker-config \
@@ -41,12 +35,6 @@ help: ## Show this help
 setup: ## Prepare a fresh checkout: .env, the database, dependencies
 	@scripts/setup.sh
 
-env-dev: ## Write .env.dev (this machine, development mode) from .env.example, or .env
-	@scripts/env.sh dev
-
-env-prod: ## Write .env.prod (the server, production mode) from .env.example
-	@scripts/env.sh prod
-
 deps: ## Install the Go modules and the apps' packages
 	go mod download
 	@$(call each-app,bun install --frozen-lockfile)
@@ -56,22 +44,11 @@ tidy: ## Tidy go.mod and go.sum
 
 ## Run
 
-start: ## The profiles: make start-local, start-dev or start-prod
-	@echo "make start-local  this machine, hot reload, .env.dev (development: codes are 000000)"
-	@echo "make start-dev    this machine, the Docker images, .env.dev (development)"
-	@echo "make start-prod   the server, the Docker images, .env.prod (production)"
+dev: ## Start the API and the apps with hot reload, as .env says — http://localhost:5173, :5174, docs :5175
+	@scripts/start.sh dev
 
-start-local: ## This machine with hot reload, .env.dev — http://localhost:5173, :5174, docs :5175
-	@[[ -f .env.dev ]] || { echo "error: .env.dev is missing — make env-dev" >&2; exit 1; }
-	@ID_ENV_FILE=.env.dev scripts/start.sh dev
-
-dev: start-local ## The same as start-local
-
-start-dev: ## This machine in Docker, .env.dev, development mode — http://localhost:3000, :3001
-	@scripts/compose.sh dev up
-
-start-prod: ## The server in Docker, .env.prod, production mode (DEPLOY.md)
-	@scripts/compose.sh prod up
+start: ## Start the API and the apps from production builds — `make start env=dev` for hot reload
+	@scripts/start.sh $(or $(env),prod)
 
 run: ## Start only the API — :8080
 	go run ./cmd/id
@@ -186,27 +163,26 @@ db-reset: ## Take every migration down and up again: a new installation (asks fi
 db-psql: ## Open psql on the database in .env
 	@scripts/db.sh psql
 
-## Docker (docker-compose.yml with a profile's file over it; profile=prod or dev; DEPLOY.md)
+## Docker (the server: docker-compose.yml, with .env; DEPLOY.md)
 
-docker-up: ## Build and start the API and the apps in the background — make start-prod
-	@$(COMPOSE) up
+docker-up: ## Build and start the API and the apps in the background, in production
+	VERSION=$(VERSION) $(COMPOSE) build --pull
+	VERSION=$(VERSION) $(COMPOSE) up -d --wait
 
 db-backup: ## Dump the database in .env into backups/, keeping the newest 14 (KEEP=n)
 	@scripts/db-backup.sh
 
 docker-down: ## Stop the containers
-	@$(COMPOSE) down
+	$(COMPOSE) down
 
 docker-logs: ## Follow the logs — every service, or one: make docker-logs service=api
-	@$(COMPOSE) logs -f $(service)
+	$(COMPOSE) logs -f $(service)
 
 docker-build: ## Build the images
-	@VERSION=$(VERSION) $(COMPOSE) build
+	VERSION=$(VERSION) $(COMPOSE) build
 
 docker-ps: ## Show the containers and their health
-	@$(COMPOSE) ps
+	$(COMPOSE) ps
 
-docker-config: ## Validate docker-compose.yml with each profile's file, .env.example for the settings
-	@for p in dev prod; do \
-		ID_ENV_FILE=.env.example docker compose -f docker-compose.yml -f docker-compose.$$p.yml --env-file .env.example config -q --no-env-resolution || exit 1; \
-	done && echo "docker-compose.yml, with docker-compose.dev.yml and docker-compose.prod.yml, is valid"
+docker-config: ## Validate docker-compose.yml, with .env.example for .env
+	@docker compose --env-file .env.example config -q --no-env-resolution && echo "docker-compose.yml is valid"
