@@ -1,0 +1,74 @@
+/* Element defaults. Anything that needs a class belongs in a component. */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	background-color: var(--color-body);
+}
+
+html {
+	min-height: 100dvh;
+	scroll-padding-top: calc(var(--header-height) + var(--space-4));
+}
+
+body {
+	display: flow-root;
+	min-height: 100dvh;
+	color: var(--color-text);
+	font: var(--font-body);
+	-webkit-font-smoothing: antialiased;
+}
+
+b,
+strong {
+	font-weight: var(--font-weight-semibold);
+}
+
+a {
+	color: var(--color-link);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:active {
+	color: var(--color-link-pressed);
+}
+
+:focus-visible {
+	outline: var(--nudge-2) solid var(--color-focus);
+	outline-offset: var(--nudge-2);
+}
+
+code,
+pre,
+kbd {
+	font-family: var(--font-family-mono);
+}
+
+/* Shown only to screen readers. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}

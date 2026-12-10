@@ -31,9 +31,10 @@ Each record has four parts:
 | [0015 A secret for a new machine](0015-a-secret-for-a-new-machine.md)                              | Accepted                                                                   |
 | [0016 One port for every API](0016-one-port.md)                                                    | Accepted                                                                   |
 | [0017 The API description in JSON pieces](0017-json-description.md)                                | Superseded by 0018                                                         |
-| [0018 No API description](0018-no-api-description.md)                                              | Accepted                                                                   |
+| [0018 No API description](0018-no-api-description.md)                                              | Accepted; its "no `web/docs`" superseded by 0024                           |
 | [0019 Russian and Kyrgyz ship with the sign-in pages](0019-shipped-languages.md)                   | Accepted                                                                   |
 | [0020 Prometheus metrics, on a listener of their own](0020-prometheus-metrics.md)                  | Accepted                                                                   |
 | [0021 One schema for v0.0.1](0021-schema-for-v0.0.1.md)                                            | Accepted; the setup's file and its never-edited rule changed by 0022       |
 | [0022 The schema in Go, folded once more before release](0022-schema-in-go.md)                     | Accepted; its fold marker changed by 0023                                  |
 | [0023 The emailed-code sign-in folded into the setup](0023-emailed-code-folded-into-the-setup.md)   | Accepted                                                                   |
+| [0024 Hand-written API documentation](0024-hand-written-api-docs.md)                                | Accepted                                                                   |

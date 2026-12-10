@@ -36,7 +36,7 @@ GET  /oauth2/userinfo                     OIDC UserInfo
 GET/POST /oauth2/logout                   RP-initiated logout
 POST /oauth2/revoke                       revocation (RFC 7009)
 POST /oauth2/introspect                   introspection (RFC 7662; RFC 9701 JWT answers)
-GET  /oauth2/jwks                         signing keys
+GET  /.well-known/jwks.json               signing keys
 ```
 
 These answer with their specs' error formats, not problem details.

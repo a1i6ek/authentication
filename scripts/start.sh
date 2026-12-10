@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #
-# Run the whole stack: the ID API and the id and admin apps. Each app
+# Run the whole stack: the ID API and the id, admin and docs apps. Each app
 # renders its pages and passes its API paths on to the API
 # (src/hooks.server.ts), so the browser talks to one origin per app:
 #
 #   http://localhost:5173  the sign-in pages, the provider, the account API
 #   http://localhost:5174  the panel and the admin API
+#   http://localhost:5175  the API documentation
 #
 #   scripts/start.sh dev   the apps as Vite dev servers, with hot reload
 #   scripts/start.sh prod  the API and the apps built, and run as they are
@@ -53,13 +54,14 @@ export API_URL="http://$ID_ADDR"
 apps=(
 	"id      5173"
 	"admin 5174"
+	"docs  5175"
 )
 
 logs="$root/.logs"
 mkdir -p "$logs" bin
 
 # A port is taken when anything at all answers on it (curl exit 7: refused).
-for port in "$api_port" 5173 5174; do
+for port in "$api_port" 5173 5174 5175; do
 	code=0 && curl -s -o /dev/null --max-time 1 "http://localhost:$port" || code=$?
 	[[ $code == 7 ]] || die "port $port is already in use"
 done

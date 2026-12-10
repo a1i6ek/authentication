@@ -1,0 +1,286 @@
+/* An article's typography: what the Markdown in src/content becomes
+   (src/lib/server/markdown.ts). It is global because the article's HTML is
+   written at build time, outside any component's scoped styles. */
+
+.prose {
+	color: var(--color-text);
+	font: var(--font-body-lg);
+	overflow-wrap: break-word;
+}
+
+.prose > :first-child {
+	margin-top: 0;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+	margin: 0 0 var(--space-4);
+}
+
+.prose ul,
+.prose ol {
+	padding-left: var(--space-5);
+}
+
+.prose li + li {
+	margin-top: var(--space-1);
+}
+
+.prose li > ul,
+.prose li > ol {
+	margin: var(--space-1) 0 0;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+	position: relative;
+	color: var(--color-heading);
+}
+
+.prose h2 {
+	margin: var(--space-7) 0 var(--space-3);
+	padding-top: var(--space-5);
+	border-top: var(--nudge-1) solid var(--color-border);
+	font: var(--font-heading-xl);
+}
+
+.prose h3 {
+	margin: var(--space-6) 0 var(--space-2);
+	font: var(--font-heading-lg);
+}
+
+.prose h4 {
+	margin: var(--space-5) 0 var(--space-2);
+	font: var(--font-heading-md);
+}
+
+/* The link to a heading, shown beside it on hover or focus. */
+.prose .anchor {
+	margin-left: var(--space-2);
+	color: var(--color-text-subtlest);
+	font-weight: var(--font-weight-regular);
+	opacity: 0;
+	transition: opacity var(--speed) var(--ease-out);
+}
+
+.prose h2:hover .anchor,
+.prose h3:hover .anchor,
+.prose h4:hover .anchor,
+.prose .anchor:focus-visible {
+	opacity: 1;
+}
+
+.prose a:not(.anchor) {
+	text-decoration: underline;
+	text-decoration-color: var(--color-border-strong);
+	text-underline-offset: var(--nudge-3);
+}
+
+.prose a:not(.anchor):hover {
+	text-decoration-color: currentcolor;
+}
+
+.prose hr {
+	margin: var(--space-6) 0;
+	border: 0;
+	border-top: var(--nudge-1) solid var(--color-border);
+}
+
+/* Inline code. */
+.prose :not(pre) > code {
+	padding: var(--nudge-1) var(--space-1);
+	border-radius: var(--radius-sm);
+	background: var(--color-inline-code);
+	font-size: 0.875em;
+}
+
+/* An endpoint: its method as a lozenge, then its path. */
+.prose code.endpoint {
+	display: inline-flex;
+	align-items: baseline;
+	gap: var(--space-1);
+	padding: var(--nudge-1) var(--space-1) var(--nudge-1) var(--nudge-2);
+	white-space: nowrap;
+}
+
+.prose .method {
+	padding: 0 var(--space-1);
+	border-radius: var(--radius-sm);
+	font: var(--font-heading-xs);
+	font-family: var(--font-family-mono);
+	letter-spacing: 0.02em;
+}
+
+.prose .method-get {
+	background: var(--method-get-surface);
+	color: var(--method-get-text);
+}
+
+.prose .method-post {
+	background: var(--method-post-surface);
+	color: var(--method-post-text);
+}
+
+.prose .method-put {
+	background: var(--method-put-surface);
+	color: var(--method-put-text);
+}
+
+.prose .method-patch {
+	background: var(--method-patch-surface);
+	color: var(--method-patch-text);
+}
+
+.prose .method-delete {
+	background: var(--method-delete-surface);
+	color: var(--method-delete-text);
+}
+
+/* Code blocks: a sunken box with the language and a copy button above. */
+.prose .code-block {
+	margin: 0 0 var(--space-4);
+	overflow: hidden;
+	border: var(--nudge-1) solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: var(--color-code-surface);
+}
+
+.prose .code-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: var(--control-height);
+	padding: 0 var(--space-1) 0 var(--space-3);
+	border-bottom: var(--nudge-1) solid var(--color-border);
+	color: var(--color-text-hint);
+	font: var(--font-body-sm);
+}
+
+.prose .copy {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	padding: var(--space-1) var(--space-2);
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--color-text-hint);
+	font: var(--font-body-sm);
+	cursor: pointer;
+}
+
+.prose .copy:hover {
+	background: var(--color-hover);
+	color: var(--color-text);
+}
+
+.prose pre {
+	margin: 0;
+	padding: var(--space-3) var(--space-4);
+	overflow-x: auto;
+	font: var(--font-code);
+	tab-size: 2;
+}
+
+.prose pre.shiki {
+	color: var(--syntax-foreground);
+}
+
+.prose pre code {
+	font: inherit;
+}
+
+/* Tables scroll on their own when they are wider than the column. */
+.prose .table-wrap {
+	margin: 0 0 var(--space-4);
+	overflow-x: auto;
+	border: var(--nudge-1) solid var(--color-border);
+	border-radius: var(--radius-lg);
+}
+
+.prose table {
+	width: 100%;
+	border-collapse: collapse;
+	font: var(--font-body);
+}
+
+.prose th,
+.prose td {
+	padding: var(--space-2) var(--space-3);
+	border-bottom: var(--nudge-1) solid var(--color-border);
+	text-align: left;
+	vertical-align: top;
+}
+
+.prose th {
+	background: var(--color-surface-alt);
+	color: var(--color-text-hint);
+	font: var(--font-heading-xs);
+	text-transform: none;
+}
+
+.prose tr:last-child td {
+	border-bottom: 0;
+}
+
+.prose td code {
+	font-size: var(--font-size-sm);
+}
+
+/* Section messages: a tinted box with an icon. */
+.prose .message {
+	display: flex;
+	gap: var(--space-3);
+	margin: 0 0 var(--space-4);
+	padding: var(--space-3) var(--space-4);
+	border-radius: var(--radius-md);
+	font: var(--font-body);
+}
+
+.prose .message > i {
+	flex: none;
+	font-size: var(--icon-lg);
+	line-height: var(--line-height-md);
+}
+
+.prose .message > div > :last-child {
+	margin-bottom: 0;
+}
+
+.prose .message p {
+	margin-bottom: var(--space-2);
+}
+
+.prose .message-info {
+	background: var(--message-info-surface);
+}
+
+.prose .message-info > i {
+	color: var(--message-info-icon);
+}
+
+.prose .message-warning {
+	background: var(--message-warning-surface);
+}
+
+.prose .message-warning > i {
+	color: var(--message-warning-icon);
+}
+
+.prose .message-danger {
+	background: var(--message-danger-surface);
+}
+
+.prose .message-danger > i {
+	color: var(--message-danger-icon);
+}
+
+.prose .message-success {
+	background: var(--message-success-surface);
+}
+
+.prose .message-success > i {
+	color: var(--message-success-icon);
+}

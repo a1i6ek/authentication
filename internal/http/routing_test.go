@@ -77,7 +77,7 @@ func TestTheIDAppLetsTheProviderTakeFormPosts(t *testing.T) {
 // plugin, no <base> pointing its links elsewhere, no form sending what was
 // typed to another site, and no frame around it.
 func TestTheAppsPoliciesHoldTheirPagesIn(t *testing.T) {
-	for _, app := range []string{"id", "admin"} {
+	for _, app := range []string{"id", "admin", "docs"} {
 		config := read(t, "../../web/"+app+"/vite.config.ts")
 		for _, directive := range []string{
 			`'script-src': ['self']`,
@@ -98,7 +98,7 @@ func TestTheAppsPoliciesHoldTheirPagesIn(t *testing.T) {
 // admin panel refuses its own forms over plain http. Each app reads ORIGIN as it
 // is built, and the stack builds each with its own address.
 func TestEachAppIsBuiltWithItsOwnAddress(t *testing.T) {
-	for _, app := range []string{"id", "admin"} {
+	for _, app := range []string{"id", "admin", "docs"} {
 		if config := read(t, "../../web/"+app+"/vite.config.ts"); !strings.Contains(config, "paths: { origin: process.env.ORIGIN") {
 			t.Errorf("web/%s/vite.config.ts does not take its origin from ORIGIN as it is built", app)
 		}

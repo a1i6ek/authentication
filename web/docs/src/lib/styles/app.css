@@ -1,0 +1,6 @@
+/* The docs' stylesheet, imported once by the root layout: element defaults,
+   the tokens, then the article's typography. Components style themselves. */
+@import './base.css';
+@import './ads.css';
+@import './themes.css';
+@import './prose.css';
