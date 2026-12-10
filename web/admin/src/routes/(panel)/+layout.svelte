@@ -14,7 +14,7 @@
 </script>
 
 <div class="shell" class:mini={shell.collapsed}>
-	<AppHeader admin={data.admin} organization={data.organization} />
+	<AppHeader admin={data.admin} />
 
 	<main>
 		<div class="dashboard">

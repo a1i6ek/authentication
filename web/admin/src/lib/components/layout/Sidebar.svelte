@@ -58,7 +58,7 @@
 	<div class="backdrop" onclick={() => shell.setMenu(false)}></div>
 {/if}
 
-<aside class:collapsed={folded} class:open={shell.menuOpen}>
+<aside id="sidebar" class:collapsed={folded} class:open={shell.menuOpen}>
 	<nav aria-label="Sections">
 		{#each groups as group (group.id)}
 			<SidebarGroup

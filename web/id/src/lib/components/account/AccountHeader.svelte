@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { signIn, type Organization, type PublicLanguage, type User } from '#lib/api/index.js';
+	import { signIn, type PublicLanguage, type User } from '#lib/api/index.js';
 	import { useTranslator } from '#lib/i18n/index.js';
 	import { displayName } from '#lib/utils/format.js';
 	import { Brand, LanguagePicker, ThemeToggle } from '../layout/index.js';
@@ -9,12 +9,11 @@
 
 	type Props = {
 		user: User;
-		organization?: Organization | null;
 		languages: PublicLanguage[];
 		language: string;
 	};
 
-	let { user, organization = null, languages, language }: Props = $props();
+	let { user, languages, language }: Props = $props();
 
 	const t = useTranslator();
 
@@ -34,9 +33,7 @@
 
 <header>
 	<div class="bar">
-		<a class="home" href={resolve('')} aria-label={t('account.your_account')}
-			><Brand {organization} /></a
-		>
+		<a class="home" href={resolve('')} aria-label={t('account.your_account')}><Brand /></a>
 
 		<div class="end">
 			<LanguagePicker {languages} current={language} />

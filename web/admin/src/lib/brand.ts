@@ -4,8 +4,8 @@
  * (internal/brand); internal/brand's tests hold the three to the same slug and to the cookie names
  * the server reads back.
  *
- * What people read is the organisation's: its name and app logo, set in Settings. The header and
- * page titles show them, with the panel's own mark (its icon) until a logo is uploaded.
+ * The header carries the company's logo (BrandLogo: the wordmark, and its "A" alone when the sidebar
+ * is folded). Page titles and the rest show the organisation's name and logo, set in Settings.
  */
 import { page } from '$app/state';
 import favicon from '#lib/assets/favicon.svg';
@@ -13,6 +13,9 @@ import favicon from '#lib/assets/favicon.svg';
 export const BRAND = {
 	/** What the panel calls itself before it knows the organisation: its sign-in and setup. */
 	name: 'Admin panel',
+
+	/** The company whose logo (BrandLogo) heads the panel, as a screen reader names it. */
+	company: 'Avtotet',
 
 	/** What the names below are built from: lower-case letters and digits, as the server's. */
 	slug: 'id',

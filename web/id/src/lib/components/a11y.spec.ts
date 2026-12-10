@@ -3,6 +3,8 @@ import { createRawSnippet } from 'svelte';
 import { describe, it } from 'vitest';
 import { expectAccessible } from '#lib/testing/a11y.js';
 import AuthenticatorSetup from './account/AuthenticatorSetup.svelte';
+import AuthShell from './layout/AuthShell.svelte';
+import BrandLogo from './layout/BrandLogo.svelte';
 import ProfileIntro from './account/ProfileIntro.svelte';
 import Decision from './auth/Decision.svelte';
 import ErrorCard from './auth/ErrorCard.svelte';
@@ -34,6 +36,26 @@ const text = (words: string) => createRawSnippet(() => ({ render: () => `<span>$
 const nothing = () => {};
 
 describe('the sign-in pages are usable without seeing them', () => {
+	it('the company logo: named, and as decoration', async () => {
+		await expectAccessible(BrandLogo, { label: 'Avtotet' });
+		await expectAccessible(BrandLogo, {});
+	});
+
+	it('the sign-in frame, under the company logo', () =>
+		expectAccessible(
+			AuthShell,
+			{
+				languages: [
+					{ code: 'en', name: 'English', native_name: 'English' },
+					{ code: 'ru', name: 'Russian', native_name: 'Русский' }
+				],
+				language: 'en',
+				organization: null,
+				children: text('Sign in')
+			},
+			{ page: true }
+		));
+
 	for (const status of [404, 403, 500])
 		it(`an error page for a ${status}`, () => expectAccessible(ErrorCard, { status }));
 

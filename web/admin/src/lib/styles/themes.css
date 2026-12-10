@@ -65,7 +65,6 @@
 	--radius-lg: var(--ds-radius-large);
 	--radius-round: var(--ds-radius-full);
 	--radius-key: var(--radius-xs);
-	--radius-check: var(--ds-radius-small);
 	--radius-tile: var(--radius-md);
 	--radius-field: var(--radius-md);
 	--radius-control: var(--radius-md);
@@ -87,9 +86,7 @@
 	--nudge-7: 7px;
 	--nudge-8: 8px;
 	--nudge-9: 9px;
-	--nudge-11: 11px;
 	--nudge-12: 12px;
-	--nudge-14: 14px;
 	--control-height: 32px;
 	--control-height-sm: 24px;
 	--control-height-lg: 40px;

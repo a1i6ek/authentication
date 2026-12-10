@@ -9,10 +9,9 @@ import (
 )
 
 // Each application keeps its own brand: this package for the server, and
-// src/lib/brand.ts in each app. They may call the product, draw its mark and
-// pick their favicon as they like, but they build cookie names from one slug,
-// and the server reads back what the apps' cookies are called. These tests keep
-// those agreeing.
+// src/lib/brand.ts in each app. They build cookie names from one slug, and the
+// server reads back what the apps' cookies are called; and they show the
+// company's one logo and favicon. These tests keep those agreeing.
 
 // brands are the apps' brand files, and the cookies each one names that the
 // server reads back: the admin panel's session, the sign-in pages' user
@@ -53,6 +52,44 @@ func TestTheAppsBuildTheSameNames(t *testing.T) {
 				if !strings.Contains(resolved, "`"+cookie+"`") {
 					t.Errorf("%s does not build %q, which the server reads back", file, cookie)
 				}
+			}
+		})
+	}
+}
+
+// logoApps are the apps that show the company's logo, each with the component
+// that draws it inline.
+var logoApps = map[string]string{
+	"web/admin": "src/lib/components/ui/BrandLogo.svelte",
+	"web/id":    "src/lib/components/layout/BrandLogo.svelte",
+	"web/docs":  "src/lib/components/BrandLogo.svelte",
+}
+
+// Every app ships the same logo and favicon, and draws the logo from its own
+// copy: a new logo dropped into one app and not the others, or into the asset
+// and not the component, is caught here rather than on a page.
+func TestTheAppsShowTheSameLogo(t *testing.T) {
+	root := repoRoot(t)
+	path := regexp.MustCompile(`<path[^>]*\sd="([^"]+)"`)
+
+	assets := map[string]string{}
+	for app, component := range logoApps {
+		t.Run(app, func(t *testing.T) {
+			for _, asset := range []string{"app-logo.svg", "favicon.svg"} {
+				source := read(t, filepath.Join(root, filepath.FromSlash(app), "src/lib/assets", asset))
+				if first, seen := assets[asset]; seen && first != source {
+					t.Errorf("%s/src/lib/assets/%s differs from another app's", app, asset)
+				}
+				assets[asset] = source
+			}
+
+			outlines := path.FindAllStringSubmatch(assets["app-logo.svg"], -1)
+			if len(outlines) != 1 {
+				t.Fatalf("%s's app-logo.svg has %d outlines, want 1", app, len(outlines))
+			}
+			drawn := read(t, filepath.Join(root, filepath.FromSlash(app), filepath.FromSlash(component)))
+			if !strings.Contains(drawn, "'"+outlines[0][1]+"'") {
+				t.Errorf("%s does not draw the outline in %s/src/lib/assets/app-logo.svg", component, app)
 			}
 		})
 	}
