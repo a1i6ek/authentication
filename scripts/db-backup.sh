@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Dump the database .env names into backups (make db-backup), keeping the
+# Dump the database the settings file (ID_ENV_FILE, else .env) names into backups (make db-backup), keeping the
 # newest $KEEP dumps (14 by default). Safe while the server runs: pg_dump
 # reads one consistent snapshot. It connects as the schema owner
 # (ID_DB_MIGRATE_DSN) when .env names one, else as ID_DB_DSN.
@@ -20,7 +20,7 @@ need pg_dump "install the PostgreSQL client tools"
 load_env
 
 dsn="${ID_DB_MIGRATE_DSN:-${ID_DB_DSN:-}}"
-[[ -n $dsn ]] || die "neither ID_DB_MIGRATE_DSN nor ID_DB_DSN is set in .env"
+[[ -n $dsn ]] || die "neither ID_DB_MIGRATE_DSN nor ID_DB_DSN is set in ${ID_ENV_FILE:-.env}"
 
 keep="${KEEP:-14}"
 [[ $keep =~ ^[1-9][0-9]*$ ]] || die "KEEP must be a whole number of dumps, at least 1"

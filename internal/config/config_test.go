@@ -604,3 +604,88 @@ func TestSecretKeyLooksWeak(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadRunsInProductionUnlessToldOtherwise(t *testing.T) {
+	writeEnv(t, `
+ID_DB_DSN=postgres://localhost/id
+ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
+`)
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Environment != Production || cfg.Development() {
+		t.Errorf("Environment = %q, want production", cfg.Environment)
+	}
+}
+
+// Development signs in with fixed codes, so it is allowed only where every
+// address is this machine's: a server can never be started in it.
+func TestLoadAllowsDevelopmentOnlyOnThisMachine(t *testing.T) {
+	const base = `
+ID_DB_DSN=postgres://localhost/id
+ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
+ID_ENV=development
+`
+	tests := []struct {
+		name    string
+		urls    string
+		refused string
+	}{
+		{"localhost", "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=http://localhost:5174", ""},
+		{"loopback addresses", "ID_ISSUER=http://127.0.0.1:3000\nID_ADMIN_URL=http://[::1]:3001", ""},
+		{"a .localhost name", "ID_ISSUER=https://id.localhost\nID_ADMIN_URL=https://admin.localhost", ""},
+		{"a public issuer", "ID_ISSUER=https://id.example.com\nID_ADMIN_URL=http://localhost:5174", "ID_ISSUER"},
+		{"a public account page", "ID_ISSUER=http://localhost:5173\nID_ACCOUNT_URL=https://id.example.com\nID_ADMIN_URL=http://localhost:5174", "ID_ACCOUNT_URL"},
+		{"a public admin panel", "ID_ISSUER=http://localhost:5173\nID_ADMIN_URL=https://admin.example.com", "ID_ADMIN_URL"},
+		{"plain http let through elsewhere", "ID_ISSUER=http://10.0.0.5:3000\nID_ADMIN_URL=http://localhost:5174\nID_ALLOW_INSECURE_HTTP=true", "ID_ISSUER"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			writeEnv(t, base+test.urls+"\n")
+
+			cfg, err := Load()
+			if test.refused == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !cfg.Development() {
+					t.Error("Development() = false, want true")
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), test.refused) {
+				t.Errorf("Load() error = %v, want one naming %s", err, test.refused)
+			}
+		})
+	}
+}
+
+func TestLoadRefusesAnUnknownEnvironment(t *testing.T) {
+	writeEnv(t, `
+ID_DB_DSN=postgres://localhost/id
+ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
+ID_ENV=staging
+`)
+
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "ID_ENV") {
+		t.Errorf("Load() error = %v, want one naming ID_ENV", err)
+	}
+}
+
+func TestLoadReadsTheFileIDEnvFileNames(t *testing.T) {
+	writeEnv(t, "ID_DB_DSN=postgres://localhost/from-dot-env\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n")
+	if err := os.WriteFile(".env.dev", []byte("ID_DB_DSN=postgres://localhost/from-env-dev\nID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("ID_ENV_FILE", ".env.dev")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.DB.DSN != "postgres://localhost/from-env-dev" {
+		t.Errorf("DSN = %q, want the one in .env.dev", cfg.DB.DSN)
+	}
+}

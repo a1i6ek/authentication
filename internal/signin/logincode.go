@@ -82,7 +82,7 @@ func (s *Service) StartEmailSignIn(ctx context.Context, start EmailStart, client
 		return nil, authreq.ErrInvalidCredentials
 	}
 
-	settings, err := s.store.OTPSettings(ctx)
+	settings, err := s.otpSettings(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +91,7 @@ func (s *Service) StartEmailSignIn(ctx context.Context, start EmailStart, client
 	if err != nil {
 		return nil, err
 	}
-	code, codeHash, err := model.NewOTP(settings.CodeLength)
+	code, codeHash, err := s.newOTP(settings.CodeLength)
 	if err != nil {
 		return nil, err
 	}
@@ -272,7 +272,7 @@ func (s *Service) ResendLoginCode(ctx context.Context, handle string, client aut
 		return nil, err
 	}
 
-	code, codeHash, err := model.NewOTP(waiting.settings.CodeLength)
+	code, codeHash, err := s.newOTP(waiting.settings.CodeLength)
 	if err != nil {
 		return nil, err
 	}
@@ -298,7 +298,7 @@ func (s *Service) waitingCode(ctx context.Context, handle string) (*codeContext,
 		return nil, authreq.ErrCodeExpired
 	}
 
-	settings, err := s.store.OTPSettings(ctx)
+	settings, err := s.otpSettings(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -336,6 +336,12 @@ func (s *Service) mailCode(
 	client authreq.Client,
 	settings model.OTPSettings,
 ) {
+	// Developing, the code is fixed: nothing needs a mail server.
+	if s.development {
+		s.log.Info("development: a sign-in code was not emailed", "to", maskEmail(email), "code", code)
+		return
+	}
+
 	text := s.textIn(ctx, client.Language)
 
 	name := text.Localize("email.reset.your_account", nil)

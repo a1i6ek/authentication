@@ -1,8 +1,9 @@
-# Production: the API and the two apps, and nothing else. Postgres, Redis,
-# nginx and Prometheus run on the server itself (DEPLOY.md).
+# The API and the two apps, and nothing else. Postgres, Redis, nginx and
+# Prometheus run on the machine itself (DEPLOY.md). Run it through a profile,
+# which adds its own file over this one:
 #
-#   cp .env.example .env && $EDITOR .env
-#   docker compose up -d --build --wait
+#   make start-prod   docker-compose.prod.yml, .env.prod: the server
+#   make start-dev    docker-compose.dev.yml,  .env.dev:  this machine
 #
 # Every service is on the host's network, so each reaches Postgres and Redis
 # at localhost as .env names them, and nginx reaches the apps on loopback:
@@ -46,7 +47,8 @@ services:
       context: .
       dockerfile: Dockerfile
       args: { VERSION: "${VERSION:-dev}" }
-    env_file: .env
+    # The profile's file (scripts/compose.sh names it); .env without one.
+    env_file: ${ID_ENV_FILE:-.env}
     environment:
       # Fixed by this layout, whatever .env says: the API never leaves
       # loopback, and believes only the apps beside it about the caller.

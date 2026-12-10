@@ -13,10 +13,10 @@ internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id       ─┐
 ```
 
 - **Host networking.** Every container is on the host's network, so the API
-  reaches Postgres and Redis at `localhost` as `.env` says, and nginx reaches
+  reaches Postgres and Redis at `localhost` as `.env.prod` says, and nginx reaches
   the apps on loopback. Docker publishes nothing.
 - **Everything binds to 127.0.0.1.** The compose file fixes the API at
-  `127.0.0.1:8080`, whatever `.env` says: that port carries the admin API and
+  `127.0.0.1:8080`, whatever `.env.prod` says: that port carries the admin API and
   must never be reachable from outside (ADR 0016). Only nginx listens on the
   internet.
 - **The API believes only the apps** about who is calling
@@ -64,14 +64,17 @@ a deploy key of its own, without write access.
 
 ```sh
 git clone git@github.com:a1i6ek/id.git && cd id
-cp .env.example .env && chmod 600 .env
-$EDITOR .env
-docker compose up -d --build --wait   # or: make docker-up
+make env-prod        # .env.prod from .env.example: production mode, its own key, private
+$EDITOR .env.prod
+make start-prod      # builds, starts, waits until healthy
 ```
 
-`.env` is the one file of settings: Docker builds the apps with the
-addresses in it and hands the rest to the API. `.env.example` explains each
-one. On a server set at least:
+`.env.prod` is the server's one file of settings: Docker builds the apps
+with the addresses in it and hands the rest to the API, which
+`docker-compose.prod.yml` holds to production mode (`ID_ENV=production`),
+whatever the file says. `make start-prod` refuses to start while an address
+is still `example.com` or not https. `.env.example` explains each setting.
+On a server set at least:
 
 | Setting                                 | To                                                                                             |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -86,7 +89,7 @@ one. On a server set at least:
 `ID_SECRET_KEY` unlocks the signing keys and every sealed secret: without
 it every token and session is lost. The addresses are built into the apps,
 so after changing `ID_ISSUER` or `ID_ADMIN_URL` rebuild
-(`docker compose up -d --build`).
+(`make start-prod`).
 
 Then open `https://admin.example.com/new-super-admin` and make the first
 administrator straight away: until someone has, whoever opens that page
@@ -128,7 +131,7 @@ token and app secret are on the admin panel's Phone page.
 ```sh
 git pull
 make db-backup               # first, always
-make docker-up               # rebuilds what changed, migrates the database on start
+make start-prod              # rebuilds what changed, migrates the database on start
 ```
 
 ### From Auth: `compose.yaml` and `AUTH_` settings
@@ -144,7 +147,7 @@ git pull
 pg_restore -d "postgres://id:…@localhost:5432/id" --no-owner --no-acl auth.dump
 ```
 
-Then write `.env` from `compose.env`. Every setting is renamed from `AUTH_`
+Then write `.env.prod` from `compose.env`. Every setting is renamed from `AUTH_`
 to `ID_` (`sed 's/^AUTH_/ID_/'`); `PUBLIC_URL` is `ID_ISSUER` and
 `ADMIN_URL` is `ID_ADMIN_URL`. Keep the secret key exactly. Point nginx at
 3000 and 3001, with `X-Real-IP`.
@@ -200,19 +203,19 @@ with a weak key starts again with a fresh database.
 suspected leak (ADR 0007):
 
 1. `make db-backup`.
-2. In `.env`, move the current key into `ID_OLD_SECRET_KEYS` and set a new
+2. In `.env.prod`, move the current key into `ID_OLD_SECRET_KEYS` and set a new
    `ID_SECRET_KEY` (`openssl rand -base64 32`).
-3. `make docker-up`: the server seals new secrets under the new key and still
+3. `make start-prod`: the server seals new secrets under the new key and still
    opens the old ones.
-4. `docker compose exec api /app/id keys reseal`: it seals every stored secret
+4. `scripts/compose.sh prod exec api /app/id keys reseal`: it seals every stored secret
    again under the new key, in batches, and says how many in each table. It
    can be stopped and run again.
-5. Empty `ID_OLD_SECRET_KEYS` and `make docker-up` again. The old key opens
+5. Empty `ID_OLD_SECRET_KEYS` and `make start-prod` again. The old key opens
    nothing any more.
 
 ## Backups
 
-`make db-backup` runs `pg_dump` against the database in `.env` (as
+`make db-backup` runs `pg_dump` against the database in `.env.prod` (as
 `ID_DB_MIGRATE_DSN` when set) and writes `backups/id-<time>.dump`,
 keeping the newest 14 (`KEEP=30 make db-backup` for more). Run it from cron,
 and copy the dumps off the machine: they hold every user and every sealed

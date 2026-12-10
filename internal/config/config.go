@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
@@ -19,6 +20,11 @@ import (
 )
 
 type Config struct {
+	// Environment is production or development (ID_ENV). Development
+	// signs in with fixed codes and sends none; it is refused unless every
+	// address is on this machine, so it never reaches a server.
+	Environment Environment
+
 	// Addr is the server's one listener, for the provider, the account API
 	// and the admin API. Only the apps' servers should reach it: keep it on an
 	// internal interface (ADR 0016).
@@ -94,6 +100,31 @@ type Config struct {
 	// through that would otherwise have stopped the server; the server warns
 	// of each as it starts. Empty without it.
 	Insecure []string
+}
+
+// Environment is how the server treats sign-in codes: for real, or with a
+// fixed one while developing.
+type Environment string
+
+const (
+	Production  Environment = "production"
+	Development Environment = "development"
+)
+
+// Development says the server runs on a developer's machine: every emailed
+// and phone sign-in code is DevelopmentCode's digits, nothing is sent, and
+// a new code may be asked for at once.
+func (c Config) Development() bool {
+	return c.Environment == Development
+}
+
+// EnvFile is the file of settings the server reads (ID_ENV_FILE), .env
+// unless named; scripts/lib.sh reads the same one.
+func EnvFile() string {
+	if file := strings.TrimSpace(os.Getenv(env("ENV_FILE"))); file != "" {
+		return file
+	}
+	return ".env"
 }
 
 func Origin(raw string) string {
@@ -236,7 +267,7 @@ func env(setting string) string {
 
 func read() (*viper.Viper, error) {
 	v := viper.New()
-	v.SetConfigFile(".env")
+	v.SetConfigFile(EnvFile())
 	v.SetConfigType("env")
 	v.AutomaticEnv()
 
@@ -255,6 +286,7 @@ func Load() (Config, error) {
 
 	// The listener serves the admin API too, so it stays on loopback unless
 	// an installation says otherwise; the container image overrides it.
+	v.SetDefault(env("ENV"), string(Production))
 	v.SetDefault(env("ADDR"), "127.0.0.1:8080")
 	v.SetDefault(env("TRUSTED_PROXIES"), "")
 	v.SetDefault(env("RATE_LIMIT"), 20)
@@ -287,6 +319,7 @@ func Load() (Config, error) {
 	adminURL := strings.TrimRight(v.GetString(env("ADMIN_URL")), "/")
 
 	cfg := Config{
+		Environment:           Environment(strings.ToLower(strings.TrimSpace(v.GetString(env("ENV"))))),
 		Addr:                  v.GetString(env("ADDR")),
 		MetricsAddr:           strings.TrimSpace(v.GetString(env("METRICS_ADDR"))),
 		Issuer:                issuer,
@@ -366,6 +399,10 @@ func Load() (Config, error) {
 
 	allowInsecure := v.GetBool(env("ALLOW_INSECURE_HTTP"))
 
+	if cfg.Environment != Production && cfg.Environment != Development {
+		return Config{}, fmt.Errorf("%s must be %s or %s, got %q", env("ENV"), Production, Development, cfg.Environment)
+	}
+
 	// No default for the DSN: it names the database and carries the password,
 	// so a missing one should stop the server, not quietly connect somewhere.
 	if cfg.DB.DSN == "" {
@@ -399,6 +436,18 @@ func Load() (Config, error) {
 					name, value, env("ALLOW_INSECURE_HTTP"))
 			}
 			cfg.Insecure = append(cfg.Insecure, name+" is plain http on "+parsed.Hostname())
+		}
+	}
+
+	// Fixed codes let anybody in who knows the address: only where the
+	// person signing in is the one at the keyboard.
+	if cfg.Development() {
+		for _, setting := range urls {
+			parsed, _ := url.Parse(setting.value)
+			if !loopback(parsed.Hostname()) {
+				return Config{}, fmt.Errorf("%s=%s signs in with fixed codes, so it runs only on this machine, but %s is %q",
+					env("ENV"), Development, setting.name, setting.value)
+			}
 		}
 	}
 

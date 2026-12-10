@@ -118,6 +118,18 @@ func NewOTP(length int) (code, hash string, err error) {
 	return code, HashSecret(code), nil
 }
 
+// DevelopmentOTP is the code every sign-in sends while developing
+// (config.Development): zeros, as many as a code has digits.
+func DevelopmentOTP(length int) (code, hash string) {
+	code = DevelopmentOTPCode(length)
+	return code, HashSecret(code)
+}
+
+// DevelopmentOTPCode is that code: "000000" for six digits.
+func DevelopmentOTPCode(length int) string {
+	return strings.Repeat("0", length)
+}
+
 // MatchesOTP reports whether a typed code is the one that was sent, comparing
 // the hashes in constant time so nothing is learnt from how long it took.
 func (c LoginCode) MatchesOTP(typed string) bool {
