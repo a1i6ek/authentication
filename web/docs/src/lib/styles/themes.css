@@ -1,7 +1,10 @@
-/* The docs' tokens: fonts, the type scale, sizes, and the names every
-   component draws with, mapped onto the Atlassian Design System's tokens
-   (ads.css) for colours, radii and spacing. Light or dark follows the
-   reader's system, as ads.css does. */
+/* The docs' tokens, the admin panel's own (web/admin/src/lib/styles/themes.css,
+   kept in step), then what only the docs draw: articles, code, callouts and
+   HTTP methods. Fonts, type scale, sizes, and the names every component draws with, mapped onto the Atlassian Design System's tokens
+   (ads.css) for colours, elevation, radii and spacing. The page is #fff in
+   light and #0f0f0f in dark; dark's surfaces are stepped up from there,
+   dialogs stay near-black, and fields sit darker than what holds them,
+   ringed in a quiet grey that lightens under the pointer. */
 
 :root {
 	--font-family-system-sans:
@@ -15,27 +18,32 @@
 	--font-family-sans: 'Fira Sans', var(--font-family-system-sans);
 	--font-family-mono: 'Fira Code', var(--font-family-system-mono);
 
+	/* A standard application scale: sm for labels and small print, md for
+	   text, lg to 2xl for titles; xs only for badges and key hints. */
 	--font-size-xs: 11px;
 	--font-size-sm: 12px;
 	--font-size-md: 14px;
 	--font-size-lg: 16px;
 	--font-size-xl: 20px;
 	--font-size-2xl: 24px;
-	--font-size-3xl: 32px;
 	--font-weight-regular: 400;
 	--font-weight-medium: 500;
 	--font-weight-semibold: 600;
+	--icon-md: 16px;
+	--icon-lg: 20px;
+	--icon-xl: 26px;
 	--line-height-sm: 16px;
 	--line-height-md: 20px;
 	--line-height-lg: 24px;
 	--line-height-xl: 28px;
 	--line-height-2xl: 32px;
-	--line-height-3xl: 40px;
 
-	/* Typography roles: headings semibold, body regular. Reading text is
-	   16/24, as long-form pages set it. */
-	--font-display: var(--font-weight-semibold) var(--font-size-3xl) / var(--line-height-3xl)
-		var(--font-family-sans);
+	/* 20px on 14px text, in proportion on any other. */
+	--line-height-body: 1.43;
+
+	/* Typography roles, as design systems name them: each pairs a size with
+	   its line height and weight. Headings are semibold on a 4px grid of line
+	   heights; body text is regular. */
 	--font-heading-xl: var(--font-weight-semibold) var(--font-size-2xl) / var(--line-height-2xl)
 		var(--font-family-sans);
 	--font-heading-lg: var(--font-weight-semibold) var(--font-size-xl) / var(--line-height-xl)
@@ -52,69 +60,166 @@
 		var(--font-family-sans);
 	--font-body-sm: var(--font-weight-regular) var(--font-size-sm) / var(--line-height-sm)
 		var(--font-family-sans);
-	--font-code: var(--font-weight-regular) var(--font-size-sm) / var(--line-height-md)
-		var(--font-family-mono);
-
+	--radius-xs: var(--ds-radius-xsmall);
 	--radius-sm: var(--ds-radius-small);
 	--radius-md: var(--ds-radius-medium);
 	--radius-lg: var(--ds-radius-large);
 	--radius-round: var(--ds-radius-full);
-
+	--radius-key: var(--radius-xs);
+	--radius-tile: var(--radius-md);
+	--radius-field: var(--radius-md);
+	--radius-control: var(--radius-md);
+	--radius-control-sm: var(--radius-sm);
+	--radius-surface: var(--radius-lg);
+	--radius-box: var(--radius-lg);
+	--radius-popover: var(--radius-md);
 	--space-1: var(--ds-space-050);
 	--space-2: var(--ds-space-100);
 	--space-3: var(--ds-space-150);
 	--space-4: var(--ds-space-200);
 	--space-5: var(--ds-space-300);
 	--space-6: var(--ds-space-400);
-	--space-7: var(--ds-space-500);
-	--space-8: var(--ds-space-800);
 	--nudge-1: 1px;
 	--nudge-2: 2px;
 	--nudge-3: 3px;
-
-	--header-height: 56px;
-	--sidebar-width: 272px;
-	--toc-width: 224px;
-	--article-max-width: 860px;
-	--content-max-width: 1440px;
-	--field-height: 40px;
+	--nudge-4: 4px;
+	--nudge-6: 6px;
+	--nudge-7: 7px;
+	--nudge-8: 8px;
+	--nudge-9: 9px;
+	--nudge-12: 12px;
 	--control-height: 32px;
-	--icon-md: 16px;
-	--icon-lg: 20px;
-	--icon-xl: 24px;
+	--control-height-sm: 24px;
+	--control-height-lg: 40px;
+	--field-height: 40px;
+	--nav-item-height: 34px;
+	--header-height: 55px;
+	--sidebar-width: 240px;
+	--content-max-width: 1400px;
+	--form-max-width: 760px;
 	--page-gutter: 16px;
+	--dialog-column-width: 880px;
+	--scrollbar-size: 10px;
+	--speed-fast: 70ms;
 	--speed: 140ms;
+	--speed-slow: 200ms;
+
+	/* Quick to answer, gentle to settle: the Atlassian Design System's
+	   ease-out, for what reacts to a pointer or the keyboard. */
 	--ease-out: cubic-bezier(0.15, 1, 0.3, 1);
 
-	--color-body: var(--ds-surface);
+	/* Colours and elevation: the Atlassian Design System's tokens (ads.css),
+	   which switch with the theme themselves. */
+	--color-brand: var(--ds-background-brand-bold);
+	--color-brand-hover: var(--ds-background-brand-bold-hovered);
+	--color-brand-text: var(--ds-text-inverse);
+	--color-brand-subtle: var(--ds-background-selected);
 	--color-surface: var(--ds-surface);
+	--color-body: var(--ds-surface);
 	--color-surface-alt: var(--ds-surface-sunken);
-	--color-surface-raised: var(--ds-surface-raised);
-	--color-surface-overlay: var(--ds-surface-overlay);
+	--color-primary: var(--color-brand);
+	--color-primary-text: var(--color-brand-text);
+	--color-secondary: var(--ds-background-neutral);
+	--color-secondary-alt: var(--ds-background-neutral-hovered);
+	--color-accent: var(--color-brand);
+	--color-accent-text: var(--color-brand-text);
 	--color-text: var(--ds-text);
 	--color-text-hint: var(--ds-text-subtle);
+	--color-text-disabled: var(--ds-text-disabled);
+	--color-placeholder: var(--ds-text-subtlest);
+	--color-input: var(--ds-background-input);
+	--color-field: var(--ds-background-input);
+	--color-field-hover: var(--ds-background-input-hovered);
+	--color-field-focus: var(--ds-background-input-pressed);
+	--color-input-border: var(--ds-border-input);
+	--color-input-border-hover: var(--ds-border-input);
+	--color-border: var(--ds-border);
+	--color-link: var(--ds-link);
+	--color-focus: var(--ds-border-focused);
+	--color-border-strong: var(--ds-border-bold);
+	--color-success: var(--ds-text-success);
+	--color-danger: var(--ds-text-danger);
+	--color-warning: var(--ds-text-warning);
+	--color-info: var(--ds-text-information);
+	--surface-success: var(--ds-background-success);
+	--surface-danger: var(--ds-background-danger);
+	--surface-info: var(--ds-background-information);
+	--surface-warning: var(--ds-background-warning);
+	--shadow-toast: var(--ds-shadow-overlay);
+	--color-qr-background: #fff;
+	--shadow-card: none;
+	--shadow-panel: none;
+	--shadow-md: var(--ds-shadow-overlay);
+	--selection: var(--ds-background-selected-hovered);
+	--color-overlay: var(--ds-blanket);
+	--scrollbar-thumb: var(--ds-border-bold);
+	--scrollbar-thumb-hover: var(--ds-icon-subtle);
+	--tooltip-surface: var(--ds-background-neutral-bold);
+	--tooltip-text: var(--ds-text-inverse);
+	--toast-surface: var(--ds-surface-overlay);
+	--toast-text: var(--ds-text);
+	--toast-hint: var(--ds-text-subtle);
+	--toast-icon: var(--ds-icon-brand);
+	--row-hover: var(--ds-background-neutral-subtle-hovered);
+	--nav-surface: var(--ds-surface);
+	--nav-hover: var(--ds-background-neutral-subtle-hovered);
+	--nav-text: var(--ds-text-subtle);
+	--nav-icon: var(--ds-icon-subtle);
+	--nav-current: var(--ds-background-brand-bold);
+	--nav-current-hover: var(--ds-background-brand-bold-hovered);
+	--nav-current-text: var(--ds-text-inverse);
+	--popover-surface: var(--ds-surface-overlay);
+	--popover-surface-alt: var(--ds-surface-sunken);
+	--popover-secondary: var(--ds-background-neutral);
+	--popover-secondary-alt: var(--ds-background-neutral-hovered);
+	--popover-border: var(--ds-border);
+	--popover-input-border: var(--ds-border-input);
+	--popover-field: var(--ds-background-input);
+	--popover-field-hover: var(--ds-background-input-hovered);
+	--popover-field-focus: var(--ds-background-input-pressed);
+	--popover-row-hover: var(--ds-background-neutral-subtle-hovered);
+	--dialog-surface: var(--ds-surface-overlay);
+	--dialog-surface-alt: var(--ds-surface-sunken);
+	--dialog-secondary: var(--ds-background-neutral);
+	--dialog-secondary-alt: var(--ds-background-neutral-hovered);
+	--dialog-border: var(--ds-border);
+	--dialog-input-border: var(--ds-border-input);
+	--dialog-field: var(--ds-background-input);
+	--dialog-field-hover: var(--ds-background-input-hovered);
+	--dialog-field-focus: var(--ds-background-input-pressed);
+	--dialog-row-hover: var(--ds-background-neutral-subtle-hovered);
+	--syntax-foreground: var(--color-text);
+	--syntax-background: transparent;
+	--syntax-token-keyword: #0550ae;
+	--syntax-token-string: #0a7a3b;
+	--syntax-token-string-expression: #0a7a3b;
+	--syntax-token-constant: #b54708;
+	--syntax-token-function: #8250df;
+	--syntax-token-parameter: #953800;
+	--syntax-token-comment: var(--color-text-hint);
+	--syntax-token-punctuation: var(--color-text-hint);
+	--syntax-token-link: var(--color-info);
+
+	/* What only the docs draw: articles, code, callouts and HTTP methods. */
+	--font-size-3xl: 30px;
+	--line-height-3xl: 36px;
+	--font-display: var(--font-weight-semibold) var(--font-size-3xl) / var(--line-height-3xl)
+		var(--font-family-sans);
+	--font-code: var(--font-weight-regular) var(--font-size-sm) / var(--line-height-md)
+		var(--font-family-mono);
+	--space-7: var(--ds-space-500);
+	--space-8: var(--ds-space-800);
+	--toc-width: 208px;
+	--docs-sidebar-width: 272px;
+	--article-max-width: 760px;
 	--color-text-subtlest: var(--ds-text-subtlest);
 	--color-heading: var(--ds-text);
-	--color-link: var(--ds-link);
 	--color-link-pressed: var(--ds-link-pressed);
-	--color-border: var(--ds-border);
-	--color-border-strong: var(--ds-border-bold);
-	--color-focus: var(--ds-border-focused);
-	--color-brand: var(--ds-background-brand-bold);
-	--color-brand-text: var(--ds-text-inverse);
-	--color-selected: var(--ds-background-selected);
-	--color-selected-text: var(--ds-text-selected);
-	--color-selected-border: var(--ds-border-selected);
 	--color-hover: var(--ds-background-neutral-subtle-hovered);
-	--color-neutral: var(--ds-background-neutral);
-	--color-input: var(--ds-background-input);
-	--color-input-border: var(--ds-border-input);
 	--color-icon: var(--ds-icon-subtle);
 	--color-icon-brand: var(--ds-icon-brand);
 	--color-code-surface: var(--ds-surface-sunken);
 	--color-inline-code: var(--ds-background-neutral);
-	--shadow-overlay: var(--ds-shadow-overlay);
-	--shadow-raised: var(--ds-shadow-raised);
 
 	/* Section messages (Atlassian's callouts): a tinted surface, its icon in
 	   the bolder shade. */
@@ -139,20 +244,9 @@
 	--method-patch-text: var(--ds-text-warning);
 	--method-delete-surface: var(--ds-background-danger);
 	--method-delete-text: var(--ds-text-danger);
+	--color-scheme: light;
 
-	--syntax-foreground: var(--color-text);
-	--syntax-background: transparent;
-	--syntax-token-keyword: #0550ae;
-	--syntax-token-string: #0a7a3b;
-	--syntax-token-string-expression: #0a7a3b;
-	--syntax-token-constant: #b54708;
-	--syntax-token-function: #8250df;
-	--syntax-token-parameter: #953800;
-	--syntax-token-comment: var(--color-text-hint);
-	--syntax-token-punctuation: var(--color-text-hint);
-	--syntax-token-link: var(--ds-text-information);
-
-	color-scheme: light dark;
+	color-scheme: light;
 }
 
 @media (min-width: 48rem) {
@@ -167,40 +261,104 @@
 	}
 }
 
-/* The reader's pick (theme.js), else the system's; as specific as ads.css's own rules. */
-:root[data-theme='light'] {
-	color-scheme: light;
+[data-scope='menu'][data-part='content'],
+[data-scope='select'][data-part='content'],
+[data-scope='popover'][data-part='content'] {
+	--color-surface: var(--popover-surface);
+	--color-surface-alt: var(--popover-surface-alt);
+	--color-secondary: var(--popover-secondary);
+	--color-secondary-alt: var(--popover-secondary-alt);
+	--color-border: var(--popover-border);
+	--color-input-border: var(--popover-input-border);
+	--color-field: var(--popover-field);
+	--color-field-hover: var(--popover-field-hover);
+	--color-field-focus: var(--popover-field-focus);
+	--row-hover: var(--popover-row-hover);
+}
+
+[data-scope='dialog'][data-part='content'] {
+	--color-surface: var(--dialog-surface);
+	--color-surface-alt: var(--dialog-surface-alt);
+	--color-secondary: var(--dialog-secondary);
+	--color-secondary-alt: var(--dialog-secondary-alt);
+	--color-border: var(--dialog-border);
+	--color-input-border: var(--dialog-input-border);
+	--color-field: var(--dialog-field);
+	--color-field-hover: var(--dialog-field-hover);
+	--color-field-focus: var(--dialog-field-focus);
+	--row-hover: var(--dialog-row-hover);
 }
 
 :root[data-theme='dark'] {
-	color-scheme: dark;
 	--ds-surface: #0f0f0f;
+	--ds-surface-hovered: #171718;
+	--ds-surface-pressed: #1f1f21;
 	--ds-surface-sunken: #0a0a0a;
 	--ds-surface-raised: #161617;
+	--ds-surface-raised-hovered: #1e1e20;
+	--ds-surface-raised-pressed: #262628;
 	--ds-surface-overlay: #1c1c1e;
+	--ds-surface-overlay-hovered: #242426;
+	--ds-surface-overlay-pressed: #2c2c2f;
+	--ds-elevation-surface-current: #0f0f0f;
 	--ds-background-input: #0b0b0c;
-	--color-code-surface: #161617;
+	--ds-background-input-hovered: #121214;
+	--ds-background-input-pressed: #0b0b0c;
+	--color-input-border: #303036;
+	--color-input-border-hover: #46464e;
+	--popover-surface: #161618;
+	--popover-border: #2a2a2f;
+	--popover-input-border: #303036;
+	--dialog-surface: #121214;
+	--dialog-surface-alt: #0d0d0e;
+	--dialog-border: #26262b;
+	--dialog-input-border: #303036;
 	--syntax-token-keyword: #79c0ff;
 	--syntax-token-string: #7ee787;
 	--syntax-token-string-expression: #7ee787;
 	--syntax-token-constant: #ffa657;
 	--syntax-token-function: #d2a8ff;
 	--syntax-token-parameter: #ffa657;
+	--color-code-surface: #161617;
+	--color-scheme: dark;
+
+	color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
 		--ds-surface: #0f0f0f;
+		--ds-surface-hovered: #171718;
+		--ds-surface-pressed: #1f1f21;
 		--ds-surface-sunken: #0a0a0a;
 		--ds-surface-raised: #161617;
+		--ds-surface-raised-hovered: #1e1e20;
+		--ds-surface-raised-pressed: #262628;
 		--ds-surface-overlay: #1c1c1e;
+		--ds-surface-overlay-hovered: #242426;
+		--ds-surface-overlay-pressed: #2c2c2f;
+		--ds-elevation-surface-current: #0f0f0f;
 		--ds-background-input: #0b0b0c;
-		--color-code-surface: #161617;
+		--ds-background-input-hovered: #121214;
+		--ds-background-input-pressed: #0b0b0c;
+		--color-input-border: #303036;
+		--color-input-border-hover: #46464e;
+		--popover-surface: #161618;
+		--popover-border: #2a2a2f;
+		--popover-input-border: #303036;
+		--dialog-surface: #121214;
+		--dialog-surface-alt: #0d0d0e;
+		--dialog-border: #26262b;
+		--dialog-input-border: #303036;
 		--syntax-token-keyword: #79c0ff;
 		--syntax-token-string: #7ee787;
 		--syntax-token-string-expression: #7ee787;
 		--syntax-token-constant: #ffa657;
 		--syntax-token-function: #d2a8ff;
 		--syntax-token-parameter: #ffa657;
+		--color-code-surface: #161617;
+		--color-scheme: dark;
+
+		color-scheme: dark;
 	}
 }

@@ -39,4 +39,18 @@ describe('search', () => {
 		expect(search(index, 'rotates')[0].snippet).toBe('The refresh token rotates on each use.');
 		expect(search(index, 'tokens', 1)[0].snippet).toBe('Roles in tokens');
 	});
+
+	it('cuts a long snippet at whole words', () => {
+		const long = entry('long', {
+			text: `${'alpha beta gamma '.repeat(10)}needle ${'delta epsilon zeta '.repeat(20)}`
+		});
+		const [result] = search([long], 'needle');
+		expect(result.snippet).toMatch(/^…(alpha|beta|gamma) /);
+		expect(result.snippet).toMatch(/ (delta|epsilon|zeta)…$/);
+		expect(result.snippet).toContain('needle');
+	});
+
+	it('answers the same when asked again', () => {
+		expect(search(index, 'token')).toEqual(search(index, 'token'));
+	});
 });

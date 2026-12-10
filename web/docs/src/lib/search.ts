@@ -17,10 +17,7 @@ export function search(index: SearchEntry[], query: string, limit = 8): SearchRe
 	if (words.length === 0) return [];
 
 	const scored = index.flatMap((entry) => {
-		const title = entry.title.toLowerCase();
-		const headings = entry.headings.map((heading) => heading.toLowerCase());
-		const description = entry.description.toLowerCase();
-		const text = entry.text.toLowerCase();
+		const { title, headings, description, text } = lowered(entry);
 
 		let score = 0;
 		for (const word of words) {
@@ -47,7 +44,29 @@ export function search(index: SearchEntry[], query: string, limit = 8): SearchRe
 }
 
 function snippet(text: string, at: number): string {
-	const start = Math.max(0, at - SNIPPET_REACH);
-	const end = Math.min(text.length, at + SNIPPET_REACH * 2);
+	// Whole words at both ends: from the space before the reach, to the one after it.
+	let start = Math.max(0, at - SNIPPET_REACH);
+	if (start > 0) start = text.indexOf(' ', start) + 1 || start;
+	let end = Math.min(text.length, at + SNIPPET_REACH * 2);
+	if (end < text.length) end = text.lastIndexOf(' ', end) > at ? text.lastIndexOf(' ', end) : end;
 	return `${start > 0 ? '…' : ''}${text.slice(start, end).trim()}${end < text.length ? '…' : ''}`;
+}
+
+type Lowered = { title: string; headings: string[]; description: string; text: string };
+
+// Each article lowered once, not on every key typed: the texts are long.
+const LOWERED = new WeakMap<SearchEntry, Lowered>();
+
+function lowered(entry: SearchEntry): Lowered {
+	let found = LOWERED.get(entry);
+	if (!found) {
+		found = {
+			title: entry.title.toLowerCase(),
+			headings: entry.headings.map((heading) => heading.toLowerCase()),
+			description: entry.description.toLowerCase(),
+			text: entry.text.toLowerCase()
+		};
+		LOWERED.set(entry, found);
+	}
+	return found;
 }

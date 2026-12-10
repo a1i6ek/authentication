@@ -23,92 +23,80 @@
 </svelte:head>
 
 <main id="content">
-	<section class="hero">
-		<div class="inner">
-			<h1>{text.heroTitle}</h1>
-			<p>{text.heroText}</p>
-		</div>
+	<header class="intro">
+		<h1>{text.heroTitle}</h1>
+		<p>{text.heroText}</p>
+	</header>
+
+	<section aria-labelledby="popular">
+		<h2 id="popular">{text.popular}</h2>
+		<ul class="cards">
+			{#each popular as page (page.slug)}
+				<li>
+					<a
+						class="card"
+						href={resolve('/[lang=lang]/[slug]', { lang: data.language, slug: page.slug })}
+					>
+						<span class="icon" aria-hidden="true"><i class={page.icon}></i></span>
+						<span class="card-title">{page.title}</span>
+						<span class="card-text">{page.description}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
 	</section>
 
-	<div class="inner body">
-		<section aria-labelledby="popular">
-			<h2 id="popular">{text.popular}</h2>
-			<ul class="cards">
-				{#each popular as page (page.slug)}
-					<li>
-						<a
-							class="card"
-							href={resolve('/[lang=lang]/[slug]', { lang: data.language, slug: page.slug })}
-						>
-							<span class="icon" aria-hidden="true"><i class={page.icon}></i></span>
-							<span class="card-title">{page.title}</span>
-							<span class="card-text">{page.description}</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</section>
-
-		<section aria-labelledby="browse">
-			<h2 id="browse">{text.browse}</h2>
-			<div class="topics">
-				{#each data.navigation as group (group.section)}
-					<section class="topic" aria-labelledby="topic-{group.section}">
-						<h3 id="topic-{group.section}">{text.sections[group.section]}</h3>
-						<p>{text.sectionText[group.section]}</p>
-						<ul>
-							{#each group.pages as page (page.slug)}
-								<li>
-									<a href={resolve('/[lang=lang]/[slug]', { lang: data.language, slug: page.slug })}
-										>{page.title}</a
-									>
-								</li>
-							{/each}
-						</ul>
-					</section>
-				{/each}
-			</div>
-		</section>
-	</div>
+	<section aria-labelledby="browse">
+		<h2 id="browse">{text.browse}</h2>
+		<div class="topics">
+			{#each data.navigation as group (group.section)}
+				<section class="topic" aria-labelledby="topic-{group.section}">
+					<h3 id="topic-{group.section}">{text.sections[group.section]}</h3>
+					<p>{text.sectionText[group.section]}</p>
+					<ul>
+						{#each group.pages as page (page.slug)}
+							<li>
+								<a href={resolve('/[lang=lang]/[slug]', { lang: data.language, slug: page.slug })}
+									><i class={page.icon} aria-hidden="true"></i>{page.title}</a
+								>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/each}
+		</div>
+	</section>
 </main>
 
 <style>
-	.inner {
-		max-width: var(--content-max-width);
+	main {
+		display: grid;
+		gap: var(--space-6);
+		max-width: calc(var(--article-max-width) + var(--toc-width) + var(--space-6));
 		margin: 0 auto;
-		padding: 0 var(--page-gutter);
+		padding: var(--space-6) var(--page-gutter) var(--space-7);
 	}
 
-	.hero {
-		padding: var(--space-8) 0 var(--space-7);
-		border-bottom: var(--nudge-1) solid var(--color-border);
-		background: var(--color-surface-alt);
+	.intro {
+		padding-bottom: var(--space-5);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	h1 {
-		margin: 0 0 var(--space-3);
+		margin: 0 0 var(--space-2);
 		font: var(--font-display);
 	}
 
-	.hero p {
+	.intro p {
 		max-width: 640px;
 		margin: 0;
 		color: var(--color-text-hint);
 		font: var(--font-body-lg);
 	}
 
-	.body {
-		padding-top: var(--space-6);
-		padding-bottom: var(--space-8);
-	}
-
 	h2 {
-		margin: 0 0 var(--space-4);
-		font: var(--font-heading-lg);
-	}
-
-	section + section {
-		margin-top: var(--space-7);
+		margin: 0 0 var(--space-3);
+		font: var(--font-heading-md);
 	}
 
 	ul {
@@ -119,78 +107,105 @@
 
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-		gap: var(--space-4);
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: var(--space-3);
 	}
 
 	.card {
 		display: grid;
 		align-content: start;
-		gap: var(--space-2);
+		gap: var(--space-1);
 		height: 100%;
-		padding: var(--space-5);
-		border: var(--nudge-1) solid var(--color-border);
+		padding: var(--space-4);
+		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 		color: var(--color-text);
 		text-decoration: none;
 		transition:
-			box-shadow var(--speed) var(--ease-out),
-			border-color var(--speed) var(--ease-out);
+			background-color var(--speed-fast),
+			border-color var(--speed-fast);
 	}
 
 	.card:hover {
-		border-color: transparent;
-		box-shadow: var(--shadow-overlay);
+		border-color: var(--color-border-strong);
+		background: var(--row-hover);
+		text-decoration: none;
 	}
 
 	.icon {
 		display: grid;
 		place-items: center;
-		width: var(--field-height);
-		height: var(--field-height);
+		width: var(--control-height);
+		height: var(--control-height);
 		margin-bottom: var(--space-2);
 		border-radius: var(--radius-md);
-		background: var(--color-selected);
+		background: var(--color-brand-subtle);
 		color: var(--color-icon-brand);
-		font-size: var(--icon-xl);
+		font-size: var(--icon-lg);
 	}
 
 	.card-title {
-		color: var(--color-link);
-		font: var(--font-heading-md);
+		font: var(--font-heading-sm);
 	}
 
 	.card-text {
 		color: var(--color-text-hint);
-		font: var(--font-body);
+		font: var(--font-body-sm);
 	}
 
 	.topics {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-		gap: var(--space-6) var(--space-5);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-3);
 	}
 
-	.topic + .topic {
-		margin-top: 0;
+	.topic {
+		padding: var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
 	}
 
 	h3 {
 		margin: 0 0 var(--space-1);
-		font: var(--font-heading-md);
+		font: var(--font-heading-sm);
 	}
 
 	.topic p {
 		margin: 0 0 var(--space-3);
 		color: var(--color-text-hint);
+		font: var(--font-body-sm);
 	}
 
-	.topic li + li {
-		margin-top: var(--space-2);
+	.topic ul {
+		display: grid;
+		gap: var(--nudge-2);
 	}
 
 	.topic a {
-		font: var(--font-body-lg);
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin-inline: calc(-1 * var(--space-2));
+		padding: var(--space-1) var(--space-2);
+		border-radius: var(--radius-md);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.topic a:hover {
+		background: var(--row-hover);
+		text-decoration: none;
+	}
+
+	@media (max-width: 40rem) {
+		.topics {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.topic i {
+		color: var(--color-icon);
+		font-size: var(--icon-md);
 	}
 </style>

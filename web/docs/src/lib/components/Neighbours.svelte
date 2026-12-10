@@ -47,21 +47,28 @@
 	.neighbours {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: var(--space-4);
-		margin-top: var(--space-7);
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+		padding-top: var(--space-5);
+		border-top: 1px solid var(--color-border);
 	}
 
 	a {
 		display: grid;
-		gap: var(--space-1);
+		gap: var(--nudge-2);
 		padding: var(--space-3) var(--space-4);
-		border: var(--nudge-1) solid var(--color-border);
+		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		text-decoration: none;
+		transition:
+			background-color var(--speed-fast),
+			border-color var(--speed-fast);
 	}
 
 	a:hover {
-		border-color: var(--color-selected-border);
+		border-color: var(--color-border-strong);
+		background: var(--row-hover);
+		text-decoration: none;
 	}
 
 	.next {
@@ -82,7 +89,17 @@
 	}
 
 	.title {
-		color: var(--color-link);
+		color: var(--color-text);
 		font: var(--font-heading-sm);
+	}
+
+	@media (max-width: 40rem) {
+		.neighbours {
+			grid-template-columns: 1fr;
+		}
+
+		.next {
+			grid-column: 1;
+		}
 	}
 </style>

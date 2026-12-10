@@ -49,12 +49,15 @@
 		max-height: calc(100dvh - var(--header-height));
 		overflow-y: auto;
 		padding: var(--space-5) 0 var(--space-6);
+		overscroll-behavior: contain;
 	}
 
 	h2 {
 		margin: 0 0 var(--space-2);
 		color: var(--color-text-hint);
 		font: var(--font-heading-xs);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 	}
 
 	ul {
@@ -67,7 +70,7 @@
 	a {
 		display: block;
 		margin-left: calc(-1 * var(--nudge-1));
-		padding: var(--space-1) var(--space-3);
+		padding: var(--nudge-4) var(--space-3);
 		border-left: var(--nudge-2) solid transparent;
 		color: var(--color-text-hint);
 		font: var(--font-body-sm);
@@ -80,10 +83,12 @@
 
 	a:hover {
 		color: var(--color-text);
+		text-decoration: none;
 	}
 
 	a[aria-current] {
-		border-left-color: var(--color-selected-border);
-		color: var(--color-selected-text);
+		border-left-color: var(--color-brand);
+		color: var(--color-text);
+		font-weight: var(--font-weight-medium);
 	}
 </style>
