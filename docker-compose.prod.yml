@@ -1,0 +1,7 @@
+# make start-prod: the server (DEPLOY.md), from .env.prod. Production mode is
+# fixed here, whatever the file says: every sign-in code is random and sent.
+
+services:
+  api:
+    environment:
+      ID_ENV: production

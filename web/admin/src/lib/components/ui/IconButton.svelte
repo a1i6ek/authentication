@@ -9,6 +9,9 @@
 		icon: IconName;
 		label: string;
 		placement?: 'top' | 'bottom' | 'left' | 'right';
+		/** For a button that shows and hides something: whether it is shown, and its id. */
+		expanded?: boolean;
+		controls?: string;
 		onclick?: () => void;
 	};
 
@@ -21,6 +24,8 @@
 		loading = false,
 		disabled = false,
 		placement = 'bottom',
+		expanded,
+		controls,
 		onclick
 	}: Props = $props();
 
@@ -44,6 +49,8 @@
 		data-loading={loading || undefined}
 		aria-busy={loading || undefined}
 		aria-label={label}
+		aria-expanded={expanded}
+		aria-controls={controls}
 		disabled={disabled || loading}
 		{onclick}
 	>

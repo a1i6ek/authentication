@@ -1,27 +1,18 @@
 <script lang="ts">
 	import type { Text } from '#lib/i18n.js';
+	import Tooltip from './ui/Tooltip.svelte';
 
 	let { text }: { text: Text } = $props();
 
-	type Theme = 'light' | 'dark';
-
-	// Rendering knows no theme; the browser's is read once mounted.
-	let current = $state<Theme | undefined>();
-
-	$effect(() => {
-		const chosen = document.documentElement.dataset.theme;
-		current =
-			chosen === 'light' || chosen === 'dark'
-				? chosen
-				: matchMedia('(prefers-color-scheme: dark)').matches
-					? 'dark'
-					: 'light';
-	});
-
+	// The admin panel's toggle (web/admin ThemeToggle). Which icon shows is the stylesheet's
+	// to say, from the theme applied, so the page renders right before any script runs.
 	function toggle() {
-		const next: Theme = current === 'dark' ? 'light' : 'dark';
-		current = next;
-		document.documentElement.dataset.theme = next;
+		const root = document.documentElement;
+		const dark =
+			root.dataset.theme === 'dark' ||
+			(root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+		const next = dark ? 'light' : 'dark';
+		root.dataset.theme = next;
 		try {
 			localStorage.setItem('theme', next);
 		} catch {
@@ -30,38 +21,71 @@
 	}
 </script>
 
-<button
-	type="button"
-	class="toggle"
-	onclick={toggle}
-	aria-label={current === 'dark' ? text.lightTheme : text.darkTheme}
-	title={current === 'dark' ? text.lightTheme : text.darkTheme}
->
-	<i class={current === 'dark' ? 'ri-sun-line' : 'ri-moon-line'} aria-hidden="true"></i>
-</button>
+<Tooltip label={text.switchTheme}>
+	{#snippet children(trigger)}
+		<button
+			{...trigger()}
+			type="button"
+			class="control"
+			data-icon="true"
+			data-size="md"
+			data-variant="ghost"
+			data-palette="neutral"
+			onclick={toggle}
+			aria-label={text.themeLabel}
+		>
+			<span class="icons">
+				<span class="moon"><i class="ri-moon-line" aria-hidden="true"></i></span>
+				<span class="sun"><i class="ri-sun-line" aria-hidden="true"></i></span>
+			</span>
+		</button>
+	{/snippet}
+</Tooltip>
 
 <style>
-	.toggle {
+	.icons {
+		position: relative;
 		display: grid;
-		flex: none;
 		place-items: center;
-		width: var(--space-6);
-		height: var(--space-6);
-		border: 0;
-		border-radius: var(--radius-sm);
-		background: transparent;
-		color: var(--color-text-hint);
-		font: var(--font-body-lg);
-		cursor: pointer;
+		width: var(--icon-lg);
+		height: var(--icon-lg);
+		font-size: var(--font-size-lg);
 	}
 
-	.toggle:hover {
-		background: var(--color-hover);
-		color: var(--color-text);
+	.moon,
+	.sun {
+		position: absolute;
+		display: grid;
+		place-items: center;
+		transition:
+			opacity var(--speed-slow) ease,
+			transform var(--speed-slow) cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
-	.toggle:focus-visible {
-		outline: var(--nudge-2) solid var(--color-focus);
-		outline-offset: var(--nudge-2);
+	.sun {
+		opacity: 0;
+		transform: rotate(-90deg) scale(0.5);
+	}
+
+	:global([data-theme='dark']) .sun {
+		opacity: 1;
+		transform: rotate(0) scale(1);
+	}
+
+	:global([data-theme='dark']) .moon {
+		opacity: 0;
+		transform: rotate(90deg) scale(0.5);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .sun {
+			opacity: 1;
+			transform: rotate(0) scale(1);
+		}
+
+		:global(:root:not([data-theme='light'])) .moon {
+			opacity: 0;
+			transform: rotate(90deg) scale(0.5);
+		}
 	}
 </style>

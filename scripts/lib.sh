@@ -12,7 +12,8 @@ die() { echo "error: $*" >&2; exit 1; }
 # need <command> <hint>
 need() { command -v "$1" >/dev/null || die "$1 is missing — $2"; }
 
-# load_env exports .env the way the server reads it (viper's dotenv parser),
+# load_env exports the settings file the way the server reads it: the one
+# ID_ENV_FILE names (.env.dev, .env.prod), else .env (viper's dotenv parser),
 # so a script and the server never see two different values: variables
 # already in the environment (and not empty) win, and otherwise the last line
 # for a name does.
@@ -22,7 +23,8 @@ need() { command -v "$1" >/dev/null || die "$1 is missing — $2"; }
 # then ran the server with a different key from the one `make run` reads.
 # internal/config's tests hold this function to the server's reading.
 load_env() {
-	[[ -f .env ]] || return 0
+	local file="${ID_ENV_FILE:-.env}"
+	[[ -f $file ]] || return 0
 	local line key value inherited=" "
 	local pattern='^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*(.*)$'
 	local double='^"(.*)"[[:space:]]*(#.*)?$' single="^'(.*)'[[:space:]]*(#.*)?$"
@@ -32,7 +34,7 @@ load_env() {
 		[[ $line =~ $pattern ]] || continue
 		key="${BASH_REMATCH[2]}"
 		[[ -n ${!key:-} ]] && inherited+="$key "
-	done <.env
+	done <"$file"
 
 	while IFS= read -r line || [[ -n $line ]]; do
 		# A .env saved with Windows line endings ends every line with a
@@ -52,5 +54,5 @@ load_env() {
 		fi
 
 		export "$key=$value"
-	done <.env
+	done <"$file"
 }

@@ -9,12 +9,7 @@
      the bottom, within the thumb's reach. From 56rem the sections are a
      column beside the page, and the page keeps a reading width. -->
 <div class="frame">
-	<AccountHeader
-		user={data.user}
-		organization={data.organization}
-		languages={data.languages}
-		language={data.language}
-	/>
+	<AccountHeader user={data.user} languages={data.languages} language={data.language} />
 
 	<div class="page">
 		<AccountNav />

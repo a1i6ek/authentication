@@ -29,7 +29,6 @@
 
 <GateShell
 	title="Set up two-factor sign-in"
-	icon="ri-shield-check-line"
 	width="md"
 	description={data.required
 		? 'Every administrator signs in with a code from an authenticator app as well as a password. Set yours up to continue.'

@@ -14,6 +14,9 @@ export const BRAND = {
 	    and digits, as the server's. */
 	slug: 'id',
 
+	/** The company whose wordmark (BrandLogo) heads the account pages, as a screen reader names it. */
+	company: 'Avtotet',
+
 	/** The mark drawn where there is no logo: a Remix Icon class. */
 	icon: 'ri-shield-keyhole-line',
 

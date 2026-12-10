@@ -1,0 +1,14 @@
+# make start-dev: the images production runs, on this machine, in development
+# mode (.env.dev): every emailed and phone sign-in code is zeros (000000) and
+# none is sent. The apps are at http://localhost:3000 (sign-in) and
+# http://localhost:3001 (admin), as .env.dev's ID_ISSUER and ID_ADMIN_URL
+# say; the API refuses development mode at any address that is not this
+# machine's. Postgres and Redis are this machine's, as .env.dev names them.
+#
+# Every service is on the host's network (docker-compose.yml): Docker Desktop
+# needs Settings → Resources → Network → Enable host networking.
+
+services:
+  api:
+    environment:
+      ID_ENV: development

@@ -1,30 +1,30 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Card, ThemeToggle, type IconName } from '../ui/index.js';
+	import { BRAND } from '#lib/brand.js';
+	import { BrandLogo, Card, ThemeToggle } from '../ui/index.js';
 
 	type Props = {
 		title: string;
 		description?: string;
-		icon?: IconName;
 		/** `sm` for a sign-in form, `md` for one with more to read. */
 		width?: 'sm' | 'md';
 		children: Snippet;
 	};
 
-	let { title, description, icon = 'ri-lock-line', width = 'sm', children }: Props = $props();
+	let { title, description, width = 'sm', children }: Props = $props();
 </script>
 
-<!-- A page outside the panel: signing in, or setting up what signing in needs. -->
+<!-- A page outside the panel: signing in, or setting up what signing in needs, under the
+     company's logo. -->
 <main>
 	<div class="corner"><ThemeToggle /></div>
 
 	<div class={['column', width]}>
+		<div class="logo"><BrandLogo height={32} label={BRAND.company} /></div>
+
 		<Card padded>
 			<div class="content">
 				<header>
-					<span class="mark">
-						<i class={icon} style:font-size="20px" aria-hidden="true"></i>
-					</span>
 					<h1>{title}</h1>
 					{#if description}<p>{description}</p>{/if}
 				</header>
@@ -82,15 +82,10 @@
 		gap: var(--space-1);
 	}
 
-	.mark {
-		display: grid;
-		place-items: center;
-		width: 40px;
-		height: 40px;
-		margin-bottom: var(--space-2);
-		border-radius: var(--radius-lg);
-		background: var(--color-accent);
-		color: var(--color-accent-text);
+	.logo {
+		display: flex;
+		justify-content: center;
+		margin-bottom: var(--space-5);
 	}
 
 	h1 {

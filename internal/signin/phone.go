@@ -82,7 +82,7 @@ func (s *Service) StartPhoneSignIn(ctx context.Context, start PhoneStart, client
 		return nil, err
 	}
 
-	settings, err := s.store.OTPSettings(ctx)
+	settings, err := s.otpSettings(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +91,7 @@ func (s *Service) StartPhoneSignIn(ctx context.Context, start PhoneStart, client
 	if err != nil {
 		return nil, err
 	}
-	code, codeHash, err := model.NewOTP(min(settings.CodeLength, model.MaxPhoneCodeLength))
+	code, codeHash, err := s.newOTP(min(settings.CodeLength, model.MaxPhoneCodeLength))
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +142,7 @@ func (s *Service) ResendPhoneCode(ctx context.Context, handle string, channel mo
 		return nil, err
 	}
 
-	code, codeHash, err := model.NewOTP(min(settings.CodeLength, model.MaxPhoneCodeLength))
+	code, codeHash, err := s.newOTP(min(settings.CodeLength, model.MaxPhoneCodeLength))
 	if err != nil {
 		return nil, err
 	}
@@ -416,7 +416,7 @@ func (s *Service) waitingPhoneCode(ctx context.Context, handle string) (*model.P
 		return nil, nil, authreq.ErrCodeExpired
 	}
 
-	settings, err := s.store.OTPSettings(ctx)
+	settings, err := s.otpSettings(ctx)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Neighbours from '#lib/components/Neighbours.svelte';
-	import Sidebar from '#lib/components/Sidebar.svelte';
 	import Toc from '#lib/components/Toc.svelte';
 	import { TEXT } from '#lib/i18n.js';
 	import type { PageProps } from './$types';
@@ -43,15 +42,6 @@
 </svelte:head>
 
 <div class="layout">
-	<aside class="sidebar">
-		<Sidebar
-			language={data.language}
-			{text}
-			navigation={data.navigation}
-			current={data.page.slug}
-		/>
-	</aside>
-
 	<main id="content">
 		<nav class="crumbs" aria-label={text.breadcrumbs}>
 			<ol>
@@ -77,35 +67,33 @@
 </div>
 
 <style>
+	/* The article, and beside it on a wide screen what it holds. */
 	.layout {
 		display: grid;
-		grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
+		grid-template-columns: minmax(0, var(--article-max-width)) var(--toc-width);
+		justify-content: center;
 		gap: var(--space-6);
-		max-width: var(--content-max-width);
-		margin: 0 auto;
 		padding: 0 var(--page-gutter);
 	}
 
 	main {
-		width: 100%;
-		max-width: var(--article-max-width);
 		min-width: 0;
-		padding: var(--space-5) 0 var(--space-8);
-	}
-
-	.sidebar {
-		border-right: var(--nudge-1) solid var(--color-border);
+		padding: var(--space-5) 0 var(--space-7);
 	}
 
 	.crumbs ol {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-1);
-		margin: 0 0 var(--space-3);
+		margin: 0 0 var(--space-2);
 		padding: 0;
 		color: var(--color-text-hint);
-		font: var(--font-body);
+		font: var(--font-body-sm);
 		list-style: none;
+	}
+
+	.crumbs a {
+		color: inherit;
 	}
 
 	.crumbs li + li::before {
@@ -115,34 +103,25 @@
 	}
 
 	h1 {
-		margin: 0 0 var(--space-2);
+		margin: 0 0 var(--space-1);
 		font: var(--font-display);
 	}
 
 	.lead {
-		margin: 0 0 var(--space-6);
+		margin: 0 0 var(--space-5);
+		padding-bottom: var(--space-5);
+		border-bottom: 1px solid var(--color-border);
 		color: var(--color-text-hint);
 		font: var(--font-body-lg);
 	}
 
 	@media (max-width: 80rem) {
 		.layout {
-			grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+			grid-template-columns: minmax(0, var(--article-max-width));
 		}
 
 		.toc {
 			display: none;
-		}
-	}
-
-	@media (max-width: 64rem) {
-		.layout {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 0;
-		}
-
-		.sidebar {
-			border-right: 0;
 		}
 	}
 </style>

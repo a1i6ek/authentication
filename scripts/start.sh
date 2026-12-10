@@ -27,6 +27,11 @@ need go "https://go.dev/dl"
 need node "https://nodejs.org"
 need bun "https://bun.sh"
 
+# The settings: .env.dev under make start-local, which runs in development
+# mode (fixed sign-in codes); .env without a profile.
+settings="${ID_ENV_FILE:-.env}"
+[[ -f $settings ]] || die "$settings is missing — make it with: scripts/env.sh dev"
+
 # These are the stack's addresses whatever .env says: the API builds every URL
 # it hands out, and decides which origins it believes, from them. The apps'
 # servers, on this machine, are the one proxy it trusts: they send it the
@@ -121,7 +126,7 @@ for app in "${apps[@]}"; do
 	pids+=($!)
 done
 
-echo "==> ID ($mode) — open http://localhost:5174/login — logs in .logs/"
+echo "==> ID ($mode, $settings, ${ID_ENV:-production} mode) — open http://localhost:5174/login — logs in .logs/"
 bin/id &
 pids+=($!)
 wait $!

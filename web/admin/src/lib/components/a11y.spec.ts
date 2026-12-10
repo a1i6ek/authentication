@@ -26,6 +26,7 @@ import LogoutDeliveryList from './applications/LogoutDeliveryList.svelte';
 import ProfilePicker from './applications/ProfilePicker.svelte';
 import FlowTable from './flows/FlowTable.svelte';
 import ErrorMessage from './layout/ErrorMessage.svelte';
+import GateShell from './layout/GateShell.svelte';
 import { NEW_FLOW } from './flows/steps';
 import LogoField from './organization/LogoField.svelte';
 import RoleCodes from './profile/RoleCodes.svelte';
@@ -38,6 +39,7 @@ import Checkbox from './ui/Checkbox.svelte';
 import Panel from './ui/Panel.svelte';
 import Alert from './ui/Alert.svelte';
 import Badge from './ui/Badge.svelte';
+import BrandLogo from './ui/BrandLogo.svelte';
 import LinkButton from './ui/LinkButton.svelte';
 import Note from './ui/Note.svelte';
 import Skeleton from './ui/Skeleton.svelte';
@@ -77,6 +79,11 @@ const admin = {
 } satisfies Admin;
 
 describe('the panel is usable without seeing it', () => {
+	it('the company logo: named, and as decoration', async () => {
+		await expectAccessible(BrandLogo, { label: 'Avtotet' });
+		await expectAccessible(BrandLogo, {});
+	});
+
 	for (const status of [404, 403, 500])
 		it(`an error page for a ${status}`, () => expectAccessible(ErrorMessage, { status }));
 
@@ -247,6 +254,34 @@ describe('the panel is usable without seeing it', () => {
 
 	it('an icon button that is waiting', () =>
 		expectAccessible(IconButton, { icon: 'ri-refresh-line', label: 'Refresh', loading: true }));
+
+	it('a menu button, saying whether what it shows is open', async () => {
+		// What it controls has to be in the page for aria-controls to name it.
+		const sidebar = Object.assign(document.createElement('nav'), { id: 'sidebar' });
+		document.body.append(sidebar);
+		try {
+			for (const expanded of [true, false])
+				await expectAccessible(IconButton, {
+					icon: 'ri-menu-line',
+					label: 'Menu',
+					expanded,
+					controls: 'sidebar'
+				});
+		} finally {
+			sidebar.remove();
+		}
+	});
+
+	it('the sign-in frame, under the company logo', () =>
+		expectAccessible(
+			GateShell,
+			{
+				title: 'Admin panel',
+				description: 'Sign in to the admin panel',
+				children: text('The form')
+			},
+			{ page: true }
+		));
 
 	it('the bar over a selection of rows', () =>
 		expectAccessible(SelectionBar, {

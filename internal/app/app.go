@@ -51,6 +51,10 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (_ *App, err 
 		log.Warn("INSECURE: serving plain http because ID_ALLOW_INSECURE_HTTP=true; passwords and sessions cross the network in the clear — never in production", "reason", reason)
 	}
 
+	if cfg.Development() {
+		log.Warn("DEVELOPMENT: every emailed and phone sign-in code is zeros (000000) and none is sent — never in production", "env", cfg.Environment)
+	}
+
 	for _, setting := range cfg.Ignored {
 		log.Warn("a setting no longer does anything; remove it", "setting", setting)
 	}

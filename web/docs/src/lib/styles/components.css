@@ -1,0 +1,470 @@
+/* The admin panel's primitives (web/admin/src/lib/styles/components.css), the
+   parts the docs use: control palettes and buttons, scrollbars, tooltips and
+   dialogs. Copied, not shared (each app is independent); keep them in step. */
+
+/* Colour palettes. A control names a palette (data-palette="danger"), never a
+   colour; the palette sets the variables every variant draws with, all of
+   them the Atlassian Design System's tokens. */
+
+[data-palette='neutral'] {
+	--palette-solid: var(--ds-background-brand-bold);
+	--palette-solid-hover: var(--ds-background-brand-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-brand-bold-pressed);
+	--palette-solid-text: var(--ds-text-inverse);
+	--palette-subtle: var(--ds-background-neutral-subtle-hovered);
+	--palette-subtle-hover: var(--ds-background-neutral-subtle-pressed);
+	--palette-fg: var(--ds-text-subtle);
+	--palette-border: var(--ds-border);
+}
+
+[data-palette='danger'] {
+	--palette-solid: var(--ds-background-danger-bold);
+	--palette-solid-hover: var(--ds-background-danger-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-danger-bold-pressed);
+	--palette-solid-text: var(--ds-text-inverse);
+	--palette-subtle: var(--ds-background-danger);
+	--palette-subtle-hover: var(--ds-background-danger-hovered);
+	--palette-fg: var(--ds-text-danger);
+	--palette-border: var(--ds-border-danger);
+}
+
+[data-palette='success'] {
+	--palette-solid: var(--ds-background-success-bold);
+	--palette-solid-hover: var(--ds-background-success-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-success-bold-pressed);
+	--palette-solid-text: var(--ds-text-inverse);
+	--palette-subtle: var(--ds-background-success);
+	--palette-subtle-hover: var(--ds-background-success-hovered);
+	--palette-fg: var(--ds-text-success);
+	--palette-border: var(--ds-border-success);
+}
+
+[data-palette='info'] {
+	--palette-solid: var(--ds-background-information-bold);
+	--palette-solid-hover: var(--ds-background-information-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-information-bold-pressed);
+	--palette-solid-text: var(--ds-text-inverse);
+	--palette-subtle: var(--ds-background-information);
+	--palette-subtle-hover: var(--ds-background-information-hovered);
+	--palette-fg: var(--ds-text-information);
+	--palette-border: var(--ds-border-information);
+}
+
+[data-palette='warning'] {
+	--palette-solid: var(--ds-background-warning-bold);
+	--palette-solid-hover: var(--ds-background-warning-bold-hovered);
+	--palette-solid-pressed: var(--ds-background-warning-bold-pressed);
+	--palette-solid-text: var(--ds-text-warning-inverse);
+	--palette-subtle: var(--ds-background-warning);
+	--palette-subtle-hover: var(--ds-background-warning-hovered);
+	--palette-fg: var(--ds-text-warning);
+	--palette-border: var(--ds-border-warning);
+}
+
+/* Controls: anything shaped like a button wears .control with data-size
+   (sm | md | lg), data-variant and data-palette. They are the Atlassian
+   Design System's buttons (@atlaskit/button, its new button):
+     solid            primary (or danger, warning) — the one main action
+     subtle, outline  default — transparent, a 1px border, subtle text
+     ghost            subtle — no border until pointed at; icon buttons
+     link, plain      the words alone
+   aria-pressed="true" or data-selected marks a selected one. */
+
+.control {
+	position: relative;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ds-space-075);
+	max-width: 100%;
+	border: var(--ds-border-width) solid transparent;
+	border-radius: var(--ds-radius-medium);
+	background: transparent;
+	color: var(--palette-fg);
+	font-family: var(--font-family-sans);
+	font-size: var(--font-size-md);
+	font-weight: var(--font-weight-medium);
+	line-height: var(--line-height-md);
+	white-space: nowrap;
+	text-decoration: none;
+	vertical-align: middle;
+	cursor: pointer;
+	transition:
+		background-color 0.15s cubic-bezier(0.4, 1, 0.6, 1),
+		border-color 0.15s cubic-bezier(0.4, 1, 0.6, 1),
+		color 0.15s cubic-bezier(0.4, 1, 0.6, 1);
+}
+
+.control:focus-visible {
+	outline: var(--ds-border-width-focused) solid var(--ds-border-focused);
+	outline-offset: var(--ds-border-width-focused);
+}
+
+.control[data-loading] {
+	cursor: progress;
+}
+
+/* ---------------------------------------------------------------- sizes */
+
+.control[data-size='sm'] {
+	height: var(--control-height-sm);
+	padding: 0 var(--ds-space-150);
+	border-radius: var(--ds-radius-small);
+	gap: var(--ds-space-050);
+}
+
+.control[data-size='md'] {
+	height: var(--control-height);
+	padding: 0 var(--ds-space-150);
+}
+
+.control[data-size='lg'] {
+	height: var(--control-height-lg);
+	padding: 0 var(--ds-space-200);
+}
+
+/* An icon button is a square control with no text. */
+.control[data-icon] {
+	padding: 0;
+}
+
+.control[data-icon][data-size='sm'] {
+	width: var(--control-height-sm);
+}
+
+.control[data-icon][data-size='md'] {
+	width: var(--control-height);
+}
+
+.control[data-icon][data-size='lg'] {
+	width: var(--control-height-lg);
+}
+
+/* ------------------------------------------------------------- variants */
+
+.control[data-variant='solid'] {
+	background: var(--palette-solid);
+	color: var(--palette-solid-text);
+}
+
+.control[data-variant='solid']:hover {
+	background: var(--palette-solid-hover);
+}
+
+.control[data-variant='solid']:active {
+	background: var(--palette-solid-pressed);
+}
+
+.control[data-variant='subtle'],
+.control[data-variant='outline'] {
+	border-color: var(--palette-border);
+	color: var(--palette-fg);
+}
+
+.control[data-variant='subtle']:hover,
+.control[data-variant='outline']:hover,
+.control[data-variant='ghost']:hover {
+	background: var(--palette-subtle);
+}
+
+.control[data-variant='subtle']:active,
+.control[data-variant='outline']:active,
+.control[data-variant='ghost']:active {
+	background: var(--palette-subtle-hover);
+}
+
+.control[data-variant='ghost'] {
+	color: var(--palette-fg);
+}
+
+/* Plain is a control with no box at all: a link that happens to be a
+   button. */
+.control[data-variant='plain'] {
+	height: auto;
+	padding: 0;
+	color: var(--palette-fg);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+.control[data-variant='plain']:hover {
+	color: var(--ds-text);
+}
+
+/* Link reads as a link: the words alone, underlined when pointed at. */
+.control[data-variant='link'] {
+	height: auto;
+	padding: 0;
+	color: var(--ds-link);
+	font-size: inherit;
+}
+
+.control[data-variant='link']:hover {
+	color: var(--ds-link);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.control[data-variant='link']:active {
+	color: var(--ds-link-pressed);
+}
+
+/* A block control spans its container: a form's own buttons. */
+.control[data-block] {
+	width: 100%;
+}
+
+/* Selected: a toggled tool, the chosen one of a set. */
+.control[aria-pressed='true'],
+.control[data-selected] {
+	border-color: var(--ds-border-selected);
+	background: var(--ds-background-selected);
+	color: var(--ds-text-selected);
+}
+
+.control[aria-pressed='true']:hover,
+.control[data-selected]:hover {
+	background: var(--ds-background-selected-hovered);
+}
+
+.control[aria-pressed='true']:active,
+.control[data-selected]:active {
+	background: var(--ds-background-selected-pressed);
+}
+
+/* Disabled, after everything else so no hover or press shows through:
+   solid ones on the disabled fill, the rest keep only a faint border. */
+.control:disabled,
+.control[aria-disabled='true'] {
+	border-color: transparent;
+	background: transparent;
+	color: var(--ds-text-disabled);
+	cursor: not-allowed;
+}
+
+.control[data-variant='solid']:disabled,
+.control[data-variant='solid'][aria-disabled='true'] {
+	background: var(--ds-background-disabled);
+}
+
+.control[data-variant='subtle']:disabled,
+.control[data-variant='subtle'][aria-disabled='true'],
+.control[data-variant='outline']:disabled,
+.control[data-variant='outline'][aria-disabled='true'] {
+	border-color: var(--ds-border-disabled);
+}
+
+/* Scrollbars, styled once for the whole app.
+
+   Firefox and Safari 18 take the two standard properties; Chrome and older
+   Safari take the -webkit- pseudo-elements. Both are listed, and both read
+   the same tokens, so the bars follow the theme with nothing per-component
+   to remember. */
+
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+	width: var(--scrollbar-size);
+	height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+	background: transparent;
+}
+
+/* The border is transparent and the background stops at the padding box, so
+   the thumb is a 6px pill inside a 10px lane: compact, but still an easy
+   target. */
+::-webkit-scrollbar-thumb {
+	border: 2px solid transparent;
+	border-radius: var(--radius-round);
+	background: var(--scrollbar-thumb);
+	background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--scrollbar-thumb-hover);
+	background-clip: padding-box;
+}
+
+/* Tooltips, shown by IconButton and by a folded sidebar. */
+
+[data-scope='tooltip'][data-part='content'] {
+	font: var(--font-body-sm);
+
+	/* Named on the content, not the positioner: Zag writes the positioner's
+	   z-index inline, copied from the content's. Above everything else a
+	   tooltip can be opened from, a dialog and an open select included. */
+	z-index: 80;
+	padding: var(--space-1) var(--nudge-9);
+	border-radius: var(--radius-lg);
+	background: var(--tooltip-surface);
+	color: var(--tooltip-text);
+	box-shadow: var(--shadow-md);
+	white-space: nowrap;
+}
+
+/* A screen without a pointer has nothing to hover: a tooltip there only
+   opens on a tap and stays over what the tap was for — the menu the button
+   opened, the page it went to. Every control that has one carries its name
+   for assistive technology already, so nothing is lost. */
+@media (hover: none) {
+	[data-scope='tooltip'][data-part='content'] {
+		display: none;
+	}
+}
+
+[data-scope='tooltip'][data-part='content'][data-state='open'] {
+	animation: tooltip-in var(--speed) ease-out;
+}
+
+@keyframes tooltip-in {
+	from {
+		opacity: 0;
+		transform: translateY(-2px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-scope='tooltip'][data-part='content'][data-state='open'] {
+		animation: none;
+	}
+}
+
+/* Dialog: a card over a dimmed page. */
+
+[data-scope='dialog'][data-part='backdrop'] {
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	background: var(--color-overlay);
+}
+
+[data-scope='dialog'][data-part='backdrop'][data-state='open'] {
+	animation: dialog-backdrop-in var(--speed-slow);
+}
+
+[data-scope='dialog'][data-part='backdrop'][data-state='closed'] {
+	animation: dialog-backdrop-out var(--speed-slow) forwards;
+}
+
+[data-scope='dialog'][data-part='positioner'] {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-4);
+	overflow-y: auto;
+}
+
+[data-scope='dialog'][data-part='content'] {
+	display: flex;
+	flex-direction: column;
+	width: min(var(--dialog-width, 40rem), 100%);
+
+	/* In the middle while it fits, and scrolled from its top when it does
+	   not, rather than cut off above the window. */
+	margin: auto;
+	max-height: calc(100dvh - 2 * var(--space-4));
+	overflow: hidden;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-surface);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-md);
+
+	/* Reaching the end of a long form does not then scroll the page behind. */
+	overscroll-behavior: none;
+}
+
+[data-scope='dialog'][data-part='content'][data-state='open'] {
+	animation: dialog-card-in var(--speed) ease-out;
+}
+
+/* Leaving has its own keyframes rather than the same ones reversed, and it
+   has to. Ark keeps a closing dialog in the page until its exit animation
+   ends, and it decides there is one to wait for by watching the animation
+   *name* change. Reversing the arriving one leaves the name as it was, so
+   the dialog is taken out of the page in the frame it was told to close. */
+[data-scope='dialog'][data-part='content'][data-state='closed'] {
+	animation: dialog-card-out var(--speed) ease-in forwards;
+}
+
+/* On a phone a card nearly fills the width. */
+@media (max-width: 40rem) {
+	[data-scope='dialog'][data-part='positioner'] {
+		padding: var(--space-2);
+	}
+
+	[data-scope='dialog'][data-part='content'] {
+		max-height: calc(100dvh - 2 * var(--space-2));
+	}
+}
+
+/* A closing dialog takes no clicks: one closed in a background tab never runs
+   its exit animation, and its backdrop would swallow every click. */
+[data-scope='dialog'][data-part='backdrop'][data-state='closed'],
+[data-scope='dialog'][data-part='positioner']:has([data-state='closed']),
+[data-scope='dialog'][data-part='content'][data-state='closed'] {
+	pointer-events: none;
+}
+
+[data-scope='dialog'][data-part='content']:focus-visible {
+	outline: none;
+}
+
+[data-scope='dialog'][data-part='title'] {
+	font: var(--font-heading-lg);
+	margin: 0;
+}
+
+[data-scope='dialog'][data-part='description'] {
+	margin-top: var(--space-1);
+	color: var(--color-text-hint);
+	font-size: var(--font-size-md);
+}
+
+@keyframes dialog-backdrop-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes dialog-backdrop-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes dialog-card-in {
+	from {
+		opacity: 0;
+		transform: scale(0.98) translateY(-4px);
+	}
+}
+
+@keyframes dialog-card-out {
+	to {
+		opacity: 0;
+		transform: scale(0.98) translateY(-4px);
+	}
+}
+
+/* A dialog that moves is a nicety; one that appears is the same dialog.
+
+   The duration is shortened rather than the animation removed: Ark waits for
+   the exit animation to end before taking the dialog out of the page, and an
+   animation that never runs is one that never ends. */
+@media (prefers-reduced-motion: reduce) {
+	/* As specific as the rules that set the animations, and after them. */
+	[data-scope='dialog'][data-part][data-state] {
+		animation-duration: 1ms;
+	}
+}

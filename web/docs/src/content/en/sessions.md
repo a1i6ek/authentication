@@ -59,6 +59,9 @@ curl -s https://id.example.com/api/v1/account/login/code \
 
 `POST /api/v1/account/login/code/resend` with `{"handle"}` sends another, no sooner than `resend_after` seconds.
 
+> [!TIP]
+> On a developer's machine (`make start-local` or `make start-dev`, which run the server with `ID_ENV=development`), every emailed and phone code is `000000`, nothing is sent and `resend_after` is `0`. A wrong code is still refused, and each code still works once. The server refuses this mode at any address that is not the machine's own, so production always sends real codes.
+
 ### With a password
 
 ```bash

@@ -1,16 +1,17 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Organization, PublicLanguage } from '#lib/api/index.js';
-	import AppMark from '#lib/components/auth/AppMark.svelte';
+	import { BRAND } from '#lib/brand.js';
 	import { useTranslator } from '#lib/i18n/index.js';
 	import { supportLinks } from '#lib/utils/legal.js';
+	import BrandLogo from './BrandLogo.svelte';
 	import LanguagePicker from './LanguagePicker.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 
 	type Props = {
 		languages: PublicLanguage[];
 		language: string;
-		/** Whose pages these are: its mark, name and support, where known. */
+		/** Whose pages these are: how to reach its support, where known. */
 		organization?: Organization | null;
 		children: Snippet;
 	};
@@ -20,11 +21,10 @@
 	const t = useTranslator();
 
 	const support = $derived(supportLinks(organization));
-	const name = $derived(organization?.name ?? '');
 </script>
 
 <!-- The frame around a page outside the account: signing in, or an error.
-     One quiet column: the organisation's mark above the step, the language
+     One quiet column: the company's logo above the step, the language
      and theme in the corner, and how to get help below. -->
 <div class="shell">
 	<header class="bar">
@@ -34,10 +34,7 @@
 
 	<main>
 		<div class="column">
-			<div class="identity">
-				<AppMark {name} logo={organization?.logo_url} size={32} />
-				{#if name}<span class="name">{name}</span>{/if}
-			</div>
+			<div class="identity"><BrandLogo height={32} label={BRAND.company} /></div>
 
 			{@render children()}
 		</div>
@@ -93,13 +90,6 @@
 		margin-bottom: var(--space-5);
 	}
 
-	.name {
-		overflow: hidden;
-		font: var(--font-heading-sm);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
 	footer {
 		display: flex;
 		flex-wrap: wrap;
@@ -120,7 +110,7 @@
 		color: var(--color-text);
 	}
 
-	/* From a tablet up the step is a card on a sunken page, its mark centred
+	/* From a tablet up the step is a card on a sunken page, the logo centred
 	   above it. */
 	@media (min-width: 40rem) {
 		.shell {

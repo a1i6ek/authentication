@@ -1,24 +1,15 @@
 <script lang="ts">
-	import type { Organization } from '#lib/api/index.js';
-	import AppMark from '#lib/components/auth/AppMark.svelte';
+	import { BRAND } from '#lib/brand.js';
 	import { useTranslator } from '#lib/i18n/index.js';
-
-	type Props = { organization?: Organization | null };
-
-	let { organization = null }: Props = $props();
+	import BrandLogo from './BrandLogo.svelte';
 
 	const t = useTranslator();
-
-	const name = $derived(organization?.name ?? '');
 </script>
 
-<!-- The organisation's mark and name, as on the sign-in pages, then "Account". -->
+<!-- The company's logo, then "Account". -->
 <span class="brand">
-	<AppMark {name} logo={organization?.logo_url} size={30} />
-	{#if name}
-		<span class="name">{name}</span>
-		<span class="divider" aria-hidden="true"></span>
-	{/if}
+	<BrandLogo height={28} label={BRAND.company} />
+	<span class="divider" aria-hidden="true"></span>
 	<span class="section">{t('account.nav')}</span>
 </span>
 
@@ -29,13 +20,6 @@
 		gap: var(--space-2);
 		min-width: 0;
 		color: var(--color-text);
-	}
-
-	.name {
-		overflow: hidden;
-		font: var(--font-heading-md);
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	.divider {
@@ -49,10 +33,10 @@
 		font: var(--font-body-lg);
 	}
 
-	/* On a phone the organisation's name is enough. */
+	/* On a phone the wordmark is enough. */
 	@media (max-width: 40rem) {
-		.name + .divider,
-		.name ~ .section {
+		.divider,
+		.section {
 			display: none;
 		}
 	}

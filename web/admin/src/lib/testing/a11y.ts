@@ -24,13 +24,15 @@ globalThis.ResizeObserver ??= class {
 
 /**
  * Mounts a component in the test's document and fails on anything axe finds. Colour contrast
- * is left out: jsdom lays nothing out, so it cannot be measured here.
+ * is left out: jsdom lays nothing out, so it cannot be measured here. A component sits in a
+ * page's main landmark, unless it is the page's frame (`page`), which draws its own.
  */
 export async function expectAccessible<Props extends Record<string, unknown>>(
 	component: Component<Props>,
-	props: Props
+	props: Props,
+	{ page = false }: { page?: boolean } = {}
 ): Promise<void> {
-	const target = document.createElement('main');
+	const target = document.createElement(page ? 'div' : 'main');
 	document.body.append(target);
 	const mounted = mount(component, { target, props });
 
