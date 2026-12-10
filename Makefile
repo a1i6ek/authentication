@@ -6,7 +6,7 @@ SHELL         := bash
 .DELETE_ON_ERROR:
 MAKEFLAGS     += --no-print-directory
 
-APPS    := admin id
+APPS    := admin id docs
 # Not ./...: that walks into web/*/node_modules.
 PKGS    := . ./cmd/... ./internal/... ./i18n/... ./tests/...
 GO_DIRS := cmd internal i18n tests layers_test.go
@@ -44,7 +44,7 @@ tidy: ## Tidy go.mod and go.sum
 
 ## Run
 
-dev: ## Start the API and both apps with hot reload — http://localhost:5173, :5174
+dev: ## Start the API and the apps with hot reload — http://localhost:5173, :5174, docs :5175
 	@scripts/start.sh dev
 
 start: ## Start the API and both apps from production builds — `make start env=dev` for hot reload

@@ -1,18 +1,22 @@
 # CLAUDE.md
 
 An OAuth 2.0 authorization server and OpenID Connect provider in Go, with two
-SvelteKit apps. `README.md` is the overview for people: keep it true.
+SvelteKit apps people use and a third documenting the API. `README.md` is the
+overview for people: keep it true; `web/docs` is the API's manual: keep it
+true as well (Documentation, below).
 
 | App         | `make dev`            | `docker-compose.yml` | What                       |
 | ----------- | --------------------- | -------------------- | -------------------------- |
 | `web/id`    | http://localhost:5173 | 127.0.0.1:3000       | Sign-in pages and accounts |
 | `web/admin` | http://localhost:5174 | 127.0.0.1:3001       | The admin panel            |
+| `web/docs`  | http://localhost:5175 | not in it            | The API docs, en and ru    |
 
 One Go binary serves every API on `:8080`: `/api/v1/admin` has its own router,
 everything else the public one (ADR 0016). Never publish that port. Each app is
 a SvelteKit Node server that renders its pages and passes its `API_PATHS`
 (`src/lib/server/api.ts`) on to `API_URL`, so each app is one origin and the
-browser never reaches the API. Postgres holds everything; Redis is an optional
+browser never reaches the API. `web/docs` is the exception: prerendered whole,
+it calls nothing. Postgres holds everything; Redis is an optional
 cache. In production both, and nginx, are the server's own; the containers
 are on the host's network and bind to loopback (`DEPLOY.md`).
 
@@ -39,10 +43,12 @@ cmd/id/               serve, migrate, admin create, keys reseal; calls internal/
 internal/             layered, each importing only what is left of it
                       (layers_test.go; a new folder goes in its layerOf):
   model/                one file per table, every model in model.All()
-  store/                every query; database/ (connection + migrations),
-                        cache/ (Redis), mail/, passkey/ (WebAuthn),
-                        signing/ (keys), outbound/ (guarded HTTP client)
-  phone/                sends sign-in codes: Telegram Gateway, WhatsApp Cloud API
+  store/                every query; beside it, in the same layer: database/
+                        (connection, migrations/), cache/ (Redis), mail/,
+                        passkey/ (WebAuthn), phone/ (sends sign-in codes:
+                        Telegram Gateway, WhatsApp Cloud API)
+  signing/              the token-signing keys
+  outbound/             the guarded HTTP client for supplied URLs
   authreq/              the authorization request every part shares (ADR 0003)
   signin/               the sign-in use cases
   oauth/                the token protocol; oidc/ and federation/ on top,
@@ -60,6 +66,8 @@ examples/             Go, Spring Boot, SvelteKit, Flutter and Expo apps
                       outside `make check` (`make check-examples`)
 i18n/                 the text that ships: id/ (sign-in, en/ru/ky), admin/ (problems, en)
 web/<app>/            an independent SvelteKit app each; nothing shared
+web/docs/             the API docs: src/content/{en,ru}/<slug>.md, rendered
+                      at build time (marked, shiki), prerendered whole
 docs/                 clients.md, threat-model.md, adr/ (never rewritten)
 ```
 
@@ -208,7 +216,8 @@ every new case.
   `session.Require` and its permission. What an app reads or sends has a type
   in that app's `src/lib/api/types.ts`, written by hand (ADR 0018), and each
   answer struct an `apitypes.Match` in `types_test.go`, which holds the two
-  to the same fields. `/endpoint` walks through it.
+  to the same fields. It goes in `web/docs`, in English and Russian
+  (Documentation, below). `/endpoint` walks through it.
 - **An error:** `respond.Define(status, "code", respond.Admin|Public|Both)`
   beside the handler (or `respond/shared.go`), its sentence as
   `error.<code>` in `i18n/<app>/server.en.json` (for `id`, in `.ru` and `.ky`
@@ -262,6 +271,45 @@ every new case.
   with `use:enhance` and `submit()`, or calls the typed client for one-click
   changes.
 
+## Documentation
+
+`web/docs` (ADR 0024) is how people outside the code learn the API: getting
+tokens and sessions, registering, roles, and every endpoint of the provider,
+the account API and the admin API. It is written by hand and held to the
+code by tests, so **a change in what the server does changes the docs in the
+same change**, in both languages:
+
+- **What triggers an update:** a route added, removed or renamed; a request
+  or answer field; a permission or scope; a problem or OAuth error code; a
+  default, lifetime or limit people rely on; a rule of a security invariant
+  above that a caller can see (PKCE, profiles, origins, throttling, blocking).
+- **Where:** one Markdown file per article, `src/content/en/<slug>.md` and
+  the same `<slug>` in `src/content/ru/`, with the same `section`, `order`
+  and `icon` in the front matter. Reference tables live in
+  `provider-endpoints`, `account-api` and `admin-*`; how-tos in `tokens`,
+  `sessions`, `registration`, `roles`, `admin-api` and `validating-tokens`.
+- **Writing:** every route as inline code, `` `METHOD /path` ``, with the
+  router's own parameters (`:id`); examples use `https://id.example.com` (the
+  issuer) and `https://admin.example.com`; code blocks are identical in both
+  languages. A Russian heading another article links to keeps the English id
+  (`## Обновление токена {#refreshing-a-token}`), and links stay in their
+  language (`/ru/tokens#…`). Code blocks are `bash`, `sh`, `json`, `http`,
+  `go`, `ts`, `js` or `text` (an unknown one fails the build); callouts are
+  `> [!NOTE]`, `TIP`, `WARNING`, `DANGER`.
+- **What checks it:** `TestEveryRouteIsDocumented` (`internal/http`) fails
+  when a served route is missing from either language, or an article names
+  one no router serves; `content.spec.ts` fails on an article missing in a
+  language, out of place, or linking to a heading that does not exist. They
+  catch paths, never stale sentences: reread the article with the code.
+- **The app:** interface text in `src/lib/i18n.ts` (`TEXT`, typed so both
+  languages have every key); a new language joins `LANGUAGES` and a folder
+  of every article. The route matcher is `src/params.ts`, imported by Node
+  directly (relative imports only). Search is a prerendered index per
+  language. Styles are the admin panel's tokens (`ads.css`), light and dark:
+  the reader's pick (`ThemeToggle`, kept in `localStorage`, applied before
+  paint by `static/theme.js`, a file because the policy allows no inline
+  script), else the system's.
+
 ## Conventions
 
 - **Text:** sign-in pages never hold a literal (`useTranslator()`, keys in
@@ -287,8 +335,11 @@ every new case.
   `--font-weight-*` and `--line-height-*` tokens; Stylelint refuses a raw
   size or weight. Icons are Remix Icon 4.8.0 classes (`icons.spec.ts`).
 - **SvelteKit 3:** `#lib/...` imports naming the file, no `svelte.config.js`,
-  `resolve()` route ids, `refreshAll()`, data fetched in `load`, no browser
-  globals while rendering.
+  `resolve()` route ids written inline in `href` (the lint rule cannot see
+  through a helper), `refreshAll()`, data fetched in `load`, no browser
+  globals while rendering. Param matchers live in one `src/params.ts`
+  (`defineParams`); `entries` goes in a page or `+server.ts`, never a
+  layout.
 - **Comments** are few and short, and say why.
 - **Names** are spelled out; identifiers in American spelling.
 - **Tests** are table-driven and named for what they prove. Live tests are
@@ -325,7 +376,9 @@ every new case.
    belong.
 5. New behaviour has a test; a security case always does.
 6. A visible change was looked at in a browser (`/preview`).
-7. `README.md` and this file are still true.
+7. `README.md`, this file and `web/docs` (both languages) are still true.
+8. `go test ./internal/http/` and `web/docs`'s `bun run test` pass if a
+   route, body, permission or error changed (`make check` runs both).
 
 The summary says which checks ran and how they ended.
 

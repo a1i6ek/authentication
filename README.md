@@ -8,6 +8,7 @@ hosted sign-in pages and an admin panel.
 | API (Go)    | The provider, the account API and the admin API |
 | `web/id`    | Sign-in pages and each person's own account     |
 | `web/admin` | The admin panel                                 |
+| `web/docs`  | The API documentation, in English and Russian   |
 
 ## Features
 
@@ -107,13 +108,14 @@ optionally, Redis 6.2+.
 
 ```sh
 make setup   # .env with a secret key, the database, dependencies
-make dev     # the API and both apps, with hot reload
+make dev     # the API and the apps, with hot reload
 ```
 
 | Open                  | What                                    |
 | --------------------- | --------------------------------------- |
 | http://localhost:5174 | The admin panel: create the first admin |
 | http://localhost:5173 | Sign-in pages and the account           |
+| http://localhost:5175 | The API documentation                   |
 
 On a server, `docker-compose.yml` runs the API and both apps on the host's
 network, beside your own Postgres, Redis and nginx (`DEPLOY.md`). `make` lists every target.
@@ -124,6 +126,7 @@ network, beside your own Postgres, Redis and nginx (`DEPLOY.md`). `make` lists e
 | ----------------------------------- | ---------------------------------------------- |
 | `/.well-known/openid-configuration` | Discovery: every endpoint and what it supports |
 | `/.well-known/jwks.json`            | The public signing keys                        |
+| `web/docs` (`make dev`, :5175)      | Tokens, sessions, registration, roles and every endpoint, in en and ru |
 | `docs/clients.md`                   | Integrating each kind of application           |
 | `examples/`                         | Go, Spring Boot, SvelteKit, Flutter, Expo apps |
 | `docs/threat-model.md`              | What is protected, and how                     |
@@ -177,7 +180,7 @@ company's name: the project has none of its own to show.
 | Command                 | Does                                               |
 | ----------------------- | -------------------------------------------------- |
 | `make dev`              | Everything, with hot reload; logs in `.logs/`      |
-| `make check`            | Lint, type-check and unit tests, Go and both apps  |
+| `make check`            | Lint, type-check and unit tests, Go and the apps   |
 | `make test-integration` | The live tests against Postgres (and Redis if set) |
 | `make fmt`              | Formats everything                                 |
 | `make migrate-new`      | A new migration (`name=add_x`)                     |
@@ -199,12 +202,13 @@ internal/
   app/             builds and runs it all
 i18n/              the text that ships: sign-in pages in en, ru, ky; the admin API in en
 web/id, web/admin  the two apps
+web/docs           the API documentation, prerendered (en, ru)
 tests/integration/   the whole server over HTTP
 ```
 
 ## Third-party assets
 
-- **Fonts:** Fira Sans for text and Fira Code for code in both apps, from
+- **Fonts:** Fira Sans for text and Fira Code for code in every app, from
   @fontsource 5.3 under the SIL Open Font License 1.1 (`OFL.txt` beside
   them): Fira Sans in Regular, Medium and SemiBold, Fira Code as one
   variable file per alphabet. Type is set by roles (`--font-heading-xl`
@@ -213,7 +217,7 @@ tests/integration/   the whole server over HTTP
 - **Design system (admin):** the Atlassian Design System's tokens from
   `@atlaskit/tokens` 20.15.0 and its components' specs, Apache License 2.0
   (`ads.css` and `ADS-LICENSE` in `web/admin/src/lib/styles`; `web/id`
-  uses the same tokens for now). Tokens and specs only: no Atlassian logos,
+  and `web/docs` use the same tokens). Tokens and specs only: no Atlassian logos,
   fonts or code.
 - **Icons:** [Remix Icon](https://remixicon.com) 4.8.0, Apache License 2.0;
   provider marks remain their owners' trademarks.
