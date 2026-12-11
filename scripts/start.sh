@@ -27,7 +27,7 @@ need go "https://go.dev/dl"
 need node "https://nodejs.org"
 need bun "https://bun.sh"
 
-# These are the stack's addresses whatever .env says: the API builds every URL
+# These are the stack's addresses whatever .env.local says: the API builds every URL
 # it hands out, and decides which origins it believes, from them. The apps'
 # servers, on this machine, are the one proxy it trusts: they send it the
 # caller's address.
@@ -45,7 +45,7 @@ export ID_TRUSTED_PROXIES=127.0.0.1/32,::1/128
 load_env
 
 # One port serves every API, the admin API included, and only the apps' servers
-# call it: whatever interface .env names, it stays on this machine.
+# call it: whatever interface .env.local names, it stays on this machine.
 api_port="${ID_ADDR:-:8080}" api_port="${api_port##*:}"
 export ID_ADDR="127.0.0.1:$api_port"
 export API_URL="http://$ID_ADDR"

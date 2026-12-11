@@ -10,13 +10,13 @@ Prereqs: Go (see `go.mod`), Postgres, Redis (optional), Node, Bun (the two
 web apps), Java 25 + Maven Wrapper for the Spring example.
 
 ```sh
-cp .env.example .env          # fill in the database DSN and a ID_SECRET_KEY
+cp .env.example .env.local    # fill in the database DSN and a ID_SECRET_KEY
 make migrate-up               # schema
 make dev                      # API on :8080, apps on http://localhost:5173 and :5174
 ```
 
 `scripts/start.sh` overrides the issuer and app URLs to the local addresses
-and trusts only the local proxies, whatever `.env` says. Production builds:
+and trusts only the local proxies, whatever `.env.local` says. Production builds:
 `make start` (builds the binary and both apps). The whole check suite:
 `make ci` (= `check` + live integration tests + config + vulnerability
 scans). `make check` alone is lint + unit tests and is the bar every change
@@ -66,7 +66,7 @@ make check-examples    # build/type-check the five examples
 - Unit tests are table-driven and live beside the code; HTTP handlers use
   `httptest`; the store's live tests run against a real database.
 - A live test (`TestLive…`) exercises the whole server over HTTP. The
-  throwaway databases are created from the DSN in `.env`
+  throwaway databases are created from the DSN in `.env.local`
   (`ID_TEST_DB_DSN` overrides); point `ID_TEST_REDIS` at Redis for the
   cache-behaviour tests.
 - Regression tests for a security fix are mandatory and go in the same commit
@@ -109,5 +109,5 @@ apps call the go-app's API from a device; there is no emulator step in CI.
   start from the setup schema, or restore into a fresh one.
 - **The apps say the API is unreachable**: `make dev` must own the addresses;
   check `.logs/` for the API and each app.
-- **`test-integration` finds no database**: set `ID_DB_DSN` in `.env` or
+- **`test-integration` finds no database**: set `ID_DB_DSN` in `.env.local` or
   `ID_TEST_DB_DSN` for a throwaway target.

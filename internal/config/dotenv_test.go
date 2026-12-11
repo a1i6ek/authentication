@@ -85,3 +85,63 @@ func withoutPrefixedVariables(environ []string) []string {
 	}
 	return kept
 }
+
+// This machine's .env.local, when there is one, is read instead of .env.prod,
+// which is Docker's: by the server and the scripts alike, or `make dev` and the db
+// targets would work on one database and the server on another.
+func TestDotEnvLocalIsReadBeforeDotEnvProd(t *testing.T) {
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("bash is not installed")
+	}
+
+	lib, err := filepath.Abs(filepath.Join("..", "..", "scripts", "lib.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	name := env("ISSUER")
+
+	tests := []struct {
+		name  string
+		files map[string]string
+		want  string
+	}{
+		{"only .env.prod", map[string]string{".env.prod": "docker"}, "docker"},
+		{"only .env.local", map[string]string{".env.local": "local"}, "local"},
+		{"both", map[string]string{".env.prod": "docker", ".env.local": "local"}, "local"},
+		{"a plain .env, which nothing reads", map[string]string{".env": "stray"}, ""},
+		{"neither", map[string]string{}, ""},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			clearEnv(t)
+			dir := t.TempDir()
+			for file, value := range test.files {
+				if err := os.WriteFile(filepath.Join(dir, file), []byte(name+"="+value+"\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			t.Chdir(dir)
+
+			v, err := read()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := v.GetString(name); got != test.want {
+				t.Errorf("the server read %q, want %q", got, test.want)
+			}
+
+			script := exec.Command(bash, "-c", `. "$1" >/dev/null && cd "$2" && load_env && printf '%s' "${`+name+`-}"`, "bash", lib, dir)
+			script.Env = withoutPrefixedVariables(os.Environ())
+			out, err := script.Output()
+			if err != nil {
+				t.Fatalf("load_env: %v", err)
+			}
+			if got := string(out); got != test.want {
+				t.Errorf("load_env read %q, want %q", got, test.want)
+			}
+		})
+	}
+}

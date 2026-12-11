@@ -63,21 +63,25 @@ jobs:
     services:
       postgres:
         image: postgres:18-alpine
-        env: { POSTGRES_DB: auth, POSTGRES_PASSWORD: postgres }
-        ports: ["127.0.0.1:5432:5432"]
+        env: { POSTGRES_DB: id, POSTGRES_PASSWORD: postgres }
+        # On every address: the stack's containers reach it at
+        # host.docker.internal, as on a server. The runner is thrown away.
+        ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 30
       redis:
         image: redis:8-alpine
-        ports: ["127.0.0.1:6379:6379"]
+        ports: ["6379:6379"]
     steps:
       - uses: actions/checkout@v5
-      - name: .env for this machine
+      - name: .env.prod for this machine
         run: |
-          cp .env.example .env
-          cat >>.env <<EOF
+          cp .env.example .env.prod
+          cat >>.env.prod <<EOF
           ID_ISSUER=http://localhost:3000
           ID_ADMIN_URL=http://localhost:3001
           ID_SECRET_KEY=$(openssl rand -base64 32)
+          ID_DB_DSN=postgres://postgres:postgres@host.docker.internal:5432/id?sslmode=disable
+          ID_REDIS_HOST=host.docker.internal
           EOF
       - run: docker compose up -d --build --wait
       - name: Each site reaches its own API, and no other

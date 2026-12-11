@@ -107,7 +107,7 @@ Needs Go 1.27.4+, PostgreSQL 14+, [Bun](https://bun.sh), Node.js 24+ and,
 optionally, Redis 6.2+.
 
 ```sh
-make setup   # .env with MODE=dev and a secret key; the database; dependencies
+make setup   # .env.local with MODE=dev and a secret key; the database; dependencies
 make dev     # the API and the apps, with hot reload; sign-in codes are 000000
 ```
 
@@ -117,8 +117,8 @@ make dev     # the API and the apps, with hot reload; sign-in codes are 000000
 | http://localhost:5173 | Sign-in pages and the account           |
 | http://localhost:5175 | The API documentation                   |
 
-On a server, `docker-compose.yml` runs the API and both apps on the host's
-network, beside your own Postgres, Redis and nginx (`DEPLOY.md`). `make` lists every target.
+On a server, `docker-compose.yml` runs the API and both apps on a network
+of their own, with `.env.prod`, beside your own Postgres, Redis and nginx (`DEPLOY.md`). `make` lists every target.
 
 ## Docs and endpoints
 
@@ -152,12 +152,13 @@ OAuth endpoints answer with RFC 6749's `error`.
 
 ## Configuration
 
-Settings are environment variables, read from one file, `.env`;
-`.env.example` documents each one. `MODE` is the mode: `MODE=dev` on this
+Settings are environment variables, read from `.env.local` on this machine
+(`make dev`, the scripts) and from `.env.prod` in Docker and on the server;
+`.env.example` lists each one with its default. `MODE` is the mode: `MODE=dev` on this
 machine (`make setup` writes it), where every emailed and phone sign-in
-code is `000000` and none is sent; `MODE=prod` on the server, which
-`docker-compose.yml` always runs. `dev` is refused unless every address is
-on this machine. The essentials:
+code is `000000` and none is sent; `MODE=prod` on the server, the default
+when unset, in Docker too. `dev` is refused unless every address is on
+this machine. The essentials:
 
 | Variable             | Purpose                                                          |
 | -------------------- | ---------------------------------------------------------------- |
@@ -227,6 +228,6 @@ tests/integration/   the whole server over HTTP
   provider marks remain their owners' trademarks.
 - **Logo:** the Avtotet wordmark (`app-logo.svg`) in each app's
   `src/lib/assets`, drawn by its `BrandLogo` component in the text colour.
-  The app mark (`favicon.svg`, in the brand blue) is only the browser's
-  icon. The API's and the panel's default organisation logo is a
+  The browser's icon (`favicon.svg`) is SvelteKit's default, the same
+  in each app. The API's and the panel's default organisation logo is a
   placeholder "V".

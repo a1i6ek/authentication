@@ -18,20 +18,21 @@ a SvelteKit Node server that renders its pages and passes its `API_PATHS`
 browser never reaches the API. `web/docs` is the exception: prerendered whole,
 it calls nothing. Postgres holds everything; Redis is an optional
 cache. In production both, and nginx, are the server's own; the containers
-are on the host's network and bind to loopback (`DEPLOY.md`).
+share a network of their own, the apps published on loopback and the API
+nowhere (`DEPLOY.md`).
 
 ## Commands
 
 | What                | Command                                                                   |
 | ------------------- | ------------------------------------------------------------------------- |
-| Run, this machine   | `make dev` (hot reload, `.env`, logs in `.logs/`)                         |
+| Run, this machine   | `make dev` (hot reload, `.env.local`, logs in `.logs/`)                   |
 | Lint and unit tests | `make check` (`lint` + `test`, each also `-go` / `-web`)                  |
 | Format              | `make fmt` (`lint` only reports)                                          |
 | Live tests          | `make test-integration` (every `TestLive…`, throwaway databases)          |
 | Everything, locally | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
 | The example apps    | `make check-examples` (builds and type-checks `examples/`)                |
 | Migrations          | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
-| Production          | `make docker-up` (`docker-compose.yml`, `.env`): `DEPLOY.md`              |
+| Production          | `make docker-up` (`docker-compose.yml`, `.env.prod`): `DEPLOY.md`         |
 
 Project commands: `/check`, `/preview` (the apps on spare ports), `/endpoint`,
 `/migration`.
@@ -123,13 +124,13 @@ every new case.
 - **Bearer tokens only** (ADR 0014): no DPoP. Only the `Bearer` scheme is a
   token, to the session and CSRF alike. A token naming a key (`cnf`) is
   refused in `verifyAccessToken`; registering for bound tokens is refused.
-- **Development mode** (`MODE=dev` in `.env`, `config.Development`) makes
+- **Development mode** (`MODE=dev` in `.env.local`, `config.Development`) makes
   every emailed and phone sign-in code zeros (`model.DevelopmentOTP`), sends
   none (`phone.Development`, `mailCode` logs it) and drops the resend wait
   (`signin.otpSettings`); the codes stay single use, counted and throttled.
   `config.Load` refuses it unless the issuer, account and admin URLs are all
-  loopback, and the server warns at every start. `MODE=prod` is the default,
-  and `docker-compose.yml` fixes it. Nothing else may depend on the
+  loopback, and the server warns at every start. `MODE=prod` is the default;
+  `docker-compose.yml` passes on `.env.prod`'s. Nothing else may depend on the
   mode: a new relaxation is a security change, with its test.
 - **Sign-in is throttled, never locked**, counted before it is checked
   (`ReserveSignIn`) against the network and a keyed hash of the address typed;
@@ -336,8 +337,8 @@ same change**, in both languages:
   alone, and never changes with the sidebar (the menu button folds it, or
   opens it as a panel on a narrow screen). It is drawn inline in
   `currentcolor`, so it follows the theme; never an `<img>` of the asset.
-  The app mark (`favicon.svg`) is the browser's icon only, never drawn in a
-  page, in the brand colours (`#1868db`, `#669df1` dark). The sign-in
+  The apps' browser icon (`favicon.svg`) is SvelteKit's default, the
+  same in each, never drawn in a page. The sign-in
   pages' cards keep each application's own mark. Identifiers (cookies, the Redis prefix,
   URNs, `ID_` settings, every one but `MODE`) are built from the slug in the brands
   (`internal/brand`, each app's `brand.ts`), which `brand_test.go` holds to
@@ -371,8 +372,12 @@ same change**, in both languages:
 
 ## Gotchas
 
-- **Never read `.env`.** `.env.example` documents it; there is one settings
-  file and one compose file (`docker-compose.yml`, production only).
+- **Never read `.env.local` or `.env.prod`.** `.env.example` lists them,
+  briefly. `.env.local` is this machine's (`make dev`, the scripts);
+  `.env.prod` is Docker's and the server's: `docker-compose.yml` includes
+  `docker-compose.stack.yml` with it, for the containers and every `${…}`.
+  Where both exist the server and the scripts read `.env.local`
+  (`config.envFile`, `env_file`). A plain `.env` is read by nothing.
 - **Do not restart a running stack** (8080, 5173, 5174): `/preview`
   runs one on spare ports.
 - **Never edit a migration that has run anywhere.**
@@ -380,8 +385,9 @@ same change**, in both languages:
   it is in that app's `API_PATHS` (`TestEveryRouteIsReachableThroughItsApp`).
 - **The API trusts only the apps' servers** to name the caller
   (`ID_TRUSTED_PROXIES`).
-- **Scripts and the server read `.env` alike** (`load_env`, viper):
-  change both or neither (`TestTheScriptsReadDotEnvLikeTheServer`).
+- **Scripts and the server read the settings file alike** (`load_env`, viper):
+  change both or neither (`TestTheScriptsReadDotEnvLikeTheServer`,
+  `TestDotEnvLocalIsReadBeforeDotEnvProd`).
 - **Postgres ends** statements past 15 s and idle transactions past 60 s; the
   runtime role has no DDL.
 - **Each app's address is built in** (`ORIGIN` at build time).
