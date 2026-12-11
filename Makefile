@@ -14,7 +14,7 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 # The end-to-end tests borrow the admin panel's Prettier and TypeScript, with
 # settings of their own.
 
-# docker-compose.yml, with the server's .env beside it.
+# docker-compose.yml, with the server's .env.prod beside it.
 COMPOSE := docker compose
 
 # $(call each-app,command): run the command in every app, stopping at the
@@ -32,7 +32,7 @@ help: ## Show this help
 
 ## Setup
 
-setup: ## Prepare a fresh checkout: .env, the database, dependencies
+setup: ## Prepare a fresh checkout: .env.local, the database, dependencies
 	@scripts/setup.sh
 
 deps: ## Install the Go modules and the apps' packages
@@ -44,7 +44,7 @@ tidy: ## Tidy go.mod and go.sum
 
 ## Run
 
-dev: ## Start the API and the apps with hot reload, as .env says — http://localhost:5173, :5174, docs :5175
+dev: ## Start the API and the apps with hot reload, as .env.local says — http://localhost:5173, :5174, docs :5175
 	@scripts/start.sh dev
 
 start: ## Start the API and the apps from production builds — `make start env=dev` for hot reload
@@ -93,7 +93,7 @@ test-web: ## Run the apps' unit tests only
 test-integration: ## Run the TestLive… tests against Postgres and Redis (throwaway databases)
 	@. scripts/lib.sh && load_env && \
 		dsn="$${ID_TEST_DB_DSN:-$${DB_URL:-$$ID_DB_DSN}}" && \
-		{ [[ -n "$$dsn" ]] || { echo "test-integration: no database to test against: set ID_DB_DSN in .env, or ID_TEST_DB_DSN" >&2; exit 1; }; } && \
+		{ [[ -n "$$dsn" ]] || { echo "test-integration: no database to test against: set ID_DB_DSN in .env.local, or ID_TEST_DB_DSN" >&2; exit 1; }; } && \
 		ID_TEST_DB_DSN="$$dsn" \
 		ID_TEST_REDIS="$${ID_TEST_REDIS:-$${ID_REDIS_HOST:+$$ID_REDIS_HOST:$${ID_REDIS_PORT:-6379}}}" \
 		go test -count=1 -parallel 8 -run Live ./internal/... ./tests/...
@@ -154,35 +154,35 @@ migrate-new: ## Create a migration — make migrate-new name=add_x
 	@[[ -n "$(name)" ]] || { echo "usage: make migrate-new name=add_x"; exit 1; }
 	go run ./cmd/id migrate new $(name)
 
-db-create: ## Create the database in .env if it is missing
+db-create: ## Create the database in .env.local (else .env.prod) if it is missing
 	@scripts/db.sh create
 
 db-reset: ## Take every migration down and up again: a new installation (asks first)
 	@scripts/db.sh reset
 
-db-psql: ## Open psql on the database in .env
+db-psql: ## Open psql on the database in .env.local (else .env.prod)
 	@scripts/db.sh psql
 
-## Docker (the server: docker-compose.yml, with .env; DEPLOY.md)
+## Docker (the server: docker-compose.yml, with .env.prod; DEPLOY.md)
 
 docker-up: ## Build and start the API and the apps in the background, in production
 	VERSION=$(VERSION) $(COMPOSE) build --pull
 	VERSION=$(VERSION) $(COMPOSE) up -d --wait
 
-db-backup: ## Dump the database in .env into backups/, keeping the newest 14 (KEEP=n)
+db-backup: ## Dump the database in .env.prod (or .env.local) into backups/, keeping the newest 14 (KEEP=n)
 	@scripts/db-backup.sh
 
 docker-down: ## Stop the containers
 	$(COMPOSE) down
 
-docker-logs: ## Follow the logs — every service, or one: make docker-logs service=api
+docker-logs: ## Follow the logs — every service, or one: make docker-logs service=id-server
 	$(COMPOSE) logs -f $(service)
 
 docker-build: ## Build the images
 	VERSION=$(VERSION) $(COMPOSE) build
 
-docker-ps: ## Show the containers and their health
-	$(COMPOSE) ps
+docker-ps: ## Show the containers, their health and their ports
+	@$(COMPOSE) ps --format 'table {{.Name}}\t{{.Status}}\t{{.Ports}}'
 
-docker-config: ## Validate docker-compose.yml, with .env.example for .env
-	@docker compose --env-file .env.example config -q --no-env-resolution && echo "docker-compose.yml is valid"
+docker-config: ## Validate the stack, with .env.example for .env.prod (the include is internal/http's test)
+	@docker compose -f docker-compose.stack.yml --env-file .env.example config -q --no-env-resolution && echo "docker-compose.stack.yml is valid"

@@ -1,24 +1,10 @@
 # syntax=docker/dockerfile:1
-#
-# The sign-in pages (web/id) as a Node server. Build context: the repository root.
-#
-#   docker build -f web/id/Dockerfile -t id-web .
-#
-# The context is the repository and not this directory because the app
-# imports the shipped translations from i18n/ at the top of it
-# (src/lib/i18n/messages.ts), so the app keeps its place in the tree inside
-# the image — /src/web/id — and that relative import still points at
-# /src/i18n.
-#
-# Runtime settings, all from docker-compose.yml: API_URL (the API on the
-# host's loopback), HOST and PORT, and adapter-node's own — ADDRESS_HEADER, which header
-# names the caller once a proxy is in front, and BODY_SIZE_LIMIT.
+# id-app: the sign-in pages. Context: the repository root, since the app
+# imports ../../i18n.
+#   docker build -f web/id/Dockerfile --build-arg ORIGIN=https://id.example.com -t id-app .
 
-# Bun at the version the lockfile was written with: --frozen-lockfile then
-# installs exactly what it says, hoisted into node_modules (bunfig.toml).
 FROM oven/bun:1.4.2-alpine AS build
-# Where browsers reach the app (docker-compose.yml passes ID_ISSUER): it is built
-# into the app, which adapter-node no longer reads at run time.
+# The app's own address, built in: adapter-node does not read it at run time.
 ARG ORIGIN
 WORKDIR /src/web/id
 COPY web/id/package.json web/id/bun.lock web/id/bunfig.toml ./
@@ -31,16 +17,15 @@ RUN ORIGIN="${ORIGIN}" bun run build \
 
 FROM node:24-alpine
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="id-web" \
+LABEL org.opencontainers.image.title="id-app" \
 	org.opencontainers.image.version="${VERSION}" \
 	org.opencontainers.image.source="https://github.com/a1i6ek/id"
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
+# Owned by root, run as node: the server cannot change its own code.
 COPY --from=build --chown=root:root /src/web/id/package.json ./
 COPY --from=build --chown=root:root /src/web/id/node_modules ./node_modules
 COPY --from=build --chown=root:root /src/web/id/build ./build
-# The files belong to root and the server runs as node, so it can read its
-# code and change none of it.
 USER node
 EXPOSE 3000
 CMD ["node", "build"]

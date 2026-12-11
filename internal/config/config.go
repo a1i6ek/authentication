@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
@@ -259,9 +260,18 @@ func env(setting string) string {
 	return brand.EnvPrefix + setting
 }
 
+// envFile is .env.local, this machine's, when there is one; else .env.prod,
+// Docker's and the server's. scripts/lib.sh's env_file chooses alike.
+func envFile() string {
+	if _, err := os.Stat(".env.local"); err == nil {
+		return ".env.local"
+	}
+	return ".env.prod"
+}
+
 func read() (*viper.Viper, error) {
 	v := viper.New()
-	v.SetConfigFile(".env")
+	v.SetConfigFile(envFile())
 	v.SetConfigType("env")
 	v.AutomaticEnv()
 

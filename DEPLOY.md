@@ -5,23 +5,24 @@ One Linux machine. Docker runs the API and the two apps
 server's own, installed and run however you like.
 
 ```
-internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id       ─┐
-                       └─▶ 127.0.0.1:3001  admin    ─┴▶ 127.0.0.1:8080  api
-                                                                   │
-                         Postgres, Redis on the host (localhost) ◀─┘
-                         Prometheus scrapes 127.0.0.1:9464
+internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id-app    ─┐
+                       └─▶ 127.0.0.1:3001  admin-app ─┴▶ id-server:8080
+                                                              │
+          Postgres, Redis on the host (host.docker.internal) ◀┘
+          Prometheus scrapes 127.0.0.1:9464
 ```
 
-- **Host networking.** Every container is on the host's network, so the API
-  reaches Postgres and Redis at `localhost` as `.env` says, and nginx reaches
-  the apps on loopback. Docker publishes nothing.
-- **Everything binds to 127.0.0.1.** The compose file fixes the API at
-  `127.0.0.1:8080`, whatever `.env` says: that port carries the admin API and
-  must never be reachable from outside (ADR 0016). Only nginx listens on the
-  internet.
+- **A network of their own.** The three containers share the `id` network
+  (172.30.0.0/24). The apps and the metrics are published on the host's
+  loopback alone, so `docker ps` lists them; nginx reaches the apps there.
+- **The API is published nowhere.** Port 8080 carries the admin API and must
+  never be reachable from outside (ADR 0016): only the two apps reach it,
+  over the network. The compose file fixes it whatever `.env.prod` says.
 - **The API believes only the apps** about who is calling
-  (`ID_TRUSTED_PROXIES`, fixed to loopback), and the apps believe only
-  nginx's `X-Real-IP`.
+  (`ID_TRUSTED_PROXIES`, fixed to their two addresses), and the apps believe
+  only nginx's `X-Real-IP`.
+- **Postgres and Redis are the host's,** reached at `host.docker.internal`,
+  so `.env.prod` names that host, not `localhost`.
 - **Containers** run as unprivileged users with no capabilities, read-only
   filesystems, `no-new-privileges`, memory and process limits, and capped
   logs.
@@ -29,7 +30,8 @@ internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id       ─┐
 ## What you need
 
 - Docker Engine with the Compose plugin, and git.
-- PostgreSQL 14+ and, optionally, Redis 6.2+, both listening on localhost.
+- PostgreSQL 14+ and, optionally, Redis 6.2+, both reachable from the
+  containers (below).
 - nginx, with certificates for two names: the sign-in pages (the issuer,
   such as `id.example.com`) and the panel (`admin.example.com`).
 - A firewall that lets in 22, 80 and 443 only:
@@ -49,13 +51,26 @@ CREATE DATABASE id OWNER id;
 ```
 
 ```sh
-ID_DB_MIGRATE_DSN=postgres://id:…@localhost:5432/id?sslmode=disable
-ID_DB_DSN=postgres://id_app:…@localhost:5432/id?sslmode=disable
+ID_DB_MIGRATE_DSN=postgres://id:…@host.docker.internal:5432/id?sslmode=disable
+ID_DB_DSN=postgres://id_app:…@host.docker.internal:5432/id?sslmode=disable
+ID_REDIS_HOST=host.docker.internal
 ```
 
 Use hex passwords: a `/` or `+` makes the URL unparseable. Give Redis a
 password (`requirepass`) and set `ID_REDIS_PASSWORD`; leave
 `ID_REDIS_HOST` empty to run without it.
+
+The containers come from 172.30.0.0/24, so Postgres and Redis have to listen
+beyond loopback, and the firewall lets in that network alone:
+
+```sh
+# postgresql.conf: listen_addresses = '*'
+# pg_hba.conf:     host  id  all  172.30.0.0/24  scram-sha-256
+# redis.conf:      bind 0.0.0.0, with requirepass set
+sudo ufw allow from 172.30.0.0/24 to any port 5432,6379 proto tcp
+```
+
+ufw's default denies everyone else, so neither is on the internet.
 
 ## First deployment
 
@@ -64,15 +79,18 @@ a deploy key of its own, without write access.
 
 ```sh
 git clone git@github.com:a1i6ek/id.git && cd id
-cp .env.example .env && chmod 600 .env
-$EDITOR .env
+cp .env.example .env.prod && chmod 600 .env.prod
+$EDITOR .env.prod
 docker compose up -d --build --wait   # or: make docker-up
 ```
 
-`.env` is the one file of settings: Docker builds the apps with the
-addresses in it and hands the rest to the API. `docker-compose.yml` always
-runs the server in production (`MODE=prod`), whatever `.env` says.
-`.env.example` explains each one. On a server set at least:
+`.env.prod` is the server's one file of settings (no `.env.local` there:
+the scripts would read it instead). `docker-compose.yml` includes the
+stack (`docker-compose.stack.yml`) with it, so a plain `docker compose up`
+builds the apps with the addresses in it and hands the rest to the API, `MODE` included: `prod`
+on a server (the default when unset). The server refuses `MODE=dev` unless
+every address is on the machine itself.
+`.env.example` lists each one with its default. On a server set at least:
 
 | Setting                                 | To                                                                                             |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -101,7 +119,8 @@ warning at every start; never set it on a real server. It never lets a weak
 ## nginx
 
 One server block per site. The apps require `X-Real-IP`: it is how they,
-the activity log and the rate limit know the caller.
+the activity log and the rate limit know the caller. Never set
+`ID_ADDRESS_HEADER` on a server: empty, it makes every caller nginx.
 
 ```nginx
 server {
@@ -145,7 +164,7 @@ git pull
 pg_restore -d "postgres://id:…@localhost:5432/id" --no-owner --no-acl auth.dump
 ```
 
-Then write `.env` from `compose.env`. Every setting is renamed from `AUTH_`
+Then write `.env.prod` from `compose.env`. Every setting is renamed from `AUTH_`
 to `ID_` (`sed 's/^AUTH_/ID_/'`); `PUBLIC_URL` is `ID_ISSUER` and
 `ADMIN_URL` is `ID_ADMIN_URL`. Keep the secret key exactly. Point nginx at
 3000 and 3001, with `X-Real-IP`.
@@ -159,8 +178,8 @@ What the rename changes for those already using it:
 - **Metrics are `id_…`**, not `auth_…`: update Prometheus' rules and
   dashboards.
 - **Redis keys start `id:`**; the old ones expire on their own.
-- **The console is the admin app** (`web/admin`, image `id-admin`, compose
-  service `admin`); its saved translations move over when the server migrates.
+- **The console is the admin app** (`web/admin`, image `admin-app`, compose
+  service `admin-app`); its saved translations move over when the server migrates.
 - **An SSO domain still being proved** needs its TXT record at
   `_id-challenge.<domain>`. Proved domains stay proved.
 
@@ -201,11 +220,11 @@ with a weak key starts again with a fresh database.
 suspected leak (ADR 0007):
 
 1. `make db-backup`.
-2. In `.env`, move the current key into `ID_OLD_SECRET_KEYS` and set a new
+2. In `.env.prod`, move the current key into `ID_OLD_SECRET_KEYS` and set a new
    `ID_SECRET_KEY` (`openssl rand -base64 32`).
 3. `make docker-up`: the server seals new secrets under the new key and still
    opens the old ones.
-4. `docker compose exec api /app/id keys reseal`: it seals every stored secret
+4. `docker compose exec id-server /app/id keys reseal`: it seals every stored secret
    again under the new key, in batches, and says how many in each table. It
    can be stopped and run again.
 5. Empty `ID_OLD_SECRET_KEYS` and `make docker-up` again. The old key opens
@@ -213,7 +232,7 @@ suspected leak (ADR 0007):
 
 ## Backups
 
-`make db-backup` runs `pg_dump` against the database in `.env` (as
+`make db-backup` runs `pg_dump` against the database in `.env.prod` (as
 `ID_DB_MIGRATE_DSN` when set) and writes `backups/id-<time>.dump`,
 keeping the newest 14 (`KEEP=30 make db-backup` for more). Run it from cron,
 and copy the dumps off the machine: they hold every user and every sealed
@@ -228,8 +247,8 @@ Restoring is in the comment at the top of `scripts/db-backup.sh`.
 ## Checking it
 
 ```sh
-make docker-ps                         # every container healthy
-make docker-logs service=api           # the API's log
+make docker-ps                         # every container healthy, with its address
+make docker-logs service=id-server           # the API's log
 curl -sI https://id.example.com/.well-known/openid-configuration   # 200, with HSTS
 ```
 

@@ -49,8 +49,8 @@ updates it.
    only to say the caller's address, and only through `ADDRESS_HEADER` when it
    is configured.
 3. **The apps to the API.** The API believes `X-Forwarded-For` only from the
-   apps' own addresses (`ID_TRUSTED_PROXIES`: loopback, in development and in
-   `docker-compose.yml` alike, where every container is on the host's network). The app drops whatever
+   apps' own addresses (`ID_TRUSTED_PROXIES`: loopback in development; in
+   Docker, the two apps' fixed addresses on the stack's own network). The app drops whatever
    the client sent in that header. Only the paths in each app's `API_PATHS`
    cross, so the admin API, on the same port as the rest, is reached only
    through the admin panel. The port itself is on loopback unless configured

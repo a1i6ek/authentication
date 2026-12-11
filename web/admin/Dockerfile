@@ -1,21 +1,9 @@
 # syntax=docker/dockerfile:1
-#
-# The panel (web/admin) as a Node server. Build context: the repository root.
-#
-#   docker build -f web/admin/Dockerfile -t id-admin .
-#
-# The context is the repository, as for the API and the sign-in pages, so
-# docker-compose.yml builds every image the same way.
-#
-# Runtime settings, all from docker-compose.yml: API_URL (the API on the
-# host's loopback), HOST and PORT, and adapter-node's own — ADDRESS_HEADER, which header
-# names the caller once a proxy is in front, and BODY_SIZE_LIMIT.
+# admin-app: the admin panel. Context: the repository root, like the others.
+#   docker build -f web/admin/Dockerfile --build-arg ORIGIN=https://admin.example.com -t admin-app .
 
-# Bun at the version the lockfile was written with: --frozen-lockfile then
-# installs exactly what it says, hoisted into node_modules (bunfig.toml).
 FROM oven/bun:1.4.2-alpine AS build
-# Where browsers reach the app (docker-compose.yml passes ID_ADMIN_URL): it is built
-# into the app, which adapter-node no longer reads at run time.
+# The app's own address, built in: adapter-node does not read it at run time.
 ARG ORIGIN
 WORKDIR /src/web/admin
 COPY web/admin/package.json web/admin/bun.lock web/admin/bunfig.toml ./
@@ -27,16 +15,15 @@ RUN ORIGIN="${ORIGIN}" bun run build \
 
 FROM node:24-alpine
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="id-admin" \
+LABEL org.opencontainers.image.title="admin-app" \
 	org.opencontainers.image.version="${VERSION}" \
 	org.opencontainers.image.source="https://github.com/a1i6ek/id"
 WORKDIR /app
-ENV NODE_ENV=production PORT=3000
+ENV NODE_ENV=production PORT=3001
+# Owned by root, run as node: the server cannot change its own code.
 COPY --from=build --chown=root:root /src/web/admin/package.json ./
 COPY --from=build --chown=root:root /src/web/admin/node_modules ./node_modules
 COPY --from=build --chown=root:root /src/web/admin/build ./build
-# The files belong to root and the server runs as node, so it can read its
-# code and change none of it.
 USER node
-EXPOSE 3000
+EXPOSE 3001
 CMD ["node", "build"]

@@ -104,10 +104,16 @@ func TestEachAppIsBuiltWithItsOwnAddress(t *testing.T) {
 		}
 	}
 
-	compose := read(t, "../../docker-compose.yml")
+	// docker-compose.yml fills the stack's ${...} from .env.prod: without it
+	// each app is built with an empty address.
+	if include := read(t, "../../docker-compose.yml"); !strings.Contains(include, "  - path: docker-compose.stack.yml\n    env_file: .env.prod\n") {
+		t.Error("docker-compose.yml does not include docker-compose.stack.yml with env_file .env.prod")
+	}
+
+	compose := read(t, "../../docker-compose.stack.yml")
 	for app, url := range map[string]string{"web/id": "ID_ISSUER", "web/admin": "ID_ADMIN_URL"} {
 		if !strings.Contains(compose, "dockerfile: "+app+"/Dockerfile\n      args: { VERSION: \"${VERSION:-dev}\", ORIGIN: \"${"+url+"}\" }") {
-			t.Errorf("docker-compose.yml does not build %s with ORIGIN ${%s}", app, url)
+			t.Errorf("docker-compose.stack.yml does not build %s with ORIGIN ${%s}", app, url)
 		}
 		if dockerfile := read(t, "../../"+app+"/Dockerfile"); !strings.Contains(dockerfile, `ORIGIN="${ORIGIN}" bun run build`) {
 			t.Errorf("%s/Dockerfile does not build the app with its ORIGIN", app)

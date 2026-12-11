@@ -25,15 +25,15 @@ func clearEnv(t *testing.T) {
 	t.Setenv(modeSetting, "")
 }
 
-// writeEnv puts a .env in a temporary directory and makes it the working
-// directory, because Load reads ./.env.
+// writeEnv puts a .env.local in a temporary directory and makes it the working
+// directory, because Load reads ./.env.local first.
 func writeEnv(t *testing.T, contents string) {
 	t.Helper()
 
 	clearEnv(t)
 
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, ".env"), []byte(contents), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".env.local"), []byte(contents), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Chdir(dir)
@@ -704,8 +704,8 @@ ID_SECRET_KEY=xFvEeWE5CSVXvWtMDuNo2yKZnyFGHndPbCkRtUnL5QQ=
 	}
 }
 
-// The environment wins over .env, as for every setting: docker-compose.yml
-// fixes MODE=prod whatever the file says.
+// The environment wins over .env, as for every setting: MODE=prod given to a
+// process overrides a file's dev.
 func TestTheEnvironmentDecidesTheMode(t *testing.T) {
 	writeEnv(t, `
 ID_DB_DSN=postgres://localhost/id

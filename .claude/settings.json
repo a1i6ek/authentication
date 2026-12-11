@@ -32,6 +32,8 @@
     ],
     "deny": [
       "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.prod)",
       "Read(./web/admin/.env)",
       "Read(./web/id/.env)",
       "Read(./deploy/.env)",
