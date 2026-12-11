@@ -35,7 +35,8 @@ internet ─▶ nginx (TLS) ─▶ 127.0.0.1:3000  id-app    ─┐
 - nginx, with certificates for two names: the sign-in pages (the issuer,
   such as `id.example.com`) and the panel (`admin.example.com`).
 - A firewall that lets in 22, 80 and 443 only:
-  `sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable`.
+  `sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable`
+  (behind Cloudflare, 80 and 443 from its ranges alone: below).
 
 ## The database
 
@@ -142,6 +143,58 @@ server {
 
 WhatsApp's webhook is `https://id.example.com/webhooks/whatsapp`; its verify
 token and app secret are on the admin panel's Phone page.
+
+An app opened at `127.0.0.1:3000` directly, past nginx, answers 500: no
+`X-Real-IP`. Test through the domain, or send one:
+`curl -H 'X-Real-IP: 192.0.2.1' http://127.0.0.1:3000/login`.
+
+## Behind Cloudflare
+
+Cloudflare's proxy in front of nginx needs four things, or every caller
+looks like a Cloudflare server (one shared rate limit, a wrong activity
+log) or sign-in breaks.
+
+**The caller's address.** nginx takes it from `CF-Connecting-IP`, believed
+only from Cloudflare's ranges; `X-Real-IP $remote_addr` then carries it on
+unchanged. Rerun now and then: the ranges change, rarely.
+
+```sh
+{ for ip in $(curl -fsS https://www.cloudflare.com/ips-v4) $(curl -fsS https://www.cloudflare.com/ips-v6); do
+    echo "set_real_ip_from $ip;"
+  done
+  echo "real_ip_header CF-Connecting-IP;"
+} | sudo tee /etc/nginx/conf.d/cloudflare-real-ip.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+**Only Cloudflare reaches nginx.** Otherwise the server's address skips it.
+In place of `ufw allow 80,443/tcp`:
+
+```sh
+for ip in $(curl -fsS https://www.cloudflare.com/ips-v4) $(curl -fsS https://www.cloudflare.com/ips-v6); do
+  sudo ufw allow proto tcp from "$ip" to any port 80,443
+done
+```
+
+Or turn on Authenticated Origin Pulls and have nginx require Cloudflare's
+client certificate.
+
+**TLS: Full (strict),** with a Cloudflare Origin CA certificate in nginx for
+both names. Never Flexible: Cloudflare would reach nginx over plain http
+while the apps are built for https.
+
+**Nothing that rewrites pages or challenges programs:**
+
+- Rocket Loader and Email Address Obfuscation off: they inject scripts the
+  pages' CSP refuses.
+- No bot challenge where a program calls: a WAF skip rule for `/oauth2/*`,
+  `/.well-known/*`, `/api/*` and `/webhooks/whatsapp`, or Bot Fight Mode off.
+- No Cache Everything rule: pages are `no-store`, which Cloudflare respects.
+
+Both names proxied (orange cloud). Universal SSL covers one level only, so
+name the panel `admin-id.example.com`, not `admin.id.example.com`.
+Cloudflare Access in front of the panel's name keeps its sign-in page to
+your team.
 
 ## Updating
 
