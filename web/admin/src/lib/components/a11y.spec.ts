@@ -60,6 +60,9 @@ import SwitchField from './ui/SwitchField.svelte';
 import TabList from './ui/TabList.svelte';
 import Textarea from './ui/Textarea.svelte';
 
+// axe walks a checkbox for every country: seconds here, several times that on CI.
+const everyCountry = 30_000;
+
 const text = (words: string) => createRawSnippet(() => ({ render: () => `<span>${words}</span>` }));
 
 const admin = {
@@ -429,7 +432,7 @@ describe('the panel is usable without seeing it', () => {
 	it('a spinner that says what it waits for', () =>
 		expectAccessible(Spinner, { label: 'Loading', size: 'lg' }));
 
-	it('the phone channels, one stored and one not', () =>
+	it('the phone channels, one stored and one not', { timeout: everyCountry }, () =>
 		expectAccessibleWithQueries(PhoneChannels, {
 			settings: {
 				phone: {
@@ -467,10 +470,12 @@ describe('the panel is usable without seeing it', () => {
 				position: 0,
 				updated_at: '2026-12-07T10:00:00Z'
 			}))
-		}));
+		})
+	);
 
-	it('the countries a number may be from', () =>
-		expectAccessible(CountryChecklist, { value: ['KG'] }));
+	it('the countries a number may be from', { timeout: everyCountry }, () =>
+		expectAccessible(CountryChecklist, { value: ['KG'] })
+	);
 
 	it('a phone number field', () =>
 		expectAccessible(PhoneField, { label: 'Phone', value: '+996555123456' }));
