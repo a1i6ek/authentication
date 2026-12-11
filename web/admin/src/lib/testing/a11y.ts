@@ -22,6 +22,18 @@ globalThis.ResizeObserver ??= class {
 	disconnect() {}
 };
 
+// axe runs one scan at a time. A test that times out leaves its scan going, and the next
+// would fail on that rather than on its own component, so each scan waits for the last.
+let lastScan: Promise<unknown> = Promise.resolve();
+
+function scan(target: HTMLElement): Promise<axe.AxeResults> {
+	const run = lastScan.then(() =>
+		axe.run(target, { rules: { 'color-contrast': { enabled: false } } })
+	);
+	lastScan = run.catch(() => {});
+	return run;
+}
+
 /**
  * Mounts a component in the test's document and fails on anything axe finds. Colour contrast
  * is left out: jsdom lays nothing out, so it cannot be measured here. A component sits in a
@@ -37,9 +49,7 @@ export async function expectAccessible<Props extends Record<string, unknown>>(
 	const mounted = mount(component, { target, props });
 
 	try {
-		const { violations } = await axe.run(target, {
-			rules: { 'color-contrast': { enabled: false } }
-		});
+		const { violations } = await scan(target);
 		const found = violations.map(
 			(violation) =>
 				`${violation.id}: ${violation.help} (${violation.nodes.map((node) => node.html).join(', ')})`
