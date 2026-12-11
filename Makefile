@@ -115,11 +115,8 @@ check-examples: ## Build and type-check examples/ (Go, Spring Boot, SvelteKit, E
 bench: ## Run the Go benchmarks
 	go test -run '^$$' -bench . -benchmem $(PKGS)
 
-# GO-2026-6909: crewjam/saml mishandles an assertion without its Issuer and
-# a NameID outside SAML's namespace, and no release fixes it. Both need the
-# provider's signature, and checkSAMLAssertions (internal/federation/sso_saml.go)
-# refuses them before the library parses. Drop it when a release does.
-VULN_IGNORE := GO-2026-6909
+# Advisories to ignore, each with its reason; none now.
+VULN_IGNORE :=
 
 vuln: ## Report known vulnerabilities the Go code calls; fails on any not in VULN_IGNORE
 	@VULN_IGNORE="$(VULN_IGNORE)" scripts/vuln.sh $(PKGS)
