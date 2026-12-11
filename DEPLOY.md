@@ -55,11 +55,21 @@ CREATE DATABASE id OWNER id;
 ID_DB_MIGRATE_DSN=postgres://id:…@host.docker.internal:5432/id?sslmode=disable
 ID_DB_DSN=postgres://id_app:…@host.docker.internal:5432/id?sslmode=disable
 ID_REDIS_HOST=host.docker.internal
+ID_REDIS_USERNAME=id
+ID_REDIS_PASSWORD=…
 ```
 
-Use hex passwords: a `/` or `+` makes the URL unparseable. Give Redis a
-password (`requirepass`) and set `ID_REDIS_PASSWORD`; leave
-`ID_REDIS_HOST` empty to run without it.
+Use hex passwords: a `/` or `+` makes the URL unparseable. Give the server a
+Redis user of its own, held to its prefix and kept from `FLUSHALL`, `KEYS`
+and the like, in `redis.conf`:
+
+```text
+user default off
+user id on >… ~id:* &* +@all -@dangerous
+```
+
+`~id:*` is `ID_REDIS_PREFIX`'s default: change both together. With only
+`requirepass`, set the password and leave `ID_REDIS_USERNAME` empty. Leave `ID_REDIS_HOST` empty to run without Redis.
 
 The containers come from 172.30.0.0/24, so Postgres and Redis have to listen
 beyond loopback, and the firewall lets in that network alone:
@@ -93,15 +103,15 @@ on a server (the default when unset). The server refuses `MODE=dev` unless
 every address is on the machine itself.
 `.env.example` lists each one with its default. On a server set at least:
 
-| Setting                                 | To                                                                                             |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `ID_ISSUER`                             | `https://id.example.com`                                                                       |
-| `ID_ADMIN_URL`                          | `https://admin.example.com`                                                                    |
-| `ID_SECRET_KEY`                         | `openssl rand -base64 32` — back it up, keep it forever                                        |
-| `ID_DB_DSN`, `ID_DB_MIGRATE_DSN`        | as above                                                                                       |
-| `ID_REDIS_HOST`, `ID_REDIS_PASSWORD`    | your Redis, or an empty host for none                                                          |
-| `ID_ADMIN_MFA`                          | `required`                                                                                     |
-| `ID_ORGANIZATION_*`, `ID_SMTP_*`, phone | your company, mail server and phone channels; the admin panel takes over each once saved there |
+| Setting                                   | To                                                                                             |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `ID_ISSUER`                               | `https://id.example.com`                                                                       |
+| `ID_ADMIN_URL`                            | `https://admin.example.com`                                                                    |
+| `ID_SECRET_KEY`                           | `openssl rand -base64 32` — back it up, keep it forever                                        |
+| `ID_DB_DSN`, `ID_DB_MIGRATE_DSN`          | as above                                                                                       |
+| `ID_REDIS_HOST`, `_USERNAME`, `_PASSWORD` | your Redis and the server's user in it, as above, or an empty host for none                    |
+| `ID_ADMIN_MFA`                            | `required`                                                                                     |
+| `ID_ORGANIZATION_*`, `ID_SMTP_*`, phone   | your company, mail server and phone channels; the admin panel takes over each once saved there |
 
 `ID_SECRET_KEY` unlocks the signing keys and every sealed secret: without
 it every token and session is lost. The addresses are built into the apps,

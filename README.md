@@ -166,7 +166,7 @@ this machine. The essentials:
 | `ID_DB_DSN`          | PostgreSQL                                                       |
 | `ID_ISSUER`          | The id app's public URL, the issuer                              |
 | `ID_ADMIN_URL`       | The admin panel's public URL                                     |
-| `ID_REDIS_HOST`      | Redis; empty runs without (`ID_REDIS_TLS` for managed ones)      |
+| `ID_REDIS_HOST`      | Redis; empty runs without (`_USERNAME`, `_PASSWORD`, `_TLS`)     |
 | `ID_METRICS_ADDR`    | Prometheus's `/metrics`, on a listener of its own; empty is off  |
 | `ID_TRUSTED_PROXIES` | The apps' servers, the only callers trusted to say who calls     |
 | `ID_PASSKEY_RP_ID`   | The domain passkeys belong to; set it once, before the first one |

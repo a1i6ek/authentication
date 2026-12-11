@@ -41,8 +41,15 @@ func liveRedis(t *testing.T) *Redis {
 	_, _ = rand.Read(suffix)
 	prefix := brand.Slug + "_test_" + hex.EncodeToString(suffix) + ":"
 
-	r, err := Open(context.Background(), config.Redis{Host: host, Port: port, CacheDB: 14, SessionDB: 15, Prefix: prefix},
-		slog.New(slog.NewTextHandler(io.Discard, nil)))
+	r, err := Open(context.Background(), config.Redis{
+		Host:      host,
+		Port:      port,
+		CacheDB:   14,
+		SessionDB: 15,
+		Username:  os.Getenv("ID_REDIS_USERNAME"),
+		Password:  os.Getenv("ID_REDIS_PASSWORD"),
+		Prefix:    prefix,
+	}, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +60,11 @@ func liveRedis(t *testing.T) *Redis {
 			if err := c.Flush(ctx); err != nil {
 				t.Error(err)
 			}
-			if left, _ := c.client.Keys(ctx, prefix+"*").Result(); len(left) > 0 {
+			left, err := c.KeyNames(ctx, "")
+			if err != nil {
+				t.Error(err)
+			}
+			if len(left) > 0 {
 				t.Errorf("Flush left %v in the %s database", left, c.name)
 			}
 		}
