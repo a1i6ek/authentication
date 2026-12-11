@@ -103,7 +103,7 @@ sequenceDiagram
 
 ## Quick start
 
-Needs Go 1.27.4+, PostgreSQL 14+, [Bun](https://bun.sh), Node.js 24+ and,
+Needs Go 1.27.5+, PostgreSQL 14+, [Bun](https://bun.sh), Node.js 24+ and,
 optionally, Redis 6.2+.
 
 ```sh

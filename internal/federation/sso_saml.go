@@ -336,12 +336,10 @@ func checkSAMLAlgorithms(raw []byte) error {
 
 const samlAssertionNamespace = "urn:oasis:names:tc:SAML:2.0:assertion"
 
-// checkSAMLAssertions refuses what crewjam/saml v0.5.1 mishandles once a
-// signature has passed (GO-2026-6909, fixed in no version): an assertion
-// without its Issuer, which it dereferences without looking, and a NameID
-// in any namespace but SAML's, which it reads as the subject's. Both need
-// the provider's signature; neither reaches the library. Drop this when a
-// release fixes them (the Makefile's VULN_IGNORE names the advisory).
+// checkSAMLAssertions refuses, before the library parses, an assertion
+// without its Issuer and a NameID in any namespace but SAML's: what
+// crewjam/saml mishandled before v0.5.2 (GO-2026-6909), kept as a second
+// line of defence.
 func checkSAMLAssertions(raw []byte) error {
 	document := etree.NewDocument()
 	if err := document.ReadFromBytes(raw); err != nil {
