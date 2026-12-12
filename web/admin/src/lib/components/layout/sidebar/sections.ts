@@ -127,6 +127,12 @@ export const groups: SidebarGroup[] = [
 				label: 'Admin roles',
 				icon: 'ri-shield-keyhole-line',
 				allowed: (admin) => admin.is_super_admin
+			},
+			{
+				route: '/(panel)/admin-permissions',
+				label: 'Permissions',
+				icon: 'ri-key-2-line',
+				allowed: (admin) => admin.is_super_admin
 			}
 		]
 	},
