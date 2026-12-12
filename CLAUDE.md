@@ -30,7 +30,6 @@ nowhere (`DEPLOY.md`).
 | Format              | `make fmt` (`lint` only reports)                                          |
 | Live tests          | `make test-integration` (every `TestLive…`, throwaway databases)          |
 | Everything, locally | `make ci` (`check`, `test-integration`, `docker-config`, `vuln`, `audit`) |
-| The example apps    | `make check-examples` (builds and type-checks `examples/`)                |
 | Migrations          | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset`       |
 | Production          | `make docker-up` (`docker-compose.yml`, `.env.prod`): `DEPLOY.md`         |
 
@@ -62,9 +61,6 @@ internal/             layered, each importing only what is left of it
                         validation.go; New(deps Deps)
   app/                  builds everything and runs it; apptest for tests
 tests/integration/    the whole server over HTTP (TestLive…)
-examples/             Go, Spring Boot, SvelteKit, Flutter and Expo apps
-                      signing in and taking tokens; each its own project,
-                      outside `make check` (`make check-examples`)
 i18n/                 the text that ships: id/ (sign-in, en/ru/ky), admin/ (problems, en)
 web/<app>/            an independent SvelteKit app each; nothing shared
 web/docs/             the API docs: src/content/{en,ru}/<slug>.md, rendered

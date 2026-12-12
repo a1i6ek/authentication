@@ -22,7 +22,7 @@ COMPOSE := docker compose
 each-app = for app in $(APPS); do echo "==> web/$$app"; (cd web/$$app && $(1)) || exit 1; done
 
 .PHONY: help setup deps tidy dev start run build build-api build-web \
-	fmt lint lint-go lint-web test test-go test-web test-integration bench vuln audit check check-examples ci \
+	fmt lint lint-go lint-web test test-go test-web test-integration bench vuln audit check ci \
 	migrate-up migrate-down migrate-status migrate-new db-create db-reset db-psql \
 	docker-up db-backup docker-down docker-logs docker-build docker-ps docker-config \
 	clean
@@ -97,20 +97,6 @@ test-integration: ## Run the TestLive… tests against Postgres and Redis (throw
 		ID_TEST_DB_DSN="$$dsn" \
 		ID_TEST_REDIS="$${ID_TEST_REDIS:-$${ID_REDIS_HOST:+$$ID_REDIS_HOST:$${ID_REDIS_PORT:-6379}}}" \
 		go test -count=1 -parallel 8 -run Live ./internal/... ./tests/...
-
-check-examples: ## Build and type-check examples/ (Go, Spring Boot, SvelteKit, Expo, Flutter); downloads their dependencies
-	@echo "==> examples/go-app"
-	@cd examples/go-app && test -z "$$(gofmt -l .)" && go vet ./... && go build -o /dev/null .
-	@echo "==> examples/spring-app"
-	@cd examples/spring-app && ./mvnw -q -B compile
-	@echo "==> examples/sveltekit-app"
-	@cd examples/sveltekit-app && npm ci --silent && npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json --threshold warning
-	@echo "==> examples/expo-app"
-	@cd examples/expo-app && npm ci --silent && npx tsc --noEmit
-	@echo "==> examples/flutter_app"
-	@if command -v flutter >/dev/null; then cd examples/flutter_app && flutter pub get >/dev/null && flutter analyze lib; \
-		else echo "    skipped: flutter is not installed"; fi
-	@bash -n examples/register.sh && bash -n examples/check.sh
 
 bench: ## Run the Go benchmarks
 	go test -run '^$$' -bench . -benchmem $(PKGS)

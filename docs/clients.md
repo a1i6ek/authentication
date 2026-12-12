@@ -42,12 +42,6 @@ registered: its issuer, client ID, redirect URI, scopes and the API it
 calls. A secret is never in it; the code reads `CLIENT_SECRET` from the
 environment.
 
-`examples/` has the web guides for Go, Spring Boot and SvelteKit filled out
-into whole apps, each signing people in and serving an API that takes this
-server's tokens, and Flutter and Expo mobile apps that sign in through the
-system browser and call those APIs, with a script that registers them all
-and one that checks the APIs (`examples/README.md`).
-
 | Kind                    | Languages                                                                              | Where                      |
 | ----------------------- | -------------------------------------------------------------------------------------- | -------------------------- |
 | Web (`web`)             | Spring Boot, Go, Python, JavaScript, SvelteKit                                         | The application's Connect  |
