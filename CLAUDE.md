@@ -159,10 +159,19 @@ every new case.
   WhatsApp's webhook (`phonehook`, `/webhooks/whatsapp`) takes a post only
   signed with the app secret (sealed), answers Meta's check only with the
   verify token (`phone.WebhookVerifyToken`), and keeps no number.
-- **Email is optional:** an account has an address, a number, or both
-  (`chk_users_contact`). Name it with `Identifier()`, ask `ContactProved()`
-  for a proved way in, and send mail only where `Email != ""`. A password
-  goes only with an address.
+- **Email is optional:** an account has an address, a number, or both;
+  or neither, when a social provider made it without proving either
+  (`SignsInOnlyThroughProviders`), and then its connections are its only
+  ways in: the last one is never removed (`store.ErrOnlyWayIn`). Name it
+  with `Identifier()`, ask `ContactProved()` for a proved way in, and send
+  mail only where `Email != ""`. A password goes only with an address.
+- **Social sign-in** keeps on a new account only the address and number
+  the provider proved (`email_verified`, `phone_number_verified`, or the
+  kind's `PhoneProved`); one it did not prove is never stored and never
+  links. An existing account is linked only where the provider allows
+  it (`link_verified_emails`, `link_verified_phones`) and the account
+  proved the same address or number; a match that cannot be linked is
+  refused, never made a second account.
 - **Usernames** are shown, never signed in with. Every account has one
   (`chk_users_username`): `store.CreateUser` makes it from the address
   (`model.UsernameBase`), with random digits where taken; sent as
@@ -242,9 +251,10 @@ every new case.
   table is `CONCURRENTLY` via `addOutsideTransaction`. The drift test
   (`TestLiveTheMigrationsMakeWhatTheModelsDescribe`) holds models and
   migrations together. Unreleased changes were folded into the setup
-  (ADRs 0021–0023) and goose records versions in `schema_migrations`: a
-  database with `goose_db_version`, a version not here, or a version 1
-  without `login_codes.email` is refused (`ErrSquashedHistory`);
+  (ADRs 0021–0023, 0025) and goose records versions in `schema_migrations`:
+  a database with `goose_db_version`, a version not here, or a version 1
+  without `social_providers.link_verified_phones` is refused
+  (`ErrSquashedHistory`);
   `make db-reset` rebuilds one. `/migration` walks through it.
 - **A metric:** a package-level vector in `internal/metrics`, labelled only
   with bounded values (a route's pattern, an action, a grant type known

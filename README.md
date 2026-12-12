@@ -31,8 +31,10 @@ hosted sign-in pages and an admin panel.
   phone numbers (a code by Telegram or WhatsApp, the person's pick, from
   the countries the panel allows; accounts may have a number and no
   address), a username made from the address (shown, never signed in
-  with), passkeys, social providers (Google, Apple, Yandex, VK, any OIDC)
-  and enterprise SSO (OIDC, SAML 2.0).
+  with), passkeys, social providers (Google, Apple, Yandex, VK, Telegram,
+  any OIDC; an account keeps the address and number its provider proved,
+  or signs in through the provider alone with neither) and enterprise SSO
+  (OIDC, SAML 2.0).
 - **Two-step verification:** authenticator apps and passkeys, optional or
   required per flow.
 - **Administration:** applications, APIs and scopes, users and roles, an

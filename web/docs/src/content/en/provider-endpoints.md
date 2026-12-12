@@ -94,17 +94,17 @@ RP-initiated logout (also `POST /oauth2/logout`): `id_token_hint`, `post_logout_
 
 Steps of a sign-in, which the sign-in pages link to. Your application does not call them.
 
-| Endpoint                             | What                                                                         |
-| ------------------------------------ | ---------------------------------------------------------------------------- |
-| `GET /oauth2/social/:slug/start`     | Sends the browser to a social provider (Google, Apple, Yandex, VK, any OIDC) |
-| `GET /oauth2/social/:slug/callback`  | Where the provider sends the browser back                                    |
-| `POST /oauth2/social/:slug/callback` | The same, for providers that post their answer (Apple)                       |
-| `GET /oauth2/sso/:slug/start`        | Sends the browser to an organisation's identity provider (OIDC or SAML)      |
-| `GET /oauth2/sso/:slug/callback`     | An OIDC identity provider's return                                           |
-| `POST /oauth2/sso/:slug/acs`         | A SAML identity provider's posted assertion (HTTP-POST binding)              |
-| `GET /oauth2/sso/:slug/acs`          | The browser's return after the posted assertion, where it is checked         |
-| `GET /oauth2/sso/:slug/metadata`     | This server's SAML service provider metadata, for the identity provider      |
-| `GET /oauth2/sso/:slug/jwks`         | The keys this server signs its requests to that provider with                |
+| Endpoint                             | What                                                                                   |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| `GET /oauth2/social/:slug/start`     | Sends the browser to a social provider (Google, Apple, Yandex, VK, Telegram, any OIDC) |
+| `GET /oauth2/social/:slug/callback`  | Where the provider sends the browser back                                              |
+| `POST /oauth2/social/:slug/callback` | The same, for providers that post their answer (Apple)                                 |
+| `GET /oauth2/sso/:slug/start`        | Sends the browser to an organisation's identity provider (OIDC or SAML)                |
+| `GET /oauth2/sso/:slug/callback`     | An OIDC identity provider's return                                                     |
+| `POST /oauth2/sso/:slug/acs`         | A SAML identity provider's posted assertion (HTTP-POST binding)                        |
+| `GET /oauth2/sso/:slug/acs`          | The browser's return after the posted assertion, where it is checked                   |
+| `GET /oauth2/sso/:slug/metadata`     | This server's SAML service provider metadata, for the identity provider                |
+| `GET /oauth2/sso/:slug/jwks`         | The keys this server signs its requests to that provider with                          |
 
 ## Webhooks
 

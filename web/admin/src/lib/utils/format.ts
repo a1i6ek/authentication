@@ -102,6 +102,12 @@ export function initials(name: string): string {
 	return letters.toUpperCase();
 }
 
+/** What an account is known by: its address, else its number, else, for
+ *  one that signs in only through a social provider, its @username. */
+export function identifierOf(user: { email: string; phone: string; username: string }): string {
+	return user.email || user.phone || `@${user.username}`;
+}
+
 /** What an administrator types to confirm deleting what is chosen: its name
  *  when there is one, how many there are when there are several. */
 export function typedConfirmation(names: string[], noun: string, verb = 'delete'): string {

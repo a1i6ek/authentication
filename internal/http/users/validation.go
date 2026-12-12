@@ -26,6 +26,7 @@ var (
 	temporaryNeedsPassword = respond.Define(http.StatusBadRequest, "user_password_temporary_without_password", respond.Admin)
 	fieldValueTaken        = respond.Define(http.StatusConflict, "user_field_value_taken", respond.Admin)
 	contactRequired        = respond.Define(http.StatusBadRequest, "user_contact_required", respond.Admin)
+	onlyWayIn              = respond.Define(http.StatusConflict, "user_social_account_only_way_in", respond.Admin)
 	phoneInvalid           = respond.Define(http.StatusBadRequest, "user_phone_invalid", respond.Admin)
 	phoneTaken             = respond.Define(http.StatusConflict, "user_phone_taken", respond.Admin)
 	passwordNeedsEmail     = respond.Define(http.StatusBadRequest, "user_password_needs_email", respond.Admin)
@@ -59,9 +60,11 @@ func (r *userRequest) validate(creating bool) error {
 	}
 
 	// An account without an address signs in by a code sent to its number;
-	// a password is only ever typed beside an address.
+	// a password is only ever typed beside an address. One with neither
+	// signs in through a social provider, which a new one cannot have yet
+	// (build checks an existing one's).
 	switch {
-	case r.Email == "" && r.Phone == "":
+	case r.Email == "" && r.Phone == "" && creating:
 		return contactRequired.With()
 	case r.Email == "" && r.Password != "":
 		return passwordNeedsEmail.With()

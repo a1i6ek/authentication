@@ -83,8 +83,10 @@ func TestPhoneSettingsOfferOnlyChannelsThatCanSend(t *testing.T) {
 	}
 }
 
-// An account is known by its address, else its number, and its way in is
-// proved by whichever of those it signs in with: an address when it has one.
+// An account is known by its address, else its number, else its username,
+// and its way in is proved by whichever of those it signs in with: an
+// address when it has one. One with neither signs in only through a social
+// provider, which proves who it is each time.
 func TestAnAccountWithoutAnAddressIsKnownAndProvedByItsNumber(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -97,6 +99,7 @@ func TestAnAccountWithoutAnAddressIsKnownAndProvedByItsNumber(t *testing.T) {
 		{"an unproved address beside a proved number", User{Email: "ada@example.com", Phone: "+996555123456", IsPhoneVerified: true}, "ada@example.com", false},
 		{"a number, proved", User{Phone: "+996555123456", IsPhoneVerified: true}, "+996555123456", true},
 		{"a number, unproved", User{Phone: "+996555123456"}, "+996555123456", false},
+		{"neither, signing in through a provider", User{Username: "user4821"}, "@user4821", true},
 	}
 
 	for _, tt := range tests {
@@ -109,6 +112,9 @@ func TestAnAccountWithoutAnAddressIsKnownAndProvedByItsNumber(t *testing.T) {
 			}
 			if got := tt.user.ContactProved(); got != tt.proved {
 				t.Errorf("ContactProved() = %v, want %v", got, tt.proved)
+			}
+			if got, want := tt.user.SignsInOnlyThroughProviders(), tt.user.Email == "" && tt.user.Phone == ""; got != want {
+				t.Errorf("SignsInOnlyThroughProviders() = %v, want %v", got, want)
 			}
 		})
 	}
@@ -131,6 +137,13 @@ func TestIDClaimsForAddressesAndNumbers(t *testing.T) {
 			granted: []string{ScopeOpenID, ScopePhone, ScopeEmail},
 			has:     []string{"phone_number", "phone_number_verified"},
 			hasNot:  []string{"email", "email_verified"},
+		},
+		{
+			name:    "neither, made by a social provider",
+			user:    User{Username: "user4821", FirstName: "Ada"},
+			granted: []string{ScopeOpenID, ScopeProfile, ScopePhone, ScopeEmail},
+			has:     []string{"name", "preferred_username"},
+			hasNot:  []string{"email", "email_verified", "phone_number", "phone_number_verified"},
 		},
 		{
 			name:    "a number, not asked for",

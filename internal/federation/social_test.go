@@ -240,3 +240,87 @@ func TestAccountLandingStaysOnTheAccountApp(t *testing.T) {
 		})
 	}
 }
+
+// What each kind of provider sends is read into who the person is, with an
+// address or a number trusted only where the provider proved it.
+func TestReadIdentityTrustsOnlyWhatTheProviderProved(t *testing.T) {
+	spec := func(kind model.SocialKind) model.SocialSpec {
+		found, ok := model.SocialSpecFor(kind)
+		if !ok {
+			t.Fatalf("no spec for %s", kind)
+		}
+		return found
+	}
+
+	tests := []struct {
+		name        string
+		kind        model.SocialKind
+		claims      map[string]any
+		tokenAnswer map[string]any
+		want        socialIdentity
+	}{
+		{
+			name: "Google, with a verified address",
+			kind: model.SocialGoogle,
+			claims: map[string]any{
+				"sub": "g-1", "email": "Ada@Example.com", "email_verified": true,
+				"given_name": "Ada", "family_name": "Lovelace",
+			},
+			want: socialIdentity{Subject: "g-1", Email: "ada@example.com", EmailVerified: true, FirstName: "Ada", LastName: "Lovelace"},
+		},
+		{
+			name:   "Apple, which says so in a string",
+			kind:   model.SocialApple,
+			claims: map[string]any{"sub": "a-1", "email": "x@privaterelay.appleid.com", "email_verified": "true"},
+			want:   socialIdentity{Subject: "a-1", Email: "x@privaterelay.appleid.com", EmailVerified: true},
+		},
+		{
+			name: "Telegram, a number without its plus",
+			kind: model.SocialTelegram,
+			claims: map[string]any{
+				"sub": "123412341234", "name": "Ada Lovelace", "phone_number": "996555123456",
+			},
+			want: socialIdentity{Subject: "123412341234", Phone: "+996555123456", PhoneVerified: true, FirstName: "Ada", LastName: "Lovelace"},
+		},
+		{
+			name:   "Telegram, without the phone scope",
+			kind:   model.SocialTelegram,
+			claims: map[string]any{"sub": "5", "given_name": "Ada"},
+			want:   socialIdentity{Subject: "5", FirstName: "Ada"},
+		},
+		{
+			name: "VK, an address in the token answer it never says it proved",
+			kind: model.SocialVK,
+			claims: map[string]any{"response": []any{map[string]any{
+				"id": json.Number("9007199254740993"), "first_name": "Ada", "last_name": "Lovelace",
+			}}},
+			tokenAnswer: map[string]any{"email": "ada@example.com"},
+			want:        socialIdentity{Subject: "9007199254740993", Email: "ada@example.com", FirstName: "Ada", LastName: "Lovelace"},
+		},
+		{
+			name: "any OIDC provider, a number it says is unproved",
+			kind: model.SocialOIDC,
+			claims: map[string]any{
+				"sub": "o-1", "phone_number": "+996 555 123 456", "phone_number_verified": false,
+			},
+			want: socialIdentity{Subject: "o-1", Phone: "+996555123456"},
+		},
+		{
+			name: "any OIDC provider, something that is not a number",
+			kind: model.SocialOIDC,
+			claims: map[string]any{
+				"sub": "o-2", "phone_number": "call me", "phone_number_verified": true,
+				"email_verified": true,
+			},
+			want: socialIdentity{Subject: "o-2"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := readIdentity(spec(tt.kind), tt.claims, tt.tokenAnswer); *got != tt.want {
+				t.Errorf("readIdentity() = %+v, want %+v", *got, tt.want)
+			}
+		})
+	}
+}

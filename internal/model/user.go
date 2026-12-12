@@ -10,14 +10,16 @@ import (
 type User struct {
 	Base
 
-	// Email and Phone are the ways the account signs in; it has one or both.
-	// Each is unique among the accounts that have one.
+	// Email and Phone are the ways the account signs in. Each is unique among
+	// the accounts that have one. An account made by a social provider that
+	// proved neither has none, and signs in through that provider alone
+	// (SignsInOnlyThroughProviders).
 	Email           string `gorm:"uniqueIndex:idx_users_email,where:email <> '';size:255;not null;default:'';check:chk_users_email_lower,email = lower(email)" json:"email"`
 	IsEmailVerified bool   `gorm:"not null;default:false" json:"is_email_verified"`
 	// Phone is in E.164 form (NormalizePhone), "" for none. A code sent to
 	// it by Telegram or WhatsApp signs the account in.
 	Phone           string `gorm:"uniqueIndex:idx_users_phone,where:phone <> '';size:20;not null;default:'';check:chk_users_phone_e164,phone = '' OR phone ~ '^\\+[1-9][0-9]{6,14}$'" json:"phone"`
-	IsPhoneVerified bool   `gorm:"not null;default:false;check:chk_users_contact,email <> '' OR phone <> ''" json:"is_phone_verified"`
+	IsPhoneVerified bool   `gorm:"not null;default:false" json:"is_phone_verified"`
 	// Username is a unique handle, shown and never signed in with. Every
 	// account has one: store.CreateUser makes it from the address
 	// (UsernameBase) where none is given.
@@ -77,22 +79,42 @@ func (u *User) BeforeSave(*gorm.DB) error {
 }
 
 // Identifier is what the account is known by in the activity log and on
-// the panel: its address, or its number when it has none.
+// the panel: its address, its number when it has none, or its @username
+// when it has neither.
 func (u User) Identifier() string {
-	if u.Email != "" {
+	switch {
+	case u.Email != "":
 		return u.Email
+	case u.Phone != "":
+		return u.Phone
+	case u.Username != "":
+		return "@" + u.Username
+	default:
+		return u.ID.String()
 	}
-	return u.Phone
+}
+
+// SignsInOnlyThroughProviders says the account has neither an address nor a
+// number: it was made by a social provider that proved neither, and its
+// connections to providers are its only ways in.
+func (u User) SignsInOnlyThroughProviders() bool {
+	return u.Email == "" && u.Phone == ""
 }
 
 // ContactProved says the account's way in has been proved by its owner: its
-// address when it has one, otherwise its number. A login flow that requires a
-// verified address is met only then.
+// address when it has one, otherwise its number. An account with neither
+// has nothing anybody else could have typed for it: the provider it signs in
+// through proves who it is each time. A login flow that requires a verified
+// address is met only then.
 func (u User) ContactProved() bool {
-	if u.Email != "" {
+	switch {
+	case u.Email != "":
 		return u.IsEmailVerified
+	case u.Phone != "":
+		return u.IsPhoneVerified
+	default:
+		return true
 	}
-	return u.Phone != "" && u.IsPhoneVerified
 }
 
 func (u *User) AfterFind(*gorm.DB) error {

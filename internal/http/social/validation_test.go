@@ -78,7 +78,7 @@ func TestProviderRequestApplyToCreating(t *testing.T) {
 			request: providerRequest{
 				Kind: "myspace", Name: new("MySpace"), ClientID: new("id"), ClientSecret: new("s"),
 			},
-			want: "The kind must be one of: google, apple, yandex, vk, oidc.",
+			want: "The kind must be one of: google, apple, yandex, vk, telegram, oidc.",
 		},
 		{
 			name:    "no name for the button",

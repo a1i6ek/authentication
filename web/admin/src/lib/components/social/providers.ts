@@ -8,6 +8,7 @@ const marks: Record<SocialKind, IconName> = {
 	apple: 'ri-apple-fill',
 	yandex: 'ri-key-2-line',
 	vk: 'ri-vk-fill',
+	telegram: 'ri-telegram-fill',
 	oidc: 'ri-shield-keyhole-line'
 };
 

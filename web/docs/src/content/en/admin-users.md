@@ -10,18 +10,18 @@ On `https://admin.example.com/api/v1/admin`. Every endpoint here takes an admini
 
 ## Users
 
-| Endpoint                                                   | Permission    | What                                                                              |
-| ---------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------- |
-| `GET /api/v1/admin/users`                                  | `users.read`  | A page of users: `search`, `verified`, `role`, `limit` (≤ 200), `offset`          |
-| `POST /api/v1/admin/users`                                 | `users.write` | Creates a user ([fields](/en/registration#creating-a-user)); `201 {"user"}`       |
-| `GET /api/v1/admin/users/:id`                              | `users.read`  | One user, with social accounts and whether they have a password and two-step      |
-| `PATCH /api/v1/admin/users/:id`                            | `users.write` | Changes what the body names; an empty `password` keeps theirs                     |
-| `DELETE /api/v1/admin/users/:id`                           | `users.write` | Deletes the user, ending everything they had                                      |
-| `PUT /api/v1/admin/users/:id/block`                        | `users.write` | Blocks: ends sessions, tokens, devices, links, codes and waiting sign-ins at once |
-| `DELETE /api/v1/admin/users/:id/block`                     | `users.write` | Unblocks, ending the same again                                                   |
-| `DELETE /api/v1/admin/users/:id/sessions`                  | `users.write` | Signs the user out everywhere                                                     |
-| `DELETE /api/v1/admin/users/:id/two-step`                  | `users.write` | Removes their second factors, so they set them up again                           |
-| `DELETE /api/v1/admin/users/:id/social-accounts/:identity` | `users.write` | Disconnects a social account from them                                            |
+| Endpoint                                                   | Permission    | What                                                                                                                                                        |
+| ---------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/admin/users`                                  | `users.read`  | A page of users: `search`, `verified`, `role`, `limit` (≤ 200), `offset`                                                                                    |
+| `POST /api/v1/admin/users`                                 | `users.write` | Creates a user ([fields](/en/registration#creating-a-user)); `201 {"user"}`                                                                                 |
+| `GET /api/v1/admin/users/:id`                              | `users.read`  | One user, with social accounts and whether they have a password and two-step                                                                                |
+| `PATCH /api/v1/admin/users/:id`                            | `users.write` | Changes what the body names; an empty `password` keeps theirs                                                                                               |
+| `DELETE /api/v1/admin/users/:id`                           | `users.write` | Deletes the user, ending everything they had                                                                                                                |
+| `PUT /api/v1/admin/users/:id/block`                        | `users.write` | Blocks: ends sessions, tokens, devices, links, codes and waiting sign-ins at once                                                                           |
+| `DELETE /api/v1/admin/users/:id/block`                     | `users.write` | Unblocks, ending the same again                                                                                                                             |
+| `DELETE /api/v1/admin/users/:id/sessions`                  | `users.write` | Signs the user out everywhere                                                                                                                               |
+| `DELETE /api/v1/admin/users/:id/two-step`                  | `users.write` | Removes their second factors, so they set them up again                                                                                                     |
+| `DELETE /api/v1/admin/users/:id/social-accounts/:identity` | `users.write` | Disconnects a social account from them; `409 user_social_account_only_way_in` when it is the only way in of an account with neither an address nor a number |
 
 A user as the API answers it:
 

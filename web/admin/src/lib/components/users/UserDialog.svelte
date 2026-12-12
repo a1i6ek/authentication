@@ -25,6 +25,7 @@
 	import { keys, roleMappingsOptions } from '#lib/query/index.js';
 	import RoleMappings from '#lib/components/roles/RoleMappings.svelte';
 	import { submit } from '#lib/forms.js';
+	import { identifierOf } from '#lib/utils/format.js';
 	import { additional } from './fields';
 	import { UserForm } from './form.svelte';
 	import UserBlock from './UserBlock.svelte';
@@ -137,9 +138,9 @@
 <FullscreenDialog
 	bind:open
 	title={current
-		? `${current.first_name} ${current.last_name}`.trim() || current.email || current.phone
+		? `${current.first_name} ${current.last_name}`.trim() || identifierOf(current)
 		: 'New user'}
-	meta={current?.email || current?.phone}
+	meta={current ? identifierOf(current) : undefined}
 	action={current ? '/actions/users?/update' : '/actions/users?/create'}
 	onsubmit={save}
 >

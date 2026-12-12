@@ -94,17 +94,17 @@ Claims человека для access token с `openid` (также `POST /oauth
 
 Шаги входа, на которые ссылаются страницы входа. Ваше приложение их не вызывает.
 
-| Endpoint                             | Что                                                                                 |
-| ------------------------------------ | ----------------------------------------------------------------------------------- |
-| `GET /oauth2/social/:slug/start`     | Отправляет браузер к социальному провайдеру (Google, Apple, Yandex, VK, любой OIDC) |
-| `GET /oauth2/social/:slug/callback`  | Куда провайдер возвращает браузер                                                   |
-| `POST /oauth2/social/:slug/callback` | То же для провайдеров, отправляющих ответ формой (Apple)                            |
-| `GET /oauth2/sso/:slug/start`        | Отправляет браузер к провайдеру удостоверений организации (OIDC или SAML)           |
-| `GET /oauth2/sso/:slug/callback`     | Возврат от провайдера OIDC                                                          |
-| `POST /oauth2/sso/:slug/acs`         | Assertion, отправленный провайдером SAML (привязка HTTP-POST)                       |
-| `GET /oauth2/sso/:slug/acs`          | Возврат браузера после отправки assertion, где он и проверяется                     |
-| `GET /oauth2/sso/:slug/metadata`     | Метаданные SAML service provider этого сервера, для провайдера удостоверений        |
-| `GET /oauth2/sso/:slug/jwks`         | Ключи, которыми этот сервер подписывает запросы к этому провайдеру                  |
+| Endpoint                             | Что                                                                                           |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `GET /oauth2/social/:slug/start`     | Отправляет браузер к социальному провайдеру (Google, Apple, Yandex, VK, Telegram, любой OIDC) |
+| `GET /oauth2/social/:slug/callback`  | Куда провайдер возвращает браузер                                                             |
+| `POST /oauth2/social/:slug/callback` | То же для провайдеров, отправляющих ответ формой (Apple)                                      |
+| `GET /oauth2/sso/:slug/start`        | Отправляет браузер к провайдеру удостоверений организации (OIDC или SAML)                     |
+| `GET /oauth2/sso/:slug/callback`     | Возврат от провайдера OIDC                                                                    |
+| `POST /oauth2/sso/:slug/acs`         | Assertion, отправленный провайдером SAML (привязка HTTP-POST)                                 |
+| `GET /oauth2/sso/:slug/acs`          | Возврат браузера после отправки assertion, где он и проверяется                               |
+| `GET /oauth2/sso/:slug/metadata`     | Метаданные SAML service provider этого сервера, для провайдера удостоверений                  |
+| `GET /oauth2/sso/:slug/jwks`         | Ключи, которыми этот сервер подписывает запросы к этому провайдеру                            |
 
 ## Webhooks
 

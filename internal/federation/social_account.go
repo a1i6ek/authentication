@@ -3,7 +3,6 @@ package federation
 import (
 	"context"
 	"errors"
-	"strings"
 	"time"
 
 	"github.com/a1i6ek/id/internal/authreq"
@@ -13,8 +12,9 @@ import (
 )
 
 // The account a social sign-in lands on: the one already linked to the
-// identity, one with the same verified address, or a new one where the flow
-// allows it.
+// identity, one with the same verified address or number, or a new one where
+// the flow allows it, with whichever of those the provider proved, or
+// neither.
 
 func (s *Service) signInWithIdentity(
 	ctx context.Context,
@@ -24,7 +24,6 @@ func (s *Service) signInWithIdentity(
 	client authreq.Client,
 ) (*signin.SignInResult, error) {
 	now := s.now()
-	email := strings.ToLower(strings.TrimSpace(who.Email))
 
 	flow, err := s.signin.FlowFor(ctx, request)
 	if err != nil {
@@ -56,7 +55,7 @@ func (s *Service) signInWithIdentity(
 			return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 		}
 
-		if err := s.store.MarkIdentityUsed(ctx, identity, email, now); err != nil {
+		if err := s.store.MarkIdentityUsed(ctx, identity, who.Email, now); err != nil {
 			return nil, err
 		}
 
@@ -65,29 +64,22 @@ func (s *Service) signInWithIdentity(
 		return nil, err
 	}
 
-	if email == "" {
-		return nil, authreq.ErrSocialNoEmail
+	if who.Email != "" {
+		if err := s.socialSSORequired(ctx, who.Email); err != nil {
+			return nil, err
+		}
 	}
 
-	if err := s.socialSSORequired(ctx, email); err != nil {
+	user, err := s.socialAccountFor(ctx, provider, who)
+	if err != nil {
 		return nil, err
 	}
-
-	// Linking to an existing account needs the address proved by the provider,
-	// the provider allowed to link (LinksByAddress), and the account's own
-	// address verified; otherwise whoever pre-registered the address would keep a
-	// password to it.
-	user, err := s.store.UserByEmail(ctx, email)
-	switch {
-	case err == nil:
-		if !who.EmailVerified || !provider.LinksByAddress() || !user.IsEmailVerified {
-			return nil, authreq.ErrSocialLinkRefused
-		}
+	if user != nil {
 		if !user.CanSignIn() {
 			return nil, authreq.CannotSignIn(user, authreq.ErrInvalidCredentials)
 		}
 
-		if err := s.connectIdentity(ctx, user, provider, who, email, now); err != nil {
+		if err := s.connectIdentity(ctx, user, provider, who, now); err != nil {
 			return nil, err
 		}
 		s.authreq.Record(ctx, user, user.Identifier(), "user.identity_connected", client, map[string]any{
@@ -95,25 +87,34 @@ func (s *Service) signInWithIdentity(
 		})
 
 		return s.startSocialSession(ctx, user, provider, flow, request, client)
-	case !errors.Is(err, store.ErrNotFound):
-		return nil, err
 	}
 
 	if !provider.AllowRegistration || !flow.AllowRegistration {
 		return nil, authreq.ErrSocialRegistrationClosed
 	}
-	// An account made for an address nobody proved would be held by whoever
-	// controls the provider's account, before the address's owner arrives.
-	if !who.EmailVerified {
-		return nil, authreq.ErrSocialEmailUnverified
-	}
 	if err := s.socialRegistrationAllowed(ctx, request); err != nil {
 		return nil, err
 	}
 
+	// Only what the provider proved goes on a new account: an address or
+	// number it did not prove may be somebody else's, held before they
+	// arrive. Unproved, it stays on the connection alone. With neither
+	// proved, the account signs in through this provider alone
+	// (model.User.SignsInOnlyThroughProviders), as Telegram and VK often
+	// leave it.
+	email, phone := "", ""
+	if who.EmailVerified {
+		email = who.Email
+	}
+	if who.PhoneVerified {
+		phone = who.Phone
+	}
+
 	user = &model.User{
 		Email:           email,
-		IsEmailVerified: true, // the provider said so: who.EmailVerified, above
+		IsEmailVerified: email != "",
+		Phone:           phone,
+		IsPhoneVerified: phone != "",
 		FirstName:       model.Truncate(who.FirstName, 100),
 		LastName:        model.Truncate(who.LastName, 100),
 		IsActive:        true,
@@ -126,28 +127,73 @@ func (s *Service) signInWithIdentity(
 	}
 	user.Roles = roles
 
+	// Taken meanwhile, by somebody this sign-in did not find above.
 	if err := s.store.CreateUser(ctx, user); errors.Is(err, store.ErrDuplicate) {
 		return nil, authreq.ErrSocialLinkRefused
 	} else if err != nil {
 		return nil, err
 	}
 
-	if err := s.connectIdentity(ctx, user, provider, who, email, now); err != nil {
+	if err := s.connectIdentity(ctx, user, provider, who, now); err != nil {
 		return nil, err
 	}
 
 	s.authreq.Record(ctx, user, user.Identifier(), "user.registered", client, map[string]any{"provider": provider.Name})
 
-	// As a password registration does. A flow that requires the address
-	// mails the link itself as it refuses the session (Admit), so it is
-	// sent here only when it would not be.
-	if !user.IsEmailVerified && flow.VerifyEmailOnRegister && !flow.RequireVerifiedEmail {
-		if err := s.signin.SendVerification(ctx, user, request, client); err != nil {
-			s.log.Error("sending a verification email failed", "error", err, "user", user.ID)
-		}
+	return s.startSocialSession(ctx, user, provider, flow, request, client)
+}
+
+// socialAccountFor is the existing account a first sign-in through a
+// provider takes over: the one with its address, or its number, or nil for
+// none. Each link needs the provider to have proved the address or number,
+// the administrator to allow linking by it, and the account to have proved
+// it too; otherwise whoever registered it first, unproved, would keep a way
+// in to the person's account. A match that cannot be linked is refused
+// rather than made a second account beside, and so is an address and a
+// number naming two different accounts.
+func (s *Service) socialAccountFor(ctx context.Context, provider *model.SocialProvider, who *socialIdentity) (*model.User, error) {
+	byEmail, err := s.socialAccountBy(ctx, who.Email, s.store.UserByEmail)
+	if err != nil {
+		return nil, err
+	}
+	byPhone, err := s.socialAccountBy(ctx, who.Phone, s.store.UserByPhone)
+	if err != nil {
+		return nil, err
 	}
 
-	return s.startSocialSession(ctx, user, provider, flow, request, client)
+	switch {
+	case byEmail != nil && byPhone != nil && byEmail.ID != byPhone.ID:
+		return nil, authreq.ErrSocialLinkRefused
+	case byEmail != nil:
+		if !who.EmailVerified || !provider.LinksByAddress() || !byEmail.IsEmailVerified {
+			return nil, authreq.ErrSocialLinkRefused
+		}
+		return byEmail, nil
+	case byPhone != nil:
+		if !who.PhoneVerified || !provider.LinksByPhone() || !byPhone.IsPhoneVerified {
+			return nil, authreq.ErrSocialLinkRefused
+		}
+		return byPhone, nil
+	}
+
+	return nil, nil
+}
+
+func (s *Service) socialAccountBy(
+	ctx context.Context,
+	value string,
+	find func(context.Context, string) (*model.User, error),
+) (*model.User, error) {
+	if value == "" {
+		return nil, nil
+	}
+
+	user, err := find(ctx, value)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, nil
+	}
+
+	return user, err
 }
 
 func (s *Service) socialSSORequired(ctx context.Context, email string) error {
@@ -188,14 +234,13 @@ func (s *Service) connectIdentity(
 	user *model.User,
 	provider *model.SocialProvider,
 	who *socialIdentity,
-	email string,
 	now time.Time,
 ) error {
 	identity := &model.SocialIdentity{
 		UserID:      user.ID,
 		ProviderID:  provider.ID,
 		Subject:     who.Subject,
-		Email:       email,
+		Email:       who.Email,
 		LastLoginAt: &now,
 	}
 

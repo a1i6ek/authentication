@@ -151,10 +151,17 @@ func (s *Service) appleClientSecret(provider *model.SocialProvider) (string, err
 	)
 }
 
+// socialIdentity is who the provider says the person is. Email and Phone are
+// what it sent; each is trusted as the person's only when its Verified says
+// so.
 type socialIdentity struct {
 	Subject       string
 	Email         string
 	EmailVerified bool
+	// Phone is in E.164 form, or "" when none was sent or it was not a
+	// number.
+	Phone         string
+	PhoneVerified bool
 	FirstName     string
 	LastName      string
 }
@@ -174,8 +181,6 @@ func (s *Service) socialNonce(state string) string {
 }
 
 func (s *Service) socialIdentity(ctx context.Context, provider *model.SocialProvider, token *socialToken, nonce string) (*socialIdentity, error) {
-	spec := provider.Spec()
-
 	var claims map[string]any
 	if identityInIDToken(provider) {
 		payload, err := s.idTokenClaims(ctx, provider, token.IDToken, nonce)
@@ -191,28 +196,59 @@ func (s *Service) socialIdentity(ctx context.Context, provider *model.SocialProv
 		claims = payload
 	}
 
-	identity := &socialIdentity{
-		Subject:   claimString(claims, spec.Claims.Subject),
-		Email:     claimString(claims, spec.Claims.Email),
-		FirstName: claimString(claims, spec.Claims.FirstName),
-		LastName:  claimString(claims, spec.Claims.LastName),
-	}
-
-	if identity.Email == "" && spec.EmailInTokenResponse {
-		identity.Email = claimString(token.Raw, "email")
-	}
-	identity.EmailVerified = claimBool(claims, spec.Claims.EmailVerified)
-
-	if identity.FirstName == "" && identity.LastName == "" {
-		identity.FirstName, identity.LastName = splitName(claimString(claims, spec.Claims.FullName))
-	}
-
+	identity := readIdentity(provider.Spec(), claims, token.Raw)
 	if identity.Subject == "" {
 		s.log.Error("a social provider gave no subject", "provider", provider.Slug)
 		return nil, authreq.ErrSocialUpstream
 	}
 
 	return identity, nil
+}
+
+// readIdentity reads who the person is out of what a provider of this kind
+// sent: the claims of its id_token or profile, and its token answer.
+func readIdentity(spec model.SocialSpec, claims, tokenAnswer map[string]any) *socialIdentity {
+	identity := &socialIdentity{
+		Subject:   claimString(claims, spec.Claims.Subject),
+		Email:     model.NormalizeEmail(claimString(claims, spec.Claims.Email)),
+		FirstName: claimString(claims, spec.Claims.FirstName),
+		LastName:  claimString(claims, spec.Claims.LastName),
+	}
+
+	if identity.Email == "" && spec.EmailInTokenResponse {
+		identity.Email = model.NormalizeEmail(claimString(tokenAnswer, "email"))
+	}
+	identity.EmailVerified = identity.Email != "" && claimBool(claims, spec.Claims.EmailVerified)
+
+	identity.Phone = providerPhone(claimString(claims, spec.Claims.Phone))
+	identity.PhoneVerified = identity.Phone != "" &&
+		(spec.PhoneProved || claimBool(claims, spec.Claims.PhoneVerified))
+
+	if identity.FirstName == "" && identity.LastName == "" {
+		identity.FirstName, identity.LastName = splitName(claimString(claims, spec.Claims.FullName))
+	}
+
+	return identity
+}
+
+// providerPhone is a number a provider sent, in E.164 form, or "" for none
+// or one that is not a number. Providers send international numbers, some
+// without their "+" (Telegram's API does), which is put back.
+func providerPhone(sent string) string {
+	sent = strings.TrimSpace(sent)
+	if sent == "" {
+		return ""
+	}
+	if !strings.HasPrefix(sent, "+") && !strings.HasPrefix(sent, "00") {
+		sent = "+" + sent
+	}
+
+	phone, err := model.NormalizePhone(sent)
+	if err != nil {
+		return ""
+	}
+
+	return phone
 }
 
 // idTokenClaims reads the id_token the provider's token endpoint answered

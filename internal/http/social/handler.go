@@ -211,7 +211,12 @@ func (h *Handler) Delete(c *gin.Context) {
 		return
 	}
 
-	if err := h.store.DeleteSocialProvider(c.Request.Context(), provider); err != nil {
+	err := h.store.DeleteSocialProvider(c.Request.Context(), provider)
+	switch {
+	case errors.Is(err, store.ErrOnlyWayIn):
+		respond.Fail(c, onlyWayIn)
+		return
+	case err != nil:
 		respond.Failure(c, h.log, err, "deleting social provider failed")
 		return
 	}

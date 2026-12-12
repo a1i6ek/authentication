@@ -67,7 +67,8 @@ type Person = {
 	username?: string;
 };
 
-/** What an account signs in with: its address, or its number where it has none. */
+/** What an account signs in with: its address, or its number where it has
+ *  none, or nothing for one that signs in only through a social provider. */
 export function identifierOf(user: Person): string {
 	return user.email || user.phone || '';
 }

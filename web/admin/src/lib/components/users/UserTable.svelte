@@ -4,6 +4,7 @@
 	import { Badge, Code, type Column, DataTable, Tag, Tooltip } from '#lib/components/ui/index.js';
 	import { markFor as providerMark } from '#lib/components/social/providers.js';
 	import FieldValue from './FieldValue.svelte';
+	import { identifierOf } from '#lib/utils/format.js';
 	import { valueOf } from './fields';
 
 	type Props = {
@@ -61,7 +62,7 @@
 	{emptyHint}
 	{emptyAction}
 	{onOpen}
-	label={(user) => `Edit ${user.email || user.phone}`}
+	label={(user) => `Edit ${identifierOf(user)}`}
 	{selected}
 	{onSelect}
 >

@@ -36,6 +36,7 @@ type providerResponse struct {
 
 	IsEnabled          bool `json:"is_enabled"`
 	LinkVerifiedEmails bool `json:"link_verified_emails"`
+	LinkVerifiedPhones bool `json:"link_verified_phones"`
 	AllowRegistration  bool `json:"allow_registration"`
 	Position           int  `json:"position"`
 
@@ -70,6 +71,7 @@ func newProviderResponse(provider model.SocialProvider, issuer string, identitie
 		UserInfoURL:        provider.UserinfoURL,
 		IsEnabled:          provider.IsEnabled,
 		LinkVerifiedEmails: provider.LinkVerifiedEmails,
+		LinkVerifiedPhones: provider.LinkVerifiedPhones,
 		AllowRegistration:  provider.AllowRegistration,
 		Position:           provider.Position,
 		CallbackURL:        provider.CallbackURL(issuer),

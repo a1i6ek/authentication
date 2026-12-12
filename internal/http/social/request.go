@@ -32,6 +32,7 @@ type providerRequest struct {
 
 	IsEnabled          *bool `json:"is_enabled"`
 	LinkVerifiedEmails *bool `json:"link_verified_emails"`
+	LinkVerifiedPhones *bool `json:"link_verified_phones"`
 	AllowRegistration  *bool `json:"allow_registration"`
 
 	// Position is where the button sits. Left out, a new provider goes last

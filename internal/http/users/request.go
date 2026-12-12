@@ -27,7 +27,8 @@ type assignRequest struct {
 // built-in columns; Data holds additional fields, checked against user_fields
 // in validation.go.
 type userRequest struct {
-	// Email and Phone are the account's ways in: one of them at least.
+	// Email and Phone are the account's ways in: one of them at least, unless
+	// the account signs in through a social provider.
 	Email string `json:"email" validate:"omitempty,email,max=255"`
 	// IsEmailVerified, IsPhoneVerified and IsActive may be left out: a new
 	// user is then unverified and active, and an existing one keeps what

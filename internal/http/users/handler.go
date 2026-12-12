@@ -196,7 +196,12 @@ func (h *Handler) Disconnect(c *gin.Context) {
 		return
 	}
 
-	if err := h.store.DeleteSocialIdentity(c.Request.Context(), identity); err != nil {
+	err = h.store.DeleteSocialIdentity(c.Request.Context(), identity)
+	switch {
+	case errors.Is(err, store.ErrOnlyWayIn):
+		respond.Fail(c, onlyWayIn)
+		return
+	case err != nil:
 		respond.Failure(c, h.log, err, "disconnecting a provider failed")
 		return
 	}
@@ -522,6 +527,18 @@ func (h *Handler) build(c *gin.Context, req *userRequest, into *model.User) (*mo
 	data, err := normalize(ctx, h.store, fields, req.Data, self)
 	if err != nil {
 		return nil, err
+	}
+
+	// Neither an address nor a number leaves an existing account only its
+	// providers to sign in through, so it needs one.
+	if into != nil && req.Email == "" && req.Phone == "" {
+		has, err := h.store.SignsInThroughProviders(ctx, into.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !has {
+			return nil, contactRequired.With()
+		}
 	}
 
 	user := into

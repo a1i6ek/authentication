@@ -14,7 +14,7 @@ import (
 type SocialProvider struct {
 	Base
 
-	Kind SocialKind `gorm:"type:varchar(32);not null;check:chk_social_providers_kind,kind IN ('google','apple','yandex','vk','oidc')" json:"kind"`
+	Kind SocialKind `gorm:"type:varchar(32);not null;check:chk_social_providers_kind,kind IN ('google','apple','yandex','vk','telegram','oidc')" json:"kind"`
 
 	// Slug is part of the redirect URI registered with the provider
 	// (/oauth2/social/<slug>/callback), so it never changes.
@@ -33,6 +33,11 @@ type SocialProvider struct {
 	Position int `gorm:"not null" json:"position"`
 
 	LinkVerifiedEmails bool `gorm:"not null" json:"link_verified_emails"`
+
+	// LinkVerifiedPhones lets a first sign-in take over the existing account
+	// with the same number, when both the provider and the account have
+	// proved it. Apart from addresses: numbers change hands more often.
+	LinkVerifiedPhones bool `gorm:"not null" json:"link_verified_phones"`
 
 	AllowRegistration bool `gorm:"not null" json:"allow_registration"`
 
@@ -117,11 +122,12 @@ const SocialLoginLifetime = 15 * time.Minute
 type SocialKind string
 
 const (
-	SocialGoogle SocialKind = "google"
-	SocialApple  SocialKind = "apple"
-	SocialYandex SocialKind = "yandex"
-	SocialVK     SocialKind = "vk"
-	SocialOIDC   SocialKind = "oidc"
+	SocialGoogle   SocialKind = "google"
+	SocialApple    SocialKind = "apple"
+	SocialYandex   SocialKind = "yandex"
+	SocialVK       SocialKind = "vk"
+	SocialTelegram SocialKind = "telegram"
+	SocialOIDC     SocialKind = "oidc"
 )
 
 type SocialTokenAuth string
@@ -137,6 +143,8 @@ type SocialClaims struct {
 	Subject       string `json:"subject"`
 	Email         string `json:"email"`
 	EmailVerified string `json:"email_verified"`
+	Phone         string `json:"phone"`
+	PhoneVerified string `json:"phone_verified"`
 	FirstName     string `json:"first_name"`
 	LastName      string `json:"last_name"`
 	FullName      string `json:"full_name"`
@@ -175,6 +183,10 @@ type SocialSpec struct {
 	JWKSURL string `json:"-"`
 
 	EmailInTokenResponse bool `json:"-"`
+
+	// PhoneProved says every number this kind's provider gives is one its
+	// person proved, said or not: Telegram's account is its number.
+	PhoneProved bool `json:"-"`
 
 	UserInfoScheme string `json:"-"`
 
@@ -260,8 +272,8 @@ var SocialSpecs = []SocialSpec{
 		},
 		UserInfoScheme: "OAuth",
 		PKCE:           true,
-		// Yandex does not say the address was confirmed, so it can create an
-		// unverified account but never link to an existing one.
+		// Yandex does not say the address was confirmed: its accounts are
+		// made without it, and never linked by it.
 		TokenAuth: SocialTokenAuthPost,
 		Docs:      "https://oauth.yandex.ru/client/new",
 	},
@@ -281,10 +293,34 @@ var SocialSpecs = []SocialSpec{
 		UserInfoTokenParam:   "access_token",
 		EmailInTokenResponse: true,
 		AuthorizeParams:      map[string]string{"v": "5.131"},
-		// VK gives no proof the address was confirmed, so it can create an
-		// unverified account but never link to an existing one.
+		// VK gives no proof the address was confirmed: its accounts are made
+		// without it, and never linked by it.
 		TokenAuth: SocialTokenAuthPost,
 		Docs:      "https://vk.com/editapp?act=create",
+	},
+	{
+		Kind:  SocialTelegram,
+		Label: "Telegram",
+		// Telegram's OpenID Connect: no userinfo endpoint and no address,
+		// only the id_token, with the number when the phone scope is granted.
+		AuthorizeURL: "https://oauth.telegram.org/auth",
+		TokenURL:     "https://oauth.telegram.org/token",
+		JWKSURL:      "https://oauth.telegram.org/.well-known/jwks.json",
+		Scopes:       []string{ScopeOpenID, ScopeProfile, ScopePhone},
+		Claims: SocialClaims{
+			Subject:       "sub",
+			Phone:         "phone_number",
+			PhoneVerified: "phone_number_verified",
+			FirstName:     "given_name",
+			LastName:      "family_name",
+			FullName:      "name",
+		},
+		IdentityInIDToken: true,
+		IDTokenIssuer:     "https://oauth.telegram.org",
+		PhoneProved:       true,
+		PKCE:              true,
+		TokenAuth:         SocialTokenAuthBasic,
+		Docs:              "https://core.telegram.org/bots/telegram-login",
 	},
 	{
 		Kind:  SocialOIDC,
@@ -296,6 +332,8 @@ var SocialSpecs = []SocialSpec{
 			Subject:       "sub",
 			Email:         "email",
 			EmailVerified: "email_verified",
+			Phone:         "phone_number",
+			PhoneVerified: "phone_number_verified",
 			FirstName:     "given_name",
 			LastName:      "family_name",
 			FullName:      "name",
@@ -327,9 +365,14 @@ func (p SocialProvider) Spec() SocialSpec {
 // over the existing account with the same verified address: only when the
 // administrator allows it. No kind offered assumes an address is verified:
 // one its provider does not say it verified (Yandex and VK name no claim for
-// it) neither links nor makes an account.
+// it) neither links nor goes on the account.
 func (p SocialProvider) LinksByAddress() bool {
 	return p.LinkVerifiedEmails
+}
+
+// LinksByPhone is the same for a verified number.
+func (p SocialProvider) LinksByPhone() bool {
+	return p.LinkVerifiedPhones
 }
 
 func (p SocialProvider) Endpoints() (authorize, token, userInfo string) {
