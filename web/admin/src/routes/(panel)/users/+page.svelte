@@ -32,7 +32,7 @@
 	import FieldsDialog from '#lib/components/users/FieldsDialog.svelte';
 	import UserDialog from '#lib/components/users/UserDialog.svelte';
 	import UserTable from '#lib/components/users/UserTable.svelte';
-	import { countOf, typedConfirmation } from '#lib/utils/format.js';
+	import { countOf, identifierOf, typedConfirmation } from '#lib/utils/format.js';
 	import type { PageData } from './$types';
 	import { datedName, saveJson } from '#lib/utils/download.js';
 	import { debounce, setSearchParams } from '#lib/utils/url.js';
@@ -260,7 +260,7 @@
 <ConfirmDialog
 	bind:open={confirmingDelete}
 	confirmText={typedConfirmation(
-		rows.filter((row) => chosen.includes(row.id)).map((row) => row.email || row.phone),
+		rows.filter((row) => chosen.includes(row.id)).map((row) => identifierOf(row)),
 		'user'
 	)}
 	title={`Delete ${chosen.length} ${chosen.length === 1 ? 'user' : 'users'}?`}

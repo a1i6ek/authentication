@@ -17,6 +17,7 @@ var (
 	noSecret       = respond.Define(http.StatusNotFound, "social_provider_secret_missing", respond.Admin)
 	providerAbsent = respond.Define(http.StatusNotFound, "social_provider_not_found", respond.Admin)
 	kindUnknown    = respond.Define(http.StatusBadRequest, "social_provider_kind_invalid", respond.Admin)
+	onlyWayIn      = respond.Define(http.StatusConflict, "social_provider_only_way_in", respond.Admin)
 )
 
 func (r *providerRequest) applyTo(provider *model.SocialProvider, sealer *jose.Sealer, creating bool) error {
@@ -50,6 +51,7 @@ func (r *providerRequest) applyTo(provider *model.SocialProvider, sealer *jose.S
 
 	provider.IsEnabled = validate.Flag(r.IsEnabled, provider.IsEnabled)
 	provider.LinkVerifiedEmails = validate.Flag(r.LinkVerifiedEmails, provider.LinkVerifiedEmails)
+	provider.LinkVerifiedPhones = validate.Flag(r.LinkVerifiedPhones, provider.LinkVerifiedPhones)
 	provider.AllowRegistration = validate.Flag(r.AllowRegistration, provider.AllowRegistration)
 
 	if r.Scopes != nil {

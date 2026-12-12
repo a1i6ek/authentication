@@ -57,7 +57,7 @@ const VersionTable = "schema_migrations"
 // ErrSquashedHistory is a database migrated by a history this server no
 // longer has: the migrations before v0.0.1 kept their versions in
 // goose_db_version, and the changes after it were folded into the setup
-// before they shipped (ADRs 0022, 0023), so goose would either run nothing
+// before they shipped (ADRs 0022, 0023, 0025), so goose would either run nothing
 // on a schema it does not know or run the setup over tables that exist.
 var ErrSquashedHistory = errors.New("this database was made by migrations that have since been squashed " +
 	"into one setup, and cannot be stepped forward: back it up and start the server on a new, empty " +
@@ -95,12 +95,12 @@ func refuseSquashedHistory(db *gorm.DB) error {
 	}
 
 	// A version 1 from before a fold is version 1 still, but lacks what the
-	// setup makes today: the emailed code's address (ADR 0023), which no
-	// earlier setup has, tells them apart.
+	// setup makes today: linking by a provider's verified number (ADR 0025),
+	// which no earlier setup has, tells them apart.
 	if slices.Contains(applied, 1) {
 		var folded bool
 		err = db.Raw(`SELECT EXISTS (SELECT 1 FROM information_schema.columns
-			WHERE table_schema = current_schema() AND table_name = 'login_codes' AND column_name = 'email')`).
+			WHERE table_schema = current_schema() AND table_name = 'social_providers' AND column_name = 'link_verified_phones')`).
 			Row().Scan(&folded)
 		if err != nil {
 			return err

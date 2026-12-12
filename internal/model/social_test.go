@@ -42,7 +42,7 @@ func TestSocialProviderValidate(t *testing.T) {
 		{
 			name:     "a kind nobody has",
 			provider: func() SocialProvider { p := google(); p.Kind = "myspace"; return p }(),
-			want:     "kind must be one of: google, apple, yandex, vk, oidc",
+			want:     "kind must be one of: google, apple, yandex, vk, telegram, oidc",
 		},
 		{
 			name:     "a slug with a space",

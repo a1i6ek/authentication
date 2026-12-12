@@ -10,18 +10,18 @@ icon: ri-team-line
 
 ## Пользователи
 
-| Endpoint                                                   | Право         | Что                                                                                            |
-| ---------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
-| `GET /api/v1/admin/users`                                  | `users.read`  | Страница пользователей: `search`, `verified`, `role`, `limit` (≤ 200), `offset`                |
-| `POST /api/v1/admin/users`                                 | `users.write` | Создаёт пользователя ([поля](/ru/registration#creating-a-user)); `201 {"user"}`                |
-| `GET /api/v1/admin/users/:id`                              | `users.read`  | Один пользователь, с социальными аккаунтами и признаками наличия пароля и двухэтапной проверки |
-| `PATCH /api/v1/admin/users/:id`                            | `users.write` | Меняет указанное в теле; пустой `password` сохраняет текущий                                   |
-| `DELETE /api/v1/admin/users/:id`                           | `users.write` | Удаляет пользователя и завершает всё, что у него было                                          |
-| `PUT /api/v1/admin/users/:id/block`                        | `users.write` | Блокирует: сразу завершает сессии, токены, устройства, ссылки, коды и ожидающие входы          |
-| `DELETE /api/v1/admin/users/:id/block`                     | `users.write` | Снимает блокировку, снова завершая то же самое                                                 |
-| `DELETE /api/v1/admin/users/:id/sessions`                  | `users.write` | Выводит пользователя из системы везде                                                          |
-| `DELETE /api/v1/admin/users/:id/two-step`                  | `users.write` | Удаляет его вторые факторы, чтобы он настроил их заново                                        |
-| `DELETE /api/v1/admin/users/:id/social-accounts/:identity` | `users.write` | Отключает от него социальный аккаунт                                                           |
+| Endpoint                                                   | Право         | Что                                                                                                                                          |
+| ---------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/admin/users`                                  | `users.read`  | Страница пользователей: `search`, `verified`, `role`, `limit` (≤ 200), `offset`                                                              |
+| `POST /api/v1/admin/users`                                 | `users.write` | Создаёт пользователя ([поля](/ru/registration#creating-a-user)); `201 {"user"}`                                                              |
+| `GET /api/v1/admin/users/:id`                              | `users.read`  | Один пользователь, с социальными аккаунтами и признаками наличия пароля и двухэтапной проверки                                               |
+| `PATCH /api/v1/admin/users/:id`                            | `users.write` | Меняет указанное в теле; пустой `password` сохраняет текущий                                                                                 |
+| `DELETE /api/v1/admin/users/:id`                           | `users.write` | Удаляет пользователя и завершает всё, что у него было                                                                                        |
+| `PUT /api/v1/admin/users/:id/block`                        | `users.write` | Блокирует: сразу завершает сессии, токены, устройства, ссылки, коды и ожидающие входы                                                        |
+| `DELETE /api/v1/admin/users/:id/block`                     | `users.write` | Снимает блокировку, снова завершая то же самое                                                                                               |
+| `DELETE /api/v1/admin/users/:id/sessions`                  | `users.write` | Выводит пользователя из системы везде                                                                                                        |
+| `DELETE /api/v1/admin/users/:id/two-step`                  | `users.write` | Удаляет его вторые факторы, чтобы он настроил их заново                                                                                      |
+| `DELETE /api/v1/admin/users/:id/social-accounts/:identity` | `users.write` | Отключает от него социальный аккаунт; `409 user_social_account_only_way_in`, если это единственный способ входа аккаунта без адреса и номера |
 
 Пользователь в ответе API:
 

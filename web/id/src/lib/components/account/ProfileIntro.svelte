@@ -28,10 +28,14 @@
 			{identifierOf(user)}
 		</p>
 		<div class="badges">
-			{#if user.email ? user.email_verified : user.phone_verified}
-				<Badge size="sm" tone="success" icon="ri-check-line">{t('profile.verified')}</Badge>
-			{:else}
-				<Badge size="sm" tone="warning">{t('profile.not_verified')}</Badge>
+			<!-- An account that signs in only through a social provider has no
+			     address or number to verify. -->
+			{#if user.email || user.phone}
+				{#if user.email ? user.email_verified : user.phone_verified}
+					<Badge size="sm" tone="success" icon="ri-check-line">{t('profile.verified')}</Badge>
+				{:else}
+					<Badge size="sm" tone="warning">{t('profile.not_verified')}</Badge>
+				{/if}
 			{/if}
 			{#if twoStep?.enabled}
 				<Badge size="sm" tone="success" icon="ri-shield-check-line">

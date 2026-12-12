@@ -18,6 +18,8 @@ func TestUserRequestValidate(t *testing.T) {
 		want    string // the message, or "" when the record is fine
 		// phone is the number kept, in E.164 form.
 		phone string
+		// creating is a new user's request, not an update's.
+		creating bool
 	}{
 		{
 			name:    "an address",
@@ -28,14 +30,22 @@ func TestUserRequestValidate(t *testing.T) {
 			request: userRequest{Email: "  Mira@Example.com "},
 		},
 		{
-			name:    "nothing at all",
-			request: userRequest{},
-			want:    "Give the user an email address, a phone number, or both.",
+			name:     "nothing at all, for a new user",
+			request:  userRequest{},
+			creating: true,
+			want:     "Give the user an email address, a phone number, or both.",
 		},
 		{
-			name:    "spaces only",
-			request: userRequest{Email: "   "},
-			want:    "Give the user an email address, a phone number, or both.",
+			name:     "spaces only, for a new user",
+			request:  userRequest{Email: "   "},
+			creating: true,
+			want:     "Give the user an email address, a phone number, or both.",
+		},
+		{
+			// Whether the account signs in through a social provider instead
+			// is the handler's to check (build).
+			name:    "nothing at all, in an update",
+			request: userRequest{},
 		},
 		{
 			name:    "a number alone, as people write it",
@@ -72,13 +82,13 @@ func TestUserRequestValidate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			request := tt.request
-			err := request.validate(false)
+			err := request.validate(tt.creating)
 
 			if tt.want == "" {
 				if err != nil {
 					t.Fatalf("validate() = %v, want nothing", err)
 				}
-				if request.Email != "mira@example.com" && request.Phone == "" {
+				if request.Email != "mira@example.com" && request.Phone == "" && tt.request.Email != "" {
 					t.Errorf("email = %q, want it trimmed and lowered", request.Email)
 				}
 				if request.Phone != tt.phone {

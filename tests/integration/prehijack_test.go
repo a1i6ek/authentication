@@ -224,9 +224,10 @@ func TestLiveAResetOfAVerifiedAccountKeepsItsFactors(t *testing.T) {
 	}
 }
 
-// A provider that has not verified an address may not make an account for
+// A provider that has not verified an address may not make an account with
 // it: whoever controls that provider account would hold it before its owner.
-func TestLiveSocialSignInRefusesToMakeAnAccountForAnUnverifiedAddress(t *testing.T) {
+// The account is made without it, and the address stays free.
+func TestLiveSocialSignInLeavesAnUnverifiedAddressOffTheAccount(t *testing.T) {
 	t.Parallel()
 
 	s := newLiveServer(t)
@@ -238,8 +239,8 @@ func TestLiveSocialSignInRefusesToMakeAnAccountForAnUnverifiedAddress(t *testing
 	b, start := provider.register(t, s, super, nil)
 
 	landed := through(t, b, start)
-	if !strings.HasPrefix(landed.String(), testAccountURL+"/error") || landed.Query().Get("reason") != "social_email_unverified" {
-		t.Fatalf("an unverified address landed at %s, want the error page with social_email_unverified", landed)
+	if strings.HasPrefix(landed.String(), testAccountURL+"/error") {
+		t.Fatalf("the sign-in failed: %s", landed.Query().Get("error_description"))
 	}
 
 	var users struct {

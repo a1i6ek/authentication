@@ -804,7 +804,7 @@ export type OrganizationInput = {
 	timezone?: string;
 };
 
-export type SocialKind = 'google' | 'apple' | 'yandex' | 'vk' | 'oidc';
+export type SocialKind = 'google' | 'apple' | 'yandex' | 'vk' | 'telegram' | 'oidc';
 
 export type SocialTokenAuth = 'basic' | 'post';
 
@@ -835,6 +835,7 @@ export type SocialProvider = {
 	key_id: string;
 	kind: SocialKind;
 	link_verified_emails: boolean;
+	link_verified_phones: boolean;
 	name: string;
 	position: number;
 	scopes: string[];
@@ -855,6 +856,7 @@ export type SocialProviderInput = {
 	key_id?: string;
 	kind?: SocialKind;
 	link_verified_emails?: boolean;
+	link_verified_phones?: boolean;
 	name?: string;
 	private_key?: string;
 	scopes?: string[];

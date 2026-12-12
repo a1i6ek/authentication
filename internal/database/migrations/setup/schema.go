@@ -182,7 +182,6 @@ CREATE TABLE users (
     data                   jsonb,
     CONSTRAINT chk_users_email_lower CHECK (email = lower(email)),
     CONSTRAINT chk_users_phone_e164 CHECK (phone = '' OR phone ~ '^\+[1-9][0-9]{6,14}$'),
-    CONSTRAINT chk_users_contact CHECK (email <> '' OR phone <> ''),
     CONSTRAINT chk_users_username CHECK (username ~ '^[a-z0-9][a-z0-9_.]{2,31}$')
 );
 CREATE UNIQUE INDEX idx_users_email ON users (email) WHERE email <> '';
@@ -535,6 +534,7 @@ CREATE TABLE social_providers (
     is_enabled           boolean      NOT NULL,
     "position"           bigint       NOT NULL,
     link_verified_emails boolean      NOT NULL,
+    link_verified_phones boolean      NOT NULL,
     allow_registration   boolean      NOT NULL,
     authorize_url        varchar(512) NOT NULL DEFAULT '',
     token_url            varchar(512) NOT NULL DEFAULT '',
@@ -543,7 +543,7 @@ CREATE TABLE social_providers (
     team_id              varchar(64)  NOT NULL DEFAULT '',
     key_id               varchar(64)  NOT NULL DEFAULT '',
     private_key          bytea,
-    CONSTRAINT chk_social_providers_kind CHECK (kind IN ('google', 'apple', 'yandex', 'vk', 'oidc')),
+    CONSTRAINT chk_social_providers_kind CHECK (kind IN ('google', 'apple', 'yandex', 'vk', 'telegram', 'oidc')),
     CONSTRAINT chk_social_providers_token_auth CHECK (token_auth IN ('', 'basic', 'post'))
 );
 CREATE UNIQUE INDEX idx_social_providers_slug ON social_providers (slug);

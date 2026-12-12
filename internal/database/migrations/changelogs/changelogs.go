@@ -2,8 +2,8 @@
 // file each, numbered in the order they run: 00002_x.go is version 2. Each
 // adds itself from its init function with add; make migrate-new name=x
 // writes the next one. A changelog that has run anywhere is never edited.
-// The history through the emailed-code sign-in was folded into the setup
-// (version 1) before it shipped (ADRs 0022, 0023).
+// The history through social accounts without an address was folded into
+// the setup (version 1) before it shipped (ADRs 0022, 0023, 0025).
 package changelogs
 
 import (

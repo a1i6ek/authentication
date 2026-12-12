@@ -4,6 +4,7 @@ import {
 	countOf,
 	typedConfirmation,
 	describeUserAgent,
+	identifierOf,
 	formatDateTime,
 	formatDayHeading,
 	formatRelative
@@ -61,6 +62,17 @@ describe('describeUserAgent', () => {
 		expect(describeUserAgent(chrome)).toBe('Chrome on macOS');
 		expect(describeUserAgent(firefox)).toBe('Firefox on Windows');
 		expect(describeUserAgent('')).toBe('Unknown device');
+	});
+});
+
+describe('identifierOf', () => {
+	it('names an account by its address, number, or username, in that order', () => {
+		const base = { email: '', phone: '', username: 'ada' };
+		expect(identifierOf({ ...base, email: 'ada@example.com', phone: '+996555123456' })).toBe(
+			'ada@example.com'
+		);
+		expect(identifierOf({ ...base, phone: '+996555123456' })).toBe('+996555123456');
+		expect(identifierOf(base)).toBe('@ada');
 	});
 });
 

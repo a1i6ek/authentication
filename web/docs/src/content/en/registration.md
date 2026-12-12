@@ -73,9 +73,23 @@ The answer is a sign-in's ([Sessions](/en/sessions#what-a-sign-in-answers)). An 
 
 ### What every account has
 
-- An **address, a number, or both** — never neither.
-- A **username**, made from the address (`grace`, or `grace4821` where that is taken; `user` and digits for a number alone). It is shown and sent as `preferred_username`, but never signed in with.
+- An **address, a number, or both** — or neither, when a social provider made it without proving either: it then signs in through that provider alone ([Signing up with a social provider](#signing-up-with-a-social-provider)).
+- A **username**, made from the address (`grace`, or `grace4821` where that is taken; `user` and digits for a number alone, or for neither). It is shown and sent as `preferred_username`, but never signed in with.
 - The **default roles** (those marked `is_default`), given to anyone created without roles of their own.
+
+### Signing up with a social provider
+
+A first sign-in through a social provider (`GET /oauth2/social/:slug/start`) lands on the account already connected to that provider's account, else on an existing account it may link to, else on a new one, where the provider's `allow_registration` and the flow allow it. Only what the provider proved counts:
+
+| What the provider sends                        | Google, Apple, OIDC                        | Telegram               | VK, Yandex            |
+| ---------------------------------------------- | ------------------------------------------ | ---------------------- | --------------------- |
+| An address, with `email_verified: true`        | Kept on the account, proved                | —                      | —                     |
+| A number, with `phone_number_verified: true`   | Kept on the account, proved (OIDC)         | Always: Telegram's own | —                     |
+| An address or number it does not say it proved | Not kept: it stays on the connection alone | —                      | The address: not kept |
+
+An account made with neither signs in through its provider alone; its ID tokens have no `email` or `phone_number` claim, and a flow requiring a verified address admits it. An administrator can give it an address or number ([Creating a user](#creating-a-user)).
+
+An existing account with the same address or number is linked only when the provider proved it, the account proved it too, and the provider allows it: `link_verified_emails` for addresses (on by default), `link_verified_phones` for numbers (off by default, since numbers change hands). Otherwise, as when an address and a number name two different accounts, the sign-in is refused with `social_link_refused`, and the person signs in as they usually do and connects the provider from their account. No second account is made beside one that matches.
 
 ### Forgotten passwords
 
@@ -100,15 +114,15 @@ curl -s https://admin.example.com/api/v1/admin/users \
   }'
 ```
 
-| Field                                    | What                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------ |
-| `email`, `phone`                         | One at least. The phone as people write it, with its country code              |
-| `is_email_verified`, `is_phone_verified` | Left out: unverified                                                           |
-| `username`                               | Optional; made from the address when left out                                  |
-| `password`, `confirm_password`           | Needs an address. Left out, the person signs in by code                        |
-| `is_password_temporary`                  | `true` makes the person choose a new one at their next sign-in                 |
-| `is_active`                              | Left out: active                                                               |
-| `data`                                   | Values of the organisation's own user fields (`GET /api/v1/admin/user-fields`) |
+| Field                                    | What                                                                                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `email`, `phone`                         | One at least, except in an update of an account that signs in through a social provider. The phone as people write it, with its country code |
+| `is_email_verified`, `is_phone_verified` | Left out: unverified                                                                                                                         |
+| `username`                               | Optional; made from the address when left out                                                                                                |
+| `password`, `confirm_password`           | Needs an address. Left out, the person signs in by code                                                                                      |
+| `is_password_temporary`                  | `true` makes the person choose a new one at their next sign-in                                                                               |
+| `is_active`                              | Left out: active                                                                                                                             |
+| `data`                                   | Values of the organisation's own user fields (`GET /api/v1/admin/user-fields`)                                                               |
 
 The answer is `201` with `{"user": {…}}`. Give them roles with `POST /api/v1/admin/users/:id/role-mappings` ([Roles](/en/roles#giving-a-user-roles)).
 

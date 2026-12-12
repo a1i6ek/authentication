@@ -180,8 +180,6 @@ func TestLiveTheDatabaseRefusesWhatGoNeverWrites(t *testing.T) {
 			&model.Organization{Name: "Another", Slug: "another", Timezone: "UTC"}},
 		{"an application profile no code knows", "chk_applications_profile",
 			&model.Application{Name: "X", ClientID: "x", Profile: "mainframe", TokenAuthMethod: model.AuthNone}},
-		{"an account with neither an address nor a number", "chk_users_contact",
-			&model.User{Username: "nobody", IsActive: true}},
 		{"an account without a username", "chk_users_username",
 			&model.User{Phone: "+996555000004", IsActive: true}},
 		{"a number without its country code", "chk_users_phone_e164",
@@ -346,7 +344,7 @@ func TestLiveAFreshInstallationStartsAsItsRuntimeRole(t *testing.T) {
 // have; it is refused rather than started on, whether it is from before
 // v0.0.1 (goose_db_version, even at version 1 alone), names a version
 // in schema_migrations that is not here, or holds a version 1 from before
-// a fold into the setup: no login_codes.email (ADR 0023).
+// a fold into the setup: no social_providers.link_verified_phones (ADR 0025).
 func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
@@ -363,6 +361,11 @@ func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 			"CREATE TABLE phone_settings (id uuid PRIMARY KEY)",
 			"CREATE TABLE login_codes (id uuid PRIMARY KEY, user_id uuid NOT NULL)",
 		}},
+		{"a version 1 from before the social fold", "schema_migrations", "(0, true), (1, true)", []string{
+			"CREATE TABLE login_codes (id uuid PRIMARY KEY, email varchar(255) NOT NULL DEFAULT '')",
+			"CREATE TABLE social_providers (id uuid PRIMARY KEY, link_verified_emails boolean NOT NULL)",
+		}},
+		{"with a version folded since", "schema_migrations", "(0, true), (1, true), (3, true)", nil},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			db, _ := databasetest.Empty(t)
@@ -392,36 +395,5 @@ func TestLiveADatabaseFromBeforeASquashIsRefused(t *testing.T) {
 				t.Errorf("the reset seeded %d admin roles (%v), want the starting ones", roles, err)
 			}
 		})
-	}
-}
-
-// The panel was called the console: text saved for it under that name is
-// the admin app's after the rename, and the console's again going back.
-func TestLiveThePanelsTranslationsMoveToTheAdminApp(t *testing.T) {
-	db, _ := databasetest.Open(t)
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-
-	if err := database.MigrateDown(db, log); err != nil {
-		t.Fatal(err)
-	}
-	if err := db.Exec(`INSERT INTO translations (id, created_at, updated_at, language_id, app, messages)
-		SELECT ?, now(), now(), id, 'console', '{}' FROM languages WHERE code = 'en'`, uuid.New()).Error; err != nil {
-		t.Fatal(err)
-	}
-
-	apps := func() []string {
-		return rows(t, db, `SELECT app FROM translations ORDER BY app`)
-	}
-	if err := database.Migrate(db, log); err != nil {
-		t.Fatal(err)
-	}
-	if got := apps(); !slices.Equal(got, []string{"admin"}) {
-		t.Errorf("after up: %v, want [admin]", got)
-	}
-	if err := database.MigrateDown(db, log); err != nil {
-		t.Fatal(err)
-	}
-	if got := apps(); !slices.Equal(got, []string{"console"}) {
-		t.Errorf("after down: %v, want [console]", got)
 	}
 }

@@ -52,6 +52,7 @@
 	let userInfoURL = $state('');
 	let enabled = $state(true);
 	let linkVerifiedEmails = $state(true);
+	let linkVerifiedPhones = $state(false);
 	let allowRegistration = $state(true);
 
 	let saving = $state(false);
@@ -94,6 +95,7 @@
 			userInfoURL = provider.userinfo_url;
 			enabled = provider.is_enabled;
 			linkVerifiedEmails = provider.link_verified_emails;
+			linkVerifiedPhones = provider.link_verified_phones;
 			allowRegistration = provider.allow_registration;
 			return;
 		}
@@ -101,6 +103,7 @@
 		fillFromKind(kinds[0]?.kind ?? 'google');
 		enabled = true;
 		linkVerifiedEmails = true;
+		linkVerifiedPhones = false;
 		allowRegistration = true;
 	});
 
@@ -129,6 +132,7 @@
 			scopes: scopes.split(/\s+/).filter(Boolean),
 			is_enabled: enabled,
 			link_verified_emails: linkVerifiedEmails,
+			link_verified_phones: linkVerifiedPhones,
 			allow_registration: allowRegistration
 		};
 
@@ -312,8 +316,14 @@
 		/>
 
 		<SwitchField
+			label="Link by phone number"
+			description="The same for the account that already has their phone number, when both the provider and the account have verified it. Numbers change hands, so this is off unless you trust the provider's."
+			bind:checked={linkVerifiedPhones}
+		/>
+
+		<SwitchField
 			label="Create accounts"
-			description="Let somebody with no account here make one by signing in with this provider."
+			description="Let somebody with no account here make one by signing in with this provider. It keeps the address and number the provider verified; with neither, it signs in with this provider alone."
 			bind:checked={allowRegistration}
 		/>
 	</FormSection>

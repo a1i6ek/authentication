@@ -256,7 +256,7 @@ func TestLiveSocialSignInRefusesAnUnverifiedAddress(t *testing.T) {
 	if !strings.HasPrefix(landed.String(), testAccountURL+"/error") {
 		t.Fatalf("the callback landed on %s, want the error page", landed)
 	}
-	if got := landed.Query().Get("error_description"); !strings.Contains(got, "Sign in with your password") {
+	if got := landed.Query().Get("error_description"); !strings.Contains(got, "Sign in to it as you usually do") {
 		t.Errorf("the page was told %q, want the sentence that says what to do", got)
 	}
 	if got := landed.Query().Get("reason"); got != "social_link_refused" {
@@ -753,27 +753,6 @@ func TestLiveSocialSignInCreatesAnAccount(t *testing.T) {
 	}
 	if want := s.root + "/oauth2/social/fake/callback"; provider.seenRedirect != want {
 		t.Errorf("redirect_uri = %q, want %q", provider.seenRedirect, want)
-	}
-}
-
-// A provider that gives no address has nothing to make an account with, and
-// says so rather than making a nameless one.
-func TestLiveSocialSignInWithoutAnAddress(t *testing.T) {
-	t.Parallel()
-
-	s := newLiveServer(t)
-	super := s.superAdmin()
-
-	provider := newFakeProvider(t, map[string]any{"sub": "provider-subject-2"})
-	b, start := provider.register(t, s, super, nil)
-
-	landed := through(t, b, start)
-
-	if !strings.HasPrefix(landed.String(), testAccountURL+"/error") {
-		t.Fatalf("the sign-in went through without an address: %s", landed)
-	}
-	if got := landed.Query().Get("error_description"); !strings.Contains(got, "email address") {
-		t.Errorf("the page was told %q, want what was missing", got)
 	}
 }
 
