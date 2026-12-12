@@ -54,7 +54,6 @@ internal/
   app/           the composition root (app.go, serve.go); apptest for tests
 i18n/            the English that ships
 tests/integration/  the whole server over real HTTP (TestLive…)
-examples/        five client applications
 ```
 
 ## Why it is not split further
@@ -162,6 +161,3 @@ passwords, tokens or query strings.
   passes a route on; `types_test.go` files hold the answers the apps read to
   the apps' types.
 - **Layers** — `layers_test.go` (see above).
-- **Examples** — each example type-checks/builds (`make check-examples`) and
-  `examples/check.sh` proves a real token from ID is accepted and everything
-  else refused by every example API.

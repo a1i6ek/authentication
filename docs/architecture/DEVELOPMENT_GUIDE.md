@@ -60,7 +60,6 @@ on stdin), or the setup page on a fresh database. Secrets:
 ```sh
 make test          # unit tests
 make test-integration   # TestLive… over throwaway Postgres (and Redis if set)
-make check-examples    # build/type-check the five examples
 ```
 
 - Unit tests are table-driven and live beside the code; HTTP handlers use
@@ -74,24 +73,6 @@ make check-examples    # build/type-check the five examples
   unit ones).
 - Run the race detector when touching concurrency: `go test -race ./…`.
 
-## End-to-end example check
-
-With the stack up (`make dev`) and an administrator:
-
-```sh
-cd examples
-ADMIN_URL=http://localhost:5174 ISSUER=http://localhost:5173 \
-  ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=… ./register.sh
-# start the go-app, spring-app, sveltekit-app (README.md in each)
-ADMIN_URL=… ISSUER=… ADMIN_EMAIL=… ADMIN_PASSWORD=… ./check.sh
-```
-
-`register.sh` creates the applications, the Orders API and a demo user, and
-writes each app's `.env` (never committed). `check.sh` asks ID for machine
-tokens and asserts every example API takes a scoped token from ID and refuses a
-missing, forged, wrong-audience or wrong-scheme one. The Flutter and Expo
-apps call the go-app's API from a device; there is no emulator step in CI.
-
 ## Common commands
 
 | What | Command |
@@ -100,7 +81,6 @@ apps call the go-app's API from a device; there is no emulator step in CI.
 | lint + unit tests | `make check` |
 | everything, locally (CI also starts the production stack) | `make ci` |
 | migration | `make migrate-new name=x`, `migrate-up`, `migrate-down`, `db-reset` |
-| example apps | `make check-examples` |
 
 ## Troubleshooting
 

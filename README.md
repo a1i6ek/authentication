@@ -130,7 +130,6 @@ of their own, with `.env.prod`, beside your own Postgres, Redis and nginx (`DEPL
 | `/.well-known/jwks.json`            | The public signing keys                                                |
 | `web/docs` (`make dev`, :5175)      | Tokens, sessions, registration, roles and every endpoint, in en and ru |
 | `docs/clients.md`                   | Integrating each kind of application                                   |
-| `examples/`                         | Go, Spring Boot, SvelteKit, Flutter, Expo apps                         |
 | `docs/threat-model.md`              | What is protected, and how                                             |
 | `docs/adr/`                         | Why things are the way they are                                        |
 | `DEPLOY.md`                         | A server, from DNS to backups                                          |

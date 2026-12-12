@@ -9,7 +9,7 @@ coverage.*
 go.work
 go.work.sum
 
-# Secrets: every .env except the examples
+# Secrets: every .env
 .env
 .env.*
 !.env.example
