@@ -27,3 +27,24 @@ export function grantedBy(
 		.map((permission) => permission.name)
 		.filter((name) => everything || names.has(name));
 }
+
+/** The roles that grant `permission`; a built-in role grants everything. */
+export function rolesGranting(permission: AdminPermissionName, roles: AdminRole[]): AdminRole[] {
+	return roles.filter((role) => role.is_builtin || role.permissions.includes(permission));
+}
+
+/** The catalog's permissions whose name, group or description holds every word of `search`,
+    and that `role` grants when one is given. */
+export function matchingPermissions(
+	catalog: AdminPermission[],
+	search: string,
+	role?: AdminRole
+): AdminPermission[] {
+	const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+
+	return catalog.filter((permission) => {
+		const text = `${permission.name} ${permission.group} ${permission.description}`.toLowerCase();
+		const granted = !role || rolesGranting(permission.name, [role]).length > 0;
+		return granted && words.every((word) => text.includes(word));
+	});
+}

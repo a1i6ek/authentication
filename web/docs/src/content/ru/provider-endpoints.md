@@ -34,7 +34,7 @@ icon: ri-global-line
 | `max_age`, `login_hint`, `ui_locales`         | Необязательны                                        |
 | `request_uri`                                 | Handle от `/oauth2/par` вместо параметров            |
 
-Отвечает `302` на страницы входа или на `redirect_uri` с `code`, `state` и `iss` либо с `error`.
+Отвечает `302` на страницы входа (`/login?…&request=<handle>`, [как](/ru/sessions#how-a-sign-in-reaches-the-pages)) или на `redirect_uri` с `code`, `state` и `iss` либо с `error`.
 
 ### `POST /oauth2/par`
 

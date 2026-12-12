@@ -25,6 +25,7 @@ import { apiGuides, applicationGuides } from './applications/quickstarts';
 import LogoutDeliveryList from './applications/LogoutDeliveryList.svelte';
 import ProfilePicker from './applications/ProfilePicker.svelte';
 import FlowTable from './flows/FlowTable.svelte';
+import PermissionMatrix from './admins/PermissionMatrix.svelte';
 import ErrorMessage from './layout/ErrorMessage.svelte';
 import GateShell from './layout/GateShell.svelte';
 import { NEW_FLOW } from './flows/steps';
@@ -199,6 +200,42 @@ describe('the panel is usable without seeing it', () => {
 
 	it("the logo picker showing the name's first letter, read only", () =>
 		expectAccessible(LogoField, { version: '', name: 'Acme', editable: false, onsaved: () => {} }));
+
+	it('the permissions, each marked granted or not by every role', () =>
+		expectAccessible(PermissionMatrix, {
+			total: 2,
+			permissions: [
+				{ name: 'users.read', group: 'Users', description: 'See users', scopable: false },
+				{
+					name: 'applications.write',
+					group: 'Applications',
+					description: 'Change applications',
+					scopable: true
+				}
+			],
+			roles: [
+				{
+					id: 'everything',
+					name: 'super_admin',
+					description: 'Everything',
+					permissions: [],
+					is_builtin: true,
+					admin_count: 1,
+					created_at: '',
+					updated_at: ''
+				},
+				{
+					id: 'support',
+					name: 'support',
+					description: '',
+					permissions: ['users.read'],
+					is_builtin: false,
+					admin_count: 0,
+					created_at: '',
+					updated_at: ''
+				}
+			]
+		}));
 
 	it('the login flows, one with signing in closed', () =>
 		expectAccessible(FlowTable, {

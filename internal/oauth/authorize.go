@@ -226,7 +226,36 @@ func (s *Service) authorize(ctx context.Context, p AuthorizeParams, session *sig
 		return s.finish(ctx, req, handle, session.User, &session.Record)
 	}
 
-	return authreq.WithQuery(s.accountURL+authreq.PageLogin, url.Values{"request": {handle}}), nil
+	return s.loginPage(req, handle, pushed), nil
+}
+
+// loginPage is the sign-in page for req. A request sent in the URL is shown
+// there as this server stored it, so the address reads as the OAuth request it
+// is; the pages read only the handle, so editing the rest changes nothing.
+// state, nonce and the challenge are the client's and stay off. A pushed
+// request (PAR) keeps its parameters off the browser: the handle alone.
+func (s *Service) loginPage(req *model.AuthorizationRequest, handle string, pushed bool) string {
+	var query strings.Builder
+	add := func(name, value string) {
+		if value == "" {
+			return
+		}
+		if query.Len() > 0 {
+			query.WriteByte('&')
+		}
+		query.WriteString(name + "=" + url.QueryEscape(value))
+	}
+
+	if !pushed {
+		add("response_type", "code")
+		add("client_id", req.Application.ClientID)
+		add("redirect_uri", req.RedirectURI)
+		add("scope", req.Scope)
+		add("resource", req.Resource)
+	}
+	add("request", handle)
+
+	return s.accountURL + authreq.PageLogin + "?" + query.String()
 }
 
 // redirectProblem is what is wrong before any error may be sent to the
