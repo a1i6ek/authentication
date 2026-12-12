@@ -23,7 +23,14 @@ Both cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` with the `__Host-` pre
 ### How a sign-in reaches the pages
 
 1. Your application sends the browser to `/oauth2/authorize`.
-2. With no session, the provider holds the request under a **handle** and sends the browser to the sign-in page: `https://id.example.com/login?request=<handle>`.
+2. With no session, the provider checks the request, holds it under a **handle** and sends the browser to the sign-in page. A request sent in the URL is shown there as it was checked, its standard parameters first and the handle last; `state`, `nonce` and the PKCE challenge are left out:
+
+   ```text
+   https://id.example.com/login?response_type=code&client_id=<id>&redirect_uri=<uri>&scope=<scopes>&resource=<api>&request=<handle>
+   ```
+
+   A pushed request ([PAR](/en/provider-endpoints#postoauth2par)) shows the handle alone: `https://id.example.com/login?request=<handle>`. The pages read only `request`: what else is shown is for the reader, and editing it changes nothing.
+
 3. The page reads what it should ask for (`GET /api/v1/account/login-options`) and the application's name (`GET /api/v1/account/requests/:handle`).
 4. The person signs in through the account API (below). Each step answers with where to go next.
 5. Once signed in, the answer's `redirect_to` goes back to `/oauth2/authorize`, which now finds the session and redirects to the application with a code.

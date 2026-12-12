@@ -1501,3 +1501,76 @@ func TestLiveAReplayedCodeEndsTheAccessTokenItIssued(t *testing.T) {
 		t.Errorf("userinfo after the replay = %d, want 401: the access token should have ended", status)
 	}
 }
+
+// The sign-in page's address shows a request sent in the authorize URL as
+// this server checked it: its standard parameters in their usual order, then
+// the handle. state, nonce and the challenge stay off it, and a pushed
+// request (PAR) shows the handle alone. Signing in goes on by the handle.
+func TestLiveTheSignInPageShowsTheRequest(t *testing.T) {
+	t.Parallel()
+
+	f := newOAuthFixture(t)
+
+	t.Run("sent in the URL", func(t *testing.T) {
+		verifier, challenge := pkce(t)
+		b := f.s.browser()
+		login := b.visit(f.authorizeURL(challenge, url.Values{"scope": {"openid  profile email"}}))
+
+		wantOrder := "response_type=code&client_id="
+		if !strings.HasPrefix(login.String(), testAccountURL+"/login?"+wantOrder) {
+			t.Fatalf("the sign-in page is %s, want %s/login?%s…", login, testAccountURL, wantOrder)
+		}
+
+		query := login.Query()
+		for name, want := range map[string]string{
+			"response_type": "code",
+			"client_id":     f.clientID,
+			"redirect_uri":  shopRedirect,
+			"scope":         "openid profile email", // as stored: one space between scopes
+			"resource":      ordersAPI,
+		} {
+			if got := query.Get(name); got != want {
+				t.Errorf("%s = %q, want %q", name, got, want)
+			}
+		}
+		for _, name := range []string{"state", "nonce", "code_challenge", "code_challenge_method"} {
+			if query.Has(name) {
+				t.Errorf("the sign-in page's address shows %s", name)
+			}
+		}
+		if !strings.HasSuffix(login.RawQuery, "&request="+url.QueryEscape(query.Get("request"))) || query.Get("request") == "" {
+			t.Errorf("the handle is not last: %s", login.RawQuery)
+		}
+
+		var out struct {
+			RedirectTo string `json:"redirect_to"`
+		}
+		status := b.account(http.MethodPost, "/login", map[string]string{"request": query.Get("request"), "email": adaEmail, "password": adaPassword}, &out)
+		back, err := url.Parse(out.RedirectTo)
+		if status != http.StatusOK || err != nil || back.Query().Get("code") == "" {
+			t.Fatalf("signing in by the handle = %d %+v", status, out)
+		}
+		if token := f.exchange(back.Query().Get("code"), verifier); token.status != http.StatusOK || token.str("scope") != "openid profile email" {
+			t.Errorf("the code gave %d %v, want the stored scope", token.status, token.body)
+		}
+	})
+
+	t.Run("pushed", func(t *testing.T) {
+		_, challenge := pkce(t)
+		pushed := f.token("/oauth2/par", f.clientID, f.clientSecret, url.Values{
+			"response_type": {"code"}, "redirect_uri": {shopRedirect}, "scope": {"openid email"},
+			"state": {"pushed-state"}, "code_challenge": {challenge}, "code_challenge_method": {"S256"},
+		})
+		if pushed.status != http.StatusCreated {
+			t.Fatalf("pushing = %d %v", pushed.status, pushed.body)
+		}
+
+		login := f.s.browser().visit(f.s.root + "/oauth2/authorize?" + url.Values{
+			"client_id": {f.clientID}, "request_uri": {pushed.str("request_uri")},
+		}.Encode())
+		query := login.Query()
+		if len(query) != 1 || query.Get("request") == "" {
+			t.Errorf("a pushed request's sign-in page is %s, want the handle alone", login)
+		}
+	})
+}

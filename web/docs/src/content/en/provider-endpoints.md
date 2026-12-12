@@ -34,7 +34,7 @@ Starts a sign-in. Also `POST /oauth2/authorize` with the same parameters as a fo
 | `max_age`, `login_hint`, `ui_locales`         | Optional                                                |
 | `request_uri`                                 | A handle from `/oauth2/par`, in place of the parameters |
 
-Answers `302` to the sign-in pages, or to `redirect_uri` with `code`, `state` and `iss`, or with `error`.
+Answers `302` to the sign-in pages (`/login?…&request=<handle>`, [how](/en/sessions#how-a-sign-in-reaches-the-pages)), or to `redirect_uri` with `code`, `state` and `iss`, or with `error`.
 
 ### `POST /oauth2/par`
 

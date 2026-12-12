@@ -20,10 +20,17 @@ icon: ri-user-follow-line
 
 ## Сессия человека
 
-### Как вход попадает на страницы
+### Как вход попадает на страницы {#how-a-sign-in-reaches-the-pages}
 
 1. Ваше приложение отправляет браузер на `/oauth2/authorize`.
-2. Если сессии нет, провайдер сохраняет запрос под **handle** и отправляет браузер на страницу входа: `https://id.example.com/login?request=<handle>`.
+2. Если сессии нет, провайдер проверяет запрос, сохраняет его под **handle** и отправляет браузер на страницу входа. Запрос, переданный в URL, показывается там в проверенном виде: сначала стандартные параметры, handle последним; `state`, `nonce` и PKCE challenge не показываются:
+
+   ```text
+   https://id.example.com/login?response_type=code&client_id=<id>&redirect_uri=<uri>&scope=<scopes>&resource=<api>&request=<handle>
+   ```
+
+   Отправленный заранее запрос ([PAR](/ru/provider-endpoints#postoauth2par)) показывает только handle: `https://id.example.com/login?request=<handle>`. Страницы читают только `request`: остальное показано для читающего, и его правка ничего не меняет.
+
 3. Страница узнаёт, что спрашивать (`GET /api/v1/account/login-options`), и имя приложения (`GET /api/v1/account/requests/:handle`).
 4. Человек входит через API аккаунта (ниже). Каждый шаг отвечает, куда идти дальше.
 5. После входа `redirect_to` из ответа ведёт обратно на `/oauth2/authorize`, который теперь находит сессию и перенаправляет в приложение с кодом.
